@@ -7111,7 +7111,7 @@
     stays an **external reference row**, not a measured one, because it cannot be reproduced offline.
 
 - October 20 (**LLM track paused; image track declared, no download**): state is recorded in
-  `ai_bench/CONTINUE-HERE.md` (top block) and git is clean at `5997b15`. Nothing resident: 43.6 GiB free
+  `local-llm-lab/CONTINUE-HERE.md` (tracked; the ai_bench copy was never in a repository and is archived in `instruments/`) and git is clean at `5997b15`. Nothing resident: 43.6 GiB free
   physical / 41.5 GiB commit / GPU 1.3 GiB idle.
   - **New track: local image generation, measured the same way.** `ai_bench/image-models-20261020/PROTOCOL.md`
     plus **`prompts.json`** frozen before any model runs: **18 prompts in 6 categories, 37 yes/no checks, 54
@@ -9236,7 +9236,7 @@
 - September 29 regular OMP installed on user PATH at ~/.local/bin/omp.exe,
   official 18.3.1. Default native deepseek/deepseek-flash, high thinking,
   existing persistent key; normal full harness. Global OMP AGENTS points to
-  C:/Users/kevin/ai_bench/CONTINUE-HERE.md, the current lab handoff index.
+  local-llm-lab/CONTINUE-HERE.md (tracked), the current lab handoff index.
   Fresh hosted smoke verified automatic notes, native model, read and approved
   nvidia-smi, clean Windows Job cleanup. 57 compatible prior approvals mapped
   to 114 Bash patterns, 127 matching checks passed. Historical complex
