@@ -1,5 +1,199 @@
 # Local AI lab working instructions
 
+- **2026-11-29, scheduled scan: on the SAME RTX 5070 the Windows host-expert path decodes 30.7 tok/s where the
+  published Linux row reads 83.5, and the mechanism is two measured things - CUDA graphs are unavailable on
+  Windows so every step runs eagerly, and each host->device sync costs ~100-130 us across the WDDM thunk against
+  3-5 us on Linux; `--kv-resident` below 16,384 cells silently drops context on a 12 GB card (53 of 53 starts);
+  and Inkling's DFlash 2 goes plain past ~24.8K tokens on any card under 24 GiB, silently.**
+  `NEWS-2026-11-29.md`, written against **`NEWS-2026-11-28.md`**, which covered 11-27T14:30Z -> 11-28T14:30Z;
+  window **2026-11-28T14:30Z -> 11-29T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:5xZ**. This **is** the
+  scheduled run (`[Sun 11/29/2026  6:30:01.xx] daily news scan start`, previous run `exit 0` + `verify OK`).
+  Reading only - nothing downloaded as a model or installed, **no engine started, no inference, no benchmark**,
+  **`ai_bench` untouched**. WSL started once for `yt-dlp` (three searches, five metadata reads, one caption set,
+  **both** `ja` and `ja-orig` byte-identical at 105,645 B) and shut down at the end; `gh`/`curl`/`jq`/
+  `ollama list`/`powershell` on Windows. Gates at start: **29.33 GiB free physical of 63.46**, **commit free
+  8.68 GiB of a 71.96 GiB limit** - **0.68 GiB above the 8 GiB floor, the tightest this month** - GPU
+  **2,571 of 12,227 MiB**, driver **617.24**. Listeners: **`127.0.0.1:11434` pid 57832** (Ollama),
+  **`127.0.0.1:8006` pid 25420** (ComfyUI). Nothing ended, no gate lowered. Lab state carried: installed engine
+  **0.1.66**, measured llama.cpp **`b12611`**, staged pack `unsloth` UD-IQ2_XXS 8,486,236,352 B + mmproj-F16
+  639,348,160 B. The 11-28 file's first item (read the installed engine's own log lines) **cannot be done inside
+  a scan** and stays open.
+  - **THE DAY'S ITEM IS WINDOWS HOST-EXPERT DECODE, ON OUR CARD, WITH THE MECHANISM NAMED BY TWO MAINTAINERS.
+    `iamwavecut/ninfer-all` #444** (2026-11-23T19:17:02Z, **8 comments**): RTX 5070 12 GB @250 W, i5-14600K,
+    32 GB DDR5-6000, PCIe Gen4 x16, build `2026-11-22.5+719119a`, CUDA 13.4 `sm_120a`, Inkling-2-Mini
+    UD-IQ4_XS `--expert-residency host` -> `pp2048 1518.90`, `pp10000 1415.99`, **`tg128 30.66`**,
+    `pp10000+tg128 1323.85/30.63` against **~83.5 tok/s on the project's Linux 5070 row**. Threads 6/10/12 =
+    24.91/**30.66**/25.03, so not the CPU pool. Maintainer (11-24T16:35:43Z): *"on Windows Inkling 2 with
+    experts in RAM decodes **without CUDA graphs** ... since #395 it runs eagerly. The `decode_path=cuda_graph`
+    in the bench output **is just wrong in that case, it only echoes the flag**"* - the announce-or-void class
+    inside a bench. Fix = expert copies as a **kernel** instead of the copy engine (Linux/4090: **decode +2.7 %,
+    prefill -4.9 %**), shipped **2026-11-27.3**; then the cost: **prefill 14-17 % slower** because the kernel
+    copies took SMs (#500), mostly fixed by **#506**. He also notes the Linux run's cache was **~6.2-6.4 GiB at
+    ~95 % route hit** against the reporter's 5.3 GiB, so part of the 2.7x is capacity. **`JetBrains-Hardware/
+    llama.cpp` #14** (11-28T21:56:57Z) prices it: without `fast_async_host_input` each non-weight host input
+    does two `cudaStreamSynchronize`s, giving **98-104 syncs per decode step against 40 on master** (+58-64),
+    and **on Windows/WSL2 WDDM each sync is ~100-130 us against 3-5 us on Linux** = **+6.8-9.x ms/step**.
+    98 x 115 us is ~11 ms/step, i.e. **a ~90 tok/s host-side ceiling**. New declaration fields: **`decode_path`**
+    (cuda_graph vs eager) and **syncs per step**.
+  - **`--kv-resident` BELOW 16,384 CELLS DROPS CONTEXT, AND A 12 GB CARD CAN LAND THERE BY ITSELF. Strata
+    #7437** (11-28T18:40:41Z, 0 comments, source build, **RTX 3080 Ti 12 GB**, engine 0.1.67 + a 0.1.69
+    re-check): lowering it frees VRAM and speeds decode (134K prompt: 32,768 -> 2,560 slots / 74.0-74.6 tok/s;
+    16,384 -> +198 MiB / 2,662 / 75.4-75.6; 8,192 -> +298 MiB / 2,714 / 76.6-77.1) **but each KV slot is four
+    cells**, so 4,096/8,192 cells = 1,024/2,048 slots while one row can select up to **2,051** (`idx_top_k
+    2048`); `kv_stream.cu:98-123` leaves the excess at `page_table[b] = -1` and the decode kernel masks those
+    cells to **zero weight**. Only trace: **`OVERFLOW` in the `KV streaming:` summary**. Fresh-process counts:
+    **4,096 -> 53/53**, 8,192 -> 2/8, **16,384 -> 0/29**, **32,768 -> 0/77**. Overflow starts at **7,203
+    tokens** at 4,096. **Since v0.2.10 (`2e7db84bc`) CUDA/HIP default to a 4,096-cell floor**, and `fit_start`
+    or the spill walk lowers the window on a VRAM-short card - Metal and SYCL both hold 20,480. **Our arms all
+    declare `--kv-resident 32768`, the 0/77 cell, so no recorded row was taken in the band** - the rule is
+    VOID-before-start on the `OVERFLOW` line or on a granted window below 16,384.
+  - **THE `ADAPT_MID` FIX NOW HAS FOUR REPORTERS, THE **48 %** BAND, AND A FULL-WIDTH DUAL-GPU BOX - AND WITH IT
+    0.1.70 IS THE FASTEST BUILD.** m4rantza (2026-11-28T14:38:08Z, **eight minutes after the last file's window
+    closed**, RTX 4090, standard protocol, all apps closed, fresh start per arm): **0.1.70 + `ADAPT_MID=0` vs
+    0.1.65 vs 0.1.70 default** = decode short **109.2**/89.6/62.2, 4k 91.9/88.8/59.0, 16k 88.2/88.1/58.1,
+    prompt 4k **1,531**/1,064/1,542, prompt 16k 1,924/2,057/1,828, acceptance 80/78/75 %, sanity 12/12 -
+    *"the mid-coverage defaults cost about **40 % decode**"*. udqe (2026-11-29T04:29:08Z): Windows 11 26300,
+    **dual RTX 4090**, TR 3970X, 192 GB, 0.2.23/0.1.70 CUDA 13, ctx 524,288 (yarn 2.0), KV `q8_0`, MTP
+    (DFlash2), layer split, gate fires at **48.0 % coverage** -> **175.5 against 152.6 tok/s (+15 %)** with
+    **"accuracy artifacts byte-identical to the 0.1.65 runs across all 9 suites"**, ~6 h clean; could not
+    reproduce `pinned-memory-exhausted` on 192 GB. So the "narrow link only" theory is dead; what is still
+    untested is **6 % coverage**, which is our 1,500-slot rung.
+  - **TWO INKLING DEFECTS THAT MAKE A NUMBER WRONG RATHER THAN SLOW.** **#7388** (11-28T09:12:45Z, 4 comments):
+    RTX 3090 24 GB, 0.2.23/0.1.70/`strata-inkling` 0.1.70, SQ-20 v2 + `dflash2.safetensors`, `--draft dflash2`
+    - the drafter loads ("codebooks on the host (mapped)") and **`/metrics drafts_offered: 0` from ~24.8K
+    tokens on**, decode **69.4** where `CODEBOOK=gpu` gives **118.2** (1,223 offered / 1,043 accepted = 85 %).
+    Source: `df2_ctx_cost = min(3.0, 2.2e-5*(pos-2048))` when `host_codebooks`, `df2_plain_ctx` at cost >= 0.5
+    = **24,775 tokens**, and **`host_codebooks = all_sf4_vram || (vt > 0 && vt < 24 GiB)`** - so **every card
+    under 24 GiB loses the drafter silently above ~24.8K**; fix `STRATA_INK_DFLASH2_CODEBOOK=gpu` (628 vs 432
+    MiB, 1,466 MiB free) and the readback is `drafts_offered`. **On Windows/CUDA it never loads at all**
+    (2x 3060 12 GB, 0.1.70 **and** 0.1.71): `DSpark took 0 MiB`, `/metrics drafting: off`, `draft_n 0/0`, and
+    `--dspark <file>` says the file **"is in a layout this engine cannot read yet (missing 'fuse_weight')"**.
+    **#7430** (11-28T16:59:36Z): the **thinking-budget wrap-up pass is billed to `prompt_ms` while `prompt_n`
+    keeps the original length**, so **`prompt_per_second` - and `strata bench run`'s prompt figures - fall
+    whenever the budget fires**, randomly with sampling. Measured: first pass 4,412 tokens / 16,614 ms; wrap-up
+    reuses 4,669, reads 16 in 193 ms - and **with `dflash2` it falls back to the checkpoint and re-reads 274
+    thinking tokens in 1,335 ms**, a **1.3 s pause mid-answer**, prompt rate 262 -> **242**. mercant1982
+    reproduced the arithmetic through production `request_stats()` at `4560d0379`: **800 tok/s alone, 640 after
+    one 250-ms wrap-up, 533.3 after two**. Rule: **an Inkling prompt rate is VOID if the thinking budget fired**;
+    quote `prompt_ms - TTFT`.
+  - **llama.cpp: SIX commits, tags `b12835` -> `b12845`, and four on our axes.** **#33299** (11-29T12:57:57Z,
+    `b12726` Metal, M5 Ultra, seed 42): `--spec-type ngram-mod` accepts **79 %** on plain code rewrites and
+    **10.9 %** on the **same** eight tasks wrapped in JSON tool-call strings (**0 % net**), because ngram matching
+    compares raw token IDs and JSON escaping rewrites them; **`--spec-type draft-mtp` holds 79-82 % on the JSON
+    tasks (+63 % decode, 32.4 -> 52.9 on GLM 5.3 Flash; +61 %, 23.2 -> 37.2)** - the justification for our MTP
+    choice and a prohibition on reading an ngram arm as a spec arm for agent work. **#33263** (5 comments):
+    **`#28898` has a measured regression** - first bad `a386950`, still on master `786da85` - every pack with
+    **`.scale` tensors** and q4_0 `ffn_down_exps` falls to `CPU_REPACK` on Vulkan, with **two confirmations on
+    our model family** (Inkling NVFP4 on 7900 XTX: 90 graph splits, `tg128 51.2 -> 10.2`, `pp512 1765 -> 35`;
+    **Inkling GSQ-RCO IQ4_XS** on a 780M: `pp2048 198.38 -> 44.63`, `tg64 16.87 -> 8.24`); **`#29791` fixes it and
+    is in no tag**. This corrects the 11-27 framing of `#28898` as the merge our format needed: it is also what
+    took quantised-expert routing off Vulkan (CUDA unaffected, so ours is the rule not the number). **#33297**
+    (11-29T11:36Z): the loader now **requires `.scale` for nvfp4** - `re-convert the model` - for a GGUF that
+    loaded a week earlier (build 12827, Windows CUDA, 2x5060). **#33270** (11-28T22:39:49Z): MoE decode on RDNA4
+    is **dispatch-bound**: Inkling AD-IQ3_S 12.42 GiB fully resident reads **50-67 tok/s against a 260-280
+    roofline**, GPU busy **92 %**, because `MUL_MAT_ID` runs ~**576 kernels of ~1.4 MB per token** - a correction
+    to the 0.527 GiB/token bandwidth model, which only predicts decode where the expert matmul is one fused
+    dispatch. It also states our geometry: `inkling2_loop`, 26B, **3.4B active, ~5.4B effective because layers
+    6-17 are looped three times**. Merged: **#33217** (Metal ADD-chain fusion now **independent of batch size** -
+    the node order depended on ubatch while the node count did not, so the scheduler's `graph_size` check missed
+    it; **a batch-invariance fix**), **#32257** (`llama-perplexity` honours `--chunks` with `--kl-divergence` -
+    an instrument fix), **#33164**, **#33259**, **#33275**.
+  - **[REL] Ollama `v0.40.20-rc0`** (published 2026-11-28T23:06:39Z, created 11-27T21:06:59Z, prerelease, 16
+    assets) has a **one-line body**: `bump llama-server` **#19953, the same PR 0.40.19 shipped**, so the rc's
+    delta is not described. One commit: `05414188a` toolchain+deps (11-29T00:02:27Z). `LLAMA_CPP_VERSION` on
+    main = **`b12816`** (above `b12815`, the 11-27 file's last tag *without* `#28898`). The day's real item is
+    **#19975**: the **Qwen3-Coder / OLMo3 / OLMo3.1 / OLMo3-Think / OLMo3-32B-Think renderers keep only the first
+    system message and silently drop later ones** (since v0.12.0 for qwen3-coder `47991940d`, v0.13.3 for olmo3
+    `2bccf8c62`/`0c5e5f663`); **reproduced by a second person on `2bd4d6aab` with go1.26** - all five four-turn
+    subtests fail, all five controls pass, and the render shows `USER_B` after `USER_A` with **no system turn
+    between**; cause `qwen3coder.go:88-101`, `olmo3.go:31-41`, `olmo3_think.go:36-49`; fix direction
+    `qwen35.go:293`. So a harness injecting a **later** system turn measured a different prompt. **#19996** is the
+    2026-11-09 `ollama ps` rule with an instance on an RTX 5070 Ti 16 GB: `SIZE 1.1 GB / 100 % GPU` against
+    `nvidia-smi`'s ~10.5 GB, and `1.6 GB / 100 % GPU` for a model that spills (CPU 80 %, 17 tok/s).
+  - **[REL] ComfyUI: no release, and a FIFTH tag with no release object.** Newest published still **v0.46.0**
+    (11-18T22:55:32Z); `v0.46.5`/`.4`/`.3` all answer **404** as releases, and `git/refs/tags/v0.46.5` also
+    404s while `.../tags` lists it. One commit: **`026ed501` "Fix some exif rotations not working when loading
+    images (#18045)"** (11-29T01:45:08Z) - **image-track relevant**, because our instrument scores same-seed PNG
+    bytes and EXIF orientation re-frames an input; master only, not in v0.46.0. Also `#17115` (TextGenerate
+    `mtp=auto` -> CUDA illegal memory access during decode, Flux 3 upsampler) still open at 7 comments.
+  - **[HFR] PACK MOVES, AND TWO NEW UNCENSORED PACKS IN THE QUANT FAMILY WE RUN.**
+    `AtomicChat/Inkling-2-Mini-Uncensored-GGUF` `c5667da36f` -> **`08c8d66f20`** (11-29T02:53:56Z), 37 -> 43
+    entries, downloads **1,297,386 -> 1,470,331**, **every root quant byte-identical** to the 11-28 record; new
+    `research/2026-11-26/` + `experimental/2026-11-26/` trees, and inside them a **new smaller rung
+    `AD-IQ2_XXS-Q2.gguf` 7,983,844,960 B (7.44 GiB)**. `maternion/Inkling-2-Mini-DFlash2-GGUF` ->
+    **`99bde2f1a9`** (11-28T18:18:18Z), 7 files, Q4_K_M 299,929,952 / Q5_K_M 357,154,784 / Q6_K 417,956,192 /
+    Q8_0 537,695,136 / BF16 1,000,116,496 - the two sizes the 11-27 file recorded are **unchanged**, so
+    probable README-only. **New: `alesha-pro/Inkling-2-Mini-GSQ-RCO-Uncensored-GGUF`** (`2b15984a79`,
+    11-29T07:18Z, apache-2.0, **0 downloads**) IQ3_S 11,425,259,648 / **IQ3_XXS 10,608,205,952** / Q2_K_XL
+    9,792,516,224 / IQ2_S 8,975,863,424 + mmproj 641,806,176 + **`dspark-…-Q8_0.gguf` 404,128,576** (the layout
+    the engine rejected 11-24 and DSpark is superseded by DFlash 2); and **`Abiray/Inkling-2-Mini-Unbound-
+    Uncensored-v3-GSQ-RCO-GGUF`** (`03993f3441`, 11-29T11:01Z) IQ3_S 11,635,624,064 / IQ3_XXS 10,871,212,160 /
+    Q2_K_XL 10,074,949,760 / IQ2_S 9,275,328,128. **The 10.6 GB IQ3_XXS is the first uncensored Inkling quant
+    with more precision than our 7.90 GiB IQ2_XXS row and no RAM spill at 12 GB**; two publishers shipping
+    near-identical trees four hours apart at zero downloads = one unverified recipe. **`Sula9000/Inkling-2-Mini-
+    SOLOS-2.43bpw-GGUF`** (`cc37e2440c`, 11-29T11:48:40Z, apache-2.0): **one GGUF 8,013,426,022 B (7.46 GiB)** +
+    mmproj 639,348,192. Unchanged: Gyro `3cb6d6c004` (2nd day, 2,843,140 dl), `strata-engine/…-Strata`
+    `5623ceb47d`, unsloth Qwen3.8 `f5d175de2c`, ggml-org Qwen3.6 `52f9f9b805`. Broad sweep: **100 GGUF repos in
+    ~8 h** (06:21-14:32Z, page cap).
+  - **[RD] THE POISONED-GGUF TAKEDOWN WAS HF-SIDE ONLY.** `1y8939x` (146 points, 30 comments, 2026-11-29,
+    `maccus.fr/en/gguf-malware-ollama-copy/`): HF removed the five Malspark repos and **`timdedid/qwen3-1.7b-
+    cyber` was still pullable from Ollama on 11-29, hidden instruction included**. Detection is a plain-text read
+    of the chat template (`ollama show --modelfile`) or `Root0ne/gguf-radar`. **Checked here, not assumed:** the
+    store holds **12 models** and **no `cyber`/`timdedid`/`1.7b` entry**. The rest of the day is Inkling:
+    **`1y8cw8b` SOLOS** (2.43 bpw, 8.01 GB, KL 0.036-0.041 vs UD-IQ1_M's 0.092-0.095 on five of six held-out
+    domains, **worse on code 0.031 vs 0.024**, top-1 **92.1 % vs 87.4 %**, trellis-coded, **fork-only**
+    `solos-llama.cpp`); **`1y89qea`** - **Basalt 0.6.0 on a single RTX 5080 16 GB + 12 GB RAM**: **10,524 tok/s
+    prompt at 16K**, 8,723 at 64K, **491 tok/s structured decode at 95 % acceptance**, 215 tok/s live over a
+    125-request agent session at 83/83, and the two structural facts - **the official Inkling 2 Mini ships its
+    routed experts already in NVFP4 (layers 0-19) and MXFP8 (20-23), with no BF16 expert version**, and its pack
+    measures **KLD 0.0030 / 97.8 % top-1**, **0.0034 / 97.5 % with int8 KV**; Linux only, four PRs unmerged.
+    Also `1y8afab` (LoRA/LoopCD/thinking), `1y89v4e` (IQ3_XXS 13.2 -> 28.7 t/s on RDNA2), `1y8b514` (Qwen3.8 Q8
+    262k on 16 vs 32 GB), `1y8dyt2` (a **looped** 16B/1.4B MoE as an 8 GB contender), and two hardware threads.
+  - **[ARX] DID NOT ADVANCE - fourth read of the Thursday 26 November batch** (cs.CL **74 new / 42 cross / 61
+    replacements = 177**; cs.LG **143/128/148 = 419**), nothing dated 11-27/28. `[INFERENCE]` 26 Nov was US
+    Thanksgiving and arXiv announces Mon-Fri. The parse **self-validated** this time (177 -> 177 titles, 419 ->
+    419). One uncited paper kept as method: **`2611.34825` Routeability Before Routing** - "routing only makes
+    sense when the benchmark contains enough prompt-specific variation", and on coarse-scored benchmarks "many
+    models often tie ... the single best model may already leave little room" - the published form of our
+    2026-10-07 finding that 18 windows cannot rank six decision models.
+  - **[YT] ONE IN-WINDOW UPLOAD, AND ITS CORRECTION IS THE CONTENT.** `sX-pw_KFt50`, **ずんめたAI速報**,
+    2026-11-29, **701 s**, **37 views**, `ja` and `ja-orig` **byte-identical at 105,645 B**: the release's "2x"
+    is *"limited to **4K prompt read speed** ... **decode is not 2x at all**"* (**[00:02:12-00:02:19]**), 5090
+    decode **1.11-1.21x**, **~1.7x with the drafter**; the title's **"3x on the 5060 Ti"** is **code, 80 -> 261
+    tok/s at 64 concurrent** (**[00:05:49-00:05:59]**); 4090 64-concurrent **56 -> 156 (2.8x)**; the "3-second
+    wait" is **9.3 s -> 3.0 s** queueing (**[00:05:00]**); 5090 **221 tok/s on a 125B**. Not shortlisted (we run
+    `--parallel 1`). Two **out-of-window, never-read** uploads named: `lGB3o1Y4v2s` (2026-11-23, 12 GB 3060,
+    41 tok/s), `H2dh6P_TYPE` (2026-11-23, **82,321 views**, 16 GB setup).
+  - **[HN] 729 stories**, and the on-axis items are two more engines - **Ramgod** (*"MoE LLMs bigger than RAM
+    on an 8GB Mac"*, 11-28T16:02Z) and **ZML/Llmd supporting Inkling 2 Mini** (11-28T16:59Z, a *third* engine on
+    our model) - plus the write-up of `#33299` (11-29T13:17Z).
+  - **[METHOD] FIVE FAULTS, AND THE ONE THAT MATTERS IS A TIMESTAMP MASQUERADE.** Nine llama.cpp issues share
+    `updated_at` in a 30-second band at **2026-11-29T00:55:0xZ**, which reads as a triage sweep; `/events`
+    shows `labeled stale github-actions[bot]` for each. **An `updated_at` is not evidence anything was said.**
+    Also: **arXiv's listing layout changed** (single-quoted `class='list-title mathjax'`, `href ="/abs/...` with
+    a space before `=`, no bare `Title:` line) - two parses returned **0 titles on pages carrying 177 and 419
+    ids** and printed nothing rather than an error, the fourth silent-zero of that kind; **HF reset connections
+    intermittently** (000/200/000 on identical calls, one `WinError 10054`), and a failed HF read is not
+    evidence a repo is gone; **a relative `curl -o` after `cd "$TEMP"` wrote nothing twice** because the cwd
+    resets between calls; and **`jq` on HF's `?blobs=true` endpoint returns non-JSON** (the tree endpoint works),
+    while `gh api .../git/refs/tags/<tag>` 404s on ComfyUI's lightweight tag that `.../tags` lists.
+  - **Shortlist, cheapest first:** (1) **write the three VOID/declaration rules** - the `KV streaming: OVERFLOW`
+    line or a granted window below 16,384 cells, `decode_path` + syncs-per-step, and "an Inkling prompt rate is
+    void if the thinking budget fired"; (2) **read the 12 installed models' chat templates** (supply-chain plus
+    `#19975`); (3) **`STRATA_INK_DFLASH2_CODEBOOK=gpu` + the `drafts_offered` readback** on any Inkling arm;
+    (4) **re-read stored Inkling timings for `prompt_ms` vs TTFT**; (5) **`--kv-resident` 8,192 vs 32,768** on
+    our card with the recall check; (6) **per-step ms on a fixed 200-token generation** as an indirect sync
+    measure; (7) **one SOLOS fork build + a paired KLD against our IQ2_XXS**. Owed, not ranked: Basalt 0.6.0,
+    the two 10.6-10.9 GB uncensored GSQ-RCO packs, and the 7.44 GiB Q2 rung. Items 1-2 are edits and reads.
+  - **Gated on Kevin:** the **Strata bump** (target unchanged for a second scan - 0.2.23 / Qwen 0.1.70
+    494,708,298 B / Inkling **0.1.71** 444,288,933 B / Control 0.1.70 68,055,221 B, feed seq 139), now with
+    **three added conditions** - `ADAPT_MID=0` as the first arm, the codebook env + `drafts_offered` for Inkling,
+    and (Linux only) **#7439**'s lesson that a feed-hash mismatch can be a **feed defect**: verify against the
+    asset digest; a llama.cpp download (**`b12845`**; `#29791` is in no tag); **SOLOS 8,013,426,022 B**; the
+    **two uncensored GSQ-RCO IQ3_XXS** packs (10.6 / 10.9 GB); **Basalt 0.6.0**; plus unchanged the SQ-10/SQ-15
+    packs, the display-to-iGPU cable change, the ComfyUI image pair, the DeepSeek IQ2_XXS download, the
+    `STRATA_OWN_CPU_QUANT` decision and the September 29 candidate tests.
+
 - **2026-11-28, scheduled scan: Strata ships 0.2.23 / engine 0.1.70 and turns "fast mode" ON BY DEFAULT on the
   RTX 5070 12 GB while stating it changes the exact words; the 0.1.69/0.1.70 decode drop gets a second reporter and
   a one-variable off switch (`STRATA_ADAPT_MID=0`); and five malicious GGUFs on Hugging Face reach 2,428 downloads

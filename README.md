@@ -778,6 +778,28 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-11-29 &middot; [Daily news scan: the same RTX 5070 decodes Windows host-expert at 30.7 tok/s against 83.5 on Linux because CUDA graphs are unavailable and every sync costs ~100-130 us; `--kv-resident` under 16,384 cells silently drops context 53 times in 53; and Inkling's DFlash 2 goes plain past ~24.8K tokens on any card under 24 GiB](NEWS-2026-11-29.md)**
+
+A **24.0 h** window (2026-11-28T14:30Z &rarr; 11-29T14:30Z), the scheduled run, on **29.33 GiB free physical**,
+**8.68 GiB of commit** - **0.68 GiB above the 8 GiB floor, the tightest this month** - and **2,571 MiB of
+12,227 MiB VRAM**. **No release moved**, so the file is about mechanisms. `ninfer-all` `#444` is our card with
+our model: **RTX 5070 12 GB, Windows, Inkling 2 Mini, 30.66 tok/s decode** against that project's **~83.5 tok/s
+Linux 5070** row, and the maintainer names the cause - *"on Windows Inkling 2 with experts in RAM decodes
+**without CUDA graphs** ... the `decode_path=cuda_graph` in the bench output **is just wrong in that case, it
+only echoes the flag**"* - then ships a kernel-copy fix whose first price is **prefill 14-17 % slower**. A
+second project prices the mechanism exactly: **98-104 `cudaStreamSynchronize` per decode step against 40 on
+master**, at **~100-130 us per sync on WDDM against 3-5 us on Linux** = **+6.8-9.x ms/step**, i.e. a ~90 tok/s
+host-side ceiling. Strata `#7437` turns a speed lever into a correctness one: **each KV slot is four cells**, so
+`--kv-resident` 4,096/8,192 gives 1,024/2,048 slots while one row can select **2,051**, and the excess blocks get
+**zero attention weight** - **53 of 53** fresh starts at 4,096, **2 of 8** at 8,192, **0 of 77** at 32,768, which is
+what our arms declare. `#7323` gains the **48 % coverage** band and a full-width dual-4090 box, and with
+`ADAPT_MID=0` 0.1.70 becomes the fastest build on 4090 (short decode **109.2** vs 89.6 on 0.1.65, prompt 4k
+**+44 %**). Inkling gets two number-level defects: **DFlash 2 goes plain past 24,775 tokens** whenever
+`vt < 24 GiB` (kill switch `STRATA_INK_DFLASH2_CODEBOOK=gpu`, readback `drafts_offered`), and the
+**thinking-budget wrap-up is billed to `prompt_ms`** so `prompt_per_second` is not a prompt rate at all.
+llama.cpp's `#33299` shows why our MTP choice was right: `ngram-mod` accepts **79 %** on plain code and **10.9 %**
+inside JSON tool calls, while `draft-mtp` holds **79-82 %**.
+
 **2026-11-28 &middot; [Daily news scan: Strata ships 0.2.23 / engine 0.1.70, turns "fast mode" on by default on the RTX 5070 12 GB while stating it changes the exact words, and the 0.1.69/0.1.70 decode drop gets a one-variable off switch - plus five malicious GGUFs on Hugging Face at 2,428 downloads](NEWS-2026-11-28.md)**
 
 A **24.0 h** window (2026-11-27T14:30Z &rarr; 11-28T14:30Z), the scheduled run, on **30.27 GiB free physical**,
