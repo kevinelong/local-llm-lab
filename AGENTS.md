@@ -1,5 +1,158 @@
 # Local AI lab working instructions
 
+- **2026-11-30, scheduled scan: an Inkling decode collapse has a named KNEE at 56,832 resident KV cells (52.1 -> 6.7
+  tok/s, 7.8x, in one session), the greedy-continuation flip is traced to cuBLASLt split-K and a fused Q/K L2 norm
+  differing by <=2 ULP, and the 0.1.67 Windows crash is CONFIRMED FIXED on 0.1.70 with a real GGUF on sm_120.**
+  `NEWS-2026-11-30.md`, written against **`NEWS-2026-11-29.md`**, which covered 11-28T14:30Z -> 11-29T14:30Z;
+  window **2026-11-29T14:30Z -> 11-30T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:4xZ**. This **is** the
+  scheduled run (`[Mon 11/30/2026  6:30:01.xx] daily news scan start`, previous run `exit 0` + `verify OK`).
+  Reading only - nothing downloaded as a model or installed, **no engine started, no inference, no benchmark**,
+  **`ai_bench` untouched**. WSL started once for `yt-dlp` (three discovery queries, five metadata reads, one caption
+  set) and shut down at the end; `gh`/`curl`/`jq`/`powershell` on Windows, plus the 38,581-B release **asset**
+  (`strata-feed.json`), never a model. Gates at start: **25.15 GiB free physical of 63.46**, **commit free 9.1 GiB
+  of a 74.92 GiB limit** - **1.1 GiB above the 8 GiB floor**, second tightest this month, 0.4 GiB looser than
+  yesterday - GPU **2,085 of 12,227 MiB**, driver **617.24**. Listeners: **`127.0.0.1:11434` pid 57832** (Ollama),
+  **`127.0.0.1:8006` pid 25420** (this track's ComfyUI). Nothing ended, no gate lowered. Lab state carried:
+  installed engine **0.1.66**, measured llama.cpp **`b12611`**, staged pack `unsloth` UD-IQ2_XXS
+  8,486,236,352 B + mmproj-F16 639,348,160 B. **THE DAY'S SHAPE: the vendor did not move and the field did** -
+  Strata has **0 commits on `main`** and no new release (`v0.2.23` unchanged, 47 assets, 10,156,033,776 B;
+  feed still **sequence 139**, `generated_at` 2026-11-28T11:25:01Z) against **67 third-party issues/PRs created and
+  at least 100 touched** (the listing caps at 100).
+  - **THE DECODE COLLAPSE NOW HAS A DEFINITION, NOT A DESCRIPTION. Strata #7560** (2026-11-30T12:35:19Z, 0
+    comments), engine **0.1.71**, `inkling-2-mini-gsq-rco-iq3_s`, `--max-context 204800`, Windows, one request at a
+    time, every figure from the engine's own `/metrics` and `done:` line: **52.1 tok/s at 21,881 tokens, 45.0 at
+    55,921, 39.7 at 60,176, 23.4 at 72,941, 12.0 at 98,471, 6.9 at 141,021, 6.7 at 145,276** - the drop begins the
+    moment context passes the **56,832 resident KV cells**. Prefill excluded by the reporter's own arithmetic:
+    **2,583,752 prompt tokens, 2,559,587 reused (99.06%), 212.5 s of prompt time against 8,274.9 s of decoding.**
+    This is a *different* mechanism from 11-29's `#7437` (which masks excess cells to zero weight) - this one spills
+    KV to mapped host tokens and charges every later token. **Two separate VOID triggers, both read from a start
+    line**: `KV streaming: ... OVERFLOW` for #7437, and `global KV = N VRAM + M mapped host tokens` for #7560.
+  - **THE GREEDY FLIP IS NOW ARITHMETIC, NOT STATISTICS. Strata #7526** (11-29T19:14:13Z, 1 comment): one cold
+    464-token request at **temperature 0, seed 42, no MTP, width-1 decode** answers `66F0DFC449AD0` or `66` +
+    native `<|im_end|>` depending on the prefill schedule - single batch untiled **3/3**, tiled **0/3**, split
+    untiled 0/3, split tiled **3/3**. Measured causes: the **hyperconnection down projection reproduces two
+    different FP32 outputs from identical BF16 operands at widths 463 and 6**, with the matching cuBLASLt replays
+    using **split-K 12 vs 41**; and **fused vs separate Q/K L2 differs in 903 of 4,096 Q/K values by <=2 ULP**
+    (V exact). A live Q/K swap narrowed the **EOS margin from +1.446560 to +0.218571**. Cause stated still open.
+    **So `--prefill 2048` and `--prefill 512` are two numerical configurations, not two chunk sizes** - and a greedy
+    Strata row is void unless prefill schedule, batch width and the fused-QK setting all match.
+  - **THE VERIFY-WINDOW STALL SURVIVES 0.1.70, AND IT TOOK A MACHINE DOWN ONCE. Strata #6962** (5 comments,
+    updated 12:48:54Z): RTX 3090, Windows, dflash2 + `--spec 6` - **4 stalls today** plus 2 yesterday, counters
+    **byte-identical 2 s apart including page faults**, GPU finishing in **11-18 ms** once the 60 s watchdog is
+    forced open. Three usable findings: the stuck worker is **frozen inside its job, not parked**, so
+    **`STRATA_POOL_SPIN_US=2000` does not help**; **`STRATA_RAM_KEEP_GIB=4` makes it survivable** (5,076 MiB free vs
+    2,747/2,955, restart ~10 s, no Resource-Exhaustion event, no OS wedge - one earlier cycle needed a hard
+    power-off); and **`--spec 4` + MTP ran 0 stalls in ~10 h against 4 with dflash2/6**. And a launcher trap:
+    **`--spec` under `drafting: "auto"` is silently replaced with 6** - the app writes `--spec 4`, disk verified,
+    and every start still carries `--spec 6`. So a spec arm's depth is read from the engine's `engine started:`
+    line, never from the launch JSON.
+  - **THE BUMP'S CRASH BLOCK CLOSES. Strata #7131** (2026-11-25T08:16:46Z): the 11-27 file recorded the vendor's
+    start-up buffer-pool diagnosis and its caveat - *"not run with a real GGUF model before release"*. A third
+    party closed that gap (2026-11-30T04:45:41Z) on **RTX 5080 16 GB sm_120, Windows 11 26200, driver 621.24**:
+    all four workarounds removed, `STRATA_RAM_KEEP_GIB` back to 40 so the **file-tier path is deliberately taken**,
+    a 66,290-token prompt returns **HTTP 200 in 18.86 s, prefill 3,577 tok/s**, same PID, no `0xC0000005`, and the
+    two log lines prove the fixed path ran (`the GPU cache's fill and the RAM copy read unbuffered (113 ms)`,
+    `the startup reads are done: experts.bin mapped again (1 ms)`). **So `STRATA_STARTUP_UNBUFFERED=0` is retired
+    for 0.1.70** and those two lines become the readback.
+  - **A 16 GB CARD LOSES ~39K TOKENS OF CONTEXT TO AN AUTO KV-OFFLOAD THAT NEEDS NOT TO ENGAGE. Strata #7561**
+    (11-30T13:41:15Z, 1 comment), RTX 5080 16 GB, `strata-inkling 0.1.71`, `--kv fp8`:
+    `Auto Host KV Offload ... global KV = 117760 VRAM + 46080 mapped host tokens` with **1,099 MiB of VRAM free**,
+    and `--vram-reserve-mib 128` does not change it - while **`--kv-offload off` fits 157,184 tokens 100% in VRAM**
+    (`READY 157184`). One flag, ~39,000 tokens, no cost. The other side is **#7537**: RTX 5090 under WSL2,
+    IQ3_S, **512K context + `--rope-scaling yarn --rope-scale 2` + `--kv int8 --kv-resident 32768`**, **12/12 exact
+    needles at 408,783 measured tokens**, **~244 t/s decode with 92% of KV streamed**, 8,502.9 t/s prefill at 180K -
+    the first published 500K row where KV streaming is not a collapse, 20 GB of card above §1's outcome.
+  - **THE CLOSEST PUBLISHED TWO-SIDED ROW TO OUR BOX. Strata #7556** (11-30T11:51:36Z): RTX **4080 SUPER 16 GB,
+    32 GB DDR5, Windows 11**, Qwen3.8-Flash-Next **IQ3_XXS 75.8 GB**, same 2,130-token prompt, 3 runs each -
+    **Strata 0.1.70 pp 79.5 / tg-after-long 18.4 / tg-short 37.2 / 14.1 GB VRAM** against **llama.cpp pp 35.5 /
+    tg 24.0 / 26.8 / 15.9 GB**, expert cache **4,079 of 24,576 (16.6%) at ~75% hit**. Agent run, same OpenCode
+    expense-tracker: **llama.cpp 22 min, Strata 48 min**. So the drafter's benefit is a **short-prompt** cell and is
+    absent on a long prompt, and **agent wall time is a writing-after-long-prompt metric our 30/30 cannot see**.
+    Same reporter's **#7558** names the launcher defect behind the `STRATA_SLOT_READ` report: `serve/server.py`
+    merges `user_args` **before** `drafting.apply`, so `--draft-fallback mtp` is overwritten with `none`.
+  - **llama.cpp: 26 commits, tag `b12864`, and the one that fits THIS BOX is a CPU kernel. #33343** (open, PR) adds
+    **AVX-VNNI to the Q4_K 8x8 repack GEMM** for "AVX2 + AVX-VNNI but without AVX-512 (Alder Lake and newer client
+    Intel)" - **exactly our Arrow Lake Core Ultra 9 285**. **pp512 101.4 -> 132.0 tok/s (+36%)**, tg untouched
+    (GEMV), logits **byte-identical** at three ubatch/thread settings and **different with `--no-repack`**, which
+    proves the path was used. Expectation to hold it to: **prefill**, because our CPU expert cost is
+    bandwidth-bound at 0.527 GiB/token. Also: **#33369** takes yesterday's Vulkan Inkling regression to a bisect -
+    **last good `a6ac41c75` (b12685)**, first bad `a386950` (#28898), reproduced on master `b12859`, maintainer
+    "known issue ... fix is in **#29791**" which is still in no tag - so **a Vulkan + MoE-with-quantised-scales row
+    is void after b12685**; and **#33346**, the **sm_120 MMVQ** parameters PR (MUL_MAT_ID **+51.7%** iq3_s,
+    tg128 **+6.68%** on Qwen3.6-35B-A3B UD-IQ3_S, **Mean KLD 0.000000, top-p 100.000%**), was **closed the same day**
+    for the first-contributor 1-open-PR limit and is in nothing.
+  - **PACKS: GYRO MOVED AGAIN WITH EVERY WEIGHT BYTE IDENTICAL.** `3cb6d6c004` -> **`72bbf63b50`**
+    (11-29T19:50:54Z), **412,365,166,398 B** against 412,365,157,338 (**+9,060 B**), all nine weights byte-identical
+    (L 108,323,559,808 / M 91,965,774,272 / S 58,487,015,808 / L-noPLE 53,923,298,624 / M-noPLE 37,565,512,928 /
+    S-noPLE 29,686,877,504 / PLE 28,811,085,184 / mtp 2,697,439,648 / mmproj 904,004,128), downloads
+    3,026,651. And **`omko-ai/Inkling-2-Mini-llama_cpp-GGUF` moved today** (14:16:35Z, sha `48e8f10257`, apache
+    `other`, 3,365 dl): **Q3_K_M 14,547,846,784 / IQ2_XXS 10,147,725,184 / Q2_K 9,138,403,264** + mmproj
+    345,910,944 + **`SHA256SUMS`**, from a publisher whose 116-point Reddit thread claims "averaged results on actual
+    benchmarks" - the only new pack in the window built explicitly for **<12 GB cards**. Its IQ2_XXS is *larger*
+    than our staged 8.49 GB UD-IQ2_XXS, so it is a different quantisation, not a refresh. Four new repos logged,
+    not ranked: `Usuzumi-Inkling-2-Mini-A2.5B` heretic (DenseQ4_K **9,763,522,816 B**, plus an
+    `inkling_llamacpp.patch`), `ClaudeQuant-...-Uncensored` (**single 10,604,356,224 B GGUF**),
+    `AtomicChat/Ternary-Bonsai-2.5-27B-Loop4` (**5.90 GiB PTQ1_0**), and a `kigimues` Coder mirror that holds the
+    110,595,290,816 B Engram and **no model shards**.
+  - **[ARX] ADVANCED after four frozen reads: Monday 30 November, cs.CL 119+69+113 = 301, cs.LG 218+176+241 = 639.**
+    Parse self-validated on cs.CL (**301/301**) and **failed on cs.LG (639 ids / 635 titles**, four unparsed - so
+    the cs.LG screen is four entries short). Best item is **`2611.33896` "Looped Models are Fast Multi-Token
+    Predictors"** (also the day's top HN story at 116 points): shallow loops draft several *future* tokens via a
+    masked suffix plus LoRA - **our model is the looped case** (`inkling2_loop`, layers 6-17 visited three times).
+    Kept: **`2611.37828`/`2611.36871` PACE** ("keeping the right tokens in the KV cache is not enough for
+    long-horizon agents"), **`2611.35646`** temporal expert caching, **`2611.35319` SpecZip**, **`2611.36459`**
+    decision routing, **`2611.35534` Ternix** (ternary), **`2611.36110`** behavioural drift under visual KV pruning.
+    **Correction recorded: `2611.37032` is not a looped-MoE paper** - the regex matched "MoE" inside a phase-aware
+    MCTS physical-design title, so the title I expected is not the title that exists.
+  - **[RD] Readable again through the Arctic Shift API - 81 posts, no mirror needed.** Three on-axis:
+    **`1y8l0q6`** "new 2-bit inkling checkpoints" (**116 points**) is the §8 publisher; **`1y8t2wh`** "Looped
+    Qwen3.8-27B: Retrofitting Recurrent Depth onto a Frozen Open Model" (**511 points, 101 comments**) is a
+    **patch over the base 27B** (only a 849 MB `model-mtp.safetensors`, a 251 MB `ckpt_final`, a `.dylib` and
+    scripts) whose claimed **+6.3 programming points and -52% thought tokens for +0.23% parameters** is
+    second-hand from an X post - a concept, not a candidate; and **`1y8k5s7`** puts Strata + Qwen3.8 IQ3_S on a
+    **3080 10 GB + 64 GB DDR4** at "sometimes over 40 tps" with experts on disk. Also named: `Nexus
+    SmallDecision 26B-A4B` (**56 ms on one 5090**, our decision-track shape), an M4 Max loop report, and a
+    320K-on-a-V100-32GB row.
+  - **[YT] One in-window upload and it corroborates the issue rather than doubling it.** `MJU43o0mcyI`,
+    **IamVikramjit, 2026-11-30, 427 s, 11 views**, `en-orig` **58.68 KiB** after `en` 429'd. **[00:04:03-04:24]**
+    the useful negative - *"the best settings are a trap ... Llama CPP's best settings were actually a little
+    slower at reading. Strata's own tuner told me its standard settings were already the fastest"*;
+    **[00:02:03-02:52]** the llama.cpp recipe attributed to GitHub ("one slot, 48k context, 8-bit cache" =
+    `-np 1 -c 49152 -ctk q8_0 -ctv q8_0`, reading 35.5 -> 34.2, i.e. slower), **[00:04:42-05:31]** llama.cpp
+    **22 min** against Strata **48 min** on the same app because Strata spent the time writing and fixing its own
+    test script - *"a coding agent spends most of its time writing not reading."*
+  - **[HN] 934 stories and FIVE separate engines on our family**, three of them new: `goethe.sh`'s 500+ tok/s on a
+    5090, `harsha-gouru/inkling-vulkan` (exact NVFP4/MXFP8 Vulkan, R9700), **`MrPrinceRawat/inkling-rs`** (Rust +
+    Metal Show HN, filed minutes before this scan closed), plus the 11-29 pair. The one instrumented item is
+    **`thestacksentinel.com/lab/12gb-vram/`** - RTX 4070 SUPER 12 GB, Windows 11 + WSL2 + Docker, llama.cpp
+    **`b12723`**, 3 models x 3 KV types x 4 contexts, fresh container per call, rotating order, self-test 0.2%,
+    **raw JSON and a reproduce command published**. Two findings: the usable budget is **11.24 GB** (11.99 less
+    **0.75 GB** for the CUDA runtime and the Windows desktop) - a number we have never written down; and a
+    **quantised KV cache is a decode lever at long context, not just a memory lever** (Qwen3 1.7B writes **87.3
+    tok/s at 32K on f16 KV against 123.0 on q8_0 and 141.0 on q4_0**). Its context-decay curve: writing at 16K
+    costs Qwen3 1.7B **-54.7%**, Gemma 4 12B **-7.9%**, Qwen3 14B **-20.6%**.
+  - **[METHOD] Six faults, two repeats.** The PowerShell `$`-stripping fault, **eleventh** instance, cured by a
+    `.ps1` run with `-File`; the arXiv title regex failed a **fifth** time because the descriptor is a `<span>`
+    *inside* `.list-title` (working form: `<span class='descriptor'>Title:</span>\s*(.*?)</div>`), and the
+    `len(ids)==len(titles)` assertion is what caught the cs.LG four-title shortfall; the `/tmp` redirect wrote
+    nothing again (**fourth** instance); `jq` with a `;` between filters is a syntax error; `ytsearchdate` does
+    not exist in this `yt-dlp`; and `en` captions 429'd on the ninth scan while `en-orig` served.
+  - **Shortlist, cheapest first:** (1) **write VOID rules (a) and (b)** - an Inkling KV row void on
+    `global KV = N VRAM + M mapped host tokens` with M>0 plus `kv_offload=` as a field, and a greedy row void
+    unless prefill schedule, batch width and fused-QK match; (2) **retire `STRATA_STARTUP_UNBUFFERED=0`** for
+    0.1.70 and use the two start-up lines as the readback; (3) **read the 12 Ollama chat templates** (still
+    unrun, and now with `#20007`'s Modelfile triple-quote corruption as a second reason); (4) **`--spec 4` + MTP
+    against dflash2/6**, read from the start line, with `STRATA_RAM_KEEP_GIB=4`; (5) **the AVX-VNNI Q4_K repack
+    build** (+36% pp512, bit-identical, our exact CPU class); (6) **`--kv-offload auto` vs `off` at 131072** with
+    the KV-placement readback; (7) **one 30/30 run on the `omko-ai` Q2_K rung** (9,138,403,264 B).
+  - **Gated on Kevin:** the **Strata bump** (target unchanged for a third scan - 0.2.23 / Qwen 0.1.70
+    494,708,298 B / Inkling 0.1.71 444,288,933 B / Control 0.1.70 68,055,221 B, feed seq 139 unchanged), now with
+    **two new conditions** (drop `STARTUP_UNBUFFERED`, declare `kv_offload=`) on top of `ADAPT_MID=0` and the
+    Inkling codebook env; a llama.cpp download (**`b12864`**, now also for `#33355`'s NUL-byte GGUF rejection);
+    the **`omko-ai` Q2_K 9.14 GB**; and unchanged the SOLOS pack, the two uncensored GSQ-RCO IQ3_XXS packs,
+    Basalt 0.6.0, the SQ-10/SQ-15 packs, the display-to-iGPU cable change, the ComfyUI image pair, the DeepSeek
+    IQ2_XXS download, the `STRATA_OWN_CPU_QUANT` decision and the September 29 candidate tests.
+
 - **2026-11-29, scheduled scan: on the SAME RTX 5070 the Windows host-expert path decodes 30.7 tok/s where the
   published Linux row reads 83.5, and the mechanism is two measured things - CUDA graphs are unavailable on
   Windows so every step runs eagerly, and each host->device sync costs ~100-130 us across the WDDM thunk against

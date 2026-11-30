@@ -778,6 +778,33 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-11-30 &middot; [Daily news scan: an Inkling decode collapse has a named knee at 56,832 resident KV cells (52.1 to 6.7 tok/s, 7.8x, in one session); the greedy-continuation flip is traced to cuBLASLt split-K and a fused Q/K L2 norm differing by 2 ULP; and the 0.1.67 Windows crash is confirmed fixed on 0.1.70 with a real GGUF on sm_120](NEWS-2026-11-30.md)**
+
+A **24.0 h** window (2026-11-29T14:30Z &rarr; 11-30T14:30Z), the scheduled run, on **25.15 GiB free physical**,
+**9.1 GiB of commit** &mdash; **1.1 GiB above the 8 GiB floor, the second tightest this month** &mdash; and
+**2,085 MiB of 12,227 MiB VRAM**. **Strata shipped nothing and committed nothing** (0 commits on `main`,
+`v0.2.23` byte-identical, feed still sequence 139) against **67 third-party issues/PRs created and at least 100
+touched**, which makes the file a report about the field rather than a release. `#7560` gives the collapse a
+definition: **52.1 tok/s at 21,881 tokens, 45.0 at 55,921, 39.7 at 60,176, 23.4 at 72,941, 12.0 at 98,471,
+6.9 at 141,021** &mdash; the drop begins the moment context passes the **56,832 resident KV cells**, with prefill
+excluded by the reporter's own arithmetic (2,559,587 of 2,583,752 prompt tokens reused, 212.5 s of prompt time
+against 8,274.9 s of decoding). `#7526` takes the near-tie story from statistics to arithmetic: a 464-token
+request at **temperature 0 and seed 42** answers correctly or emits a native `<|im_end|>` depending only on the
+prefill schedule, because the **hyperconnection down projection reproduces two different FP32 outputs from
+identical BF16 operands at widths 463 and 6** (cuBLASLt **split-K 12 vs 41**) and a **fused versus separate Q/K
+L2 norm differs in 903 of 4,096 values by 2 ULP** &mdash; so `--prefill 2048` and `--prefill 512` are two
+numerical configurations, not two chunk sizes. `#7131` closes the bump's crash block with a third-party
+confirmation on **RTX 5080 sm_120 Windows, all four workarounds removed, a 66,290-token prompt returning HTTP 200
+in 18.86 s**, and the two log lines proving the fixed path ran. `#7561` finds a 16 GB card **losing ~39K tokens
+of context to an Auto Host KV Offload that engages with 1,099 MiB still free** and gives them back with
+`--kv-offload off`. `#7556` is the closest published two-sided row to this box: **Strata reads 79.5 tok/s
+against llama.cpp's 35.5 at 2,130 tokens, writes 18.4 against 24.0 after a long prompt, and finishes the same
+agent job in 48 min against 22** &mdash; an agent metric our 30/30 battery cannot express. In llama.cpp the one
+item that lands on **this CPU** is `#33343`'s AVX-VNNI Q4_K repack GEMM (**+36 % pp512, logits byte-identical**),
+and the Vulkan Inkling regression gets a bisect whose last good build is **`b12685`**. arXiv finally advanced
+(**301 cs.CL / 639 cs.LG**, with the cs.LG parse four titles short and reported that way), and its best paper is
+the form of what this engine already does: **`2611.33896` "Looped Models are Fast Multi-Token Predictors"**.
+
 **2026-11-29 &middot; [Daily news scan: the same RTX 5070 decodes Windows host-expert at 30.7 tok/s against 83.5 on Linux because CUDA graphs are unavailable and every sync costs ~100-130 us; `--kv-resident` under 16,384 cells silently drops context 53 times in 53; and Inkling's DFlash 2 goes plain past ~24.8K tokens on any card under 24 GiB](NEWS-2026-11-29.md)**
 
 A **24.0 h** window (2026-11-28T14:30Z &rarr; 11-29T14:30Z), the scheduled run, on **29.33 GiB free physical**,
