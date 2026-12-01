@@ -778,6 +778,38 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-01 &middot; [Daily news scan: the RTX 50 "fast mode" returns 0-1/16 correct on a low-bit GSQ-RCO pack while the engine's own selfcheck PASSES; an attention-only fine-tune of our model cuts reasoning ~43 % and halves wall time; and llama.cpp's 10 % Inkling CUDA decode loss is bisected to a kernel fusion that stopped matching](NEWS-2026-12-01.md)**
+
+A **24.0 h** window (2026-11-30T14:30Z &rarr; 12-01T14:30Z), the scheduled run, on **26.51 GiB free physical**
+and **6.35 GiB of commit** &mdash; **1.65 GiB BELOW the 8 GiB floor, the tightest commit reading this lab has
+recorded**, which is why the two engine-start items are gated rather than merely ranked. **Nothing shipped on any
+code surface** (Strata head `8db8753d5` with a byte-identical `v0.2.23` object for a fourth read, ComfyUI
+`v0.47.0` tagged with a 404 release for the fifth version running, Colibri 0 commits), so the file is about
+mechanisms again. The day's item is a **correctness void under a switch we thought only changed wording**:
+`#7616` runs 16 "answer with JSON only" prompts on an ISTA GSQ-RCO IQ3_S pack and reads **0-1/16 in
+strata-inkling 0.1.71 on an RTX 5060 Ti**, against **16/16 in llama.cpp `b12887`** on the same hash-verified
+file, with **`--selfcheck` PASSing on both cards** &mdash; the cause is the sm_120 fast path, and
+`STRATA_INK_SM120_EXACT=1` returns **16/16 at 63/150/180 tok/s for 1/8/16 requests**. The other half of the day
+is a model rather than a flag: **Caveling-2-Mini**, a fine-tune of Inkling 2 Mini that retrained **only the
+attention layers - 168 tensors changed, 1,130 bit-for-bit identical** - and cut average reasoning **10,450 ->
+6,510 tokens** while, in a **39-run-per-model**
+third-party arm, **61 % fewer output tokens at 18/21 graded against 19/21** &mdash; with the losses localised to
+ARC-style puzzles and coding &mdash; and an **abliterated GSQ-RCO quant published ten hours later**, which is
+uncensored, fits in 12 GB, and addresses the loop class this lab has queued longest. llama.cpp's **10 % Inkling
+CUDA decode loss** turns out to be one aliasing check: since `#30139` the recurrent states are read in place, so
+Inkling's conv `past` aliases the state store and `ggml_cuda_try_fuse_short_conv` rejects the overlap, skipping
+`#33060`'s fusion on every layer and every token (tg256 **87.75 -> 79.22**, boundary **build 12816**, our
+`b12611` rows safe). `#29791` merges and **`b12887` is the first tag carrying it**, ending the "Vulkan + MoE
+with quantised scales is void after `b12685`" rule. `#7617` adds **Q4_K as an int8-expert down format** worth
+**+66 to +91 % prompt** and names the cause of a 692-vs-3,736 tok/s row; `#7583` gives **`reused: 0`** a log line
+naming the divergence token, a mechanism, and a **9.7 s -> 5.6 s** workaround on our installed 0.1.66; and
+`#7593` shows a card holding every expert in VRAM still placing **KV on the host** at **74.1 -> 33.9 tok/s** by
+15k context, with `--kv fp8` changing nothing because placement ignores the dtype. arXiv advanced to **344 cs.CL
+/ 860 cs.LG** (both parses short by 3 and 8 entries, reported rather than hidden) and its best item is about our
+model's shape, **`2611.39674` on looped-transformer KV**; Reddit was fully readable at **100 posts** and carried
+the Qwen4-35B-A3B engine PR plus the Heretic succession; and HN's on-axis item is **Cloudflare Clairic**, a
+third open-weight extraction-head family in our decision track's shape.
+
 **2026-11-30 &middot; [Daily news scan: an Inkling decode collapse has a named knee at 56,832 resident KV cells (52.1 to 6.7 tok/s, 7.8x, in one session); the greedy-continuation flip is traced to cuBLASLt split-K and a fused Q/K L2 norm differing by 2 ULP; and the 0.1.67 Windows crash is confirmed fixed on 0.1.70 with a real GGUF on sm_120](NEWS-2026-11-30.md)**
 
 A **24.0 h** window (2026-11-29T14:30Z &rarr; 11-30T14:30Z), the scheduled run, on **25.15 GiB free physical**,
