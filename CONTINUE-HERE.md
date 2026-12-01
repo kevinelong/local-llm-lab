@@ -39,3 +39,9 @@ The rule this fixes is the lab's own: *a state note that cannot be committed doe
 
 `>= 9 GiB free physical`, `>= 8 GiB commit headroom`, **one** inference workload and **one** agent at a time, WSL shut down
 when idle. These are gates, not preferences: a run that starts under them describes a machine nobody was measuring.
+
+## Disk, before anything is downloaded
+
+`DISK-2026-11-29.md` records what is where and what is safe to reclaim: 140 GB of cargo debug artifacts on D, a 46.5 GB WSL
+vhdx on C that only compacts by hand, and a hypothesis about ~850 GB of invisible space on G that needs an elevated
+`vssadmin` to confirm. Free space at that measurement: C 50.1 GB, D 368 GB, G 47.6 GB.
