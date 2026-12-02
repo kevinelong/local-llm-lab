@@ -1,5 +1,156 @@
 # Local AI lab working instructions
 
+- **2026-12-02, scheduled scan: Strata ships 0.2.24 / engine 0.1.72 and turns Inkling's K/V cache to FP8 by
+  default, worth +23 % on a 4K document on OUR card (37.5 -> 46.3 tok/s); the sm_120 fast path is now confirmed to
+  garble the vendor's own SQ-15 `.strata` pack on an RTX 5070; and llama.cpp merged the Inkling decode fix seven
+  minutes after `b12927`, so the 10 % void lifts at the next tag.** `NEWS-2026-12-02.md`, written against
+  **`NEWS-2026-12-01.md`**, which covered 11-30T14:30Z -> 12-01T14:30Z; window **2026-12-01T14:30Z ->
+  12-02T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:2xZ**. This **is** the scheduled run
+  (`[Wed 12/02/2026  6:30:01.37] daily news scan start`, previous run `exit 0` + `verify OK`). Reading only -
+  nothing downloaded as a model or installed, **no engine started, no inference, no benchmark**, **`ai_bench`
+  untouched**. WSL started once for `yt-dlp` (three discovery queries, five metadata reads, one caption set) and
+  shut down at the end; `gh`/`curl`/`jq`/`powershell -File`/`nvidia-smi` on Windows; one 38,154 B release
+  **asset** (`strata-feed.json`), never a model. Gates at start: **24.07 GiB free physical of 63.46**, **commit
+  free 9.57 GiB of an 80.04 GiB limit** - **1.57 GiB ABOVE the 8 GiB floor**, the first comfortable reading in
+  three days - GPU **2,491 of 12,227 MiB**, driver **617.24**. Listeners: **`127.0.0.1:11434` pid 57832** (Ollama),
+  **`127.0.0.1:8006` pid 25420** (this track's ComfyUI). Nothing ended, no gate lowered. Lab state carried:
+  installed engine **0.1.66**, measured llama.cpp **`b12611` (`690b87d88`)**, staged pack `unsloth` UD-IQ2_XXS
+  8,486,236,352 B + mmproj-F16 639,348,160 B, our own Strata pack `q2_0`. **THE DAY'S SHAPE: a release, and it is
+  the first one whose headline row is on this card and this pack - so the day is about what the bump changes in
+  how a row READS.**
+  - **THE BUMP TARGET MOVED AND ITS HEADLINE IS OUR CARD. `v0.2.24`** created **12-02T06:57:46Z**, published
+    **07:19:51Z**, 49 assets, **10,198,955,848 B**, head **`03bb4f48b`**; app/Terminal **0.2.24**, **Control and
+    every engine 0.1.72**, Hy4 `.strata` engine stays **0.1.67** ("nothing is downloaded for it"). Feed
+    **sequence 140**, `generated_at` **06:38:50Z** - **41 min BEFORE the page**, sixth scan running. Windows
+    **engine archive 512,772,686 / installed 764,018,931**, **inkling 444,310,606 / 576,597,733**, control
+    **62,688,052**, installer **102,365,944**; inkling build **`de049c2208cb+cuda13`**, archs
+    **sm_75/80/86/89/120/compute_120**, `min_driver` nvidia **580.65**. The row: *"the key/value cache is stored
+    in FP8 by default on NVIDIA (`--kv auto`). It halves the cache. On an RTX 5070 12 GB (SQ-20 v2, Windows)
+    decode on a 4K-token document goes from 37.5 to 46.3 tok/s and on a code prompt from 50.5 to 60.5."* Price:
+    A6000 **-0.9 to -2.3 %**, and *"`--kv fp16` gives the same answers as 0.2.23"* while the new default
+    **changes the text**; the **start line names the type**. Also `--deterministic`
+    (`STRATA_DETERMINISTIC=1`, **Qwen only**, ~2 % decode), `#6770`'s CUDA-VMM K/V growth (checked on **Windows +
+    RTX 5070**, 32,700-token prompt, prompt 1,612 vs 1,587, decode 37.5 vs 38.7, *"text differs after the 12th
+    token"*), and RTX 50 COMPACT refusals (`#7354`, `#7571`). **THE HAZARD: RTX 50 needs driver 580+ or Strata
+    installs the CUDA 12 package, which on a 5070 is code 73.5 -> 67.1 (-9 %) and 4K document 56.6 -> 49.9
+    (-12 %) on Inkling - so the engine PACKAGE VARIANT is now a declared field.**
+  - **THE sm_120 VOID RULE GAINED OUR CARD AND THE VENDOR'S OWN PACK. `#7616`'s third comment
+    (12-02T03:55:39Z, `geoffwong`)**: *"Same garbling issue for me on Linux with **Inkling-2-Mini-SQ-15.strata**
+    with the **RTX 5070**, setting `STRATA_INK_SM120_EXACT=1` resolves it."* The 12-01 arm was a third-party
+    **GSQ-RCO IQ3_S GGUF** on a 5060 Ti (0-1/16 default, **16/16** with `STRATA_INK_SM120=0` or `_EXACT=1`).
+    And **0.2.24 narrows rather than closes it**: *"the RTX 50 fast path is **not used for GGUF files** in this
+    release; speed is within 4 % … (SQ files are not affected)"* - so an SQ-15 row on this card is still a
+    **VOID unless `sm120_tc=0` or `STRATA_INK_SM120_EXACT=1`**.
+  - **A NO-SEED REQUEST IS SEEDED FROM A CONSTANT. `#7497`** (open, 2 comments): four identical calls with no
+    `temperature` and no `seed` gave the **same 1,468-token reply at temperature 1.0**, because
+    `engine/src/inkling2/ink_serve.h:671` is `rq.rng.seed(pg.s.seed ? pg.s.seed : 20261121ULL);`. So the 11-26
+    `#7092` "temperature 1.0 changed nothing" reading is an **artifact of a fixed seed** - **`seed` joins
+    `temperature` in the sampling block.**
+  - **llama.cpp: THE 10 % INKLING DECODE LOSS IS FIXED AND IT MISSED THE TAG BY 7 MINUTES. `#33504`** ("CUDA:
+    allow the short conv fusion when past is the state cell", fixes **`#33424`**) merged **12-02T14:14:07Z**,
+    merge **`111f429748689473e3c7250278cb1e45e2b44892`**; `compare/b12927...111f429` = **ahead 15**, and
+    `b12927` published **14:07:11Z** - so **`b12927` does NOT carry it and the next tag does**. Mechanism: since
+    `#30139` `build_rs` returns a view of the state cache, Inkling's conv `past` aliases it, and
+    `ggml_cuda_try_fuse_short_conv` rejects **any** overlap - *"every layer runs the unfused CONCAT/CPY/SSM_CONV
+    chain"*. The alias is allowed **only** when one thread runs the sequence (`Ts <= 8`, or `cur` in place) **and
+    only slot 0 is stored (`kw == 1`)**; **`Ts > 8` still falls back**. Test: `SHORT_CONV(..., in_place=1)`.
+    **`#33373`** (merged 07:03:14Z, fixes **`#23268`**) is the same near-tie family from the server side: at temp
+    0 a checkpoint replay **re-verified** the replayed tokens, picked a different near-tied token, failed at the
+    same position and **restored the checkpoint forever**; it now re-accepts. **37 commits, `b12921` -> `b12927`.**
+    **`#32610`** (merged 05:03:36Z) adds **NVFP4 few-row MMQ on cc 12.0/12.1** - *"the shape of speculative
+    decoding verify passes and small batches"*, W4A8 at every token count, W4A4 only on `GGML_CUDA_MMQ_PREC=q4`;
+    **NVFP4 `MUL_MAT_ID` (the MoE experts) is a follow-up**. **`#33511` (`-ctk nvfp4`) closed with
+    `merged_at: null`** - no build carries FP4 K/V. **`#33495`** (open) cuts the DSV4.1 indexer candidate-mask
+    buffer **23,999 -> 10,109 MiB** at 640k/`-ub 2048`, bit-identical.
+  - **TWO SESSION-DECAY REPORTS ON OUR CARD CLASS, WITH THE CACHE HIT FLAT. `#7660`** (12-02T10:05:55Z): RTX
+    4070 SUPER 12 GB, driver 576.88, GSQ-RCO **IQ3_XXS** 70.6 GB, 256K, `--kv q4_0`, `--kv-resident 32768`,
+    `--vram-reserve-mib 1664`, `--spec 4`: decode collapses **within one session after 3-6 identical long
+    requests**, cache hit **unchanged**, restart restores - *"reproduced locally, every restart"*. **`#7641`**
+    (02:22:56Z): a 2-GPU split falls from **28-36 to 8-9 tok/s** after **3,000-7,000 generated tokens**, with the
+    prompt read of ~50 tokens going **2 s -> 9-10 s**, recovering after **~60 s idle**. **`#7638`**: *"same pelican
+    SVG: 30 min on 0.2.23 vs 8 min on 0.2.22, worse output"*. A rate table takes one request per arm and cannot
+    see any of these.
+  - **`#7642` GIVES `STRATA_PREFILL_CPU_SHARE` A SECOND REASON AND A NUMBER.** On an RTX 3090 + Gyro-M TQ2_0
+    (0.1.67), every fresh prompt piece **under 3,072 tokens** takes the dequant+FP16 path for a fixed
+    **1.7-3.0 s**, because `stream_all_min()` lets the CPU share's limit (`g_stream_min_share` = 3,072) replace
+    the floor and **`kTrellisCudaFloor = 64` never applies**; **`STRATA_PREFILL_CPU_SHARE=0` is 2.0-2.8x faster**
+    on those pieces. The 11-17 append item (`STRATA_PREFILL_EQUAL=0` + `CPU_SHARE=0`) now has an independent
+    cause - but our pack is `q2_0`, not trellis, so it is a **readback to verify, not a predicted gain**.
+  - **RELEASES: ComfyUI FINALLY SHIPPED AND OLLAMA'S BUMP CARRIES THE PRE-FIX BUILD.** **ComfyUI `v0.47.0`**
+    published **12-02T04:46:26Z** after the five-release 404 chain (v0.46.1-0.47.0), with **`#17837` "Release VBAR
+    pins when a module cast fails part way"** (an open item on 11-20/11-21), **`#17688`** (Flux activation memory
+    for UltraTex), **`#18049`** (decode result images with less memory). **Ollama**: stable **`v0.40.19`**;
+    **`v0.40.20-rc1`** has `created_at 12-02T02:51:56Z` but **`published_at 2026-11-28T23:06:39Z`** -
+    **eighth dating trap** - and commit **`9970d813` bumps llama.cpp to `b12910`**, the first Ollama pin past
+    **`b12887`** (so it has `#29791`) **and past `b12816`** (so it has the 10 % Inkling loss), and **18 commits
+    short of `#33504`**. `97e8bebf` speeds batched Inkling target verification on **Metal**. **Colibri: 0
+    commits**, `v2.2.0` unchanged, sixth scan.
+  - **ADJACENT, MEMORY-SHAPED: A SECOND ENGINE IS REDESIGNING AROUND THE WDDM PIN CONTRACT. `mw00/project-maya
+    v1.1.90`** (commit `aad6b12c`, 12-01T21:10:12Z): **`fc8b1676` "maya-ik2 on Windows with an NVIDIA card: a VRAM
+    tier planned for the cache path where Windows will not pin the experts left in RAM (#1378)"**. The failure it
+    answers: Inkling 2 Small, *"59.3 of the experts' 133.8 GB on the card (44 %), the other 74.5 GB pinned in
+    RAM"*, then every start stops with **`the offload path: the experts the tier does not hold could not be
+    pinned`**. That is the 10-22 17.8 GiB `Shared Usage` and 10-29 8 GiB `cudaHostRegister` ceiling, now a
+    **planned redesign**: spend VRAM on a cache tier rather than insist on a pin. **`ik_llama.cpp`** adds
+    **`#3056` O_DIRECT host-tensor loading (Linux)**, the twin of the Windows file-cache patch (`#3059`).
+  - **`[HFR]` THE PACKS HELD STILL - the first flat day in three.** No tracked pack moved by sha *and*
+    `lastModified`: Gyro `fb134ad6f7` (3,214,759 dl), `omko-ai` `dc501c2cbe`, `caveman-so` `ec4b4b4114`
+    (10 files, 11,114 dl), `jimbothigpen` `b073b693a7`, unsloth Inkling `8078d14928` (4,862,336 dl),
+    `strata-engine` `5623ceb47d`. **`ggml-org/Qwen3.6-35B-A3B-GGUF` is UNVERIFIED for a fourth read** (HTTP error,
+    not an absence). New and logged, none recommended: **`ultimopl/Caveling-2-Mini-Ora-2.6bpw-GGUF`**
+    (12-02T14:08:09Z - the **seventh** Caveling port in 48 hours, 0 downloads), **`SandLogicTechnologies/
+    Inkling-2-Mini-GGUF`** (12:56:59Z, the Flint publisher's first Inkling pack), `janghaneul/Qwen3.8-Flash-Next-
+    3.76bpw` (13:56:50Z), `flintglass/PrismCode-35B-A3B` and two siblings. **A fine-tune nobody has measured is
+    being quantised by many hands within 48 hours - the pack is not the recipe.**
+  - **`[ARX]` ADVANCED to Wednesday 2 December: cs.CL 67 new + 74 cross (239 ids / 239 titles), cs.LG 189 + 132
+    (511 / 509 - two titles short, and the screen says so).** Best items are our own regimes: **`2612.00989`
+    "Speculative Loop: An Empirical Analysis of Draft Depth for Loop Transformers"** (our model is
+    `inkling2_loop`; third looped-draft paper in six days), **`2612.01177` QWER** (errors **in reasoning** at
+    3 bits), **`2612.00738`** (function-specific expert sets - the quantity route-tail-skip/route-prior move),
+    **`2612.00940`** (speculative **tool execution**), **`2612.01233` AttnEx**, and **`2612.00458`** (a
+    **routing-consistency check** - an instrument).
+  - **`[HN]` 1,771 stories and the day is Amazon Ergo - a ceiling, not a candidate. 1.1T total / 55B active**,
+    64 layers (1 dense + 63 MoE), **256 routed MXFP4 experts top-8 + 1 shared**, 3:1 SWA-512 + global NoPE,
+    262,144 vocab; **16,128 routed experts ~575 GB in MXFP4** and **always-active BF16 weights ~41.6 GB**
+    (`wqkv` 10.74, `wo` 8.59, shared 16.91, layer-0 FFN 1.07, `output` 4.29) before an 8.59 GB F32 embedding.
+    **1,629 points / 638 comments**; **llama.cpp `#33485` merged 12:03:50Z** (622 GB GGUF in 14 min, *"runs
+    correctly … on the `rtx-pro-6000x8` sandbox"*), and **Strata `#7662`** already asks for an *"opt-in 12 GB
+    VRAM streaming engine"* for it. **41.6 GB of always-active weights cannot live here - decided before any
+    download.**
+  - **`[YT]` one in-window upload and it is the release's own row.** `Z8XO2s_gdAY`, カピバラAIニュース速報,
+    **2026-12-02**, **808 s**, **1,188 views**, **`ja` and `ja-orig` byte-identical at 88,530 B**. **[00:00:37]**
+    *"0.2.23 では 1 秒に 37.5 トークン … 0.2.24 では 46.3 … 1.23 倍、23 % 早くなった"*; **[00:02:17]** *"FP8 の
+    キャッシュ"*; **[00:11:03]** driver **580** so the CUDA 13 engine installs. Second-hand, a re-narration -
+    confirms §1, adds nothing. `I8g1VJ6tlj4` (Unbiased Bob, 12-01, 4,370 s) named and **not** quoted (in-window
+    status unsettleable from `upload_date`).
+  - **`[RD]` BLOCKED ON ALL THREE SURFACES, AND THE MIRROR NOW CHALLENGES THE READER.** `new.json` **403**,
+    `.rss` **403** on both hosts, and `safereddit.com` now answers **"Verifying your browser…"**; the headless
+    fallback failed (`Chrome exited with code 21`). **Sixth consecutive day without a direct read, and the first
+    on which the mirror stopped serving** - the 11-26 "the Reddit mirror is a working read path" rule is retired.
+  - **`[METHOD]` Seven faults, three repeats.** **The PowerShell `$`-stripping fault, thirteenth instance** -
+    cured by the prescription already in this file (`.ps1` + `-File`, deleted); **`gh api` against Hugging Face
+    returns 404 for every repo** (gh is GitHub-only; HF is curl/urllib) and six packs "failed" before the cause
+    was read; **a `jq` program in double quotes loses its escapes** (`"\\(.x)"` printed literally five times -
+    single-quote it); **WSL `cd /tmp` succeeded** so captions landed in `/tmp` while the first read looked in
+    `$HOME` (the inverse of the 11-30 fault); **`--flat-playlist` gives `upload_date NA`, eighth scan**;
+    **a blank HF line is not a fact** (`unsloth/Inkling-2-Mini-GGUF` printed nothing three times, then returned a
+    full record when called properly - the 12-01 `ggml-org` `[INFERENCE]` with a second victim); and **the feed
+    preceded the page by 41 min**, so quote both timestamps.
+  - **Shortlist, cheapest first:** (1) **write the 0.2.24 declaration first** - `--kv` type as a readback,
+    **engine package variant (`cuda12` vs `cuda13`) as a field** with the vendor's own -9 %/-12 % on a 5070,
+    `--kv fp16` as the identity arm, `--deterministic` as opt-in/Qwen-only, **`seed` in the sampling block**;
+    (2) **extend the sm_120 VOID rule** with `#7616`'s third comment (vendor SQ-15, RTX 5070, Linux); (3) put
+    **`--kv`'s chosen type and `sm120_tc=`** on the Inkling declaration and re-read the one stored Inkling row;
+    (4) **move the llama.cpp gate to the first tag after `b12927`** and record that **`b12910` is 18 commits
+    short**; (5) **`STRATA_PREFILL_CPU_SHARE` default vs `0`** on our pack, reading the 3,072 banner; (6) **one
+    session-decay arm** (six identical long requests, decode per request, then a 60 s idle re-read); (7) **the
+    16-prompt quiz on SQ-15**, with and without `STRATA_INK_SM120_EXACT=1`.
+  - **Gated on Kevin:** the **0.2.24 bump** (eight conditions now, listed in §18 of the file); a **llama.cpp
+    download at the first tag after `b12927`** (`b12928`-class, **not** `b12910`); the **SOLOS fork build**, the
+    **`omko-ai` Q2_K rung**, the **SQ-10/SQ-15 packs**, the **display-to-iGPU cable change**, the **ComfyUI image
+    pair** (now against a released v0.47.0), the **DeepSeek IQ2_XXS download**, the **`STRATA_OWN_CPU_QUANT`
+    build decision**, the **Colibri probe**, and the **September 29 candidate tests**.
+
 - **2026-12-01, scheduled scan: the RTX 50 "fast mode" returns 0-1/16 correct on a low-bit GSQ-RCO pack while
   the engine's own selfcheck PASSES, an attention-only fine-tune of our model cuts reasoning ~43 % and halves
   wall time, and llama.cpp's 10 % Inkling CUDA decode loss is bisected to a kernel fusion that stopped matching.**

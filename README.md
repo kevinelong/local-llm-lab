@@ -778,6 +778,27 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-02 &middot; [Daily news scan: Strata 0.2.24 turns Inkling's K/V cache to FP8 by default - +23 % on a 4K document on our own RTX 5070 (37.5 to 46.3 tok/s) - the sm_120 fast path is now confirmed to garble the vendor's own SQ-15 pack on that card, and llama.cpp's Inkling decode fix missed `b12927` by seven minutes](NEWS-2026-12-02.md)**
+
+A **24.0 h** window (2026-12-01T14:30Z &rarr; 12-02T14:30Z), the scheduled run, on **24.07 GiB free physical**
+and **9.57 GiB of commit** &mdash; **1.57 GiB ABOVE the 8 GiB floor**, the first comfortable reading in three
+days. A release this time: **Strata 0.2.24 / engine 0.1.72** (49 assets, 10,198,955,848 B, feed sequence 140),
+whose headline row is **our card and our pack** &mdash; Inkling's K/V cache stored in **FP8 by default on NVIDIA**
+(`--kv auto`), *"On an RTX 5070 12 GB (SQ-20 v2, Windows) decode on a 4K-token document goes from 37.5 to 46.3
+tok/s and on a code prompt from 50.5 to 60.5"*, at **-0.9 to -2.3 %** on a card without FP8 hardware and with
+`--kv fp16` as the identity escape because the new default **changes the text**. Two declarations follow: the
+engine **package variant** now matters (**RTX 50 on driver <580 gets the CUDA 12 package, which on a 5070 is
+-9 % code / -12 % 4K document on Inkling**), and **`#7497`** shows a request with **no `seed`** is seeded from the
+constant **20261121**, so "temperature 1.0 changed nothing" was an artifact. The correctness item grew:
+**`#7616`'s third comment** reports the same garbling on **Inkling-2-Mini-SQ-15.strata on an RTX 5070** &mdash; the
+vendor's own pack, not a third-party GGUF &mdash; cured by `STRATA_INK_SM120_EXACT=1`, and 0.2.24 only disables
+the fast path **for GGUF**. llama.cpp merged **`#33504`** (the fix for the 10 % Inkling decode loss) at 14:14Z,
+**15 commits after `b12927`**, plus **`#33373`** (a temp-0 checkpoint replay that could restore the same
+checkpoint forever) and **`#32610`** (NVFP4 few-row MMQ on cc 12.0/12.1, the verify-pass shape). **ComfyUI
+v0.47.0 finally published** after five tagged-but-404 versions; **Ollama's `b12910`** is past the Vulkan fix and
+past the Inkling regression but **18 commits short** of its fix. [HN]'s day is **Amazon Ergo** (1.1T, 55B active,
+**41.6 GB always-active**) &mdash; a ceiling decided by arithmetic, not a candidate.
+
 **2026-12-01 &middot; [Daily news scan: the RTX 50 "fast mode" returns 0-1/16 correct on a low-bit GSQ-RCO pack while the engine's own selfcheck PASSES; an attention-only fine-tune of our model cuts reasoning ~43 % and halves wall time; and llama.cpp's 10 % Inkling CUDA decode loss is bisected to a kernel fusion that stopped matching](NEWS-2026-12-01.md)**
 
 A **24.0 h** window (2026-11-30T14:30Z &rarr; 12-01T14:30Z), the scheduled run, on **26.51 GiB free physical**
