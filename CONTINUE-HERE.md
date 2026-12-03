@@ -45,3 +45,22 @@ when idle. These are gates, not preferences: a run that starts under them descri
 `DISK-2026-11-29.md` records what is where and what is safe to reclaim: 140 GB of cargo debug artifacts on D, a 46.5 GB WSL
 vhdx on C that only compacts by hand, and a hypothesis about ~850 GB of invisible space on G that needs an elevated
 `vssadmin` to confirm. Free space at that measurement: C 50.1 GB, D 368 GB, G 47.6 GB.
+
+## Queued 2026-12-03: every score carries the harness it was measured under
+
+**The gap.** No results file here records which harness measured a score, so a harness change and a model change are
+indistinguishable in our own history. The 2026-12-02 sweep gives the size of the confound: transcript 05 (Google's RSI
+safety report) reports harness/sampling changes moving scores by **~2.36 points while the same model's RSI effect was not
+statistically significant**, and transcript 01 (Anthropic's Python→Rust migration) reports a harness that was "98 % of the
+tests passing" on 25 % of the inputs - in both cases the harness, not the model, was the thing that moved.
+
+**What the row must do.** Every row of a results table carries `harness=<file@sha256|version>` and `engine=<llama.cpp build
+sha or release>`; a results file missing either is refused by the gate that reads it, by name of the missing field. The
+harness file's hash is taken from the file the run actually used, not from a constant in a script.
+
+**Acceptance.** A results file with one row missing `harness=` fails a named check; the same file with both fields passes;
+and a re-run of one model under an unchanged harness produces byte-identical harness fields (so the stamp is a fact about
+the run, not about the machine's current checkout).
+
+**Why it is queued and not done.** It needs the memory gates (>= 9 GiB free physical, >= 8 GiB commit headroom) and an
+idle machine, and the machine was at 4.03 GiB commit headroom on 2026-11-29; it is a supervised run, not an unattended one.
