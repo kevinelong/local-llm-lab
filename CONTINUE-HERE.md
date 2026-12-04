@@ -82,3 +82,23 @@ within three tries, same architecture and parameter count).
    the cheapest capability increase available to us and it costs no VRAM, which matters more than another point of quant.
 
 Both need the memory gates (>= 9 GiB free physical, >= 8 GiB commit) and an idle machine: supervised runs, not unattended.
+
+## Archived 2026-12-04: two packs kept for hardware we do not have
+
+Rule applied: downloads need no permission; the drive and free space are named; provenance is recorded in **this** file, since
+`D:/models/archive/ARCHIVE.md` lives outside any repository and a record that is not in git cannot be re-fetched.
+
+Measured before starting: **D: 954 GB total, 246 GB free**. These take ~124 GB, leaving ~122 GB.
+
+| local | source @ revision | size | sha256 | status |
+|---|---|---|---|---|
+| `D:/models/archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf` | `ggml-org/gpt-oss-120b-GGUF` @ `f59990363fbbb67f01bce03e5e7bf0929e3e320b` (its `.src_sha` pins the upstream `openai/gpt-oss-120b` @ `b5c939de8f754692c1647ca79fbf85e8c1e70f8a`) | 63,387,346,208 B | `582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d` **verified** | kept and tryable: 117B MoE, 5.1B active, Apache-2.0 |
+| `D:/models/archive/Qwen3-Coder-30B-A3B-Instruct-bf16/` | `Qwen/Qwen3-Coder-30B-A3B-Instruct` @ `b2cff646eb4bb1d68355c01b18ae02e7cf42d120` | ~61 GB, 16 shards | shards verified against their LFS oids | the BF16 master of the coding chain we run at IQ4_XS |
+
+Not taken: `Qwen3-235B-A22B` 470 GB (no plausible card here), `Llama-4-Scout` 217 GB and gated=manual ("other" licence),
+`FLUX.1-dev` 58 GB under a non-commercial licence we do not need (FLUX.2 klein and FLUX 3 are held), and the
+`openai/gpt-oss-120b` safetensors 196 GB (the same weights in a format our stack cannot read).
+
+**The trial, for the number and not the answer:** `llama-cli -m gpt-oss-120b-MXFP4.gguf -t 16 -c 4096 -n 64`, CPU with mmap over
+60 GB on a 12 GB card. The lab's own 750B-MoE-from-SSD measurement was 8-15 tok/s on 32 GB; on 12 GB expect a few tok/s and
+paging. One gated run, one workload at a time, recorded in `NEWS`/this file when it happens.
