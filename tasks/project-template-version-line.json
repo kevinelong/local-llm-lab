@@ -1,0 +1,8 @@
+{
+  "id": "project-template-version-line",
+  "title": "The template's version line starts the line and agrees with version.py, because the landing step is anchored",
+  "repo": "C:/Users/kevin/project-template",
+  "task": "README.md",
+  "acceptance": "powershell -NoProfile -File scripts/gates.ps1",
+  "why": "The plan loop's landing reads (?m)^Version x.y.z, so a bolded or indented line reads as no line at all; measured 2026-11-30, two rounds of green work were refused for exactly that. One command runs every gate, and a gate that is not listed there is a gate nobody runs. Measured 2026-12-04: version ok 0.1.1 in both places, gates: all passed, exit 0."
+}

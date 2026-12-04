@@ -1,0 +1,8 @@
+{
+  "id": "sim-turb2d-tests",
+  "title": "turbulence.html's own Solver reproduces the numbers RESUME.md records",
+  "repo": "C:/Users/kevin/sim",
+  "task": "RESUME.md",
+  "acceptance": "node --test",
+  "why": "The tests slice the Solver out of the shipped HTML and run it with the stdlib runner - not a copy - so a change to the page breaks the test rather than quietly diverging from the note. Marker extraction fails loudly when a section is renamed, so this cannot pass by testing nothing. Measured 2026-12-04: 12 tests, 12 pass, 0 fail, 79.5 s - the slowest task in the set, and why the checker has a per-command timeout."
+}

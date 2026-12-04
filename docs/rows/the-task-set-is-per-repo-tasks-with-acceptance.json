@@ -2,9 +2,10 @@
  "id": "the-task-set-is-per-repo-tasks-with-acceptance",
  "title": "Ten to fifteen real tasks from our own repositories, each with a command that gates it",
  "acceptance": "python tools/check-task-set.py must exit 0 with at least ten tasks, each naming a repository path, a task file and a runnable acceptance command that the checker executes in --dry mode; python tools/check-docs.py --root . must exit 0",
- "note": "Every quality number the lab owns is knowledge-shaped, so \"which model codes better\" is unanswerable. A task set with real acceptance commands fixes that and doubles as the harness-swap measurement.",
+ "note": "Every quality number the lab owns is knowledge-shaped, so \"which model codes better\" is unanswerable. A task set with real acceptance commands fixes that and doubles as the harness-swap measurement. tools/check-docs.py is added by this row because every sibling row's acceptance names it and the repository had no such gate: it is harness-lab's file, byte-identical (sha256 49ea6eb0...), and the docs gate is one of the twelve tasks.",
  "files": [
   "tools/check-task-set.py",
+  "tools/check-docs.py",
   "tasks/"
  ],
  "kind": "none",

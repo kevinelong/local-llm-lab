@@ -1,0 +1,8 @@
+{
+  "id": "iimage-readme-help-modes",
+  "title": "iimage's README documents --help with a mode, so a reader need not run the binary to learn a flag",
+  "repo": "C:/Users/kevin/iimage",
+  "task": "README.md",
+  "acceptance": "powershell -NoProfile -File scripts/gate-doc-mode-help.ps1",
+  "why": "iimage --help --split-names answers since 0.181.0 and the README never said so; this gate pins the documentation while gate-mode-help.ps1 pins the behaviour. Measured 2026-12-04: 4 checks, exit 0, well under a second - a pure file check, so it belongs in an unattended set."
+}

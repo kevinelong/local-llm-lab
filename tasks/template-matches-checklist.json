@@ -1,0 +1,8 @@
+{
+  "id": "template-matches-checklist",
+  "title": "The project scaffold still satisfies the new-project checklist it was extracted from",
+  "repo": "C:/Users/kevin/harness-lab",
+  "task": "docs/NEW-PROJECT.md",
+  "acceptance": "powershell -NoProfile -File tools/check-template.ps1",
+  "why": "The checklist is prose and the scaffold is files, so the two drift the moment one is edited. The checker meets each item the way a new project meets it - the README version line must START the line, the dependency block must be the first block of .gitignore, the template's own gate must pass inside the template. Measured 2026-12-04: 19 ok, 0 failed, exit 0."
+}

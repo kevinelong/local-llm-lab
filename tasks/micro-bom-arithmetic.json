@@ -1,0 +1,8 @@
+{
+  "id": "micro-bom-arithmetic",
+  "title": "The bill of materials recomputes from its own stated geometry, so a figure cannot move in an edit",
+  "repo": "C:/Users/kevin/micro",
+  "task": "NOTES.md",
+  "acceptance": "python test_claims.py",
+  "why": "A research repository has no program to test, so it tests its claims: the field-of-view table and every derived threshold recompute from the stated 78 x 39 in surface, 1/2.8\" sensor and 3.95 mm lens, and every published copy of a figure must agree with the arithmetic. Measured 2026-12-04: 7 table rows, the 34 in threshold, 4 threshold statements, the fisheye spec and 4 priced decision items check in 0.1 s, exit 0."
+}
