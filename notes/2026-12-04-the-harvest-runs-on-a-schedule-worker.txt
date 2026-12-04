@@ -1,0 +1,12 @@
+# The Watch Later harvest runs at 02:40 from a cookies file, with no browser open - the-harvest-runs-on-a-schedule
+
+Task: the-harvest-runs-on-a-schedule
+Started: 2026-12-04 13:31
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
