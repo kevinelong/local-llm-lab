@@ -93,7 +93,7 @@ Measured before starting: **D: 954 GB total, 246 GB free**. These take ~124 GB, 
 | local | source @ revision | size | sha256 | status |
 |---|---|---|---|---|
 | `D:/models/archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf` | `ggml-org/gpt-oss-120b-GGUF` @ `f59990363fbbb67f01bce03e5e7bf0929e3e320b` (its `.src_sha` pins the upstream `openai/gpt-oss-120b` @ `b5c939de8f754692c1647ca79fbf85e8c1e70f8a`) | 63,387,346,208 B | `582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d` **verified** | kept and tryable: 117B MoE, 5.1B active, Apache-2.0 |
-| `D:/models/archive/Qwen3-Coder-30B-A3B-Instruct-bf16/` | `Qwen/Qwen3-Coder-30B-A3B-Instruct` @ `b2cff646eb4bb1d68355c01b18ae02e7cf42d120` | ~61 GB, 16 shards | shards verified against their LFS oids | the BF16 master of the coding chain we run at IQ4_XS |
+| `D:/models/archive/Qwen3-Coder-30B-A3B-Instruct-bf16/` | `Qwen/Qwen3-Coder-30B-A3B-Instruct` @ `b2cff646eb4bb1d68355c01b18ae02e7cf42d120` | 61,079,826,794 B, 28 files | **16/16 shards sha256-verified**; 12 non-LFS files recorded as plain; arithmetic PASS in `check-packs.ps1` | the BF16 master of the coding chain we run at IQ4_XS |
 
 Not taken: `Qwen3-235B-A22B` 470 GB (no plausible card here), `Llama-4-Scout` 217 GB and gated=manual ("other" licence),
 `FLUX.1-dev` 58 GB under a non-commercial licence we do not need (FLUX.2 klein and FLUX 3 are held), and the
