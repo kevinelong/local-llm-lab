@@ -172,3 +172,11 @@ facts **25/25, grounded 1.000, numeric 0.929**, paper 412 words at **0.947** - a
 cudart asset; read the backend column, not the flag. The instrument needed two fixes to measure it at all (declared
 `reasoning_effort` vocabulary; `enable_thinking: false`), mirrored in `instruments/knowledge-deep-mirror/` because `ai_bench`
 is not a repo.
+
+**2026-12-04, evals housekeeping from antigravity-agent-evals.** `tools/check-task-set.py` gained `--metrics` (with its own
+`--selftest`): it reads the plan ledger and splits **first-run** from **assisted** completion by a declared rule (a result
+note that records a human merge is assisted), then prints minutes, tokens and cost per row from `docs/COSTS.json`.
+Measured on today's ledger: **6 done, first-run 0, assisted 6, 6 with no recorded cost** - every row the night produced
+needed a person to land it. Costs are `null`, not guessed; filling them needs token counts read from the omp session
+transcripts. Two defects surfaced while adding it: the rule depends on the *note* (two rows I merged by hand read as
+first-run until the note said so), and the driver **overwrote** one row's externally written `done` back to `blocked`.

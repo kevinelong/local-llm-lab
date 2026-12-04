@@ -29,6 +29,7 @@ Exit 2 = the set itself is wrong (fewer than ten tasks, more than fifteen, a tas
     python tools/check-task-set.py --timeout 60 --json logs/task-set.json
 """
 import argparse
+import re
 import json
 import os
 import re
@@ -97,6 +98,82 @@ def checkout_of(repo):
     if here and there and here == there:
         return ROOT
     return repo
+
+
+
+# --- metrics: first-run vs assisted, and the cost of each row ---------------------------------------------
+# Declared rule (2026-12-04): a row counts as a FIRST-RUN pass only when the driver closed it and the result note does
+# not record a human merge. Anything else is assisted - which is what tonight's six "done" rows actually were, so the
+# honest headline for 2026-12-04 is 0 of 6, not 6 of 6. The rule is testable, which is why it is written here and not
+# in prose only.
+ASSISTED = re.compile(r'merged by (a )?(hand|person)', re.I)
+
+
+def first_run(ledger, costs):
+    import json as _json, sqlite3
+    rows = []
+    if os.path.exists(ledger):
+        con = sqlite3.connect(ledger)
+        try:
+            for rid, status, note, minutes in con.execute('select id,status,result_note,minutes from plan_rows'):
+                rows.append({'id': rid, 'status': status, 'note': note or '', 'minutes': minutes})
+        finally:
+            con.close()
+    price = {}
+    if os.path.exists(costs):
+        price = _json.load(open(costs, encoding='utf-8'))
+    first, assisted, unknown_cost = 0, 0, 0
+    out = []
+    for r in rows:
+        done = (r['status'] == 'done')
+        is_assisted = bool(ASSISTED.search(r['note']))
+        if done and not is_assisted:
+            first += 1
+        elif done:
+            assisted += 1
+        c = price.get(r['id']) or {}
+        tok_in, tok_out, cost = c.get('tokens_in'), c.get('tokens_out'), c.get('cost_usd')
+        if done and cost is None:
+            unknown_cost += 1
+        out.append((r['id'], 'first-run' if (done and not is_assisted) else ('assisted' if done else r['status']),
+                    r['minutes'], tok_in, tok_out, cost))
+    print('tasks: %d done; first-run %d, assisted %d; %d done row(s) have no recorded cost'
+          % (first + assisted, first, assisted, unknown_cost))
+    print('%-58s %-9s %7s %9s %9s %8s' % ('row', 'kind', 'minutes', 'tok_in', 'tok_out', 'usd'))
+    for rid, kind, minutes, ti, to, cost in out:
+        print('%-58s %-9s %7s %9s %9s %8s' % (rid[:58], kind,
+              '%.2f' % minutes if minutes is not None else '-',
+              ti if ti is not None else '-', to if to is not None else '-',
+              ('%.4f' % cost) if cost is not None else '-'))
+    return 0 if (first + assisted) else 1
+
+
+def selftest_metrics():
+    import json as _json, sqlite3, tempfile
+    d = tempfile.mkdtemp()
+    db, costs = os.path.join(d, 'l.db'), os.path.join(d, 'c.json')
+    con = sqlite3.connect(db)
+    con.execute('create table plan_rows (id text, status text, result_note text, minutes real)')
+    con.executemany('insert into plan_rows values (?,?,?,?)', [
+        ('a-first-run', 'done', 'acceptance passed on the branch', 1.5),
+        ('b-assisted', 'done', 'merged by hand after the night blocked it', 11.0),
+        ('c-assisted2', 'done', 'merged by a person', 3.0),
+        ('d-pending', 'pending', '', None)])
+    con.commit(); con.close()
+    _json.dump({'a-first-run': {'tokens_in': 100, 'tokens_out': 50, 'cost_usd': 0.002}}, open(costs, 'w'))
+    ok = True
+    import io as _io, contextlib
+    buf = _io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        first_run(db, costs)
+    text = buf.getvalue()
+    checks = [('first-run 1, assisted 2' in text), ('tasks: 3 done' in text),
+              ('a-first-run' in text and '0.0020' in text), ('merged by hand' not in text)]
+    for name, val in zip(('counts', 'totals', 'cost applied', 'notes not echoed'), checks):
+        print(('PASS ' if val else 'FAIL ') + name)
+        ok = ok and val
+    import shutil; shutil.rmtree(d, ignore_errors=True)
+    return 0 if ok else 1
 
 
 def load(root):
@@ -203,7 +280,16 @@ def main():
     ap.add_argument('--timeout', type=int, default=600, help='per-command seconds (default 600)')
     ap.add_argument('--json', dest='json_path', help='write the per-task result to this file')
     ap.add_argument('--tasks', default=TASKS, help='the task directory to check (default tasks/)')
+    ap.add_argument('--metrics', action='store_true',
+                    help='report first-run vs assisted completion from the plan ledger, plus minutes and cost per row')
+    ap.add_argument('--ledger', default='logs/plan-state.db', help='the plan ledger (default logs/plan-state.db)')
+    ap.add_argument('--costs', default='docs/COSTS.json', help='per-task tokens and cost (default docs/COSTS.json)')
+    ap.add_argument('--selftest', action='store_true', help='prove --metrics on a seeded ledger and cost file')
     a = ap.parse_args()
+    if a.selftest:
+        sys.exit(selftest_metrics())
+    if a.metrics:
+        sys.exit(first_run(a.ledger, a.costs))
 
     where = a.tasks if os.path.isabs(a.tasks) else os.path.join(ROOT, a.tasks)
     tasks, problems = load(where)

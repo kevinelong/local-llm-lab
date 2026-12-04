@@ -1,0 +1,38 @@
+{
+ "the-harvest-runs-on-a-schedule": {
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "minutes": 6.2
+ },
+ "the-kld-harness-exists-and-selftests": {
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "minutes": 2.26
+ },
+ "the-repeats-protocol-is-a-script": {
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "minutes": 13.57
+ },
+ "the-task-set-is-per-repo-tasks-with-acceptance": {
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "minutes": 10.51
+ },
+ "the-docs-gate-is-vendored-into-the-repo": {
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "minutes": 20.09
+ },
+ "the-vendored-skills-meet-the-spec": {
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "minutes": 4.69
+ }
+}
