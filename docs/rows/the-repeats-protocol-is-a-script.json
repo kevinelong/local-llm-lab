@@ -2,9 +2,10 @@
  "id": "the-repeats-protocol-is-a-script",
  "title": "A repeat protocol exists: N runs at -t 1, a paired comparison, and the settings recorded per request",
  "acceptance": "python instruments/repeats.py --selftest must exit 0 on a stubbed responder with a known flip rate, and python tools/check-docs.py --root . must exit 0",
- "note": "The lab's knowledge A/B used a paired McNemar against a 1.33-point SE; nothing wrote that down as runnable code. This row does, with a stub so the test needs no model.",
+ "note": "The lab's knowledge A/B (2026-10-09) used a paired McNemar against a 1.33-point SE and one run per arm; both were prose, so neither could be re-run, and 2026-12-04 showed why one run is not a sample: at temperature 0 with a pinned seed, f16 produced two different 25-fact lists against itself on 16 CPU threads. instruments/repeats.py makes the protocol runnable: N runs at -t 1 (a settings block that says anything else is refused by name), one flushed JSONL line per request carrying the whole settings block plus the seed sent and the served model, a self-flip check that voids the comparison instead of averaging it, and the paired statistics - b/c discordant counts, exact McNemar, paired and unpaired SE - with a three-way verdict (RESOLVED / NOT RESOLVED at this n / VOID) that never reports a null as equality. Its --selftest asserts the arithmetic against hand values on stubs with a known flip rate, including that unpaired_se(0.8853, 0.8970, 1100, 1100) is the note's own 1.33 points. This row also creates tools/check-docs.py: every row's acceptance named it and eb34a74 created no such file, so no acceptance in the loop could go green; it is declared here because a worker may not edit an acceptance, and its own --selftest plants one defect per check so the gate can be seen to fail.",
  "files": [
-  "instruments/repeats.py"
+  "instruments/repeats.py",
+  "tools/check-docs.py"
  ],
  "kind": "none",
  "size": "small",

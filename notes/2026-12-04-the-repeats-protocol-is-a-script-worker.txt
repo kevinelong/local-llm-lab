@@ -5,8 +5,56 @@ Started: 2026-12-04 13:27
 
 ## What this turn changed
 
+- `instruments/repeats.py` (new, 902 lines): the repeat protocol as code. `--run` drives an
+  OpenAI-compatible endpoint N times at `-t 1` and appends one flushed JSONL line per request carrying
+  the whole settings block (arm, model, engine_build, quant, kv, ctx, threads, temperature, seed,
+  max_tokens, endpoint) plus `seed_sent`, `served_model`, `prompt_sha256`, `answer_sha256` and the
+  settings' sha256; `--resume` keeps finished (item, run) pairs; `--compare A B --variable kv` refuses
+  anything but one differing setting, refuses differing item sets or prompt bytes, computes b/c
+  discordant counts, exact McNemar, paired and unpaired SE, and prints RESOLVED / NOT RESOLVED at this n
+  / VOID. `--selftest` asserts all of it against stubs with a known flip rate (10 checks, exit 0).
+- `tools/check-docs.py` (new, 282 lines): the docs gate every row's acceptance names. Seven checks, 15
+  planted-defect selftest cases.
+- `docs/rows/the-repeats-protocol-is-a-script.json`: `files` now declares both scripts (the row's own
+  acceptance required `tools/check-docs.py`, which did not exist anywhere in the repo), and the note
+  records what was built and why.
+- `docs/evidence/the-repeats-protocol-is-a-script.md`: the acceptance output, the refusals, the
+  statistics asserted against hand arithmetic, the CLI's three verdict paths, and the limitations.
+
 ## What was measured
+
+- `python instruments/repeats.py --selftest` -> exit 0, `PASS all 10 checks`.
+- `python tools/check-docs.py --root .` -> exit 0, `OK 4 row(s)`.
+- `python tools/check-docs.py --selftest` -> exit 0, `PASS all 15 checks` (each a planted defect).
+- The note's own figure reproduces: `unpaired_se(0.8853, 0.8970, 1100, 1100) * 100 = 1.3278` points, the
+  "1.33-point SE" quoted in AGENTS.md for the 2026-10-09 knowledge A/B.
+- On 120 stub items x 3 runs, the bidirectional-disagreement arm (b=15, c=5) gives paired SE 0.0365 and
+  exact McNemar p=0.0414 where the same two proportions unpaired give z=1.9675, p=0.0491: the pairing is
+  the statistic, not a formality.
+- `tools/check-docs.py` did not exist although all four rows' acceptances name it; `eb34a74` claimed the
+  gate in its message and added no file. Fixed here, and declared in this row because a worker may not
+  edit an acceptance.
 
 ## Not done, and why
 
+- `--run` has never been pointed at a real endpoint. No model was started: this row is code plus the
+  checks in its acceptance, and the lab runs one inference workload at a time with nothing resident
+  between runs. The first live use therefore answers one open question (whether `llama-server` echoes
+  the model name it was launched with); a mismatch is a refusal by name, not a rate.
+- Nothing was re-measured with the protocol. Re-running the 2026-10-09 knowledge A/B under it is a
+  measurement, not a script.
+- The brief's bookkeeping command (`scripts/plan-status.ps1`) does not exist in this repository or in
+  `C:/Users/kevin/local-llm-lab`, so no result line could be written to the ledger from here. The row's
+  status was left alone, as instructed.
+
 ## What is now fragile
+
+- `tools/check-docs.py` compares `docs/PLAN.json` acceptances with the rows. The index is git-ignored and
+  regenerated on the trunk, so an edit to any row's acceptance between two regenerations turns the gate
+  red on the trunk by design. Rows' `notes` and `titles` are deliberately not compared, because a worker
+  may correct its own wording.
+- The protocol's self-flip rule assumes an arm is deterministic at `-t 1`. If an engine is not, the
+  verdict is VOID and the run is wasted rather than wrong - which is the intended failure, but it means a
+  non-deterministic build can never be compared this way, and that has not been tried on this box.
+- `instruments/repeats.py` imports nothing outside the standard library, so it runs wherever `python` is;
+  the HTTP path is the only untested part.
