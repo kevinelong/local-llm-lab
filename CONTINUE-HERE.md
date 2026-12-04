@@ -64,3 +64,21 @@ the run, not about the machine's current checkout).
 
 **Why it is queued and not done.** It needs the memory gates (>= 9 GiB free physical, >= 8 GiB commit headroom) and an
 idle machine, and the machine was at 4.03 GiB commit headroom on 2026-11-29; it is a supervised run, not an unattended one.
+
+## Queued 2026-12-03: the harness adapter is the lever, and it is measured (second-hand)
+
+Two transcripts in this week's Watch Later (`NEWS-2026-12-03.md`, items 1-2) say the same thing from two directions: **the
+weights are not where the next 20 points live.** A ~600 MB adapter on unchanged Qwen3.8-27B weights takes SWE-bench-Pro from
+**~39 % to 64.7 %** inside PI, in less than half the turns, while correctness on the training tasks stayed **flat**; and a
+LoRA trained for one harness takes Inkling 2 Mini to in **25 minutes** what the base needs an hour for (**70.8 % vs 56.2 %**
+within three tries, same architecture and parameter count).
+
+**Two rows, in this order:**
+
+1. **Every score carries `adapter=` as well as `harness=`** (the harness-stamp row is already queued here). A score whose
+   adapter is unrecorded is now a score whose harness is unrecorded - the 25-point gap lives in that field.
+2. **One base, two adapters, A/B on 12 GB.** ComfyUI is not the only thing that can swap a 600 MB file while a base stays
+   resident; if llama.cpp supports per-sequence LoRA here, the work is a prompt set, two adapters and one afternoon. This is
+   the cheapest capability increase available to us and it costs no VRAM, which matters more than another point of quant.
+
+Both need the memory gates (>= 9 GiB free physical, >= 8 GiB commit) and an idle machine: supervised runs, not unattended.
