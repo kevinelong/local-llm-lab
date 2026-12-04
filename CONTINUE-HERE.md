@@ -133,3 +133,10 @@ about the speed of a 2019 CPU model, on weights too big for the card. Two conseq
 
 **Caveat.** One prompt, one seed, `--temp 0`, 64 tokens, with `D:` already busy having just written the file. The number is a
 floor, not a curve; a warm page cache would move it, and a second run would cost minutes of disk.
+
+**2026-12-04, gpt-oss on the writing instrument** (`KNOWLEDGE-DEEP-2026-10-10.md`, artifact
+`ai_bench/new-items-20261007/knowledge-deep-result-gptoss120b.json`): facts 15/25 listed, 15/15 grounded, 11 with figures;
+paper 328 words mean, grounding 0.972, 2 distinct topics in 3 repeats. Throughput through `llama-server` was **12-15 t/s**
+(warm page cache) against **7.1 t/s** cold in `llama-cli` - same pack, same 16 cores, no GPU layers. Its weakness is
+counting instructions (25 asked, 15 given), not grounding. The run also found a **case-sensitive `topic_on_subject` rule**
+that scored "Martian Regolith" as off-subject; fixed, re-scored to 3/3, recorded with the result.

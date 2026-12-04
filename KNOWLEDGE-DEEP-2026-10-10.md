@@ -129,3 +129,40 @@ property of two packs whose calibration is unknown, at an effect size (**+1.83 p
 (**1.2 pt**) and the instrument's paired SE (**1.33 pt**). The positive half of the question - does calibration explain
 it - needs a pack whose calibration **is** declared, which means a download, and it should be chosen for that property
 rather than for its bit-width.
+
+## 2026-12-04: gpt-oss-120b takes the facts and paper forms (and the checker had a bug)
+
+Same instrument, unchanged prompts: `knowledge_deep.py --forms facts,paper --seeds 3`, pointed at `llama-server`
+(build 10883) serving `gpt-oss-120b-MXFP4.gguf` with `-ngl 0 -t 16 -c 8192` on the 12 GB card. Gates before the run:
+37.4 GiB free physical, 31.5 GiB commit free, keeper and monitor stopped (one inference workload). Artifact:
+`ai_bench/new-items-20261007/knowledge-deep-result-gptoss120b.json`.
+
+**Throughput, measured while it ran: 12-15 t/s** (`tg_3s = 14.97`, printed by the server), against **7.1 t/s** for the
+same pack through `llama-cli` earlier today. The difference is not the engine: the 63 GB file was still in the page cache
+from the trial, so the mmap read RAM instead of the NVMe. Cold floor 7.1, warm ceiling ~15 - both on 16 cores, no GPU layers.
+
+| stack | facts listed | grounded | figures | paper words | paper grounding | distinct topics | on-subject |
+|---|---|---|---|---|---|---|---|
+| qwen36-deep (Q4_K_M, `--cpu-moe`) | 25/25 | 1.000 | 16 | 408 | 0.864 | 1 | 3/3 |
+| strata-deep (Q2_0 streamed) | 25/25 | 1.000 | 8 | 424 | **0.984** | 2 | 3/3 |
+| **gpt-oss-120b (MXFP4, CPU)** | **15/25** | 1.000 | 11 | **328** | 0.972 | 2 | **3/3** (after the fix below) |
+
+What the numbers say, and what they do not:
+
+- **No fabrications.** All 15 facts grounded, and every one of the flagged figures is a *correct* fact the pinned corpus
+  lacks: average **-63 °C**, the sol at **24 h 39 m 35 s**, radius **3,389.5 km**, Valles Marineris **4,000 x 200 x 7 km**,
+  Olympus Mons **22 km**. The numeric check remains a flag for human review, not a verdict - third time it has earned that
+  caption.
+- **Instruction-following is its weak spot, and the weakest of the three.** Asked for 25 facts, it wrote 15; asked for
+  ~550 words, it wrote 328. That is ~60 % on both, where the other two undershoot to ~75 % on length but hit the count.
+  A model that will not count is a model whose output needs a length gate.
+- **The papers are the best-fit genre for this model.** The ISRU paper is argumentative, sectioned, and cites CRISM/MRO and
+  Curiosity by name; grounding 0.972 sits between the other two. Read `DEEP-SCORECARD.md`'s blind copies first.
+- **Not seed-stable on this engine either.** Three runs at temperature 0 and pinned seed `20261009` gave two distinct topics
+  (341/321/321 words). Qwen3.6 was byte-identical across three; gpt-oss behaves like Strata.
+
+**An instrument defect, found by this run and fixed:** `topic_on_subject` tested for `'Mars'`, `'martian'`, ... **case-
+sensitively**, so a paper titled *"The Case for In-Situ Resource Utilization (ISRU) of **Martian** Regolith ..."* scored
+**0/3 on-subject** while being on-subject by any reading. Fixed to `topic.lower()`; the stored result re-scored to 3/3 and
+labelled `rescored` in the JSON. A checker that can call a good answer wrong is the same failure as one that calls a bad
+answer right, and this is why its rule has to be stated with the result.
