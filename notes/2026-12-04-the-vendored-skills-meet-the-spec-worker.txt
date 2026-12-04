@@ -5,8 +5,40 @@ Started: 2026-12-04 14:12
 
 ## What this turn changed
 
+* `tools/check-skills-spec.py` (new, this repository) - the spec gate, with `--root`/`--json` and a
+  nine-case `--selftest`. It was the row's declared file and it existed only in `harness-lab`, so no row here
+  could run it.
+* `~/.omp/vendor/anthropic-skills` - two frontmatter fixes, committed there as `867f478` (a patched local
+  copy, the option the row sanctions): `skills/claude-api/SKILL.md` description 1,068 -> 1,017 chars (limit
+  1,024, filler only, every trigger and SKIP token kept), and `template/SKILL.md` name `template-skill` ->
+  `template` so it equals its directory.
+* `docs/evidence/the-vendored-skills-meet-the-spec.md` - the measurements below.
+
 ## What was measured
+
+* Reproduced red first: `harness-lab`'s checker exit 1 with `claude-api description 1068 > 1024` and
+  `template name 'template-skill' != directory 'template'`.
+* A pin could not fix it: `origin/main` (`c82f95b`, 8 commits past the pin) still has both violations when
+  measured through the same gate - so pulling is not a fix and the accepted-findings route would have to be
+  re-edited whenever upstream changes the text.
+* After the patch: `harness-lab`'s copy exits 0 (the acceptance), this repository's copy exits 0 on the same
+  61 SKILL.md files, and `--selftest` is 9/9.
+* Negative control: this repository's copy on the two files exactly as they were at `683bc88` exits 1,
+  naming both violations - so green means fixed, not blind. The self-test also pins the trap that hid the
+  description violation: a 1,025-char **block scalar** must be caught (a naive line split reads `|-` as two
+  characters and passes it).
 
 ## Not done, and why
 
+* `harness-lab/tools/check-skills-spec.py` was not edited. It is not this branch's file, and it did not need
+  to be: it reads the vendored trees, which is where the violation was.
+* The three remaining warnings (bodies 605/568/681 lines against the spec's 500-line *recommendation*) were
+  left alone. They pre-date this row, they never set the exit code, and trimming another author's
+  instruction text to fit a recommendation is an unmeasured edit to content sessions read.
+
 ## What is now fragile
+
+* The vendored clone is one local commit ahead instead of behind, so updating it is `git pull --rebase`; a
+  re-clone silently drops the patch and the gate is what notices.
+* The claude-api description has 7 characters of headroom, and upstream already writes it differently from
+  our pin, so the next pull will very likely go red again - which is the gate doing its job.
