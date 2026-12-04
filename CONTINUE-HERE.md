@@ -140,3 +140,11 @@ paper 328 words mean, grounding 0.972, 2 distinct topics in 3 repeats. Throughpu
 (warm page cache) against **7.1 t/s** cold in `llama-cli` - same pack, same 16 cores, no GPU layers. Its weakness is
 counting instructions (25 asked, 15 given), not grounding. The run also found a **case-sensitive `topic_on_subject` rule**
 that scored "Martian Regolith" as off-subject; fixed, re-scored to 3/3, recorded with the result.
+
+**2026-12-04, queued from the missed-topics sweep** (`RESEARCH-MISSED-2026-12-04.md`, smallest first): (1) MCP /
+tool-description poisoning probe, no download; (2) KV `q8_0` vs `f16` at 64K/128K on Qwen3-Coder IQ4_XS, no download;
+(3) Ternary Bonsai 2.5 27B (5.93 GB) vs Qwen3-Coder IQ4 on the facts/paper instrument; (4) Mellum2.1 Instruct
+MXFP4_MOE (7.0 GB) + MTP head (1.8 GB) for the honest MTP test - needs a llama.cpp build >= b11747 (ours is b10883);
+(5) Laguna S 2.1 (118B/8B) vs gpt-oss-120b on the same instrument. Two claims are already contradicted by primary
+sources: MTP is ~1.05x at one drafted token and **slower at two or more** (JetBrains' own benchmarks), not 1.66-1.85x;
+and the poisoned-GGUF-template defence already exists as `check-packs.ps1`'s `template-sha256`.
