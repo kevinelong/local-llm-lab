@@ -1,0 +1,16 @@
+{
+ "id": "the-task-set-is-per-repo-tasks-with-acceptance",
+ "title": "Ten to fifteen real tasks from our own repositories, each with a command that gates it",
+ "acceptance": "python tools/check-task-set.py must exit 0 with at least ten tasks, each naming a repository path, a task file and a runnable acceptance command that the checker executes in --dry mode; python tools/check-docs.py --root . must exit 0",
+ "note": "Every quality number the lab owns is knowledge-shaped, so \"which model codes better\" is unanswerable. A task set with real acceptance commands fixes that and doubles as the harness-swap measurement.",
+ "files": [
+  "tools/check-task-set.py",
+  "tasks/"
+ ],
+ "kind": "none",
+ "size": "medium",
+ "budget": 45,
+ "origin": "proposal",
+ "status": "pending",
+ "position": 3
+}

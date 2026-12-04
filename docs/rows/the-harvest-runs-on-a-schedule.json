@@ -1,0 +1,16 @@
+{
+ "id": "the-harvest-runs-on-a-schedule",
+ "title": "The Watch Later harvest runs at 02:40 from a cookies file, with no browser open",
+ "acceptance": "powershell -NoProfile -Command \"schtasks /Query /TN omp-watch-later-harvest /FO LIST\" must name the task, its 02:40 trigger and the harvest command with --cookies-file; python tools/check-docs.py --root . must exit 0",
+ "note": "Measured 2026-12-04: Chrome and Edge lock their cookie DB while running, Chrome 158 uses App-Bound Encryption so yt-dlp cannot decrypt it at all, and a copied profile yields zero cookies. --cookies-file is the only form that works unattended.",
+ "files": [
+  "scripts/register-harvest-task.ps1",
+  "docs/WATCH-LATER-HARVEST-2026-12-04.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 30,
+ "origin": "measured",
+ "status": "pending",
+ "position": 4
+}
