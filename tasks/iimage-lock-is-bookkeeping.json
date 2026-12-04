@@ -1,0 +1,8 @@
+{
+  "id": "iimage-lock-is-bookkeeping",
+  "title": "A modified Cargo.lock does not stop a round, because the driver commits it as bookkeeping",
+  "repo": "C:/Users/kevin/iimage",
+  "task": "docs/rows/the-merge-path-owns-its-bookkeeping.json",
+  "acceptance": "powershell -NoProfile -File scripts/gate-lock-is-bookkeeping.ps1",
+  "why": "Measured 2026-11-29 on iimage itself: a hand-made bump left Cargo.lock one version behind, the loop stopped with 'the working tree is not clean', and the only way past it was a manual commit - while the same file is adopted as bookkeeping a few lines later. The gate refuses that contradiction. Measured 2026-12-04: 2 checks, exit 0, ~7 s including the git operations."
+}

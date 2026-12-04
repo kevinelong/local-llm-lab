@@ -1,0 +1,8 @@
+{
+  "id": "rust-lessons-doc-counts",
+  "title": "Every document's stated test count equals the suite's real count, and a record is left alone",
+  "repo": "C:/Users/kevin/rust_lessons",
+  "task": "README.md",
+  "acceptance": "python scripts/check_doc_counts.py --quiet",
+  "why": "It runs the suite once, sums the test result lines, then reads every number the documents state about them and fails naming the file, the line, the number claimed and the number measured - and it refuses to rewrite a dated snapshot or an outbound message, because rewriting a record falsifies it. Measured 2026-12-04: exit 0 in 6.8 s with a warm target, two files listed as records not claims."
+}

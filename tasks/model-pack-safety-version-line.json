@@ -1,0 +1,8 @@
+{
+  "id": "model-pack-safety-version-line",
+  "title": "The pack-safety repository's stated version and its README line stay in step",
+  "repo": "C:/Users/kevin/model-pack-safety",
+  "task": "docs/STATE.md",
+  "acceptance": "powershell -NoProfile -File scripts/gates.ps1",
+  "why": "A second repository carrying the same one-command gate shape, which is what makes the set a measure of the pattern rather than of one project: every repository that adopts scripts/gates.ps1 is gated the same way and the same command decides it. Measured 2026-12-04: version ok 0.1.1, gates: all passed, exit 0."
+}

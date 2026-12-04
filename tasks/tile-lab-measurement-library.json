@@ -1,0 +1,8 @@
+{
+  "id": "tile-lab-measurement-library",
+  "title": "The measurement library's five properties hold on CPU, with no GPU in the loop",
+  "repo": "C:/Users/kevin/tile-lab",
+  "task": "docs/ROADMAP.md",
+  "acceptance": "python -m unittest discover -s tests",
+  "why": "T03's acceptance is a CPU test suite over the library that produces every timing the repo publishes: FLOP arithmetic, speedup direction, CSV round-trip, manifest fields, and the exclusion of failed cases from published timings. No GPU, no model, no desktop - so it is admissible in an unattended set, which is exactly why the last of the five properties is the important one: a published timing that silently includes a failed case is the defect a benchmark repository cannot otherwise catch. Measured 2026-12-04: Ran 27 tests, OK, exit 0, 1.2 s."
+}

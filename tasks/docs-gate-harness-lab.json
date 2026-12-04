@@ -1,0 +1,8 @@
+{
+  "id": "docs-gate-harness-lab",
+  "title": "The harness repository's markdown is readable, dated and unconflicted",
+  "repo": "C:/Users/kevin/harness-lab",
+  "task": "docs/STATE-2026-12-03.md",
+  "acceptance": "python tools/check-docs.py --root .",
+  "why": "The loop refuses to drive a repository whose gate does not pass, so the gate has to run against the repository holding the playbook as well as the one holding the numbers. Measured 2026-12-04: 98 markdown files, exit 0."
+}

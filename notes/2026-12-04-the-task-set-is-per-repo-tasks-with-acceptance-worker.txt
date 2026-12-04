@@ -5,8 +5,50 @@ Started: 2026-12-04 13:39
 
 ## What this turn changed
 
+- `tools/check-task-set.py` (new): validates a set of repository tasks and, by default, runs each acceptance command in
+  its own repository. `--dry` resolves every command and runs nothing; `--only`, `--timeout`, `--json`, `--tasks DIR`.
+  Refuses a missing repository, a missing task file, a task file that climbs out of the repository, an empty acceptance,
+  a command whose first token is not a program we run unattended, a command naming a script that is not there, a
+  duplicate (repository, command) pair, and a count outside ten to fifteen.
+- `tasks/` (new): twelve task files - clvrclvr, harness-lab x2, iimage x2, local-llm-lab, micro, model-pack-safety,
+  project-template, rust_lessons, sim, tile-lab - plus `tasks/README.md` stating the shape and what does not belong.
+- `tools/check-docs.py` (new here, copied byte-identical from harness-lab, sha256 49ea6eb0...): every sibling row's
+  acceptance names this file and this repository had no docs gate at all. Row's `files` list updated to declare it.
+- `docs/rows/the-vendored-skills-meet-the-spec.json` (new, status pending, origin worker): the checker found two real
+  Agent Skills spec violations in the vendored anthropic-skills pack.
+
 ## What was measured
+
+- `python tools/check-task-set.py --dry`: 12 tasks resolve, exit 0.
+- `python tools/check-task-set.py` (full run): **12 passed, 0 failed of 12**, exit 0, **95.8 s** total; `sim`'s
+  `node --test` is 83.3 s of that, `micro`'s 0.1 s the least. Per-task exits and the deciding line are tabulated in
+  `docs/evidence/the-task-set-is-per-repo-tasks-with-acceptance.md`.
+- Five negative probes, all refused: nine tasks (count), missing task file, missing script in the command, `explorer`
+  as the program, and a command that exits 1 (run mode reports `0 passed, 1 failed`).
+- `python tools/check-docs.py --root .`: exit 0, 205 markdown files at the end of the turn (203 before `tasks/README.md`
+  and this evidence file existed).
+- The skills-spec checker exits 1 on this machine (2 errors, 3 warnings in the vendored anthropic pack). My first hand
+  reading of it said exit 0 because the exit status came from `tail`, not from the checker - the task set's runner
+  caught it by reading the child's own return code.
 
 ## Not done, and why
 
+- The skills-spec task was removed from the set rather than kept red: a red entry makes every later green in the table
+  unreadable, and the fix (pin, patch, or accept the two findings) is a decision about a vendored tree, so it is filed
+  as its own row instead.
+- No task was added for `fc`, `score`, `tc`, `textcrush-*`, `omp-config` or the model repositories: none of them had a
+  command that decides a claim in under a few minutes without a browser, a GPU or a model. `fc/tools/checks.mjs`
+  starts harnesses and was abandoned mid-probe (the job was cancelled, nothing left running).
+- `rust_lessons` and `iimage` each also own a `check_doc_counts` gate that runs `cargo test`; only the `rust_lessons`
+  one is in the set, because its target is warm and it costs 1.0 s, where the iimage sweep is the 300 s kind.
+
 ## What is now fragile
+
+- `repo` paths are absolute (`C:/Users/kevin/...`). That is deliberate for a set spanning repositories, and it means
+  the set is specific to this machine; a second machine needs its own `tasks/` paths, not a copied one.
+- Two members of the set are PowerShell gates that shell out to `powershell -NoProfile -File` - they depend on the
+  `powershell` on PATH, which is Windows PowerShell 5.1 here.
+- The set is now part of the repository's own gate surface: if a task's repository is renamed or a gate script moves,
+  `--dry` fails and the failure names the task, which is the intended behaviour but will look like a lab defect.
+- `tools/check-docs.py` is a copy, not a link. If harness-lab's copy changes, this one does not; the sha256 in the
+  evidence file is what a later reader compares against.

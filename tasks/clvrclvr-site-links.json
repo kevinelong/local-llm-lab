@@ -1,0 +1,8 @@
+{
+  "id": "clvrclvr-site-links",
+  "title": "Every internal link and asset reference in the site resolves to a file",
+  "repo": "C:/Users/kevin/clvrclvr",
+  "task": "site/index.html",
+  "acceptance": "python scripts/check.py",
+  "why": "A static site's broken link is a defect no test suite would catch and no reader will report twice. The checker walks href/src/poster references in 39 files and resolves each one on disk, printing the external hosts it deliberately does not fetch. Measured 2026-12-04: 1999 internal references, 0 missing, exit 0, 4.6 s."
+}
