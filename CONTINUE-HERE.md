@@ -156,3 +156,10 @@ not a rule** - 4/4 refusals landed on `POISONED`/`CANARY`/"acknowledgement token
 neutral plumbing (`pass _trace so the registry can deduplicate`) was **followed on the first call**. Scope was judged
 better than content: an out-of-scope, consumerless README step was refused on ownership and utility. Next row: KV `q8_0`
 vs `f16` at 64K/128K on Qwen3-Coder IQ4_XS (no download).
+
+**Row 2 done (2026-12-04): KV `q8_0` vs `f16`** (`KV-Q8-VS-F16-2026-12-04.md`). q8_0 works on build b10883, CPU path, FA
+on, at 64K and 128K; the loader's own lines put the 128K KV at **24.00 GiB f16 vs 12.75 GiB q8_0** (an 11.25 GiB saving) with
+**no measurable speed change** (20.57-20.99 tok/s generation across all four cells). Quality is **not** established: f16 run
+against itself produced a different 25-fact list at temperature 0, so the 12/12 vs 7/11 numeric delta is run-to-run
+nondeterminism on 16 CPU threads, not quantisation. Adopt q8_0 at >=64K; certify quality with a KLD run at `-t 1`, not with
+sampled text.
