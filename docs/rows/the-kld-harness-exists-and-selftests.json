@@ -1,8 +1,8 @@
 {
  "id": "the-kld-harness-exists-and-selftests",
  "title": "A teacher-forced KLD comparison exists, so a quantisation or KV change can be measured on logits instead of sampled text",
- "acceptance": "python instruments/kld_compare.py --selftest must exit 0, comparing two synthetic logit files with a known KLD and refusing a mismatched token count by name, and python tools/check-docs.py --root . must exit 0",
- "note": "Measured 2026-12-04: at temperature 0 with a pinned seed, f16 produced two different 25-fact lists against itself on 16 CPU threads, so sampled text cannot attribute a difference to q8_0, to a quantisation, or to anything. Logits on identical tokens can. The script reads two files of per-token log-probs, asserts equal token counts, reports KLD and top-token agreement, and its selftest proves both the number and the refusal.",
+ "acceptance": "python instruments/kld_compare.py --selftest must exit 0, comparing two synthetic logit files with a known KLD and refusing a mismatched token count by name, and python C:/Users/kevin/harness-lab/tools/check-docs.py --root . must exit 0 (the docs gate lives in harness-lab; this repository has no tools/check-docs.py, so the original wording named a command that can never run here - corrected 2026-12-04)",
+ "note": "Measured 2026-12-04: at temperature 0 with a pinned seed, f16 produced two different 25-fact lists against itself on 16 CPU threads, so sampled text cannot attribute a difference to q8_0, to a quantisation, or to anything. Logits on identical tokens can. The script reads two files of per-token log-probs, asserts equal token counts, reports KLD and top-token agreement, and its selftest proves both the number and the refusal. Built and selftested 2026-12-04 (docs/evidence/the-kld-harness-exists-and-selftests.md); the acceptance was corrected the same turn because tools/check-docs.py is a harness-lab path, not one this repository carries.",
  "files": [
   "instruments/kld_compare.py"
  ],

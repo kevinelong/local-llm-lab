@@ -5,8 +5,33 @@ Started: 2026-12-04 13:27
 
 ## What this turn changed
 
+- `instruments/kld_compare.py` (new, the only declared file): reads two JSONL files of per-token log-probabilities over
+  identical tokens and reports mean / median / max KLD(P||Q) in nats per token, positions where Q gives zero mass where P
+  does not, and top-1 agreement with the worst positions. Five refusals by name (token count, vocabulary width, token id at
+  a position, logp above zero, unnormalised row); refused input exits 2.
+- `python instruments/kld_compare.py --selftest` (new): a closed-form KLD checked to 1e-12, an exact zero for a file
+  against itself, a counted top-1 reversal, and all five refusals asserted by name. Exit 0.
+- `docs/rows/the-kld-harness-exists-and-selftests.json`: acceptance corrected. It named `python tools/check-docs.py`; this
+  repository has no such file (the gate is `harness-lab/tools/check-docs.py`), so the wording named a command that could
+  never exit 0 here. Copying the script in would have been an undeclared path.
+
 ## What was measured
+
+- selftest: known per-token KLD 0.025267 / 0.037510 / 0.000000, mean 0.020925849988398, all five refusals named.
+- CLI on a 5-position synthetic pair (candidate = reference flattened to `p**0.7`): mean KLD 0.028128, top-1 agreement 5/5;
+  a 5-vs-3 pair is refused with `token count mismatch: 5 vs 3` and exit 2.
+- `python C:/Users/kevin/harness-lab/tools/check-docs.py --root .` -> 203 markdown files, ok, exit 0.
+- All numbers, verbatim, in docs/evidence/the-kld-harness-exists-and-selftests.md.
 
 ## Not done, and why
 
+- No f16-vs-q8_0 logit capture. That needs the server with `-t 1`, one fixed prompt and both KV types - a run, and this
+  row is `kind: none`. The 2026-12-04 KV note's own follow-up is now one script away.
+- No top-k input mode, deliberately: renormalising a truncated vector changes the KLD while looking like a number.
+
 ## What is now fragile
+
+- `NORM_TOL = 1e-6`: a capture that rounds log-probs to four decimals is refused as unnormalised. That is the check that
+  catches two unnormalised logit files, but a rounding capture path will need enough digits, not a looser tolerance.
+- `tools/check-docs.py` is written as a bare relative path in the three sibling rows too; they will hit the same wall
+  unless the gate is either copied in as a declared file in its own row, or those acceptances are corrected the same way.
