@@ -1,0 +1,12 @@
+# A teacher-forced KLD comparison exists, so a quantisation or KV change can be measured on logits instead of sampled text - the-kld-harness-exists-and-selftests
+
+Task: the-kld-harness-exists-and-selftests
+Started: 2026-12-04 13:27
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
