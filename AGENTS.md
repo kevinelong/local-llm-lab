@@ -1,5 +1,263 @@
 # Local AI lab working instructions
 
+- **2026-12-04, scan over a 48 h window: Qwen4-35B-A3B opens and reaches four engines within thirty hours, Strata
+  ships 0.2.25 / engine 0.1.73 with a 128K Inkling default - and in the same window a reporter shows Inkling's
+  agentic task success falling 12/12 -> 10/12 -> 7/12 across engine 0.1.70 -> 0.1.72 -> 0.1.73, on one cent.**
+  `NEWS-2026-12-04.md`, written against **`NEWS-2026-12-02.md`** (closed 12-02T14:30Z) and **`NEWS-2026-12-03.md`**,
+  which is a 6,432 B Watch-List transcript read and **not a scan** - so no platform sweep ran on 12-03 and the
+  window is **2026-12-02T14:30Z -> 12-04T14:30Z, 48.0 h**, read interval 14:30Z -> ~16:4xZ. Reading only - nothing
+  downloaded as a model or installed, **no engine started, no inference, no benchmark**, **`ai_bench` untouched**;
+  WSL started once for `yt-dlp` (one discovery query, ten metadata reads, one caption set) and shut down; the only
+  files fetched were two release **assets** (`strata-feed.json` 45,544 B) and one `en-orig.vtt` (83,753 B). Gates at
+  start: **35.26 GiB free physical of 63.46**, **commit free 31.39 GiB of a 78.96 GiB limit - 23.4 GiB ABOVE the
+  8 GiB floor, the loosest reading this scan has recorded** - GPU **2,294 of 12,227 MiB**, driver **617.24**.
+  Listeners: **`127.0.0.1:11434` pid 53280** (Ollama), **`127.0.0.1:8006` pid 47156** (this track's ComfyUI). Nothing
+  ended, no gate lowered. Lab state carried: installed engine **0.1.66**, measured llama.cpp **`b12611`**.
+  **THE DAY'S SHAPE: a model release in our own shape, a correctness regression inside the bump target, and the
+  build gate this lab has been waiting on finally reaching a release.**
+  - **THE BUILD GATE MOVES TO `v1.1.1` AND IT IS THE FIRST RELEASE CARRYING THE INKLING FIX. `v1.1.1`** published
+    **12-04T08:21:49Z**, `prerelease: false`, **1 asset** (`nightly-tag.txt`, so a download is still a rolling tag),
+    tag commit **`1579b0254`**; newest rolling tag **`b12986` (14:14:45Z)**, `v1.1.1...b12986` = **ahead 9**. By
+    `compare`, not date: **`111f429748...v1.1.1` = behind 0, ahead 35** and **`...b12986` = behind 0, ahead 44**, so
+    the 12-02 void ("`b12927` does NOT carry `#33504`; the next tag does") is **lifted**, and **Ollama's
+    `v0.40.21` pin `b12973` (behind 0, ahead 31) carries it too**. Body: *"adds **Qwen4-35B-A3B**, **Amazon-FMR/Ergo
+    (1.1T MoE)**, **clef-omni**, **Apertus v1.5** and **MiniCPM5 MoE**, reworks the decision-model batch API into
+    **pool spans and attention scopes**, brings background tasks for the shell tool ... updates `ggml` to
+    **v1.2.0**"*, with API breaks named (`set_decision_order` -> `set_pool_span_type`, `set_pool_span`,
+    `set_attn_scope`, `/tools/tasks` + `X-Conversation-Id`, `repetition_penalty` as an alias). **49 commits** in
+    window; merged on our axes: **`74e7f4465` "model: qwen4 (#33626)"**, **`445d5f041` `#33495`** (the indexer
+    candidate mask, 23,999 -> 10,109 MiB, bit-identical - carried as open on 12-02), **`994cc45e3` Inkling 2
+    depth_mix float4**, **`d293b7dad`** (a batch larger than `n_batch`/`n_ubatch` now **returns an error instead of
+    aborting** - an abort class becomes diagnosable), **`ef708d40d`** (`-hf` now **prefers Q4_K**),
+    **`c17655bce`** (Vulkan kv rows in FA), **`ae81d7f09`/`d39c260e6`** (Vulkan dequant hoist, SSM_SCAN coopmat2).
+  - **THE BUMP TARGET MOVED AND THE VENDOR'S OWN TABLE IS FLAT ON OUR CARD CLASS. `v0.2.25`** created
+    **12-03T21:21:14Z**, published **21:58:57Z**, **61 assets, 10,809,298,947 B**; app/Terminal **0.2.25**, **Control
+    and every engine - Qwen, Inkling and the new Ling - 0.1.73**, Hy4 `.strata` **0.1.67**. Feed **sequence 141**,
+    `generated_at` **21:18:57Z** - **40 min BEFORE the page**, seventh scan running. Windows: engine cuda13
+    **513,439,435 / installed 766,522,708**, build **`5fc48465d8f7+cuda13.0`**, archs sm_75/86/89/**120**/compute_120,
+    min driver **580.65**; cuda12 **754,508,931 / 1,165,956,956** and **it now lists sm_120** at driver 576.02, so
+    **the package-variant hazard is unchanged** (an RTX 50 below driver 580 still gets CUDA 12 and pays -9 % code /
+    -12 % 4K on Inkling); inkling **445,987,319**, ling32 **53,715,029**, control **62,804,841**, installer
+    **102,486,436**. Engine grew **+666,749 B** and Inkling **+1,676,713** - a defaults release, not a kernel one.
+    **Four things change how a row reads: Inkling now starts at a 128K context on every card and steps down only
+    if it would not load; a conversation that leaves memory is kept on disk (up to 8 GB, one file per chat, ON by
+    default on NVIDIA) so the next turn does not re-read it - a second reason `reused` moves that is not the
+    engine's prefix logic; the elastic K/V cache and the VRAM guard now work for a single request slot; and the
+    speed table is FLAT on every NVIDIA row** (3060 12 GB SQ-10 **42.1 -> 42.2**, 3090 74.5 -> 74.5, 5090 155.1 ->
+    155.6) with the only move on an **Intel Arc A750 (2.2 -> 5.0 tok/s, prompt 59 -> 111)**. **There is no RTX 5070
+    row, as in 0.2.24.** The identity claim covers only 5090/3090/3060 and says the **8 GB cards and Qwen IQ3_S on
+    an R9700 vary run to run in both versions** - so **no text-identity claim crosses 0.2.24 -> 0.2.25 on a 12 GB
+    card**, and 0.2.24's FP8-KV default is still the thing that changes the words.
+  - **THE DAY'S CORRECTNESS ITEM IS ON OUR MODEL AND IS MEASURED BY TASK SUCCESS. Strata `#7805`**
+    (12-04T09:12:32Z, **3 comments**): same machine, same image (`strata:local` from v0.2.23 `8db8753`), same
+    settings, only the Inkling engine changing because the container downloads the latest at start. Task: two
+    Python functions following a spec whose last section adds **VAT rounded half-even while line amounts stay
+    half-up**, through `/v1/messages` with tools, 40 turns, 8192 tokens/turn, **a random `seed` per request "because
+    of `#7497`"**. `spec` task: **0.1.70 12/12 -> 0.1.72 10/12 -> 0.1.73 3/12 (VISION on) / 7/12 (VISION no)**;
+    every failure **one cent off at the rounding exception** (`'11.31' != '11.32'`); `refactor` stable (11/12,
+    11/12, 10/12). He states the statistics himself (0.1.70 vs all later **p ~= 0.004**; vs 0.1.73-no-vision
+    **p ~= 0.04**; vision on/off **not significant, p ~= 0.21**). The follow-up (10:31:46Z) kills the driver
+    confound - the driver changed mid-measurement (615.78.08 -> 620.73.04 at 18:13 the same day) - by pinning the
+    engine with `STRATA_UPDATE_FEED` pointed at a nonexistent folder (log: *"Engine for Inkling-2-Mini 0.1.70
+    (cuda) is installed."*, no "updated from") and re-running both on one driver: **0.1.70 31/36 points (86 %) vs
+    0.1.73 18/36 (50 %), Fisher p ~= 0.002 on points, p ~= 0.09 on fully-passed repetitions**; plus *"with 0.1.72 at
+    CONTEXT 262144 the same task gave 7/12"*, so **context is a variable in this row too**. **Consequence: a bump
+    that moves the Inkling engine now needs an agentic control arm, not just a rate - and the check that catches it
+    is a hidden test case, which our 30/30 battery does not contain.** Its polarity is the inverse of the 11-30/12-01
+    items: a card-specific fast path *garbled* output there, while this is a **capability** loss no selfcheck, KLD
+    screen or 30/30 run sees.
+  - **THE 12 GB WINDOWS DECODE REGRESSION NOW HAS A 0.1.44.1 BASELINE. Strata `#7677`** (12-02T19:01:03Z): RTX 4080
+    Laptop 12 GB, i9-14900HX, ISTA IQ3_XXS, **source install 0.1.44.1 vs Terminal 0.2.23 / engine 0.1.70**, same
+    prompt, back to back, n=3, greedy: **65.2 / 74.1 / 71.4 against 36.9 / 42.6 / 43.4** (**~-40 %**), Pi agent
+    sessions **55-65 -> 30-37**. Four arms fail to recover it (auto DFlash2/7 workers/80 swaps; his calibrated 15
+    workers/160 swaps; `--drafting mtp --spec-min-p 0.70 --adapt-every 1 --adapt-decay 0.97`; 128K and 256K). **This
+    is the family `#7152`, `#6799` and `#7660` belong to, and the first measurement against 0.1.44.1 - the version
+    our own published Strata rows were taken on**, which makes the long-owed control arm mandatory rather than
+    diligent.
+  - **WINDOWS PLE RESIDENCY IS AN ABSOLUTE RAM THRESHOLD AND IT FAILS THE ARENA. Strata `#7781`** (12-04T06:04:01Z,
+    0 comments), 0.2.25/0.1.73 and 0.1.70, 2x 3090 24 GB, **96 GB DDR4, Windows 11 Pro**, Qwen3.8 IQ3_S 78.7 GiB,
+    128K, `--ram-keep-gib 28`: `ple_resident_admit` locks the table when **table + arena + 8 GiB** fit (**>= 81.6 GiB
+    available**) while the arena uses **arena + `--ram-keep-gib`** (74.84 GiB) and finds ~53 GiB - **79.7 GiB chose
+    direct reads and the arena loaded; 82.4 and 84.1 GiB locked the table and the arena failed**. Only `--ple-io`
+    changed: **decode 40.4 -> 92.7**, prompt 1,945 -> 2,320, TTFT **1.02 -> 0.37 s**, quality 29/29 both. **Applies
+    here: no, by arithmetic** (the threshold is absolute 81.6 GiB and this box has 63.46), but it makes **`--ple-io`
+    a declared field** and is the cleanest confirmation that the **expert arena, not the kernel, is what a decode
+    number on this family is measuring**.
+  - **AN EXPLICIT SHARED PREFIX IS WORTH 11x PREFILL. Strata `#7681`** (12-02T20:01:51Z): 20,805 prompt tokens and
+    108 tool definitions per request, two clients sharing **99.702 %** of the system prompt; cold **0 reused /
+    16.31 s**, automatic **16,384 / 5.41 s**, explicit `strata_prefix` **20,761 / 0.46 s** - and the shared
+    checkpoint becomes unavailable after an older conversation is restored from SSD. Neither
+    `--prompt-cache-every 4096` nor `--prompt-cache-tail` improved the automatic path: **the automatic path reuses a
+    round number, the explicit one reuses the boundary.** Also `#7826`: `iq_pack.py` copies a Qwen4 template with
+    the HF-only `{% generation %}` tag and `serve` died during warm-up **with nothing in the log** - the reply
+    (11:37:29Z) shows 0.2.25's `serve/frontend.py` already registers a no-op extension for it (*"added for
+    Inkling-2-Mini's template"*), so copying as-is is fine and what stands is the **silent** failure; and `#7820`:
+    in **v0.2.25** the GUI's "This computer" bars render `free/total` instead of `used/total`.
+  - **Qwen4 ON llama.cpp HAS FOUR NAMED HAZARDS ON DAY ONE AND TWO ARE VOID RULES. `#33673`**
+    (12-04T07:42:22Z, 4 comments): **`draft-mtp` depth >= 2 on `qwen4exp` gives `CUDA error: an illegal memory
+    access`**, 6/6 at depth >= 2 with `--parallel 2`, 4/4 clean at depth 1 or with spec off; the threshold is
+    `n_rs_seq = draft.n_max` and `qwen4exp` is **the only replay architecture with a PLE conv state**
+    (`cache_ple_r`, `n_pend = n_rs_seq + 1`); `#27792` is excluded by reading both `mmq.cu` paths. **The second
+    comment breaks the title's claim: a Windows RTX 4090 at `--parallel 1`, `b12973`, depth 3 died 7 of 29
+    image-captioning requests (nvlddmkm 13/153, exit `0xC0000409`) and ran 16/16 at depth 1 (~183 tok/s, 87 %
+    acceptance)** - with a user overclock he has not removed, stated. **`#33667`**: Inkling 2 Mini **ignores
+    `tool_choice`** - `"required"` emits no call and repeats until `max_tokens`, `"none"` returns **empty content**,
+    3/3 on two builds and two quants, while another OpenAI-compatible runtime on the same file passes both. Also
+    **`#33681`/`#33680`** (the CUDA VMM pool aborts on a transient `CUDA_ERROR_NOT_READY` from `cuMemSetAccess` -
+    the `#30542` pool under Strata's `#6770` K/V growth), **`#33687`** (**CUDA 13.1 build of `b12974` "invalid
+    argument" in `ggml_cuda_mul_mat_q` on sm_86/sm_89** - a CUDA-minor kernel failure in a release, the `#4879`
+    class), and **`#33655`** (ggml-cpu AMX buffer freed with `free()` but allocated with `ggml_aligned_malloc` -
+    **heap corruption on Windows**).
+  - **THE EXPERT CACHE'S NEXT STEP IS A FLAG. `#33698`** (12-04T14:13:34Z, building on `#33490`): O_DIRECT reads of
+    the mapped experts with **pipelined uploads through 32 pinned 2 MiB slots per device**, so disk and copy engine
+    overlap and **pinned memory drops 512 -> 64 MiB per device**; the switch is **`--moe-cache-direct-io`** (threads
+    fixed at 8) and it replaces `--moe-cache-io-threads N`. GB10/DSV4-Flash 156 GB with 137 GiB mapped:
+    **151.7/146.7 s -> 15.62 -> 9.53/9.26 s prompt**, decode 0.89/0.82 -> 4.18 -> **4.50/4.57 t/s**; a
+    **24 GiB-cgroup** RTX PRO 6000 row on Qwen3.8 IQ4_NL (63 GiB of experts, 8000 MiB cache) 32.34 -> **20.48 s**
+    prompt. Correctness: **KLD at the floor of the stored log-probs at ubatch 4 and 512 (max 5.5e-5, same top token
+    100 %)**, output identical, page cache dropped before every run, two interleaved rounds. **Unmerged and in no
+    tag - a post-merge arm, and it must declare the page-cache drop or it measures the cache.**
+  - **OLLAMA: `v0.40.21` IS THE FIRST BUILD WE CAN NAME THAT CARRIES THE INKLING FIX, AND `v0.40.20` IS DATING TRAP
+    NINE.** `v0.40.21` published **12-04T03:20:31Z**, body *"Alibaba's new Qwen4-35B-A3B is now available"* with
+    **`llama.cpp: version bump b12973`** (`#20145`) and **`build: add sm120 to cuda woa preset`** (`#20138`).
+    `v0.40.20`'s `published_at` reads **11-28T23:06:39Z** and its `created_at` **12-03T20:59:40Z** - a **five-day-old
+    timestamp kept through an rc -> stable rename**, second time in three scans. **Four memory-accounting fixes
+    landed at once** (`#20152` counts the draft model beside the main model, `#20155` sums duplicate buffers,
+    `#20140` counts both iSWA KV caches, `#20154` closed: *"`ollama ps` under-reports CPU memory when llama-server
+    logs several CPU_MAPPED buffers"*) - so **"never quote `ollama ps` alone" stays until a build carries them**. And
+    **`#20166`** is our model on our OS again: **`inkling-2-mini` never loads on a 16 GB card** because the fitter
+    leaves 1.7-1.9 GB free and **does not count the DFlash draft (1.63 GB) or the projector (612 MiB)**; removing
+    `DRAFT` loads it in ~106 s at 64k, 67 % on GPU, **~55 tok/s**; `OLLAMA_GPU_OVERHEAD=2.5 GiB` is counted by the
+    scheduler while **llama-server's own fitting reads free VRAM itself**, and `num_gpu` disables the fit and aborts.
+    **Fourth engine where the planner's number and the loader's number disagree.**
+  - **COMFYUI: NO RELEASE, TWO TAGS PAST THE LAST ONE, AND A WINDOWS PATH THAT EATS CUDA ADDRESS SPACE PER IMAGE.**
+    Newest published is still **v0.47.0** (12-02T04:46:26Z), 11 commits; **`v0.47.1` and `v0.47.2` exist as tags and
+    `releases/tags/v0.47.2` is 404**, with a backport PR `#18156` closed and no release object. **`#18140`**
+    (12-03T07:09:19Z) is a *measurement invalidation*: since **v0.45.0 (`#17562`, `dd196a9ce7`)**, every
+    `VideoFromFile(...).get_components()` creates `HostFrames` stores that each reserve
+    **`virtual_memory().total + swap_memory().total`** of host address space, and **on Windows those land inside the
+    window CUDA uses for `cuMemAddressReserve`** - and **`LoadImage` goes through the same path for still images**,
+    with the reservation alive as long as the node output is cached. So a graph with N `LoadImage` nodes loses N x
+    (RAM+swap) of CUDA VA, invisible to a free-VRAM gate and to a PNG-hash determinism check - **the two things our
+    image arms score**. v0.44.0 is fine.
+  - **COLIBRI SHIPS `v2.3.0` (12-03T12:21:31Z, 189 PRs, 144 from 23 contributors) AND TWO OF ITS NEW ISSUES ARE OUR
+    CLASSES.** Streaming rewrite: an agent's ~10K prompt on GLM-5.3 **115.8 -> 40 s**, Qwen3.8-Flash-Next with 32 GB
+    RAM **309 -> 22.5 s**, **Inkling prompt chunks 1,212 tok/s CUDA (333 before)**, Qwen3.8-27B loads in **~8 GB of RAM
+    instead of 19**. Then **`#3224`**: *"Inkling-2 decode slows ~20-25 % after a long prompt and never recovers
+    (host-pool expert reads ...)"* - **the session-decay class on a fourth engine** (after Strata `#7660`, `#7641`
+    and the 11-18 WDDM wake-up); and **`#3223`**: *"`sample_logits` sorts the whole vocabulary on every token (~30
+    ms/token; 11 -> 17 tok/s with a pa..."* - a **30 ms/token tax in the sampler**, the same order as a 12 GB card's
+    entire decode budget. Plus `#3243` (**`test_omp_tune` sizing depends on the cgroup quota** - this lab's WSL runs
+    `memory=8GB`).
+  - **QWEN4'S GEOMETRY IS THE OPPOSITE OF QWEN3.8 AND THAT IS WHY IT FITS. `unsloth/Qwen4-35B-A3B-GGUF`** created
+    **12-04T04:33:56Z**, revision **`85a51187`**, **apache-2.0, 61 files**; `Qwen/Qwen4-35B-A3B` is `qwen4_moe`,
+    **image-text-to-text**, 40 layers of which **30 are `linear_attention`, 10 `full_attention`**, 256 experts. Sizes
+    from the tree: **UD-IQ2_XXS 11,876,524,128 + 11,520,258,240**, UD-IQ1_M 10,825,818,208 + the same second shard,
+    standalone **engram 21,760,487,616 (Q8_0) / 40,960,917,696 (BF16)** - and **the identical 11,520,258,240 B second
+    shard across seven quants IS the fixed-quantisation PLE/engram table**, which is why shards can be mixed and the
+    21.76 GB `engram/` file is redundant. **llama.cpp Discussion `#33665`** (12-04T05:32:43Z, `OdeenChang`) parsed
+    all 21 headers: **non-expert weights 1.89-3.04 GB**, **82-88 % of the backbone is routed experts**, **30 DeltaNet
+    layers hold a fixed ~62.5 MB/slot state** and only the 10 QSA layers allocate **10.7 KiB/token of Q8_0 KV**
+    ("~75 % smaller than a standard 40-layer GQA"), **20.5B engram streamed by `--lazy-mode auto`**. Measured on an
+    **8 GB RTX 5060 laptop + 14 GiB RAM** at 32K Q8_0: naive `-ngl 10` **13.01 tok/s / 4.39 GB**, `-ngl 99 -ot
+    "\.ffn_.*_exps\.=CPU"` **37.23 tok/s / 3.73 GB (less VRAM!)**, hybrid 13/41 layers **43.84 / 228 prefill**, 128K
+    **36.02 / 5.07 GB**. **A 12 GB / 63 GiB version of a row measured on 8 GB / 14 GiB is the most transferable
+    third-party number of the day**, and the caveat is separate: [RD] *"Qwen4 35B-A3B is difficult to quantize. It
+    has much higher KLD compared to 3.6 or 3.8 at the same BPW"* (a title with no body - a claim, and the reason to
+    read a KLD table before staging a 2-bit Qwen4).
+  - **GYRO MOVED TO v3 WITH EVERY WEIGHT SIZE IDENTICAL - the rule proven a third time.
+    `agentionai/Qwen3.8-Flash-Next-Gyro-GGUF`** `3cb6d6c004` -> **`ca1b9e0c9a`** (12-03T18:14:15Z), 26 -> **30
+    files**, downloads **3,214,759 -> 3,281,574**, and the commit title is the whole delta: **"Gyro-S v3: same file
+    names and size; more coding-agent tasks passed (141 of 152), 10 % fewer tokens than v2."** All nine weight files
+    are **byte-for-byte the same size** as the 12-01 record (M-noPLE 37,565,512,928 etc.); the four new files are
+    SVG/PNG. **A size check cannot see a v2 -> v3 weight change**, and our shortlisted rung is Gyro-S TQ1_0.
+  - **`[ARX]` ADVANCED to Friday 4 December: cs.CL 71 new + 44 cross = 184 titles against 184 ids (self-validated);
+    cs.LG 368 titles against 371 ids (three unparsed, so the screen says it is short).** **A gap is declared: the
+    Thursday 3 December batch was read by no scan** and `/new` now carries only Friday. Kept: **`2612.04683`**
+    (final-loop mixtures for looped LMs - our family, fourth loop paper in eight days), **`2612.02990`** (DLA,
+    looped), **`2609.03426`** (latent n-gram memory with binary routing, the day a 20.5B engram table shipped),
+    **`2610.03198`** (self-refining KV), **`2612.04849` CHALICE** (hardware-legal FP4 code and scale optimisation) and
+    **`2609.33337` QuantForge** (MXFP4 residual decompositions) - the two most useful given FP8/`q4_0` K/V and NVFP4
+    packs - **`2612.04953`** (quantisation survey), five drafting papers (**`2612.04869`** "the budget decides the
+    drafter", **`2612.05252` CurveK**, **`2612.05672`**, **`2612.06223` HeadStart**, **`2612.05039`**), and
+    **`2612.05767`** (an **equal-bit** comparison between recurrent modules - the control our quant-vs-arch rows
+    usually lack).
+  - **`[RD]` FULLY READABLE THROUGH ARCTIC SHIFT - 100 posts - AND THE DAY IS QWEN4 ON EVERY CARD SIZE.** `new.json`
+    **403 (189,908 B)**, `api.reddit.com` **403 (same size)**, `old.reddit.com/.rss` **302**, and **`safereddit.com`
+    now answers 403 itself**, so the 11-26 "Redlib is a working read path" rule is dead too;
+    `arctic-shift.photon-reddit.com/api/posts/search?subreddit=LocalLLaMA&limit=100&sort=desc` returned **200,
+    421,775 B, 100 posts, all in-window**. On axis: **"Qwen4-35B-A3B (4-bit) needs only 3.4 GB of VRAM: 34 tok/s with
+    the experts in RAM, only half vs full model in VRAM"** (13:04Z - the two-sided row this family never had);
+    **"How to Max-Speed Qwen4-35B-A3B on 8GB VRAM Laptop (1,050 tok/s prefill + 32 tok/s decode)"** (15 points);
+    **"UD-Q4_K_M on 2x RTX 3060 (12GB) via PolyStrata"** (23 points); **"I parsed all 21 Qwen4 GGUF headers and built
+    a 3-tier calculator"**; **"support day 1 (sm_89 / ada only)"** (an arch gate, not ours); **"Skip llama.cpp for
+    Qwen 4 35b and use anything else (dual 3090 users, read this!)"** (26 comments); **"Qwen 4 looped layers"** and
+    **"Retrofitted looping onto Inkling 2 Small with an adapter"**; **"rooflab v0.6.0 ... 230 tok/s @ 54K on
+    Qwen3.6-35B"**; and **"the model kept spamming '/' for over 10 minutes (15 tok/s). ista-qwen3.8-27B-"** - the
+    repeat-loop class on an **ISTA** pack.
+  - **`[HN]` 2,452 stories and the top item is the model: 824 points / 198 comments** (`Qwen/Qwen4-35B-A3B`,
+    12-04T02:12:12Z), plus **"New Qwen4-35B-A3B model knew it didn't know the book. Then it made up three more"**
+    (a fabrication report on `unsloth`'s own discussion board). The one on our instruments is **"RightNow Mini - Runs
+    Inkling 2 Mini 2.83 times faster on one GPU"** (8 pts): **the weights are unchanged**, the engine is **vLLM with
+    DFlash2** plus a script that gives the drafter the target's normalised embeddings and **switches off the draft
+    logit cap** ("nothing is trained"), and on one GPU, 64 coding prompts, 512 tokens, greedy: **vanilla vLLM 257.7,
+    SGLang 224.9, SGLang+own head 422.5, vLLM+own head 548.0, RightNow 729.6 tok/s**. Its caveat is the sharpest
+    third-party form of our near-tie rule: **"On 200 test prompts, 6 came out token for token the same as without
+    drafting"** - a drafter changes the words in **194 of 200**. **Deep mode** is the harness half and needs nothing
+    new: run the task N times, keep the modal patch, **75 -> 81 -> 86 -> 90 -> 90 -> 92 of 100** at 1/2/4/8/16/32
+    attempts (Opus 5.5 reference 94).
+  - **`[YT]` ONE IN-WINDOW VIDEO ON A 12 GB CARD AND IT IS THE RECIPE THE DISCUSSION IMPLIES.** GeekLab AI,
+    `XECxZPMUhto`, uploaded **2026-12-04**, captions **`en-orig` 83,753 B after `en` 429'd** (ninth instance).
+    **[00:00:13]** *"At a 128k context window, it runs around 40 tokens per second ... a 16 gigabyte Tesla V100 at
+    the same 128k window hits over 69"*; **[00:02:14]** *"four files totaling 58.95 GB ... inference only uses the 2
+    UD-Q4_K_XL shards plus the Q8_0 MTP file, **37.19 GB** ... that extra **21.76 GB** standalone N-gram table wasn't
+    even loaded because the **second main shard already packs an IQ4_NL lookup table inside**"* - **an independent
+    confirmation of the HF tree**; **[00:03:11]** the three-way split (engram in RAM, 256 experts in RAM, dynamic
+    VRAM expert cache, MTP on) and **[00:03:40]** *"Actual RAM usage sat around **30 GB**, climbing to about **38 GB**
+    during the long context test"*; **[00:04:17]** F16 -> Q8_0 KV alone **16 -> 28 tok/s (+75 %)**, then **MTP
+    capped at 2 tokens** ("predicting five was too greedy, one wrong guess threw away the rest") and batch 4096 ->
+    1024 freed VRAM for experts: **40.49 at 128K**, **acceptance 20 % -> 51 %**, **32K 41.70** ("four times the
+    context with almost zero slowdown"), **256K halves to ~21 tok/s**; **[00:05:28]** a **120,188-token** fill at
+    **447.90 tok/s prefill (268 s TTFT)** with **6/6** needles - and **[00:05:58]** *"that 120K run used the older
+    unoptimized 128K config, so don't mix it with the 40.49 figure"*; **[00:06:19]** cold start reads ~30 GB of
+    experts in **87 s**; **[00:07:20]** the V100 arm **69.47 (1.72x), TTFT ~4 s -> 0.76 s**, 256K **55.20 (2.6x)**
+    after four OOMs, with three declared caveats - **~50 % acceptance on both cards, so the gap is extra VRAM for
+    hot experts plus 900 vs 360 GB/s of bandwidth "a full system difference"**; **"all 1,024 output tokens were spent
+    on internal reasoning with empty final text, so that's raw token generation speed, not finished answer speed"**;
+    and no full long-document fills on the V100.
+  - **`[METHOD]` Six faults, four repeats. The PowerShell `$`-stripping fault, fourteenth instance** - cured by the
+    prescription being followed first (`.ps1` + `-File`, deleted). **`/tmp` is not a valid working directory** (fourth
+    instance) - every scratch fetch now happens in `.tmp-news/` inside the repo, deleted before the commit. **A `jq`
+    program with a raw `\n` inside double quotes is a syntax error** (`--jq '.title, "---", .body'` is the working
+    form) - it cost two empty Colibri reads. **HF `/tree/main?recursive=true` gives sizes and `/commits/main` gives
+    the titles, and neither shows a content change at equal size** - the Gyro case. **`yt-dlp` now warns that no
+    JavaScript runtime is installed and that extraction without one is deprecated**, so the caption path may break
+    rather than degrade; `en` 429'd and `en-orig` served (ninth). **The arXiv id/title assertion caught cs.LG
+    (371/368)** - fifth time the assertion, not the regex, stopped a silent short-read. And **a file's presence is
+    not evidence a platform sweep happened**: `NEWS-2026-12-03.md` exists, is 6,432 B, and is a video read - which
+    is why this window is 48.0 h.
+  - **Shortlist, cheapest first:** (1) **write the `0.2.25 / 0.1.73` bump declaration** with the four new fields
+    (128K Inkling default, the on-disk conversation cache, single-slot elastic KV, the unchanged package variant),
+    **`#7805` as an agentic control arm** and **`#7677`'s 0.1.44.1 baseline** as the decode control - an edit, and it
+    changes how every existing row is read; (2) **three new VOID rules** - Qwen4 with `--spec-draft-n-max >= 2`
+    (`#33673`), any Inkling arm setting `tool_choice` (`#33667`), any caption run read from `en-orig` after an `en`
+    429 - an edit; (3) **move the llama.cpp gate to `v1.1.1` / `>= b12986`**, recording that `111f429...v1.1.1` is
+    ahead 35/behind 0 and that `b12973` also carries it - an edit; (4) **one Inkling run on `v1.1.1`** against the
+    30/30 and the held rate cells, `tool_choice` auto only - one ~170 MB download, ~1 h; (5) **read our own Qwen4
+    fit before downloading 23.4 GB** (non-experts 1.89-3.04 GB, 10.7 KiB/token Q8_0 KV, 62.5 MB/slot of DeltaNet
+    state, `-ot` experts to CPU, MTP depth 2) and then run it once with the **120K needle** - 23.4 GB, ~1 h; (6)
+    **pin Gyro-S v3 `ca1b9e0c9a`** everywhere it is named and record that v2 -> v3 moved the weights at identical
+    sizes - an edit plus one 2 s header read; (7) **a deep-mode arm on our own battery** (N repeats, modal patch) -
+    the cheapest capability in this file, and it needs no model, engine or download.
+  - **Gated on Kevin:** the **Strata bump** (app/Terminal 0.2.25, Control and every engine 0.1.73, Hy4 0.1.67;
+    Windows cuda13 engine **513,439,435 B** / installed 766,522,708, Inkling 445,987,319, Control 62,804,841,
+    installer 102,486,436 - now **ten conditions**, and **no bump and a quality row in the same run**); a
+    **llama.cpp download at `v1.1.1`** (supersedes every earlier tag gate; first build with both `#33504` and
+    `#33495`); the **Qwen4-35B-A3B IQ2_XXS pair** (23.4 GB) if the fit is to be tested rather than predicted; and
+    unchanged the **SOLOS fork build**, the **`omko-ai` Q2_K rung**, the **SQ-10/SQ-15 packs**, the
+    **display-to-iGPU cable change**, the **ComfyUI image pair**, the **DeepSeek IQ2_XXS download**, the
+    **`STRATA_OWN_CPU_QUANT` decision**, the **Colibri probe** and the **September 29 candidate tests**.
+
 - **2026-12-02, scheduled scan: Strata ships 0.2.24 / engine 0.1.72 and turns Inkling's K/V cache to FP8 by
   default, worth +23 % on a 4K document on OUR card (37.5 -> 46.3 tok/s); the sm_120 fast path is now confirmed to
   garble the vendor's own SQ-15 `.strata` pack on an RTX 5070; and llama.cpp merged the Inkling decode fix seven

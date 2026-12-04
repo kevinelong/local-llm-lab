@@ -778,6 +778,37 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-04 &middot; [Daily news scan: Qwen4-35B-A3B opens and reaches four engines in thirty hours, Strata ships 0.2.25 with a 128K Inkling default - and the same window shows Inkling's agentic success falling 12/12 to 7/12 across 0.1.70 to 0.1.73, on one cent](NEWS-2026-12-04.md)**
+
+A **48.0 h** window (2026-12-02T14:30Z &rarr; 12-04T14:30Z) - twice the usual, because 12-03's file is a Watch-List
+transcript read rather than a scan, so no platform sweep ran that day. On **35.26 GiB free physical** and
+**31.39 GiB of commit** (23.4 GiB above the 8 GiB floor, the loosest reading recorded). The day's shape is a model
+release in our own architecture: **Qwen4-35B-A3B** published around 12-04T02:00Z and supported by **llama.cpp
+`v1.1.1`**, **Ollama `v0.40.21`** (`b12973`), Colibri and Strata within thirty hours. `v1.1.1` is also the first
+*release* to carry the Inkling decode fix (`111f429...v1.1.1` = ahead 35, behind 0), which lifts the 12-02 void.
+**Strata 0.2.25 / engine 0.1.73** (61 assets, 10,809,298,947 B, feed sequence 141) flat on every NVIDIA row
+(3060 12 GB 42.1 &rarr; 42.2 tok/s; no 5070 row), but it makes **Inkling default to 128K context** and keeps
+**conversations on disk up to 8 GB by default on NVIDIA** &mdash; two new reasons a `reused` number moves. The
+correctness item is **`#7805`**: an agentic spec task that scores **12/12 on 0.1.70, 10/12 on 0.1.72 and 7/12 on
+0.1.73** (re-run on one driver: **31/36 vs 18/36**, Fisher p &asymp; 0.002), every failure one cent off at a
+`ROUND_HALF_EVEN` exception &mdash; a capability loss no selfcheck, KLD screen or 30/30 battery sees. Beside it:
+**`#7677`** measures a 12 GB Windows laptop at **72 &rarr; 43 tok/s against a 0.1.44.1 baseline**, which makes the
+long-owed control arm mandatory; **`#33673`** makes Qwen4 with `--spec-draft-n-max >= 2` a VOID (7 of 29 requests
+died on a Windows 4090 at depth 3, 16 of 16 clean at depth 1); and **Discussion `#33665`** plus one 12 GB video give
+the fit recipe &mdash; non-expert weights **1.89-3.04 GB**, **10.7 KiB/token** of Q8_0 KV because only 10 of 40
+layers keep a cache, a **20.5B engram** left on disk, and **40.5 tok/s at 128K** after Q8_0 KV and MTP depth 2.
+
+**2026-12-03 &middot; [The week's Watch Later, read and weighed: a 600 MB harness adapter moves a 27B model 25 points on unchanged weights, RL trained for one harness reaches in 25 minutes what the base needs an hour for, and the poisoned chat template hit real users](NEWS-2026-12-03.md)**
+
+Eight new transcripts, none a repeat of the 29 read on 12-02 &mdash; a **reading** rather than a scan (no platform
+sweep that day; see the 48 h window in the 12-04 entry). The load-bearing item is that **the harness, not the
+weights, is where the next 20 points are**: a ~600 MB adapter on Qwen3.8-27B takes SWE-bench-Pro-style success from
+**~39 % to 64.7 %** in less than half the turns, with training-task correctness roughly flat. The second is a
+**retraction** naming dates and mechanisms: on **26 November** two Hugging Face models had their chat templates
+swapped three times, weights clean and the payload inside the GGUF's chat template &mdash; the premise
+`check-packs.ps1` was built on, confirmed from the other side. Filed: `adapter=` beside `harness=` on every score,
+and a correction to `model-pack-safety`'s "no confirmed infection".
+
 **2026-12-02 &middot; [Daily news scan: Strata 0.2.24 turns Inkling's K/V cache to FP8 by default - +23 % on a 4K document on our own RTX 5070 (37.5 to 46.3 tok/s) - the sm_120 fast path is now confirmed to garble the vendor's own SQ-15 pack on that card, and llama.cpp's Inkling decode fix missed `b12927` by seven minutes](NEWS-2026-12-02.md)**
 
 A **24.0 h** window (2026-12-01T14:30Z &rarr; 12-02T14:30Z), the scheduled run, on **24.07 GiB free physical**
