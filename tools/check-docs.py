@@ -90,7 +90,13 @@ def rows_module():
                       'document checks every acceptance also names' % ROWS_MODULE)
     spec = importlib.util.spec_from_file_location('check_rows', str(ROWS_MODULE))
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # Importing a source file normally drops a __pycache__ beside it, and a gate that writes into the tree it is
+    # grading leaves an untracked file behind on every run. The gate reads; it does not write.
+    saved, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = saved
     return module
 
 

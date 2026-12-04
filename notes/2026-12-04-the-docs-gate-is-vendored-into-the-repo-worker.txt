@@ -5,8 +5,49 @@ Started: 2026-12-04 14:08
 
 ## What this turn changed
 
+Two commits had carried half this row each. `a547f83` (merged) vendored the 51-line harness-lab checker: `--root .`
+passed, `--selftest` exited 2 'unrecognized arguments'. `67bee85` (the repeats row) wrote the 282-line gate that reads
+`docs/rows/` with a 15-case selftest and declared it as `tools/check-docs.py`; the driver renamed it to
+`tools/check-rows.py` at merge because the name was taken, and nothing in the tree referenced it afterwards.
+
+- `tools/check-docs.py`: now one gate with both halves. Four document checks (UTF-8, both ends of a conflict marker,
+  no empty `docs/*.md`, at least one `*.md` at all so a wrong `--root` cannot pass vacuously) plus the row half,
+  **imported** from `tools/check-rows.py` rather than copied - one implementation, and a missing module is a named
+  failure, not a silent half-gate. `--selftest` plants 11 defects (one per document check, the delegation, the missing
+  module) and runs the row half's own 15: 26 assertions.
+- The import sets `sys.dont_write_bytecode`, because the first version left
+  `tools/__pycache__/check-rows.cpython-311.pyc` in the tree it was grading.
+
 ## What was measured
+
+- `python tools/check-docs.py --root .` -> `check-docs: 210 markdown file(s)`, `6 row(s)`, `check-docs: ok`, EXIT 0.
+- `python tools/check-docs.py --selftest` -> `PASS all 11 document-half checks, and the row half exit 0`, EXIT 0
+  (26 assertions: 11 mine, 15 from check-rows.py).
+- `python tools/check-task-set.py --dry` -> `ok - 12 task(s) resolve`, EXIT 0, so the task that runs this gate for the
+  repository (`tasks/docs-gate-local-llm-lab.json`) still resolves.
+- Three real defects planted in this tree, each EXIT 1 naming the file, then removed: a conflicted `docs/*.md`; a row
+  declaring `../outside.md`; an undated `CONTINUE-HERE.md`. Tree returns to EXIT 0.
+- Two mutations of the tool, each caught by name: deleting the conflict-marker loop -> `FAIL conflict-marker-head` and
+  `-tail` (EXIT 1); dropping the vacuous-pass guard -> `FAIL no-markdown-at-all` (EXIT 1). Restored, EXIT 0.
+- The gate caught this row's own evidence document while it was being written: the first draft quoted a literal
+  conflict marker and `--root .` went red on `docs/evidence/the-docs-gate-is-vendored-into-the-repo.md`. Rewritten to
+  describe the marker (`7x<` / `7x>`) instead of containing one.
 
 ## Not done, and why
 
+- `tools/check-rows.py` is still a separate file. This row declares `tools/check-docs.py` only, so deleting or
+  rewriting the other path would be outside the declaration. What was possible was done: the orphaned file is now the
+  single implementation the gate every acceptance names actually runs. Folding it in is a separate row that must
+  declare `tools/check-rows.py`.
+- `docs/RESUME.md` untouched: not declared by this row.
+- The driver's brief names `scripts/plan-status.ps1`, which exists in neither this tree nor harness-lab; the row's
+  result line was written with the tool that script wraps, `bun C:/Users/kevin/iimage/scripts/plan-state.ts set`.
+
 ## What is now fragile
+
+- `check-docs.py` depends on `tools/check-rows.py` existing beside it. If that file is renamed or deleted the gate goes
+  red for **every** row here, by name - loud, but the failure is global rather than local to the change that renamed it.
+- The gate reads every `*.md` under `--root`, so a document that must show a literal conflict marker cannot live in
+  this repository; it has to be described (`7x<`), as section 5 of the evidence does.
+- `docs/PLAN.json` is git-ignored and absent in a worktree, so the index-agreement check reports *skipped* here and only
+  fires where the driver has regenerated it.
