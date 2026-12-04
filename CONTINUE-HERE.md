@@ -163,3 +163,12 @@ on, at 64K and 128K; the loader's own lines put the 128K KV at **24.00 GiB f16 v
 against itself produced a different 25-fact list at temperature 0, so the 12/12 vs 7/11 numeric delta is run-to-run
 nondeterminism on 16 CPU threads, not quantisation. Adopt q8_0 at >=64K; certify quality with a KLD run at `-t 1`, not with
 sampled text.
+
+**Row 3 done (2026-12-04): Ternary Bonsai 2.5 27B** (`BONSAI-2026-12-04.md`). `Q2_0` needs stock llama.cpp **b11556+**
+(installed `b12994`); on older builds it loads silently and produces garbage. Preflight PASS. Same engine and instrument:
+facts **25/25, grounded 1.000, numeric 0.929**, paper 412 words at **0.947** - at or above Qwen3-Coder IQ4_XS (24/25, 1.000,
+0.895; 414 words, 1.000) at **47 % of the memory** (7.14 vs 15.24 GiB). Speed: **64.80 tok/s CUDA (ngl 99)** vs 6.71 CPU vs
+31.33 for the 30B MoE on CPU. The first CUDA bench reported `backend CPU` - `-ngl 99` silently fell back without the separate
+cudart asset; read the backend column, not the flag. The instrument needed two fixes to measure it at all (declared
+`reasoning_effort` vocabulary; `enable_thinking: false`), mirrored in `instruments/knowledge-deep-mirror/` because `ai_bench`
+is not a repo.
