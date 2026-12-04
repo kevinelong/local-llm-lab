@@ -5,8 +5,56 @@ Started: 2026-12-04 13:31
 
 ## What this turn changed
 
+- `scripts/register-harvest-task.ps1` (new): registers `omp-watch-later-harvest` as a DAILY 02:40 task from XML (so
+  `StartWhenAvailable` and the battery gate are expressible), action `cmd.exe /c "python harvest.py --cookies-file
+  <jar> --limit 40 --zip-dir Downloads >> harvest.log 2>&1"`, then reads the task back from Windows and exits non-zero
+  naming any mismatch (trigger clock, action string, `--cookies-file`, the jar path, `cmd.exe`, `StartWhenAvailable`).
+  Switches: `-DryRun`, `-SelfTest`, `-Preflight`, `-ImportCookies`, `-AsSystem`, `-Unregister`.
+- `docs/WATCH-LATER-HARVEST-2026-12-04.md` (new): the schedule, the three cookie sources and why only `--cookies-file`
+  survives an unattended run, the jar contract, how to read the log and the manifest, and the two queries that prove it.
+- `docs/evidence/the-harvest-runs-on-a-schedule.md` (new): every command and its verbatim output.
+- `docs/rows/the-docs-gate-is-vendored-into-the-repo.json` (new, pending, worker): the repository has no
+  `tools/check-docs.py` while `harness-lab/devloop.json` and every row's acceptance name it, so the loop's own gate is red
+  for any row here. Filed rather than smuggled into this branch because the scope check reads the row's declaration from
+  the trunk, so a third path is "outside the declaration" by construction.
+
 ## What was measured
+
+- The task exists: `/FO LIST` = `\omp-watch-later-harvest`, `Next Run Time: 12/5/2026 2:40:00 AM`, `Status: Ready`.
+  `/FO LIST /V` = `Start Time: 2:40:00 AM`, `Schedule Type: Daily`, and `Task To Run` carrying `--cookies-file` and the jar
+  path. `/Query /XML` = `StartBoundary 2026-12-04T02:40:00`, `StartWhenAvailable true`.
+- The verifier can fail: `-SelfTest` plants four defects (03:10 trigger, `--browser` instead of `--cookies-file`,
+  `StartWhenAvailable` off, `python.exe` as the action) and each is refused by name; the correct document raises 0.
+- End to end under the scheduler: `schtasks /Run` -> `Last Run Time 12/4/2026 1:35:17 PM`, `Last Result 1`, and the log
+  holds the harvest's own error - proving cmd, the interpreter path, the quoting, `harvest.py`, `--cookies-file` and the
+  redirect all work with no console and no browser.
+- Why the run failed, twice (direct and through the task's own string): the exported jar has **8 cookies and 0
+  authentication cookies**, and yt-dlp says `YouTube said: The playlist does not exist` - exit 1 in **1 s**. That message
+  reads like a deleted playlist; it means an anonymous jar.
+- Docs gate: `python tools/check-docs.py --root .` exits **2** (file absent from the repo, not a docs defect); the
+  canonical checker exits **0** on this tree (205 markdown files), and the row-aware gate held on branch commit `67bee85`
+  exits **0** with 5 rows.
 
 ## Not done, and why
 
+- **A successful harvest.** It needs an authenticated `cookies.txt` exported while logged in - Kevin's one action
+  (`-ImportCookies` copies it to `%LOCALAPPDATA%\omp\watch-later\cookies.txt` and warns if it carries no `SID`-class cookie).
+- **The 02:40 firing itself** - the first is 2026-12-05 02:40, after this branch; the trigger's registered time and
+  `StartWhenAvailable` are what is proven here.
+- **`-AsSystem`** (runs whether or not anyone is logged on) - needs an elevated shell; this session is not elevated and the
+  switch refuses rather than silently registering an interactive task under the same name.
+- **`tools/check-docs.py` in this branch** - outside the declaration, with the reason computed, not guessed: the driver
+  judges changed paths against the row read from the trunk at claim time (`run-plan.ps1` 3041 / 3330).
+
 ## What is now fragile
+
+- The acceptance's second clause cannot pass until `tools/check-docs.py` exists in the repository, so this row will be
+  blocked at the gate with correct work behind it. That is the vendoring row's job, and it is the same blocker for the
+  other three rows.
+- `StartBoundary` is a date, not "every day": registered 2026-12-04, the trigger fires daily from there - a re-registration
+  (or a machine restored from an old image) rewrites it, which is why `-Verify` reads the clock back instead of trusting it.
+- The task runs as an **interactive token** (`Logon Mode: Interactive only`): with no session open at 02:40 it does not
+  run, and `StartWhenAvailable` only covers a *missed* start while the reason it was missed persists. If that matters, the
+  fix is `-AsSystem` from an elevated prompt - a decision, not a default.
+- The jar expires. When YouTube invalidates it the log will carry the same "playlist does not exist" line, which is the
+  documented signal to re-export.
