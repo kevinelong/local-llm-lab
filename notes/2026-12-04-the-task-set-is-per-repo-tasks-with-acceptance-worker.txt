@@ -1,0 +1,12 @@
+# Ten to fifteen real tasks from our own repositories, each with a command that gates it - the-task-set-is-per-repo-tasks-with-acceptance
+
+Task: the-task-set-is-per-repo-tasks-with-acceptance
+Started: 2026-12-04 13:39
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
