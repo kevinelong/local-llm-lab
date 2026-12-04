@@ -1,0 +1,12 @@
+# A repeat protocol exists: N runs at -t 1, a paired comparison, and the settings recorded per request - the-repeats-protocol-is-a-script
+
+Task: the-repeats-protocol-is-a-script
+Started: 2026-12-04 13:27
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
