@@ -102,3 +102,34 @@ Not taken: `Qwen3-235B-A22B` 470 GB (no plausible card here), `Llama-4-Scout` 21
 **The trial, for the number and not the answer:** `llama-cli -m gpt-oss-120b-MXFP4.gguf -t 16 -c 4096 -n 64`, CPU with mmap over
 60 GB on a 12 GB card. The lab's own 750B-MoE-from-SSD measurement was 8-15 tok/s on 32 GB; on 12 GB expect a few tok/s and
 paging. One gated run, one workload at a time, recorded in `NEWS`/this file when it happens.
+
+## Measured 2026-12-04: gpt-oss-120b runs on this 12 GB card, at 7 tok/s
+
+The archive trial, run because "we expect they will not load" was the assumption and an assumption is not a measurement.
+
+```
+C:/Users/kevin/ai_bench/a3b-offload-20261007-v1/runtime/llama-cli.exe \
+  -m D:/models/archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf \
+  -t 16 -c 4096 -n 64 -ngl 0 --temp 0 -p "Reply with one short sentence about the sea."
+```
+
+| | |
+|---|---|
+| result | **loaded and answered**: *"The sea whispers endless stories to anyone who listens."* (with its reasoning block) |
+| **prompt** | **4.2 tokens/s** |
+| **generation** | **7.1 tokens/s** |
+| wall for the whole invocation | **37 s** |
+| hardware | RTX 5070 12 GB, **CPU-only (`-ngl 0`)**, 16 threads, no GPU layers |
+| mechanism | mmap over the 63,387,346,208-byte file: the weights page in from `D:` as tokens are produced |
+| gates before | free physical 35.09 GiB, commit free 32.15 GiB, no other inference resident |
+| pack check before | `check-packs.ps1`: `tensor-end == file-size`, `padding=0`, template `a4c9919c…` - PASS |
+
+**What this changes.** "Beyond our gates" was the wrong frame for this model: a 117B MoE with 5.1B active **runs here**, at
+about the speed of a 2019 CPU model, on weights too big for the card. Two consequences worth keeping:
+1. **The gate is not "fits in VRAM"** - it is "tokens per second usable for the task". A 63 GB file at 7 tok/s is unusable
+   for interactive work and perfectly usable for a batch job that would otherwise need a rental.
+2. **Prompt cost is the real wall, not generation**: at 4.2 t/s of prompt processing a 1,000-token prompt costs ~4 minutes
+   before the first token. Any "can we use the big model for X" question reduces to *how long is the prompt*.
+
+**Caveat.** One prompt, one seed, `--temp 0`, 64 tokens, with `D:` already busy having just written the file. The number is a
+floor, not a curve; a warm page cache would move it, and a second run would cost minutes of disk.
