@@ -1,0 +1,12 @@
+# Two vendored skills violate the Agent Skills spec, so a skill the session believes it has may not load - the-vendored-skills-meet-the-spec
+
+Task: the-vendored-skills-meet-the-spec
+Started: 2026-12-04 14:12
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
