@@ -186,3 +186,10 @@ into this repository, so `a-35b-moe-on-this-card-is-measured` correctly refused 
 transcript. The numbers, with their command: `llama-bench -m gpt-oss-120b-MXFP4.gguf -ngl 99 -ncmoe 200 -p 256 -n 64 -r 1 -fa 1`
 on build `b12994` (CUDA), RTX 5070 12 GB: **pp256 35.74 tok/s, tg64 20.07 tok/s** - against **7.1 cold / 12-15 warm** for the
 same pack on CPU only (`llama-cli`). That is the figure the 35B row's table now cites with a source.
+
+**2026-12-05, the flag search's verdict** (`docs/tune-nimble-9b-2026-12-05.md`, 14 declared cells, llama-bench
+`-p 512 -n 64 -r 3`, nimble-9b Q4_K_M): best over the habit baseline **1.00x** geomean, within-cell noise **1.7 %**; the
+all-on-GPU arm spans **1.04x**; the all-on-CPU arm spans **1.37x**; and **between** the arms - offload alone - **6.72x**.
+So a video's "4.8x from tuning" is the placement decision, not the flags: **our habit flags are already at the optimum on this
+card**, and the lever that matters is where the weights live. Two side results worth keeping: `-ctk/-ctv q8_0` costs **0 %**
+speed here (1.00x) while halving the cache, and `-ub 256` costs **3 %**.
