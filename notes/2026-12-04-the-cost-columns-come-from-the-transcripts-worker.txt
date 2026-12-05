@@ -10,3 +10,47 @@ Started: 2026-12-04 16:04
 ## Not done, and why
 
 ## What is now fragile
+## What this turn changed
+
+- tools/task-costs.py (new): reads <git-common-dir>/plan-sessions/<row>/*.jsonl, sums each assistant message's
+  usage block, prices it at a declared per-million rate and writes docs/COSTS.json with tokens_in, tokens_out,
+  cost_usd and minutes per row. tokens_in = uncached input + cache reads + cache writes; cache reads are broken
+  out so the figure can be re-priced later. Three rules are checks: a transcript with no usage block is a
+  refusal BY NAME (never a zero); the declared price is re-derived against the runtime's own usage.cost.total
+  and a drift over 2% refuses that row; minutes come from the ledger where it measured them, else from the
+  transcript's own span, and which one was used is printed and stored (minutes_source).
+- docs/COSTS.json: the six rows that carried null tokens now carry counts and cost; the row in flight is priced
+  from its transcript up to the write and labelled as_of/status, so its number is a stated snapshot.
+- docs/evidence/the-cost-columns-come-from-the-transcripts.md: the run-by-run record.
+
+## What was measured
+
+- selftest: 16 PASS, exit 0 (two rows with known usage - 1M in + 1M out = $0.75, 2M in + 1M cache read = $0.303 -
+  ledger minutes vs span minutes, and three refusals: no usage block, recorded cost 10x the price, ledger-done
+  row with no transcript; a refusal writes nothing).
+- first real declaration used cacheRead $0.03/M, ten times the runtime's rate; the drift check refused all seven
+  transcripts (e.g. declared $0.498060 vs recorded $0.119155), the rate was re-derived from one request
+  (input 346810 -> $0.0520215, cacheRead 21760 -> $6.528e-05, output 320 -> $0.000192) and is now
+  input $0.15/M, cache read $0.003/M, output $0.60/M, cache write $0/M, dated 2026-12-04.
+- after the correction: 7 rows, $1.008437 total, largest declared-vs-recorded gap $0.000000 - the declared price
+  reproduces the runtime's cost to the microdollar on every transcript.
+- check-task-set.py --metrics: "tasks: 6 done; first-run 0, assisted 6; 0 done row(s) have no recorded cost",
+  exit 0 (run with --ledger <main tree>/logs/plan-state.db, because a worktree has no logs/; the bare command in
+  this worktree finds no ledger and prints a vacuous 0 with exit 1, which is why it is not the quoted run).
+- check-docs.py --root .: exit 0, 212 markdown files, 7 rows.
+
+## Not done, and why
+
+- The row in flight is priced at 42 requests / $0.123252; running the tool again refreshes it. Nothing re-runs it
+  automatically, so a row's cost is the truth at its as_of date, not at read time.
+- tools/check-task-set.py was NOT edited: it is outside this row's declared files, so its --metrics path is used
+  as it stands and the cost columns come from docs/COSTS.json alone.
+
+## What is now fragile
+
+- The price table is a constant in the tool. A provider price change is caught (2% drift refuses the row) but
+  must then be corrected by hand from the transcript's own cost block - which is the only local source of truth.
+- The worktree was found EMPTY at 16:05, one minute after the claim commit: its .git file and registration were
+  gone, `git worktree list` showed only the main tree and the branch did not exist. It was re-attached with
+  `git worktree add -b plan/the-cost-columns-come-from-the-transcripts <path> main` before any edit; the main tree
+  was not touched. Something outside this session removes worktrees it just created, and that is worth a row.
