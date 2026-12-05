@@ -180,3 +180,9 @@ Measured on today's ledger: **6 done, first-run 0, assisted 6, 6 with no recorde
 needed a person to land it. Costs are `null`, not guessed; filling them needs token counts read from the omp session
 transcripts. Two defects surfaced while adding it: the rule depends on the *note* (two rows I merged by hand read as
 first-run until the note said so), and the driver **overwrote** one row's externally written `done` back to `blocked`.
+
+**2026-12-04, recorded because a row checked and found it missing:** the gpt-oss-120b **hybrid** measurement was never written
+into this repository, so `a-35b-moe-on-this-card-is-measured` correctly refused to compare against what only existed in a
+transcript. The numbers, with their command: `llama-bench -m gpt-oss-120b-MXFP4.gguf -ngl 99 -ncmoe 200 -p 256 -n 64 -r 1 -fa 1`
+on build `b12994` (CUDA), RTX 5070 12 GB: **pp256 35.74 tok/s, tg64 20.07 tok/s** - against **7.1 cold / 12-15 warm** for the
+same pack on CPU only (`llama-cli`). That is the figure the 35B row's table now cites with a source.
