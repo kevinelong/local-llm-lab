@@ -778,6 +778,20 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-05 &middot; [Daily news scan: Strata ships three times in a day and brings Qwen4 to a 12 GB card on a new engine; llama.cpp's `qwen4exp` MTP head was normalising per stream instead of across the full width, worth +10 % accepted tokens](NEWS-2026-12-05.md)**
+
+A **24.0 h** window on **39.88 GiB free physical** and **38.89 GiB of commit** (30.9 GiB above the floor). Strata
+published **0.2.26, 0.2.27 and 0.2.28** in one day and 0.2.26 introduces **`strata-q4-lite` 0.1.74**, a second engine
+family built for **Qwen4-35B-A3B** &mdash; with the vendor's own **Compact pack at 11.49 GB** (recommended GPU 12 GB,
+**89.3 %** same-next-word on **36 test prompts**) and a PLE table that is a separate **11.52 GB** file. On llama.cpp,
+**`#33723`** is the day's correctness item and it is on our pack's architecture: `qwen4exp` normalised the MTP hidden
+input **per HC stream** where SGLang, vLLM and HF all normalise across `hc*n_embd`, which cost **+10 % accepted
+tokens/round** (2.73 to 3.00) and is fixed in **`0a069810e`**; our own `b12611` source carries the wrong form, and
+**`#33776`** adds a second cost &mdash; a quantised K/V cache makes that family run dense flash attention on CUDA, at
+**62.9 us of GPU-busy per 1K tokens of context**. Three engines now report the **`reused: 0`** class: the new engine
+resumes only when the prompt **exactly extends**, so an agent turn re-read **121,788 tokens** (**21.2 min to 7.6 min**
+with a serve-layer patch). arXiv did not advance; two 12 GB recipes disagree about MTP, which is one pair of starts here.
+
 **2026-12-04 &middot; [Daily news scan: Qwen4-35B-A3B opens and reaches four engines in thirty hours, Strata ships 0.2.25 with a 128K Inkling default - and the same window shows Inkling's agentic success falling 12/12 to 7/12 across 0.1.70 to 0.1.73, on one cent](NEWS-2026-12-04.md)**
 
 A **48.0 h** window (2026-12-02T14:30Z &rarr; 12-04T14:30Z) - twice the usual, because 12-03's file is a Watch-List
