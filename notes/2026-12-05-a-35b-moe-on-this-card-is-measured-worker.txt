@@ -1,0 +1,12 @@
+# A Qwen 4 35B-A3B pack on this 12 GB card is measured the same way as Bonsai and gpt-oss, so the comparison is ours - a-35b-moe-on-this-card-is-measured
+
+Task: a-35b-moe-on-this-card-is-measured
+Started: 2026-12-05 05:38
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
