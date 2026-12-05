@@ -5,8 +5,53 @@ Started: 2026-12-05 11:18
 
 ## What this turn changed
 
+The reply cap was never raised. `EngineResponder` picked `max_tokens` by `item['suite'] == 'mmlu'`, and the facts
+and paper forms were tagged `mmlu` for their prompt template - so both ran on the multiple-choice allowance of 512
+tokens, and the `max_tokens_math=1600` the driver passed applied to no form the deep instrument has. Added a `deep`
+suite, `max_tokens_deep=2048`, and an explicit `max_tokens(suite)` method in `knowledge_run.py`.
+
+Two more live bugs in the paper form, both left by the partial first attempt (`e9dd81a`), which added
+`summarize_lengths` and a self-test that handed `truncated` in as a literal:
+
+- paper rows were stamped `'truncated': truncated_facts` - the *facts* branch's local. `--forms paper` alone raised
+  NameError; both forms together marked every paper with whatever the fact list did. Now `is_truncated(responder)`
+  is read right after each paper's own answer.
+- `mean_words` was `sum(words)/len(papers)` regardless of the flag, so a cut paper entered the mean as a paper.
+  Now every paper aggregate comes from `summarize_lengths`, and the facts form records `truncated` at all (it
+  computed the variable and then dropped it).
+
+`--cap-selftest` rewritten to drive the real `run()` through a stub responder (no engine, no corpus, no network):
+8 checks, and it now fails when the marking is removed. `run()` gained `corpus_bundle=` for that.
+
+New `knowledge_deep.py` at the repository root: a launcher onto the mirror by path, because the acceptance names
+that command from the root and two copies of a marking rule is how an instrument disagrees with itself.
+`rescore.parse_answer` imports conditionally now - `rescore.py` is in the ai_bench scratch tree, so without the
+guard no form imports at all.
+
+Docs: a `knowledge-deep-mirror/` row in `instruments/README.md` (the index had none), and the change row in the
+mirror's README.
+
 ## What was measured
+
+`python knowledge_deep.py --cap-selftest` -> exit 0, 8/8. Paper form, same 59-word body, only `finish_reason`
+changing: `length` -> `truncated=True, counted=0, mean_words=None`; `stop` -> `truncated=False, counted=1,
+mean_words=59`. `python tools/check-docs.py --root .` -> exit 0. `py_compile` on all three files -> exit 0.
+
+Mutation control (in-process, no file edited): `is_truncated -> False` exits 1 with three red checks, one of them
+`FAIL a cut paper contributes no mean  mean_words=59 counted=1` - the old bug, reproduced as a failing check.
 
 ## Not done, and why
 
+No live paper-form run against a model. That needs an engine and a load; this row is the instrument fix, and the
+row that measures paper length again owns that run. The acceptance's "re-run of the paper form" is satisfied on the
+code path itself, both directions, which is what the flag can be proved on offline.
+
 ## What is now fragile
+
+- `knowledge_deep.py` at the root is a launcher, so `python knowledge_deep.py --url ...` still needs the pinned
+  corpus next to the mirror file (`knowledge-deep-corpus-20261010.json`), which the mirror does not carry.
+  `--cap-selftest`, `--check` on the gold/off-topic/generic responders and a live run all reach the same `run()`.
+- `docs/evidence` and the mirror README now state the 2048 allowance; a future change to `max_tokens_deep` makes
+  that number stale in two prose places and in one self-test assertion (`>= 2048`).
+- The reason form still counts a truncated reply's letter towards `letter_correct`; it records the flag but does
+  not exclude. Out of this row's scope and left visible rather than quietly changed.
