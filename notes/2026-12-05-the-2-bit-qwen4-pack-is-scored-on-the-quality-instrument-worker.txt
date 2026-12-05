@@ -1,0 +1,12 @@
+# The Qwen4-35B-A3B IQ2_XXS pack that reads 126 tok/s here is scored on the facts/paper instrument, so "two bits of Qwen4" is a quality number and not just a speed one - the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument
+
+Task: the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument
+Started: 2026-12-05 09:23
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
