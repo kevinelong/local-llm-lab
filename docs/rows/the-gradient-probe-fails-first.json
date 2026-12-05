@@ -1,0 +1,16 @@
+{
+    "id": "the-gradient-probe-fails-first",
+    "title": "A synthetic gradient is rendered, decoded and compared, so banding and a wrong profile are a red test rather than an opinion",
+    "acceptance": "`python tools/gradient-probe.py --selftest` exits 0 and prints the measured per-channel deltas, and `python tools/gradient-probe.py --apply` writes the probe image (a 1024x64 horizontal ramp, Display-P3 tagged) plus a JSON of the reference values into the gallery it is given; a run against a PNG tagged P3 whose bytes are sRGB values is reported as a profile failure, not a banding failure.",
+    "note": "Filed 2026-12-05 from the attached gradient image: no repo contains it, and nothing in RENDER-MODELS-2026-12-02 or the market sweeps tests a generator's colour fidelity - which is cheap to test and cheap to get wrong. A smooth ramp exposes three different defects in one shot: banding from 8-bit quantisation, a wrong or dropped colour profile, and dithering that a photographic render hides. The probe should compare pixels against the values the profile implies, report the per-channel delta, and distinguish 'the profile was ignored' from 'the pixels banded' - two failures with different fixes.",
+    "files": [
+        "tools/gradient-probe.py",
+        "docs/RENDER-MODELS-2026-12-02.md"
+    ],
+    "kind": "feature",
+    "size": "medium",
+    "budget": 45,
+    "origin": "human",
+    "position": 0,
+    "status": "pending"
+}
