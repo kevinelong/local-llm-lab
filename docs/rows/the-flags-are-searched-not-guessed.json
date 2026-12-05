@@ -4,7 +4,8 @@
  "acceptance": "python instruments/tune_flags.py --selftest must exit 0 on a stub runner with a known best config, and a real run must write docs/TUNE-<model>-<date>.md naming the baseline and best config, both measured with llama-bench, and python tools/check-docs.py --root . must exit 0",
  "note": "Source: \"I Let Qwen 4 Tune Its Own llama.cpp Settings - 4.8x Faster\" (wavZYPxEZXo, added 2026-12-05), which reports 4.8x and 2.1x from tuning. Our own flags are chosen by habit (-t 16, -ngl 0 or 99, KV f16). A grid over threads, batch, ctx, KV type and offload is cheap (llama-bench, seconds per cell) and would either find a gain we are leaving on the table or prove there is none here. Search space declared; every cell recorded, not just the winner.",
  "files": [
-  "instruments/tune_flags.py"
+  "instruments/tune_flags.py",
+  "docs/TUNE-nimble-9b-2026-12-05.md"
  ],
  "kind": "none",
  "size": "medium",
