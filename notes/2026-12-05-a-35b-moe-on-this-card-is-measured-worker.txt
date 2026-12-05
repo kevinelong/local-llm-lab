@@ -5,8 +5,57 @@ Started: 2026-12-05 05:38
 
 ## What this turn changed
 
+- Downloaded `unsloth/Qwen4-35B-A3B-GGUF` @ `85a51187`, quant **UD-IQ2_XXS** (two shards, 21.78 GiB) to
+  `D:/models/qwen4-35b-a3b/`, both sha256s verified against the HF LFS oids. Nothing else on `D:` touched, nothing deleted.
+- `docs/evidence/a-35b-moe-on-this-card-is-measured.md` (new) - the whole run: pack identity and hashes, preflight output,
+  build, gates, the `-ncmoe` ladder with peak VRAM, the loader's own placement lines, the answer-quality guard, the
+  contaminated-cell artifact, and what is not established.
+- `docs/MARKET-SWEEP-2026-12-05.md` (the row's declared file) - a "Measured: row 2" section carrying the verdict the
+  acceptance asks docs/ to state.
+- `docs/rows/the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument.json` (new, pending, origin worker) - the quality gap
+  this speed row leaves open.
+
 ## What was measured
+
+- Preflight: `check-packs.ps1` **PASS 2/2**, `tensor-end == file-size`, `padding=0`, template `50383841…`; shard 2
+  `no-chat-template` (correct - a non-first shard is not loadable on its own).
+- Engine `llama.cpp 1.1.1-dev build 12994 (c3e91d61a)`, CUDA, `-t 16 -fa on`, `-p 512 -n 128`; backend column CUDA on every
+  row. Same binary as the Bonsai row.
+- Interleaved ladder, one process per cell, 40.0 GiB free physical before each:
+  ncmoe 0 **pp512 2,466 median / tg128 126.04** (peak VRAM 11,780 MiB, 419 free); 1 2996.62 / 123.09; 2 3078.82 / 119.82
+  (11,760/439); 8 1951.74 / 103.01 (10,290/1,909); 16 1415.77 / 85.94 (8,884/3,315); 24 1182.68 / 74.08; 32 961.03 / 63.22;
+  40 803.73 / 56.51 (3,311/8,888); CPU `-ngl 0` 626.06 / 21.31.
+- Prefill at ncmoe 0 is the one unstable column: 14 runs, twelve at 2,455.46-2,500.49 (median 2,465.31) and two at 3,794.51 /
+  3,864.14, with decode 126.04-126.67 throughout. Page-cache priming (2,476.44 after a full 23.4 GB read), repetition
+  count (r=2 2,498.03, r=3 2,461.72) and clock ramp (back-to-back 2,479.58 / 2,461.95 / 2,455.46 at 2,865 MHz, 36-47 W,
+  38 C) all refuted. Median quoted, outliers named, no cause claimed. ncmoe 1/2 prefill higher (~3,018 / ~3,142), so the
+  fastest-decode cell is not the fastest-prefill cell.
+- Top cells repeated: ncmoe 0 at 126.32, 126.04, 126.16; ncmoe 1 at 122.90, 123.42, 123.09; ncmoe 2 at 119.49, 119.07 (r5),
+  119.82, 119.68.
+- Placement, from the loader: `per_layer_token_embd.weight (size = 10986 MiB)` -> **CPU_Mapped 10,986.57 MiB**, lazy read +
+  prefetch; **CUDA0 model buffer 10,166.81 MiB** at ncmoe 2; KV **6.25 MiB at 4K**. That is why a 21.78 GiB pack runs on 12 GB.
+- Verdict against the acceptance's two targets: **126.04 vs Bonsai 64.80 = 1.95x**, prefill 2,466 vs 1594 = 1.55x
+  (2.42x on the two outliers);
+  **6.3x the gpt-oss 20.07 figure**. Floor-clearing cell (`-ncmoe 16`, 3,315 MiB free) is still 85.94 = 1.31x Bonsai.
+  On CPU alone it is 21.31, i.e. **0.68x** the Coder-30B-A3B IQ4_XS (31.33) - not a CPU fallback.
 
 ## Not done, and why
 
+- **Quality is not measured.** This is a speed row by construction; 2.06 bpw with mixed IQ2_* expert types is exactly where
+  the 2026-12-04 sweep's unverified warning bites. Filed as its own pending row rather than inferred here.
+- **gpt-oss `20.07` has no measured row in this repository** (`grep -rn "20\.07"` finds it only in the row text and the sweep
+  doc; the recorded gpt-oss numbers are 7.1 cold and 12-15 warm). The comparison is against the row's stated figure and that
+  gap is written into both docs rather than papered over.
+- **Long context not measured.** KV is 6.25 MiB at 4K on this architecture, so 65K should be nearly free - that is an
+  inference from one loader line, and it is labelled as one.
+
 ## What is now fragile
+
+- **`D:/models/qwen4-35b-a3b/` is 21.78 GiB of new weight on `D:`** (114 GB free before, ~92 GB after). It is verified against
+  the upstream hashes and recorded here, so it can be re-fetched by revision if a decision needs the space back.
+- **`-ncmoe 0` leaves 419 MiB of VRAM free** - under the lab's 0.5 GiB floor. Anything that also wants the card (a browser
+  doing GPU compositing, a second process) should use `-ncmoe 16` (3,315 MiB free) instead, at 84.61 tok/s.
+- **The last cell of a long ladder is not trustworthy** - the sequential run's final `-ncmoe 0` read 10.33 tok/s against
+  126.0-126.3 standalone. Interleave cells, keep the ends standalone, and re-run before quoting.
+- **Downloads at 1.56 MB/s single-stream**: HF was range-parallel friendly today (24 chunks, ~70 MB/s). If a future fetch looks
+  stalled, that is the lever, not patience.
