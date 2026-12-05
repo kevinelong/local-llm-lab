@@ -1,0 +1,16 @@
+{
+ "id": "the-instrument-does-not-cut-its-own-answers",
+ "title": "The facts/paper instrument raises its reply cap and refuses to score a reply that was cut off",
+ "acceptance": "python knowledge_deep.py --cap-selftest must exit 0, proving a reply ending with finish_reason=length is marked truncated and excluded from the length comparison; a re-run of the paper form must report mean words with no truncated reply, and python tools/check-docs.py --root . must exit 0",
+ "note": "Measured 2026-12-05 by the Qwen4 quality row: the paper form stopped mid-sentence at 395 words (\"...would place the\") and the facts form lost its 25th item, both at a 512-token cap. Bonsai fought the same cap; the Coder run happened to finish a sentence at 414. So paper length was an artefact of the instrument, and the row had to say so instead of claiming a shorter paper. A cap that truncates is a measurement bug, not a model result.",
+ "files": [
+  "knowledge_deep.py",
+  "instruments/README.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 30,
+ "origin": "measured",
+ "status": "pending",
+ "position": 14
+}
