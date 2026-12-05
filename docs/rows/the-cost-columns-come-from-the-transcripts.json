@@ -1,0 +1,16 @@
+{
+ "id": "the-cost-columns-come-from-the-transcripts",
+ "title": "Every completed row carries its token counts and cost, read from the worker session transcripts rather than guessed",
+ "acceptance": "python tools/task-costs.py --selftest must exit 0 on synthetic session transcripts (two rows, known usage) and prove it writes docs/COSTS.json with tokens_in, tokens_out, cost_usd and minutes per row and refuses a transcript with no usage block by name; then python tools/check-task-set.py --metrics must print 0 rows without a recorded cost for every done row that has a transcript, and python tools/check-docs.py --root . must exit 0",
+ "note": "Measured 2026-12-04: the metrics row prints minutes from the ledger (2.26 to 20.09 for six rows) and \"6 done row(s) have no recorded cost\" because tokens never reach the ledger. Every worker session already writes <repo>/.git/plan-sessions/<row>/<timestamp>.jsonl with usage per request, so the number exists and is merely unread. Price must be a declared constant with its source and date, never a guess; a transcript with no usage block is a named refusal, not a zero.",
+ "files": [
+  "tools/task-costs.py",
+  "docs/COSTS.json"
+ ],
+ "kind": "none",
+ "size": "medium",
+ "budget": 45,
+ "origin": "measured",
+ "status": "pending",
+ "position": 11
+}
