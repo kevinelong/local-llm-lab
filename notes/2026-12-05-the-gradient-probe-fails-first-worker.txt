@@ -5,8 +5,53 @@ Started: 2026-12-05 13:27
 
 ## What this turn changed
 
+- `tools/gradient-probe.py` (new, 1,046 lines, stdlib only): renders a 1024x64 Display-P3 ramp, writes it
+  with an iCCP profile it builds itself (D50-adapted P3 colorants + sRGB parametricCurveType 3), decodes
+  a PNG **through the profile the file carries**, and grades it into `ok` / `profile` / `banding` /
+  `dither`. `--apply GALLERY` writes the probe plus a reference JSON (intent + P3 bytes + matrices +
+  tolerances); `--check IMAGE [--ref JSON]` is the gate (0 ok, 1 failure, 2 refusal); `--selftest` plants
+  every defect and asserts the verdict.
+- `docs/RENDER-MODELS-2026-12-02.md` (new): the render-model note the row named. Sections: why a picture
+  row needs a colour section, the three defects and their three fixes, what the probe is and how it
+  grades, the declaration fields a row must carry, the measured selftest table, and the limits.
+- `docs/evidence/the-gradient-probe-fails-first.md`: the acceptance runs, the planted-defect table with
+  measured deltas, the refusals, the Pillow/lcms cross-check, and what is fragile.
+
 ## What was measured
+
+- `--selftest` **exit 0, 15 checks**. Measured 8-bit encoding floor: **max 1.91 LSB, mean 0.32**.
+  Probe round trip: R 0.42/1.91, G 0.26/0.53, B 0.27/0.57 (mean_abs/max).
+- Acceptance case (P3 tag, sRGB bytes): verdict **profile**, banding false, R **mean_abs 11.89 / max
+  49.35**, structure 256/129/91 distinct against the probe's 214/131/94 - smooth and full-range, which
+  is what makes it "not banding".
+- 6-bit quantised: verdict **banding** - runs 32/33/45 against 8/9/12, 54/33/24 distinct against
+  214/131/94. Dithered +-1: **dither**, 512 reversals against 0. Untagged / sRGB-tagged-P3-bytes:
+  **profile**.
+- Pillow 12.2.0 / lcms agrees with this decoder within **0.55 LSB** over 1024 columns, on constructed
+  pixels and on the PNG read back from disk; Pillow-written RGB and RGBA files grade `ok`.
+- `--apply` writes 2,533 B PNG + 110,122 B JSON. `check-docs.py --root .` exit 0 (220 files, 12 rows).
 
 ## Not done, and why
 
+- **No generator was graded.** The instrument's failure modes are proven against planted defects; a
+  render model's output is the next row, not this one. Stated in the doc's limits section.
+- **16-bit output is refused, not graded.** A 16-bit ramp legitimately has long runs, so the 8-bit
+  banding rule would call a correct file banded. Making that a real arm needs its own rule.
+- **LUT-based (`mft1`/`mft2`) display profiles are refused**, since the decoder has no table
+  interpolator; saying so is better than grading through a transform the file does not have.
+- The brief's bookkeeping command (`scripts/plan-status.ps1`) exists in neither this worktree nor
+  `C:/Users/kevin/local-llm-lab` (the only tracked script there is `register-harvest-task.ps1`), so no
+  result line could be written to the ledger from here; the row's status was left alone, as instructed.
+  Two earlier turns recorded the same gap, so this is a standing defect in the brief, not this turn's.
+- Two iterations were thrown away before the numbers above: an ICC attribute-order mistake (see the
+  evidence note) and a destructive self-matching string replace that cost ~750 lines of an untracked
+  file, rebuilt and re-measured end to end.
+
 ## What is now fragile
+
+- The banding test is self-referential (runs and distinct codes compared with the probe's own bytes), so
+  it catches quantisation coarser than 8 bit and nothing smoother; it needs retuning if the ramp changes.
+- `delta_lsb = 3.0` sits 1.1 LSB above the measured floor; a render landing inside 2-3 LSB of the intent
+  passes and the delta, not the verdict, is the number to argue about.
+- The dither rule is a direction test, so a small-amplitude stochastic dither can pass as `ok`.
+- `probe_columns()` returns a module-level cache; mutating it would poison later grades in the process.
