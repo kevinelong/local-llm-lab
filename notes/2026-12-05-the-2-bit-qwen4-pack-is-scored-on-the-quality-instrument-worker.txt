@@ -5,8 +5,39 @@ Started: 2026-12-05 09:23
 
 ## What this turn changed
 
+- `docs/QWEN4-IQ2-XXS-QUALITY-2026-12-06.md` (the row's declared file): the pack's facts/paper scores against the two
+  recorded bands, with the precondition it needed and the limits the numbers have.
+- `docs/evidence/the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument.md`: the raw evidence - server line, gates,
+  the template's 500s, `/apply-template` output, per-run hashes, the 24 facts, the truncation proof.
+
 ## What was measured
+
+- Pack `unsloth/Qwen4-35B-A3B-GGUF` @ `85a51187` UD-IQ2_XXS (2.06 bpw), served `-ngl 99 -ncmoe 16 -t 16 -fa on -c 8192`
+  on llama.cpp build 12994 (the binary the speed row and the Bonsai band used). Gates 27.72 GiB free physical / 29.97 GiB
+  free commit while serving; GPU 2,722 MiB free.
+- `knowledge_deep.py` twice per form at temperature 0, seed 20261009: **facts 24 listed, grounded 1.000, numeric 1.000**
+  (bands 24/25 1.000 0.895 Coder, 25/25 1.000 0.929 Bonsai); **paper 395 words, grounded 0.952, 3/3 on-subject, 1 topic**
+  (bands 414 1.000 and 412 0.947). All four runs per form byte-identical.
+- The 24th fact and the paper both end mid-sentence because the instrument caps replies at 512 tokens; the server log
+  shows 512-token evaluations, and Bonsai's band paper is truncated the same way.
+- `enable_thinking=false` is this server's template default because this pack's template accepts only xhigh/high/low/off
+  and answers HTTP 500 to the instrument's nested `reasoning_effort: none` (and to `low` + `enable_thinking=false`);
+  `/apply-template` renders `Reasoning effort is set to off` with a closed think block.
 
 ## Not done, and why
 
+- No truth check, no KLD run, no long-context or agent run: this instrument is grounding-only and both forms are
+  single-turn at a 512-token cap. Stated in the doc's "NOT established here".
+- The instrument was not edited: request-level `enable_thinking` for this template would need a code change outside the
+  row's declared files, so the switch was applied at the server and the difference is declared in the doc.
+- The pinned corpus (`knowledge-deep-corpus-20261010.json`, sha256 `c41ba5b6…`) and `rescore.py` are not in the mirror;
+  they were copied in from the ai_bench scratch area for the run and removed, and the mirror is clean.
+
 ## What is now fragile
+
+- The 512-token cap means facts and paper lengths are cap measurements; any future run of these forms on a fourth pack
+  should either raise `max_tokens` for all packs or say the word counts are cap artefacts.
+- The mirror is not runnable on its own (no corpus, no `rescore.py`); `knowledge_deep.py` fetches the corpus over the
+  network and asserts its hash, which would produce a different corpus file if Wikipedia's text moved.
+- `--knob top` + server-side `enable_thinking` is a serving workaround; if the instrument ever sends the switch inside
+  `chat_template_kwargs` without a level, this row's invocation shape stops being necessary.
