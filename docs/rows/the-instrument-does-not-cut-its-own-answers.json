@@ -6,8 +6,8 @@
     "files": [
         "knowledge_deep.py",
         "instruments/README.md",
-        "instruments\\knowledge-deep-mirror\\knowledge_deep.py",
-        "instruments\\knowledge-deep-mirror\\knowledge_run.py"
+        "instruments/knowledge-deep-mirror/knowledge_deep.py",
+        "instruments/knowledge-deep-mirror/knowledge_run.py"
     ],
     "kind": "none",
     "size": "small",
