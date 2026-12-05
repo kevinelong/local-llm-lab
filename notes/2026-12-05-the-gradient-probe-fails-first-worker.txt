@@ -1,0 +1,12 @@
+# A synthetic gradient is rendered, decoded and compared, so banding and a wrong profile are a red test rather than an opinion - the-gradient-probe-fails-first
+
+Task: the-gradient-probe-fails-first
+Started: 2026-12-05 13:27
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
