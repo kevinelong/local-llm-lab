@@ -1,0 +1,12 @@
+# The facts/paper instrument raises its reply cap and refuses to score a reply that was cut off - the-instrument-does-not-cut-its-own-answers
+
+Task: the-instrument-does-not-cut-its-own-answers
+Started: 2026-12-05 11:18
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
