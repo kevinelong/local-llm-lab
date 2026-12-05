@@ -1,0 +1,12 @@
+# A search over llama.cpp flags is run and measured, so a "4.8x faster" claim is either reproduced or refused on this card - the-flags-are-searched-not-guessed
+
+Task: the-flags-are-searched-not-guessed
+Started: 2026-12-05 05:13
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
