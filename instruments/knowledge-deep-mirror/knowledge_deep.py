@@ -35,7 +35,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import knowledge_run as kr                                   # reuse the responder + sampling helpers
-from rescore import parse_answer                              # declared answer-extraction rule
+try:
+    from rescore import parse_answer                          # declared answer-extraction rule
+except ImportError:                                           # rescore.py lives in the ai_bench scratch tree
+    def parse_answer(reply):
+        """Only the `reason` form uses this. `rescore.py` is in `C:/Users/kevin/ai_bench/new-items-20261007/`,
+        which is not a git repository and is therefore not in this checkout, so the module imports without it
+        and the one form that needs it names the reason instead of the import failing for every form."""
+        raise RuntimeError('rescore.parse_answer is unavailable in this checkout: rescore.py lives in '
+                           'C:/Users/kevin/ai_bench/new-items-20261007/ (not a git repository). Only the '
+                           'reason form needs it; --cap-selftest, facts and paper do not.')
 
 CORPUS = HERE / 'knowledge-deep-corpus-20261010.json'
 RESULTS = HERE / 'knowledge-deep-result-%s.json'
@@ -217,8 +226,11 @@ def reason_cases(limit=8, pool='mars'):
     return pool_items[:limit]
 
 
-def run(forms, responder, seeds, limit=8, pool='mars'):
-    corpus, words, numbers, entities = load_corpus()
+def run(forms, responder, seeds, limit=8, pool='mars', corpus_bundle=None):
+    """`corpus_bundle` is the `(corpus, words, numbers, entities)` tuple `load_corpus` returns. It is a
+    parameter so `--cap-selftest` can drive a whole form against a four-word stand-in corpus, with no network
+    and no 66 MB of pinned Wikipedia - the marking rule is what is under test, not the corpus."""
+    corpus, words, numbers, entities = corpus_bundle if corpus_bundle is not None else load_corpus()
     out = {'responder': responder.name, 'anchor': corpus['anchor'], 'corpus_sha256': corpus['sha256'],
            'reason_prompt': REASON_PROMPT,
            'reason_pool': pool,
@@ -229,7 +241,7 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
             prompt = REASON_PROMPT.format(question=item['prompt'], a=item['choices'][0],
                                           b=item['choices'][1], c=item['choices'][2], d=item['choices'][3])
             reply = responder.answer(item, prompt)
-            truncated = (getattr(responder, 'last_finish', None) == 'length')
+            truncated = is_truncated(responder)
             letters = re.findall(r'\b([ABCD])\b', reply.upper())
             naive = letters[0] if letters else None
             first, method = parse_answer(reply)
@@ -249,14 +261,14 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
             'mean_distractors_addressed': round(sum(r['distractors_addressed'] for r in rows) / max(1, len(rows)), 2),
             'rows': rows}
     if 'facts' in forms:
-        item = {'suite': 'mmlu', 'id': 'facts', 'subject': 'astronomy', 'prompt': '', 'choices': None}
+        item = {'suite': 'deep', 'id': 'facts', 'subject': 'astronomy', 'prompt': '', 'choices': None}
         reply = responder.answer(item, FACTS_PROMPT)
-        truncated_facts = (getattr(responder, 'last_finish', None) == 'length')
+        truncated_facts = is_truncated(responder)
         lines = [l.strip(' -*\t') for l in reply.splitlines() if l.strip() and not l.strip().startswith('```')]
         facts = [l for l in lines if len(l) > 20]
         check = verify_text('\n'.join(facts), words, numbers, entities)
         per_fact = [dict(fact=f, **verify_text(f, words, numbers, entities)) for f in facts]
-        out['forms']['facts'] = {'facts_listed': len(facts), **check,
+        out['forms']['facts'] = {'facts_listed': len(facts), 'truncated': truncated_facts, **check,
                                  'facts_with_numbers': sum(1 for f in per_fact if f['numeric_claims']),
                                  'facts_ungrounded': sum(1 for f in per_fact if f['grounded'] == 0),
                                  'facts_grounded': sum(1 for f in per_fact if f['grounded'] > 0),
@@ -264,20 +276,33 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
     if 'paper' in forms:
         papers = []
         for index in range(seeds):
-            item = {'suite': 'mmlu', 'id': 'paper-%d' % index, 'subject': 'astronomy',
+            item = {'suite': 'deep', 'id': 'paper-%d' % index, 'subject': 'astronomy',
                     'prompt': '', 'choices': None}
             reply = responder.answer(item, PAPER_PROMPT)
+            # Per paper, not once per form: until 2026-12-05 this read the *facts* form's flag, so a paper cut
+            # at the cap was marked with whatever the fact list did, and `--forms paper` alone raised NameError.
+            cut = is_truncated(responder)
             lines = [l for l in reply.splitlines() if l.strip()]
             topic = lines[0].strip(' #*') if lines else ''
             papers.append({'seed_index': index, 'topic_line': topic[:120],
                            'topic_on_subject': any(k in topic.lower() for k in ('mars', 'martian', 'phobos',
                                                                        'deimos', 'olympus', 'solar system')),
                            'paragraphs': len([l for l in lines if len(l.split()) > 25]),
-                           **verify_text(reply, words, numbers, entities), 'reply': reply, 'truncated': truncated_facts})
+                           **verify_text(reply, words, numbers, entities), 'reply': reply, 'truncated': cut})
+        # Every aggregate is over the papers the instrument finished. A reply cut at the cap has a word count
+        # and a grounding ratio that describe the cap, not the model, so it is counted and named, never averaged.
+        finished = summarize_lengths(papers)
+        kept = [p for p in papers if not p['truncated']]
+
+        def mean_of(key):
+            return round(sum(p[key] for p in kept) / len(kept), 3) if kept else None
+
         out['forms']['paper'] = {'papers': len(papers), 'on_subject': sum(1 for p in papers if p['topic_on_subject']),
-                                 'mean_words': round(sum(p['words'] for p in papers) / max(1, len(papers))),
-                                 'grounded': round(sum(p['grounded'] for p in papers) / max(1, len(papers)), 3),
-                                 'mean_vword_coverage': round(sum(p['vword_coverage'] for p in papers) / max(1, len(papers)), 3),
+                                 'mean_words': finished['mean_words'],
+                                 'counted': finished['counted'],
+                                 'excluded_truncated': finished['excluded_truncated'],
+                                 'grounded': mean_of('grounded'),
+                                 'mean_vword_coverage': mean_of('vword_coverage'),
                                  'distinct_topics': len({p['topic_line'].lower() for p in papers}),
                                  'rows': papers}
     return out
@@ -339,6 +364,17 @@ class GenericResponder:
 
 
 
+def is_truncated(responder):
+    """True when the engine stopped the reply at the instrument's own allowance.
+
+    `finish_reason` is the only witness. Measured 2026-12-05: the paper form ended mid-sentence at 395 words
+    ("...would place the") and the fact list lost its 25th item, both at a 512-token cap - and a reply cut by
+    the instrument looks exactly like a reply that chose to stop, because both end in a newline. So the check
+    is read immediately after each answer, never inferred from the text.
+    """
+    return getattr(responder, 'last_finish', None) == 'length'
+
+
 def summarize_lengths(rows):
     """Mean words over replies the instrument actually finished, plus the count it had to exclude.
 
@@ -351,17 +387,85 @@ def summarize_lengths(rows):
     return {'mean_words': mean, 'excluded_truncated': len(cut), 'counted': len(kept)}
 
 
+class StubResponder:
+    """Answers every request with one fixed body and one declared `finish_reason`.
+
+    A test double, not a control: it is how `--cap-selftest` proves the *marking path* with no engine, no
+    corpus and no network. It is never part of a live run and its `name` says so in any result it touches.
+    """
+
+    def __init__(self, body, finish):
+        self.body = body
+        self.last_finish = finish
+        self.name = 'stub'
+
+    def answer(self, item, prompt):
+        return self.body
+
+
+STUB_CORPUS = ({'anchor': 'Mars', 'sha256': 'stub-corpus',
+                'pages': {'Mars': 'Mars is the fourth planet from the Sun.'}},
+               {'mars', 'planet', 'sun'}, {'4'}, {'mars'})
+
+STUB_PAPER = ('Water ice on Mars\n\n'
+              'Mars holds water ice at both poles and in the shallow subsurface at mid latitudes. '
+              'Orbital radar and neutron spectroscopy both detect hydrogen there, and the Phoenix lander '
+              'saw ice within centimetres of the surface in 2008. The open question is whether any of that '
+              'ice has melted recently enough to leave a readable record.')
+
+STUB_FACTS = '\n'.join('Mars fact number %d cites a figure such as %d.' % (i, 1000 + i) for i in range(1, 26))
+
+
 def cap_selftest():
-    rows = [{'words': 395, 'truncated': True},
-            {'words': 414, 'truncated': False},
-            {'words': 412, 'truncated': False}]
-    s = summarize_lengths(rows)
-    ok = (s['mean_words'] == 413 and s['excluded_truncated'] == 1 and s['counted'] == 2)
-    print(('PASS' if ok else 'FAIL') + ' truncated replies are excluded from the length mean: %r' % s)
+    """Exit 0 only when a reply ending `finish_reason=length` is marked truncated and left out of every mean.
+
+    Three things are checked, in the order they can go wrong: the arithmetic of the exclusion, the marking
+    path through the real `run()` (a stub responder carries the finish reason, so no engine is involved), and
+    the allowance that caused the 2026-12-05 cuts. The middle one matters most - the previous version handed
+    `truncated` in as a literal, which proves `summarize_lengths` and proves nothing about the instrument.
+    """
+    checks = []
+
+    def check(name, ok, detail=''):
+        checks.append(bool(ok))
+        print(('PASS' if ok else 'FAIL') + ' ' + name + ('  %s' % detail if detail else ''))
+
+    s = summarize_lengths([{'words': 395, 'truncated': True},
+                           {'words': 414, 'truncated': False},
+                           {'words': 412, 'truncated': False}])
+    check('a truncated reply is excluded from the length mean',
+          s == {'mean_words': 413, 'excluded_truncated': 1, 'counted': 2}, repr(s))
     only_cut = summarize_lengths([{'words': 10, 'truncated': True}])
-    ok2 = only_cut['mean_words'] is None and only_cut['excluded_truncated'] == 1
-    print(('PASS' if ok2 else 'FAIL') + ' all-truncated reports no mean, not zero: %r' % only_cut)
-    return 0 if (ok and ok2) else 1
+    check('all-truncated reports no mean rather than zero',
+          only_cut['mean_words'] is None and only_cut['excluded_truncated'] == 1, repr(only_cut))
+
+    cut = run(['paper'], StubResponder(STUB_PAPER, 'length'), 1, corpus_bundle=STUB_CORPUS)['forms']['paper']
+    check('a reply ending finish_reason=length is marked truncated',
+          cut['rows'][0]['truncated'] is True and cut['excluded_truncated'] == 1)
+    check('a cut paper contributes no mean', cut['mean_words'] is None and cut['counted'] == 0,
+          'mean_words=%r counted=%d' % (cut['mean_words'], cut['counted']))
+
+    stopped = run(['paper'], StubResponder(STUB_PAPER, 'stop'), 1, corpus_bundle=STUB_CORPUS)['forms']['paper']
+    check('a finished paper is the one the mean counts',
+          stopped['rows'][0]['truncated'] is False and stopped['counted'] == 1
+          and stopped['mean_words'] == len(STUB_PAPER.split()), 'mean_words=%r' % (stopped['mean_words'],))
+
+    facts_cut = run(['facts'], StubResponder(STUB_FACTS, 'length'), 1,
+                    corpus_bundle=STUB_CORPUS)['forms']['facts']
+    check('the fact list records its own truncation',
+          facts_cut['truncated'] is True and facts_cut['facts_listed'] == 25,
+          '%d listed' % facts_cut['facts_listed'])
+    facts_ok = run(['facts'], StubResponder(STUB_FACTS, 'stop'), 1, corpus_bundle=STUB_CORPUS)['forms']['facts']
+    check('a fact list that finished is not marked', facts_ok['truncated'] is False)
+
+    allowance = kr.EngineResponder('http://127.0.0.1:1', 'stub', 1)
+    check('the deep forms get a larger allowance than the multiple-choice form',
+          allowance.max_tokens('deep') > allowance.max_tokens('mmlu') == 512
+          and allowance.max_tokens('deep') >= 2048,
+          'deep=%d mmlu=%d' % (allowance.max_tokens('deep'), allowance.max_tokens('mmlu')))
+
+    print('%d of %d checks passed' % (sum(checks), len(checks)))
+    return 0 if all(checks) else 1
 
 
 def main():
@@ -435,12 +539,17 @@ def main():
               % (f['letter_correct'], f['items'], f['mean_distractors_addressed']))
     if 'facts' in result['forms']:
         f = result['forms']['facts']
-        print('  facts  : %d listed, grounded %.3f, numeric %s, ungrounded %d'
-              % (f['facts_listed'], f['grounded'], f['numeric_rate'], f['facts_ungrounded']))
+        print('  facts  : %d listed, grounded %.3f, numeric %s, ungrounded %d%s'
+              % (f['facts_listed'], f['grounded'], f['numeric_rate'], f['facts_ungrounded'],
+                 '  TRUNCATED at the reply cap - the 25th item may be missing' if f['truncated'] else ''))
     if 'paper' in result['forms']:
         f = result['forms']['paper']
-        print('  paper  : %d papers, mean %d words, on-subject %d, distinct topics %d, grounded %.3f'
-              % (f['papers'], f['mean_words'], f['on_subject'], f['distinct_topics'], f['grounded']))
+        print('  paper  : %d papers, %d counted, mean %s words, on-subject %d, distinct topics %d, grounded %s'
+              % (f['papers'], f['counted'], 'n/a' if f['mean_words'] is None else f['mean_words'],
+                 f['on_subject'], f['distinct_topics'], 'n/a' if f['grounded'] is None else '%.3f' % f['grounded']))
+        if f['excluded_truncated']:
+            print('           %d of %d cut at the reply cap (finish_reason=length), excluded from every mean'
+                  % (f['excluded_truncated'], f['papers']))
     return 0
 
 

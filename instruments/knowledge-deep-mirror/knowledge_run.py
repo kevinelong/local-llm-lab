@@ -139,12 +139,13 @@ class RandomResponder:
 
 
 class EngineResponder:
-    def __init__(self, url, model, timeout, max_tokens_mcq=512, max_tokens_math=1024, reasoning_knob='nested', reasoning_effort='none', disable_thinking=False):
+    def __init__(self, url, model, timeout, max_tokens_mcq=512, max_tokens_math=1024, reasoning_knob='nested', reasoning_effort='none', disable_thinking=False, max_tokens_deep=2048):
         self.url = url.rstrip('/')
         self.model = model
         self.timeout = timeout
         self.max_mcq = max_tokens_mcq
         self.max_math = max_tokens_math
+        self.max_deep = max_tokens_deep
         self.reasoning_knob = reasoning_knob
         self.reasoning_effort = reasoning_effort
         self.disable_thinking = disable_thinking
@@ -154,6 +155,18 @@ class EngineResponder:
         # caller marks it instead of scoring a length it never got to write.
         self.last_finish = None
 
+    def max_tokens(self, suite):
+        """The reply allowance, per form. Measured 2026-12-05: the deep instrument tagged its fact list and
+        its paper `mmlu` so the same prompt path applied, and this line then handed them the multiple-choice
+        allowance - 512 tokens - so a ~550-word paper stopped mid-sentence at 395 words ("...would place the")
+        and the fact list lost its 25th item. `max_tokens_math=1600` never applied to either form, because
+        nothing in the deep instrument is a math item. The long forms get their own allowance."""
+        if suite == 'mmlu':
+            return self.max_mcq
+        if suite == 'grade_school_math':
+            return self.max_math
+        return self.max_deep
+
     def answer(self, item, prompt):
         body = {
             'model': self.model,
@@ -161,7 +174,7 @@ class EngineResponder:
             'temperature': TEMPERATURE,
             'seed': SEED,
             'stream': False,
-            'max_tokens': self.max_mcq if item['suite'] == 'mmlu' else self.max_math,
+            'max_tokens': self.max_tokens(item['suite']),
         }
         # Engines disagree about where "do not think" lives, and one of them refuses to be told twice.
         # Measured 2026-10-18: llama.cpp reads the nested template kwarg, the Strata engine reads

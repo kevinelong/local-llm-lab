@@ -22,6 +22,7 @@ notes' relative links resolve.
 |---|---|
 | `new-items-20261007/` | the knowledge instruments: `knowledge_run.py` (1,100 pinned MMLU+GSM8K items), `knowledge_deep.py` (the tied-topic expansion: reasoning, fact lists, papers, against a pinned Wikipedia corpus), `rescore.py` (the declared answer-extraction rule and the parse lesson), `deep_report.py`, `knowledge_ab.py` (the two-stack driver) |
 | `bespoke-metric-20261010/` | the decision-suite metric work: `recompute.py` (re-derivation from frozen rows), `paired.py` (McNemar and bootstrap on the same records), `suite_report.py` (balanced accuracy, prediction rate, majority baseline, per family) |
+| `knowledge-deep-mirror/` | `knowledge_deep.py` and `knowledge_run.py`, mirrored from the scratch tree so the code behind `KNOWLEDGE-DEEP-2026-10-10.md` and `BONSAI-2026-12-04.md` is published. `python knowledge_deep.py --cap-selftest` from the repository root drives this file through a launcher and proves a reply cut at the reply cap is marked and excluded from every mean |
 | `colibri-laya-20261011/` | the Laya replay on a second engine: `laya_replay.py` over the 18 frozen decision windows, both question shapes |
 | `decision-signal-20261011/` | `rule_vs_models.py`: the deterministic stall rules, scored against every neural decision model this lab has screened |
 | `strata-warmcache-20261011/` | the warm-cache experiment on our own engine, cold versus warm at a fixed resident budget |
