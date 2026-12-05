@@ -149,6 +149,10 @@ class EngineResponder:
         self.reasoning_effort = reasoning_effort
         self.disable_thinking = disable_thinking
         self.name = model
+        # Measured 2026-12-05: the paper form stopped mid-sentence at 395 words and the facts form lost its 25th item,
+        # both at the reply cap. An answer cut by the instrument is not a model result, so the reason is kept and the
+        # caller marks it instead of scoring a length it never got to write.
+        self.last_finish = None
 
     def answer(self, item, prompt):
         body = {
@@ -185,6 +189,10 @@ class EngineResponder:
             headers={'Content-Type': 'application/json'})
         with urllib.request.urlopen(request, timeout=self.timeout) as response:
             payload = json.load(response)
+        try:
+            self.last_finish = ((payload.get('choices') or [{}])[0] or {}).get('finish_reason')
+        except Exception:
+            self.last_finish = None
         message = payload['choices'][0]['message']
         # a reasoning engine may still emit only reasoning_content; never score an empty string as a wrong answer
         return message.get('content') or message.get('reasoning_content') or ''

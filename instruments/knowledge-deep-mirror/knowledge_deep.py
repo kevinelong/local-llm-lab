@@ -229,6 +229,7 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
             prompt = REASON_PROMPT.format(question=item['prompt'], a=item['choices'][0],
                                           b=item['choices'][1], c=item['choices'][2], d=item['choices'][3])
             reply = responder.answer(item, prompt)
+            truncated = (getattr(responder, 'last_finish', None) == 'length')
             letters = re.findall(r'\b([ABCD])\b', reply.upper())
             naive = letters[0] if letters else None
             first, method = parse_answer(reply)
@@ -241,7 +242,7 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
                          'contradicts_gold': bool(first and first != item['answer'] and
                                                   re.search(r'\b%s\b is (correct|true|right)' % first, reply.lower())),
                          'words': len(reply.split()), 'reply': reply,
-                         **verify_text(reply, words, numbers, entities)})
+                         **verify_text(reply, words, numbers, entities), 'truncated': truncated})
         out['forms']['reason'] = {
             'items': len(rows),
             'letter_correct': sum(1 for r in rows if r['letter_ok']),
@@ -250,6 +251,7 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
     if 'facts' in forms:
         item = {'suite': 'mmlu', 'id': 'facts', 'subject': 'astronomy', 'prompt': '', 'choices': None}
         reply = responder.answer(item, FACTS_PROMPT)
+        truncated_facts = (getattr(responder, 'last_finish', None) == 'length')
         lines = [l.strip(' -*\t') for l in reply.splitlines() if l.strip() and not l.strip().startswith('```')]
         facts = [l for l in lines if len(l) > 20]
         check = verify_text('\n'.join(facts), words, numbers, entities)
@@ -271,7 +273,7 @@ def run(forms, responder, seeds, limit=8, pool='mars'):
                            'topic_on_subject': any(k in topic.lower() for k in ('mars', 'martian', 'phobos',
                                                                        'deimos', 'olympus', 'solar system')),
                            'paragraphs': len([l for l in lines if len(l.split()) > 25]),
-                           **verify_text(reply, words, numbers, entities), 'reply': reply})
+                           **verify_text(reply, words, numbers, entities), 'reply': reply, 'truncated': truncated_facts})
         out['forms']['paper'] = {'papers': len(papers), 'on_subject': sum(1 for p in papers if p['topic_on_subject']),
                                  'mean_words': round(sum(p['words'] for p in papers) / max(1, len(papers))),
                                  'grounded': round(sum(p['grounded'] for p in papers) / max(1, len(papers)), 3),
@@ -336,6 +338,32 @@ class GenericResponder:
         return 'The value of careful measurement\n\n' + '\n\n'.join(prose for _ in range(4))
 
 
+
+def summarize_lengths(rows):
+    """Mean words over replies the instrument actually finished, plus the count it had to exclude.
+
+    Measured 2026-12-05: 395 words of a paper that ended mid-sentence ("...would place the") is a cap, not a short
+    paper. Any length comparison must skip `truncated` rows and say how many it skipped.
+    """
+    kept = [r for r in rows if not r.get('truncated')]
+    cut = [r for r in rows if r.get('truncated')]
+    mean = round(sum(r.get('words', 0) for r in kept) / len(kept)) if kept else None
+    return {'mean_words': mean, 'excluded_truncated': len(cut), 'counted': len(kept)}
+
+
+def cap_selftest():
+    rows = [{'words': 395, 'truncated': True},
+            {'words': 414, 'truncated': False},
+            {'words': 412, 'truncated': False}]
+    s = summarize_lengths(rows)
+    ok = (s['mean_words'] == 413 and s['excluded_truncated'] == 1 and s['counted'] == 2)
+    print(('PASS' if ok else 'FAIL') + ' truncated replies are excluded from the length mean: %r' % s)
+    only_cut = summarize_lengths([{'words': 10, 'truncated': True}])
+    ok2 = only_cut['mean_words'] is None and only_cut['excluded_truncated'] == 1
+    print(('PASS' if ok2 else 'FAIL') + ' all-truncated reports no mean, not zero: %r' % only_cut)
+    return 0 if (ok and ok2) else 1
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--fetch', action='store_true')
@@ -347,12 +375,15 @@ def main():
     parser.add_argument('--seeds', type=int, default=3)
     parser.add_argument('--limit', type=int, default=8)
     parser.add_argument('--pool', default='mars', choices=['mars', 'shared'])
+    parser.add_argument('--cap-selftest', action='store_true', help='prove truncated replies are excluded from length')
     parser.add_argument('--reasoning-effort', default='none',
                         choices=['none','low','medium','high','xhigh'])
     parser.add_argument('--knob', default='nested', choices=['nested','top'])
     parser.add_argument('--no-thinking', action='store_true')
     parser.add_argument('--timeout', type=int, default=300)
     args = parser.parse_args()
+    if getattr(args, 'cap_selftest', False):
+        sys.exit(cap_selftest())
 
     if args.fetch or not CORPUS.exists():
         fetch_corpus()
@@ -392,7 +423,7 @@ def main():
               'The exact-figure check is the sharp one; truth and argument quality are not measured.')
         return 0 if ok else 1
 
-    responder = kr.EngineResponder(args.url, args.model, args.timeout, reasoning_knob=args.knob, reasoning_effort=args.reasoning_effort,
+    responder = kr.EngineResponder(args.url, args.model, args.timeout, reasoning_knob=args.knob, reasoning_effort=args.reasoning_effort, max_tokens_math=1600,
                                         disable_thinking=args.no_thinking)
     result = run(forms, responder, args.seeds, limit=args.limit, pool=args.pool)
     target = Path(str(RESULTS) % args.label)
