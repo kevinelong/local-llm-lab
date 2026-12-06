@@ -2,13 +2,13 @@
 
 Updated **2026-12-06**. Owner: Kevin, machine DARKTEXAS.
 
-> **Active, read first if a session resumes mid-run:** the harness comparison at 900 s is in flight as
-> `harness-lab/docs/HARNESS-COMPARE-2026-12-06c` (`plain,claude`, one inference workload). The claude arm was refused
-> before today's fix because `run_argv` killed process trees only on timeout; sessions now run in a
-> kill-on-close job object (`harness-lab e6c8423`), and the rerun's claude canary passed with attempts landing
-> `passed` (slowest 558 s of 900). Resume steps, gates and the exact commands are in
-> **`harness-lab/docs/STATE-2026-12-06.md`** - check for the report before doing anything else, and do not start a
-> second workload while a `llama-server` is resident.
+> **Latest harness result (2026-12-06):** `harness-lab/docs/HARNESS-COMPARE-2026-12-06c.md` - `claude` 12/12 attempted,
+> **10/12 first_run** in 121.98 min, `plain` control **0/12** in 6.07 min. The claude arm had been refused (`0/12`,
+> "unavailable") because `run_argv` killed process trees only on timeout; sessions now run in a kill-on-close job object
+> (`harness-lab e6c8423`). The same run exposed a second defect - a report name chosen independently of its results file
+> overwrote the previous report - fixed by choosing the pair once (`harness-lab a39cb3f`). The two `claims-gate-*` cells
+> are real 900 s timeouts. Details and resume rules: **`harness-lab/docs/STATE-2026-12-06.md`**; never start a second
+> workload while a `llama-server` is resident.
 
 Updated **2026-11-29**. Owner: Kevin, machine DARKTEXAS.
 
