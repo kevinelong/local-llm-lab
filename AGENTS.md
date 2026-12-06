@@ -1,5 +1,217 @@
 # Local AI lab working instructions
 
+- **2026-12-06, scheduled scan: a RTX 5070 12 GB owner measures the three settings Strata's own setup does not pick,
+  llama.cpp's expert-cache direct I/O merges with no flag and an arithmetic turn-on, and Qwen4's greedy output turns out
+  to depend on where the prompt was split.** `NEWS-2026-12-06.md`, written against **`NEWS-2026-12-05.md`** (closed
+  12-05T14:30Z); window **2026-12-05T14:30Z -> 12-06T14:30Z (24.0 h)**, read interval **14:30Z -> 14:36Z** (a short
+sweep, batched - not a claim of a longer read). This **is** the
+  scheduled run (`[Sun 12/06/2026  6:30:02.12] daily news scan start`; `Last Result 267009` =
+  `SCHED_S_TASK_RUNNING` = normal in-flight). Reading only - nothing downloaded as a model or installed, **no engine
+  started, no inference, no benchmark**, **`ai_bench` untouched**; WSL started once for `yt-dlp` (one discovery query,
+  twelve metadata reads, **two** caption sets from `en-orig` after `en` 429'd on both) and shut down, verified. Gates at
+  start: **31.65 GiB free physical of 63.46**, **commit free 29.89 GiB of a 78.96 GiB limit - 21.9 GiB above the 8 GiB
+  floor**, GPU **1,296 of 12,227 MiB**, driver **617.24**. Listeners: **`127.0.0.1:11434` pid 53280** (Ollama),
+  **`127.0.0.1:8006` pid 45564** (this track's ComfyUI). Nothing ended, no gate lowered. Lab state carried: installed
+  engine **0.1.66**, measured llama.cpp **`b12611`**, staged `unsloth` UD-IQ2_XXS + mmproj-F16, own pack `q2_0`.
+  **THE DAY'S SHAPE: three strangers on three 12 GB cards, one of them ours, converge on "this model is won by three
+  settings rather than by an engine" - and the vendor's own setup does not choose them.**
+  - **STRATA SHIPPED NO RELEASE, BUT `v0.2.28`'s PAGE GREW IN PLACE 12 h AFTER PUBLICATION AND NOW NAMES A DIFFERENT
+    ENGINE.** The tag is unchanged (created 12-05T08:51:55Z, published 09:01:02Z); its asset list went **21 -> 42
+    assets, 7,470,228,459 B**, with creation times **12-05T19:00-21:11Z** - after the last scan closed. New:
+    **`strata-q4-lite` 0.1.75.1**, windows **cuda13 613,451,733 B, build `ecd2427a19c2+cuda13.0`, archs
+    sm_75/86/89/120/compute_120, min driver 580.65**; cuda12 **1,029,183,555 B**, `ecd2427a19c2+cuda12.9`, and it
+    **also lists sm_120** at 576.02; **Control 0.1.75.1 then 0.1.75.2** (windows zip **63,516,583 B**); sycl stays
+    0.1.74. Feed **sequence 149**, `generated_at` **12-05T21:08:54Z**, `app 0.2.28`, `control 0.1.75.2`. **The main
+    Qwen/Inkling/Ling engine is still 0.1.73** (`strata-engine` cuda13 513,439,435, `5fc48465d8f7+cuda13.0`), Hy4
+    0.1.67 - so "0.2.28" no longer names one binary set, and the mechanism is a **commit**: `03ef63318` *"release tools:
+    plan keys `manifest_engine_version` and `retained_assets` (attach of 0.1.75.1 to v0.2.28)"*. Eleven commits on
+    `main`; four more shape a row: **`a97fe55c7`** (the MTP start's VRAM reserve now follows **chunk, context and
+    slots**), **`4d2338ae0`** (Auto starts Qwen4 Ultra **without the draft layer** on a CUDA card that cannot hold the
+    build), **`ca1be5afc`** (Qwen4 "fit to your card" uses the card's real backend), **`ecd2427a1`** (a serve loop that
+    ended in an error now leaves at once instead of hanging in `exit()` - and it is the new build id).
+  - **THE DAY'S CLOSEST REPORT IS A RTX 5070 12 GB ON WINDOWS 11 WITH 32 GB RAM. Strata `#8393`** (12-06T12:50:54Z):
+    OCuLink x4 (engine reads **7.2 GB/s**), display on the iGPU, Ryzen 7 8845HS, `q4_lite` 0.1.74, Unsloth
+    **UD-Q4_K_XL** installed by setup with `--context 131072 --kv int8 --mtp off`, and **the vendor's plan as the
+    baseline**: `--expert-cache auto --prefill 4096 --vram-reserve-mib 512 --kv int8 --spec 2 --max-context 131072
+    --kv-resident 16384`. Baseline from the engine's own lines: **writing median 87.1 tok/s over 185 answers**, prompt
+    **median 1,547 tok/s**, **125,847 tokens read in 79 s** with both planted facts found, **253,351 in 171 s** then
+    69 tok/s, ready in **23-43 s**; `--max-context 524288` loads (5.16 GiB pinned KV) and reads **517,547 tokens in
+    578 s** but the engine itself warns it wants yarn 2.0, which he did not set. **Three findings, fresh server per
+    arm, each arm twice, alternated:** (1) **`--prefill auto` = 8,192 reads prompts 1,555 -> 2,475/2,660/2,660 tok/s
+    at 8K/30K/60K (+60-70 %), 60K TTFT 40.1 -> 23.4 s, 253K 171 -> 104 s**, writing unchanged, quality unchanged
+    (126/127, 30/30 on a 105K document), slots lent 875 -> 1,422 of 3,259 - and the engine explains the cap:
+    *"`--prefill auto` stays at 8192 so prompt loans do not cannibalize hot expert slots (#5199)"*; (2) **the
+    conversation cache turns itself off on 32 GB**, so one unrelated request throws the conversation away, and
+    `--conversation-cache-mib 2048 --conversation-cache-min-free-mib 256` takes **20.0 s -> 0.33 s** at 32K and
+    0.4-0.6 s at 121K in 4/4 starts, at **15.7 KB of snapshot per token** (120,881 tokens = 1,897,265,676 B,
+    parked in 899 ms); (3) **the CPU prefill share is not armed** at 2.3 GiB free, and `STRATA_PREFILL_CPU_SHARE=auto`
+    takes follow-up TTFT **1.6-1.7 -> 0.7-0.8 s**. **The comparison arm is the one to read twice: the vendor's
+    Balanced `.strata` pack put 7,382 experts in pinned host memory (11.87 GiB) and read 9-14 tok/s writing and
+    115-117 tok/s prompt on that x4 link** - the better-quality pack is 4-7x slower than the GGUF build, so pack
+    choice is a bandwidth decision. Applies with two inversions: our link is x16 and our RAM is 63.46 GiB, so
+    findings 2 and 3 should already be satisfied here and **finding 1 is the transferable one** - our arms declare
+    `--prefill 2048` to dodge the 10-27/11-12 auto-chunk abort, on engine families that are not `q4_lite` 0.1.75.1.
+  - **A SECOND 12 GB OWNER SUPPLIED THE QUALITY LADDER, AND IT IS THE FIRST ONE WITH RESOLVING POWER. Strata `#8389`**
+    (12-06T12:37:16Z, results-only PR): **RTX 4070 12 GB, Ubuntu, `q4_lite` 0.1.75.1**, 128K/int8 - chat decode
+    **132.6 tok/s with MTP K=3 (103.5 without)**, prompt **4,194/4,582/4,571 at 4K/16K/32K**, **3,117 of 10,240
+    experts in VRAM**, drafter 928 MiB. **K=2 and K=3 within noise for chat, K=3 equal-or-ahead on agent decode, K=4
+    -10 %**, and *"unlike the 3090 and 2080 Ti reports, K=2 is not a clear win here"*. **`--kv-resident 32768` is
+    speed-neutral but removes the `KV streaming ... OVERFLOW` lines at 32K** - the first third-party confirmation of
+    the 11-29 VOID rule on Qwen4. **454 questions (HumanEval 164, GSM8K 150, MMLU-Pro 140), thinking on, temperature 0:
+    UD-Q4_K_XL 93.4 %, UD-IQ4_XS 92.5 %, UD-IQ3_XXS 92.3 %, `.strata` Balanced 92.3 %, Compact 88.3 %, reference
+    Flash-Next IQ3_S 94.1 %**; MTP changes nothing (143/150 vs 142/150). Declared limit: **one run per configuration,
+    so under ~3 points is not significant** - which makes the vendor's 36-prompt table (Balanced 96.8, Compact 89.3)
+    and this one (92.3, 88.3) **agree on order and disagree on the size of the premium**: Compact costs **~4-5 points**
+    on 454 questions, not 7.5.
+  - **THE DAY'S CORRECTNESS ITEM IS llama.cpp `#33751`, ON OUR PACK'S ARCHITECTURE, AND IT IS A DECLARATION DEFECT.**
+    Filed 12-04T23:17:05Z, updated **12-06T13:27:08Z**: `qwen4exp` greedy output **depends on the batch split**.
+    `/v1/chat/completions` vs `/completion` on the same rendered prompt: **3/10 identical on CUDA, 4/10 on CPU,
+    10/10 with `--skip-chat-parsing`**. The mechanism, corrected by a second reporter: the chat path **splits prefill at
+    the start of the last user message** to plant a checkpoint (29 tokens -> `[0,13) [13,25) [25,29)` where `/completion`
+    does `[0,25) [25,29)`). With `/completion` and `--ctx-checkpoints 0`, `-ub 512`/`2048` agree and **`-ub 13`/`4`
+    differ 4/4**, and at **`-ub 4` the Polish prompt produced an English word inside a Polish sentence and a Fraktur
+    glyph string**. **The control (12-06T13:27Z) runs the same sweep on Qwen3-30B-A3B, attention-only, CUDA: 0/4 at
+    `-ub 2048`/`512`, 1/4 at 13, 2/4 at 4, every divergence a near-tie flip (margin 0.06-0.34), no degradation** - so
+    ordinary batch numerics explains the fluent cases and **the corrupted `-ub 4` output is qwen4exp-specific**
+    (unverified attribution: recurrent/GDN state across ubatches). Rule: **a qwen4exp greedy row is VOID without `-b`,
+    `-ub`, `--ctx-checkpoints` and the endpoint named.** Nothing we hold is qwen4exp.
+  - **AND A SECOND VOID RULE FROM `#33871`** (12-06T07:17:44Z): **Windows 11, RTX 4080 SUPER 16 GB, driver 621.40,
+    prebuilt `b13024`**, Qwen4 UD-Q4_K_XL + mmproj, `-b 2048 -ub 512 --parallel 1 -fa on` -> **~50 % `CUDA error: an
+    illegal memory access` on a 20,053-token prompt, always at 18,445 tokens of prefill**; **`-fa off` 8/8 clean** at
+    10,285/20,053/30,043/40,033/60,043. `-fa on -ub 128` crashes at **2,061** tokens; `--lazy-mode off` at ~10.5K;
+    **`-ctk/-ctv q8_0` with `-fa on` degrades to `//////` past ~9K** (and q8_0 V cannot build a context with fa off).
+    Second reporter: the same crash one build earlier (**b13019**), on Qwen3.5-9B + mmproj, **accumulating across
+    requests - 52 consecutive documents**, and full vision-on-CPU completes all 44. Third: **Linux `sm_89`, `master`
+    `4f96610`, `compute-sanitizer` on a 20,808-token prefill = 0 errors, clean output**, with the `//////` degradation
+    intermittent - *"the illegal memory access itself may be specific to Windows WDDM / CUDA 13.5 / driver 621.40"*.
+    **Rule: a `qwen4exp` Windows-CUDA row with `-fa on` is VOID at >=18K prefill; a quantised V cache with `qwen4exp`
+    is VOID on `//////` output** - the llama.cpp form of the 12-05 `#33776` finding.
+  - **`#33698` MERGED AND IT SHIPS WITH NO FLAG, WHICH CORRECTS YESTERDAY'S FILE.** Merged **12-06T03:21:59Z**
+    (`2ed8d0971`, *"moe-cache : pipelined direct I/O reads of the uploaded experts"*): a **32-slot x 2 MiB pinned ring
+    per device**, each slot uploaded as its read lands, an event gating reuse, **no synchronize between calls**, pinned
+    memory **512 -> 64 MiB per device**, large-batch uploads queued at the end of `sched_copy_experts`. **No CLI flag** -
+    *"Direct I/O turns on when the mmap'd host experts are more than **1.2x** the available memory (… available
+    physical memory on Windows). `LLAMA_MOE_CACHE_DIRECT_IO=0/1` forces it"*. **Build gate: `compare/2ed8d0971...b13024`
+    = identical, `...b13018` = behind 6, and `0a069810e...b13024` = ahead 19** - so **`b13024` (03:52Z) is the first tag
+    carrying both today's merge and the 12-05 `#33723` fix**, and `v1.1.1` carries neither. **Applies: no, by
+    arithmetic** - our 8,486,236,352 B of mmap'd host experts is **0.27x** of ~31 GiB available, nowhere near 1.2x; the
+    threshold itself becomes the declaration field (host-expert bytes / available physical).
+  - **THREE MORE MERGES AND ONE TRAP THAT DID NOT MERGE.** **`#33786`** (`db7654fe6`) applies **control vectors in
+    qwen4exp** - they were **silently ignored** for the architecture; extraction via `llama-cvector-generator` still
+    does not work. **`#33533`** (metal F8_E4M3) and **`#33887`** (metal FA `kv_rows` sizing for quantised KV, closing
+    `#33801`'s OOM) - the second quantised-KV memory bug this week on a non-CUDA backend. And **`#33888` closed
+    unmerged**: reverting a default that cost **~3.6x on grammar tasks** (*73-80 -> 19.8 t/s* on an RTX 5090 over
+    **OCuLink PCIe 3.0 x4**) because **every grammar state change re-uploads the full-vocab mask (~38 KB H2D)** -
+    which on our **x16** link is microseconds, so **we cannot inherit that bench's conclusion in either direction**,
+    and **PCIe width joins the tool-call declaration**.
+  - **ADJACENT, MEMORY-SHAPED ONLY.** **ComfyUI: no release** (v0.47.0, 12-02), 12 commits, and **`cfde57600` moved
+    `comfy-aimdo` to 0.6.2 with no ComfyUI release** while **five** pin/offload PRs are open in 36 h (`#18241` sync
+    offload streams before evicting pinned buffers, `#18245` `_steal_pin` before exceeding the reserved host buffer,
+    `#18213` try every offload stream before giving up on a cast buffer, `#18246` `--gpu-only` survive OOM and keep a
+    text encoder on its own GPU, `#18218` F8_E8M0/F4 in the dynamic-VRAM loader). **Ollama: `v0.40.22-rc0` published
+    12-05T16:41:42Z** (`created` 12-04T23:15:13Z - **sixth dating trap of that shape**) with **Qwen4's four reasoning
+    effort levels**, Inkling-Metal, MLX conversation-cache persistence and an EmbeddingGemma image budget; stable stays
+    0.40.21, **0 commits on `main`**, and three new issues on our axes: **`#20219` cold load ~2x slower on 0.40.21 than
+    0.40.19 (direct-IO loader, DGX Spark, 81 GB MoE)** - **the same direct-I/O idea, already regressing a load time**,
+    **`#20206` Qwen4 landscape images misread on both MLX and llama.cpp runners**, `#20221`/`#20222` `think: false`
+    dropped before `/api/chat`. The VRAM-accounting cluster (**`#20190`/`#20189`/`#20116`**) is still unmerged, so
+    **"never quote `ollama ps` alone" stands for an eighth day**. **Colibri: no release** (v2.3.0), 28 items, and the
+    answer to the 12-05 `#3254` item is a chain - **`#3256`** (FP8 scale sidecars read as the unbroken runs they are),
+    **`#3260`** (FP8 experts on the CUDA tier by default, `COLI_MAP_EXPERTS` tier fix), **`#3259`** (CPU FP8/VNNI
+    kernels) - plus **`#3240`** (Qwen4-35B-A3B support + DFlash2 auto-causal), **`#3265`** (bounded PLE row cache),
+    **`#3275`** (Qwen4 vision), and the one Windows report, **`#3267`** *"qwen38 CUDA chain deadlocks on the first
+    prompt chunk at `--ctx 131072` (Windows, 8 GB card)"*.
+  - **HF: QWEN4'S PACK ECOSYSTEM DOUBLED AGAIN IN 24 h AND ISTA PUBLISHED A GSQ-RCO SET.** Five tracked packs by sha
+    **and** `lastModified`: `unsloth/Qwen4-35B-A3B-GGUF` **`85a51187`** unchanged (11,246,009 downloads),
+    `strata-engine/Qwen4-35B-A3B-Strata` **`e41f3637`** unchanged, **`AtomicChat/Qwen4-35B-A3B-GGUF`
+    `8bc979c6` -> `0e9b4ef1e8`** (12-05T17:40:48Z, **103 files / 986,024,618,551 B**, top end AD-Q6_K 54.14 GB,
+    AD-Q4_K_M 38.58 GB, a `-v2` of the same size, and a `split-ple/` tree), Gyro **`ca1b9e0c9a`** unchanged (third
+    day - the 12-04 v2->v3 pin holds), unsloth Inkling **`8078d14928`** unchanged (13 days). **New:
+    `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` created 12-05T18:27:15Z, 16 files, 123,628,992,613 B** - quants
+    **IQ3_S 16.61 GB / IQ3_XXS 15.54 / Q2_K_XL 14.46 / IQ2_S 13.39** (first shard of two) plus **n-gram tables as
+    separate files, BF16 40,960,917,696 and Q8_0 21,760,487,616**, mmproj 902,822,048, and **per-quant
+    `tensor-allocation/*.rco-allocation.txt`**. And `omko-ai/Qwen4-35B-A3B-llama_cpp-GGUF` (12-06T10:24:22Z) is the
+    smallest **single-file** rung: **IQ2_S 25,540,333,472**, IQ2_XS 24,474,365,856, IQ4_XS 32.04 GB, Q4_K_M 35.18 GB,
+    with `SHA256SUMS`. **22 of 25 Qwen4-35B-A3B repos on the first `lastModified` page were created inside the
+    window**, including the first uncensored NVFP4-Basalt pair (9,476 and 1,766 downloads) and a Heretic-derived
+    LoRA - **and not one publishes a KLD table**.
+  - **`[ARX]` DID NOT ADVANCE - third read of the Friday 4 December batch** (cs.CL 71/44/69 = 184 ids/184 titles
+    self-validated; cs.LG 114/112/142 = 371 ids / **368** titles, three short, fifth time the assertion caught it).
+    Rather than cite a paper from an unreliable join, a **method fault is recorded**: `abs/2612.05712` (matched as
+    *SiblingAttention*) returned a **CNN-feedback abstract** dated 2026/12/03, so **no paper is cited from this batch
+    today**. The genuinely unread items stay on the list.
+  - **`[YT]` TWO IN-WINDOW UPLOADS ON 12 GB CARDS, AND THE llama.cpp ONE IS THE DAY'S BEST LADDER. `xgkPynvcPL8`**
+    (VitoMind, uploaded **2026-12-05**, 28:36, captions **294,711 B** on `en-orig` after `en` 429'd), second-hand, one
+    presenter, middle of three live runs, **RTX 3060 12 GB + 64 GB RAM**, llama.cpp **build 12977**, Qwen4
+    **UD-IQ4_XS (32 GB, 2 shards)**: **7.3 tok/s everything-on-card -> 35.3 just by removing the flags -> 8.1 with
+    Unsloth's `-ot per_layer_token_embed=CPU` ALONE (the trap: any hand-set override disables automatic fitting) ->
+    26.5 with `-cmoe` -> 32/34.4/36.8/38.9 at `-ncmoe` 32/28/24/22 (19.9 at 20) -> 44.2 with
+    `--spec-type draft-mtp --spec-draft-n-max 1` (42.8 at 2, 35.4 at 3) -> 45.1/51.4/56.2 at
+    `--moe-cache-mib` 2048/6144/7168 -> 57.2 with `--load-mode none` (+33 % prefill, 330 -> 444)**. His acceptance
+    numbers explain the MTP arm: **n=1 = 89 %, n=2 = 68 %, n=3 ~ half**. Same flag, opposite result: **the cache made
+    Flash-Next slower on this card and Qwen4 faster**. `--lazy-mode on` changed nothing on Windows (53.2 vs 53.0).
+    Agent config: **128K, `-ctk/-ctv q8_0`, cache down to 5 GB -> 52 tok/s, 11.2 GB VRAM** (at 6 GB the second answer
+    crawled at 9.2); **84,700 tokens read in 3:38 (~390 tok/s)** with both needles right; 6 real prompts **52 tok/s
+    average, 3/6 first-try vs Flash-Next 0/6**, 23.5 vs 52 min; a 26-file expense audit found **all 10 planted
+    problems, no false alarms, 3/3 runs**. **`oGmrIOjkVwA`** (AI Receipts, **2026-12-06**, 7:15, 61,981 B on
+    `en-orig`) is the same card class, Qwen4, **Strata vs llama.cpp on one file**: *"~75 % faster"* on code, ~3x on
+    prompt reading, 121 tok/s after a long prompt, accuracy a dead tie, builds 4 min vs ~10 - and a mechanism stated in
+    his own words: *"Strata actually misses more often… its hit rate's lower. It still wins because a miss costs it some
+    processor time, not a whole trip across the slot"*, plus his routing trace (**the busiest fifth of experts covers
+    ~80 % of code, ~a quarter of math, ~a tenth of prose, so a fixed hot list loses to a cache that adapts**).
+  - **`[RD]` READABLE THROUGH ARCTIC SHIFT - 100 posts, 462,621 B.** The day's mechanism item: **`1ydvapb`** (9
+    comments) - Qwen4's loop on long thinking turns **is not repetition**: *"the model commits to one concrete next
+    action… sometimes even writes the exact command out in its thinking. But it never closes the thinking block to
+    actually issue the call"*, **6 loops, one broke out on its own**, coherent reasoning to **85k tokens** first.
+    `1ydvny3` (22 comments) names it an **"analysis treadmill"** and notes small concrete tasks break it. **`1ye7f7j`**
+    (25 points) is a **LoRA fixing the multilingual leak** (`LPFchan/Qwen4-35B-A3B-Multilingual-Fix-LoRA`) - the same
+    symptom Strata `#8398` reports from the engine side two hours later. **`1ye5ztx`** reports **GPQA-D 87.87 %** with
+    expert expansion and states its own statistics (**+2 %, sign test p ≈ 0.45, 16 discordant pairs**). Two posts on
+    our exact card and both engines - **`1ye9b0q`** (12 GB RTX 4070, 256K, 109.2 tok/s peak) and **`1ye9ec7`** (4060 Ti
+    8 GB, RustingStrata vs `b13023`) - have **`[removed]` bodies** and are recorded as titles only.
+  - **`[HN]` 24 Qwen4 stories, and the keeper is an instrument post.** *"How to properly measure local LLM speed
+    (Finale)"* (`blog.thepixelary.com`, **dated Dec 5 2026**, 3 points): on a DGX Spark with Qwen3.6-35B NVFP4,
+    **single-user decode 76 tok/s becomes 1,500 tok/s at concurrency 30** against **~300-400 in a real workload at C30**,
+    by six declared moves - **greedy, fresh context, boilerplate/code output, high concurrency, thinking off** (and
+    expert pruning, offered but unused) - concluding *"don't trust LLM speed benchmarks unless you understand the
+    condition at which it was made."* Also kept: a 4090 `ninfer` tuning repo, **BasinKV** (256K KV compression on 24 GB,
+    unread), a **sub-1-bit** Qwen4 pack explicitly rejected by its author, **AirMind** (Zig+Metal, 16 GB Macs), and the
+    Taiwan-string censorship report (14 points).
+  - **`[METHOD]` Seven faults.** The **PowerShell `$`-stripping fault, sixteenth instance** (cured by `.ps1` + `-File`,
+    twice, first try). **`jq` on a nested vendor feed**: `.shape_engines | to_entries[] | .value.packages[]` failed
+    with *"Cannot index array with string (packages)"* because `shape_engines` is an object with one key whose value is
+    an array - `.shape_engines.packages[]` is the form, and `type`/`keys` is the cheap first diagnostic. **A tag that
+    does not exist returns 404, not an empty compare** (`0a069810e...b13022`), so every tag used in a gate was confirmed
+    to exist before it was compared. **Two Reddit posts on our exact card class have `[removed]` bodies** and were
+    surfaced anyway. **The arXiv id/title join is still unreliable** (`abs/2612.05712` returned a CNN-feedback
+    abstract) - no paper cited rather than one cited wrongly. **`en` captions 429'd on both videos, `en-orig` served
+    both** (twelfth instance). And **401 Strata items** in the window exceed what a scan can read; the kernel-PR burst
+    is counted and not cited.
+  - **Shortlist, cheapest first:** (1) **write the `q4-lite` 0.1.75.1 declaration** - build `ecd2427a19c2+cuda13.0`,
+    archs, min driver, Control 0.1.75.2, sequence 149, the 0.1.73 engine named separately, and the rule that an asset
+    can attach to an existing tag; plus `#8393`'s three settings as **required fields of any Qwen4-12 GB row** (an
+    edit); (2) **two VOID rules** - qwen4exp greedy needs `-b`/`-ub`/`--ctx-checkpoints`/endpoint (`#33751`), and
+    Windows-CUDA qwen4exp with `-fa on` is void at >=18K prefill plus `//////` on a quantised V cache (`#33871`) - an
+    edit; (3) **the two transfers from the RTX 3060 ladder on a pack we hold** - `--load-mode none` vs mmap (the
+    10-06 `#3059` finding said the opposite for later reads) and MTP `n=1` vs `n=2` (89 % vs 68 % acceptance) - 4 arms,
+    **no download**, ~40 min; (4) **`--prefill auto` vs our declared 2048 on the same pack** - one start, ~15 min, the
+    gate already VOIDs a granted-chunk mismatch; (5) **the Qwen4 12 GB fit with the 454-question ladder as acceptance**
+    (~24.5 GB omko-ai IQ2_XS or ~32 GB UD-IQ4_XS, ~1 h, gated) - our 30/30 cannot resolve a 4-5 point tier spread;
+    (6) **make the direct-I/O threshold a declaration line** (host-expert bytes / available physical, 1.2x) rather
+    than a switch - an edit; (7) **one image pair when a ComfyUI release carries aimdo 0.6.2** - no release, so no
+    re-baseline. **Owed, not ranked:** the 454-question ladder on our own pack, `#33786`'s control-vector path,
+    the PCIe-width/grammar interaction, Colibri's Qwen4 chain and its Windows `ctx 131072` deadlock, the
+    thinking-block-loop counter as a new battery field, Ollama's `#20219` cold-load regression, and the whole Qwen4
+    uncensored pack set, which has **no published KLD**.
+  - **Gated on Kevin:** the **Strata bump now has a moving component** (q4_lite **0.1.75.1**, Control **0.1.75.2**,
+    engine **0.1.73** unchanged) with the twelve conditions already listed plus **the reserve-is-a-function-of-chunk/
+    context/slots change (`a97fe55c7`) as a readback** and **Auto dropping the Qwen4 drafter by fit
+    (`4d2338ae0`)**; a **llama.cpp download at `>= b13024`** (first tag with `#33698` and `#33723`); the **Qwen4
+    download** (24.5 GB IQ2_XS single file, or 32 GB UD-IQ4_XS, or the vendor's Compact+PLE pair at 23.01 GB); and
+    unchanged the **SOLOS fork build**, the **`omko-ai` Inkling Q2_K rung**, the **SQ-10/SQ-15 packs**, the
+    **display-to-iGPU cable change**, the **ComfyUI image pair**, the **DeepSeek IQ2_XXS download**, the
+    **`STRATA_OWN_CPU_QUANT` decision**, the **Colibri probe** and the **September 29 candidate tests**.
+
 - **2026-12-05, scheduled scan: Strata ships three times in one day and brings Qwen4 to a 12 GB card on a new engine
   (`strata-q4-lite` 0.1.74), while llama.cpp fixes a `qwen4exp` MTP head that was normalising per stream instead of
   across the full width - worth +10 % accepted tokens, and our `b12611` carries the wrong form.** `NEWS-2026-12-05.md`,

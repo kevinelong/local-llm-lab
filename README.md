@@ -778,6 +778,26 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-06 &middot; [Daily news scan: a RTX 5070 12 GB owner measures the three settings Strata's own setup does not pick (+60-70 % prompt reading from `--prefill auto` alone), llama.cpp's expert-cache direct I/O merges with no flag, and Qwen4's greedy output turns out to depend on where the prompt was split](NEWS-2026-12-06.md)**
+
+A **24.0 h** window on **31.65 GiB free physical** and **29.89 GiB of commit** (21.9 GiB above the floor). No Strata
+release exists, but **`v0.2.28`'s page grew in place** twelve hours after publication and now carries
+**`strata-q4-lite` 0.1.75.1** (windows cuda13 **613,451,733 B**, `ecd2427a19c2+cuda13.0`, sm_120, min driver 580.65)
+and Control **0.1.75.2** &mdash; feed sequence **149**, and the main Qwen/Inkling engine is still **0.1.73**. The day's
+closest report is **`#8393`**: a RTX 5070 12 GB, Windows 11, 32 GB RAM owner on the vendor's own plan
+(`--prefill 4096 --vram-reserve-mib 512 --kv int8 --kv-resident 16384`) measures **87.1 tok/s writing** and
+**1,547 tok/s prompt** median, then **+60-70 % prompt reading** from `--prefill auto`'s 8,192, **20.0 s to 0.33 s** on
+a follow-up after one unrelated request from the conversation-cache pair, and **1.6 s to 0.7 s** from
+`STRATA_PREFILL_CPU_SHARE=auto`. A second owner (`#8389`, RTX 4070 12 GB) puts five Qwen4 builds on **454 questions**
+&mdash; **UD-Q4_K_XL 93.4 %**, Balanced 92.3 %, **Compact 88.3 %** against Flash-Next's 94.1 % &mdash; and finds
+`--kv-resident 32768` removes the `KV streaming OVERFLOW` lines. On llama.cpp the correctness item is **`#33751`**:
+`qwen4exp`'s greedy output changes with the batch split (**4/4 prompts differ at `-ub 13` or 4**, and `-ub 4` degrades
+to mixed-language and Fraktur glyphs) while an attention-only control diverges only between near-tied tokens; and
+**`#33871`** is a ~50 % **CUDA illegal memory access at 18,445 tokens of prefill** with `-fa on` on Windows, 8/8 clean
+with `-fa off`. **`#33698`** merged at 03:21Z with **no flag** &mdash; it arms on arithmetic (mmap'd host experts more
+than 1.2x available memory) and first ships in **`b13024`**. A RTX 3060 video supplies the day's ladder: **7.3 to
+57.2 tok/s** in eight steps, including the trap that any hand-set `-ot` disables llama.cpp's automatic fitting.
+
 **2026-12-05 &middot; [Daily news scan: Strata ships three times in a day and brings Qwen4 to a 12 GB card on a new engine; llama.cpp's `qwen4exp` MTP head was normalising per stream instead of across the full width, worth +10 % accepted tokens](NEWS-2026-12-05.md)**
 
 A **24.0 h** window on **39.88 GiB free physical** and **38.89 GiB of commit** (30.9 GiB above the floor). Strata
