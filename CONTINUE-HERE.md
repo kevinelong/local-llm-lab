@@ -3,7 +3,9 @@
 Updated **2026-12-06**. Owner: Kevin, machine DARKTEXAS.
 
 > **Latest harness result (2026-12-06):** `harness-lab/docs/HARNESS-COMPARE-2026-12-06e.md` - `claude` 12/12 attempted,
-> **12/12 first_run** in 137.53 min against a real control: `plain` **6/12** in 2.57 min (7/12 in its own proof run).
+> **12/12 first_run** in 137.53 min against a real control: `plain` **6/12 first_run, 9/12 assisted** in 2.87 min. The 3
+> cells the control cannot reach even with one clean retry (`claims-gate-missing-evidence`, `claims-gate-undated-claim`,
+> `rows-gate-missing-files`) are where the harness earns its score at this model and task set.
 > Three fixes landed the same day, all measured: sessions run in a kill-on-close job object (`e6c8423`); an arm's budget
 > is its measured tail, so claude runs at 1200 s and not the 900 s cap that was killing cells that pass in 832-955 s
 > (`8f775ed`); and the prompt is built only after the repository copy and its seed exist - before that the plain control
