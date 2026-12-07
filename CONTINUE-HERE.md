@@ -1,5 +1,10 @@
 # Local LLM and harness lab: continue here
 
+Updated **2026-12-07**. A **takeover worker** owns the lab now: read
+**`harness-lab/docs/STATE-2026-12-07.md`** first, then `harness-lab/docs/STATE-2026-12-06.md`. `HARNESS-COMPARE-2026-12-06f`
+(plain, omp, codex, opencode) is in flight - do not edit `tools/harness-compare.py` while a harness-compare process is
+live, and never start a second inference workload while a `llama-server` is resident.
+
 Updated **2026-12-06**. Owner: Kevin, machine DARKTEXAS.
 
 > **Latest harness result (2026-12-06):** `harness-lab/docs/HARNESS-COMPARE-2026-12-06e.md` - `claude` 12/12 attempted,
