@@ -778,6 +778,34 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-07 &middot; [Daily news scan: llama.cpp merged host-expert pinning for Windows and it is 1.77-1.94x on our exact flags, Strata's engine 0.1.73 decodes Qwen3.8-Flash-Next at half of 0.1.55 on a 12 GB card, and Colibri ships Qwen4 with a Windows CUDA zip](NEWS-2026-12-07.md)**
+
+A **24.0 h** window on **34.26 GiB free physical** and **25.90 GiB of commit** (17.9 GiB above the floor). The day's
+item is **llama.cpp `#33612`, merged 12-07T02:42Z and tagged in `b13042`**: with the MoE cache on and host experts
+mmap'd under `-lm auto`, host-to-device expert transfer was "extremely slow", and the change **page-locks the mmap'd
+expert tensors in place** (no second copy) for CUDA on Windows, capped at **`max(0, ram_total/2 - 4 GiB)` = 27.7 GiB
+here**. The author's RTX 5090 table reads **tg128 12.2 (cache off) / 40.5 (unpinned) / 59.3 (pinned)** and **pp620
+5.07 -> 2.76 s**; the reviewer's RTX 4090 arm on Qwen3-30B-A3B `-ngl 99 -cmoe --moe-cache-mib 4096` reads **pp512
+490.4 -> 950.4 (1.94x)** and **tg128 47.1 -> 83.4 (1.77x)** with **greedy output identical**, for **+16.9 s of load
+time**. **`b12611` predates it by hundreds of tags, so nothing here ran with pinning.** `#33966` merged at 12:18Z and
+is in **no tag**: pin before direct-I/O setup, only unpinned experts count toward the 1.2x turn-on, the Windows pin
+budget divides per device, and **WDDM's deferred page locking is subtracted from `mem_avail`**. Against that,
+**Strata `#8598`** is an `exe`-swap A/B on **our OS build** (RTX 4070 Ti 12 GB, Windows `10.0.26300`): engine
+**0.1.73 decodes Gyro-S at 0.59-0.61, IQ3_S at 0.50-0.56 and IQ3_XXS at 0.51-0.52 of 0.1.55**, with prefill moving
+**both ways** - a scheduling signature, and a rollback-priced control for a bump whose Qwen engine *is* 0.1.73. Strata
+also supplied three reuse defects (**a spent thinking budget re-reads the whole prompt, 0 of 111 -> 110 of 126**;
+alternating chats lose each other's cache unless `STRATA_Q4_TEXT_BATCH=1`, 0 -> 99 %; an Inkling solo request
+promoted across slots re-reads **20,045 tokens**), a drafter that is invisible when off (`--model-path` never builds
+`mtp-rt`; building it: **62-64 -> 92-96 tok/s**), and three 12 GB benchmark rows. llama.cpp's other half of the same
+coin is **`#33946` (open): layer-wise prefill for host MoE experts**, **pp16384 707 -> 5,490 tok/s** with decode
+unchanged and perplexity identical. **Colibri `v2.4.0`** ships Qwen4 on CUDA/Vulkan/CPU with a **Windows CUDA zip**,
+and its own `#3291` row on a **3060 12 GB** is also a planner defect: 15 GiB of free RAM became a **231 MiB** host
+pool, so Vulkan reads 31-37 while CUDA reads 46-48. arXiv advanced to 7 December and the day's paper is the one our
+selection order rests on - **abliteration x quantisation, 972 harmful prompts: "quantization was no safeguard"**.
+Packs: **`unsloth/Qwen4-35B-A3B-GGUF` moved 23 minutes before the window closed** (`85a51187` -> `400b9113`, 61 -> 67
+files, `MTP/` and `engram/`), Gyro moved for the **seventh** card-only time, and `omko-ai` re-pushed with every quant
+**exactly 32 bytes smaller**.
+
 **2026-12-06 &middot; [Daily news scan: a RTX 5070 12 GB owner measures the three settings Strata's own setup does not pick (+60-70 % prompt reading from `--prefill auto` alone), llama.cpp's expert-cache direct I/O merges with no flag, and Qwen4's greedy output turns out to depend on where the prompt was split](NEWS-2026-12-06.md)**
 
 A **24.0 h** window on **31.65 GiB free physical** and **29.89 GiB of commit** (21.9 GiB above the floor). No Strata

@@ -1,5 +1,163 @@
 # Local AI lab working instructions
 
+- **2026-12-07, scheduled scan: llama.cpp merged host-expert pinning for Windows and tagged it, worth 1.77-1.94x on
+  the exact flags this lab runs; Strata's Qwen engine 0.1.73 decodes Qwen3.8-Flash-Next at half of 0.1.55 on a 12 GB
+  Windows card; and Colibri ships Qwen4 with a Windows CUDA zip whose own 3060 row prices a planner defect - 15 GiB
+  of free RAM became a 231 MiB host pool.** `NEWS-2026-12-07.md`, written against **`NEWS-2026-12-06.md`** (closed
+  12-06T14:30Z); window **2026-12-06T14:30Z -> 12-07T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:40Z**. This
+  **is** the scheduled run (`[Mon 12/07/2026 ...] daily news scan start` pattern; the task's `Last Result` is not
+  read from inside the run). Reading only - nothing downloaded as a model or installed, **no engine started, no
+  inference, no benchmark**, **`ai_bench` untouched**; WSL started twice for `yt-dlp` and shut down, verified. Gates
+  at start: **34.26 GiB free physical of 63.46**, **commit free 25.90 GiB of a 78.96 GiB limit - 17.9 GiB above the
+  8 GiB floor**, GPU **1,197 of 12,227 MiB**, driver **617.24**. Listeners: **11434 pid 53280** (Ollama), **8006 pid
+  45564** (ComfyUI). Lab state carried: installed engine **0.1.66**, measured llama.cpp **`b12611`**, staged
+  `unsloth` UD-IQ2_XXS, own pack `q2_0`.
+  - **THE DAY'S ITEM IS llama.cpp `#33612`, MERGED 12-07T02:42:08Z AND TAGGED IN `b13042`.** With the MoE cache on
+    and host experts mmap'd under `-lm auto`, host-to-device expert transfer "is extremely slow"; the change
+    **page-locks the mmap'd expert tensors in place** (no second copy) via host-buffer registration and **enables it
+    by default for CUDA on Windows**, capped at **`max(0, ram_total/2 - 4 GiB)`** - **27.7 GiB on this box**, against
+    the **~31.7 GiB `[INFERENCE]`** the 10-22 WDDM note derived. Author's table (RTX 5090): cache-off tg128 12.2,
+    unpinned 40.5, **pinned 59.3**, pp620 5.07 -> **2.76 s (224.3 t/s)**, load ready 1.27 -> **18.14 s** (pin
+    16.86 s). Reviewer (RTX 4090, Qwen3-30B-A3B Q4_K_M, `-ngl 99 -cmoe --moe-cache-mib 4096`): **pp512 490.4 ->
+    950.4 (1.94x), tg128 47.1 -> 83.4 (1.77x)**, 144 expert tensors / 16,740 MiB pinned, **greedy identical**.
+    In-thread caveats: multi-model processes each start the budget at 0 (free RAM is now also counted, and
+    `cudaHostRegister` fails closed). Gate by `compare`: `90a6562cd...b13042` identical, `b13045` ahead 3; **our
+    `b12611` predates it by hundreds of tags**, so **nothing recorded here ran with pinning** - a plausible part of
+    the 60-70 %-of-bandwidth gap. **`#33966` merged 12:18Z and is in NO tag**: pin before direct-I/O setup, only
+    **unpinned** experts count toward the 1.2x threshold, **the Windows pin budget is divided per active device**,
+    and **WDDM's deferred physical page locking is subtracted from `mem_avail`**. Also in no tag: **`#33777`**
+    (slots aborted by a failed decode kept their cached prompt -> `pos_min == -1, but n_past > 0`) and **`#33802`**
+    (detokenize int32 overflow, **heap overflow reachable from a server request**, ZDI-CAN-35223).
+  - **THE DAY'S CORRECTNESS/CONTROL ITEM IS STRATA `#8598`, ON OUR OS BUILD.** Engine `exe` swap only (0.2.9, 0.1.55
+    vs 0.1.73), **RTX 4070 Ti 12 GB, driver 621.01, CUDA 13.5, Windows 10.0.26300**, `standard-v1`, 131072, 3 reps:
+    decode short/4k/16k **Gyro-S 40.6/40.9/42.0 -> 24.0/24.6/25.5 (0.59-0.61)**, **IQ3_S 34.6/34.6/36.3 ->
+    19.3/18.4/18.1 (0.50-0.56)**, **IQ3_XXS 46.9/45.8/46.3 -> 23.9/24.0/24.2 (0.51-0.52)**; sanity 12/12,
+    spread <=4 %. **Prefill moves both ways** (IQ3_S 16k 850.9 -> 1554.2 faster, TTFT 19.3 -> 10.6 s; IQ3_XXS
+    2015.8 -> 1335.1 slower, 8.2 -> 12.3 s), which is a scheduling signature, not a kernel one. Workaround: pin the
+    profile's `exe` to 0.1.55. **Our bump target's Qwen/Inkling engine IS 0.1.73** and every stored row is
+    0.1.47/0.66 - so the bump is a decode-rollback risk and needs the control arm.
+  - **STRATA'S REUSE CLUSTER IS THREE DEFECTS AND ONE FIRES ON EVERY SPENT-BUDGET TURN.** **`#8562`**: the Qwen4
+    wrap-up closes thinking with text the template never writes, so the held stream parts inside it and
+    q4_lite (whole-prefix reuse only) re-reads everything - **turn after a text answer 0 of 111 -> 110 of 126
+    reused**, **after a tool call 0 of 557 -> 224 of 242** (RTX 4070 Laptop 8 GB, Windows 11, Qwen4 Compact,
+    `reasoning_budget_tokens: 4` so the budget always spends). **`#8617`**: alternating chats lose each other's
+    cache - all four follow-ups `cached_tokens=0` (2.82-3.50 s) against **99.09-99.34 % reused (0.157-0.206 s)**
+    with opt-in **`STRATA_Q4_TEXT_BATCH=1`**; cause: `GEN` always picks slot 0. **`#8524`**: a promoted solo
+    **Inkling** request re-reads **20,045** prompt tokens in the other slot, trace `DONE 0 20047 0.0 0.0 admit 0 0
+    0` (reused 0), twice. Plus **`#8534`** (q4_lite 0.1.74 loses multi-turn history with thinking off) and
+    **`#8535`** (`/v1/messages` emits `"signature": ""`, so Anthropic clients flatten prior thinking).
+  - **STRATA'S DRAFTER IS PROVABLY INVISIBLE WHEN OFF. `#8618`**: `--model-path` starts never build `mtp-rt/`, the
+    plan shows "MTP sidecar (on)", the log says **`+0 MiB for the draft head`**, and decode is **62-64**; building
+    the chain by hand gives `--mtp --spec 3`, **`draft layer loaded (native Q8_0/Q8_0), 926 MiB of VRAM`**, and
+    **80 prose / 92-96 code** at 72-85 % acceptance. Companions: **`#8602`** (`mtp_fetch.py` defaults to the
+    Flash-Next repo -> "geometry does not match") and **`#8531`** (`STRATA_MTP_ROOM_MIN` exits 2 when the start
+    dropped the drafter).
+  - **THREE 12 GB STRATA BENCH CONTRIBUTIONS**, results-only: **`#8523`** RTX 3060 12 GB at 101 W, Flash-Next
+    UD-IQ4_XS, 65,536, DFlash2, engine 0.1.69 - decode **30.3/26.5/29.0**, prompt **467.1/430.3**, sanity 12/12;
+    **`#8585`** RTX 4070 Ti SUPER, Qwen4 UD-Q4_K_XL, engine 0.1.75.1, Docker CUDA 12, 64K - decode **168.2**, TTFT
+    0.18 s, **fresh prefill 5,313.2/5,928.5/5,791.2** at 4,020/16,058/32,049, **reuse 71.27 %**, 3/3 needles;
+    **`#8615`** 2x 3060, abliterated Qwen4 UD-Q3_K_XL, 262,144 - decode **107.1**, 16K prompt **2,384.1**, and it
+    **corrects its own earlier report**: the file name said UD-IQ4_XS but the weights are **UD-Q3_K_XL**.
+  - **llama.cpp's OTHER SIDE OF THE SAME COIN: `#33946` (OPEN) layer-wise prefill for host MoE experts.** Prefill
+    ubatches one layer group at a time (`LLAMA_LAYERWISE_PREFILL=<layers per group>`), experts staged one group
+    ahead on a second backend with events, state replay via a new `rewind()`. **pp16384 ub1024 707 -> 5,490**,
+    ub2048 1,309 -> 5,405, ub4096 2,366 -> 4,865; pinned pp8192 ~1,100 -> ~4,600 and **with `--moe-cache-mib 8192`
+    ~1,420 -> ~6,780**; **decode unchanged**, **perplexity identical per chunk**; supported `qwen35moe` and
+    `qwen4exp`. This is the largest prefill lever on the board for our shape once it merges, and it explains why
+    our caches moved prefill first (10-20 file).
+  - **AND THREE MORE llama.cpp ITEMS THAT ARE CHECKS, NOT NUMBERS.** **`#33967`**: the **cudart** zip lacks
+    **`nvJitLink_130_0.dll`**, so `--list-devices` prints `(none)` and **everything runs on the CPU silently**
+    (44 vs 6.9 tok/s) - `--list-devices` naming `CUDA0` is the load gate for any cudart-only staging (fix PR
+    `#33965`). **`#33969`**: **Qwen4 vision regressed after `8f50b1db9`** - dense-table OCR **53-56/60 -> 12-28/60**,
+    top-left cell 16/16 -> 0/10, still in `b13043`, reproducible on the original Unsloth UD-Q8_K_XL. **`#33970`**:
+    default **`--cache-ram` 8192 MiB evicts mmap'd `-ncmoe` experts** - 19 of 60 requests finished in 25 min, one
+    took **364 s**, `MemAvailable` 25.8 -> 21.3 GiB; **`--cache-ram 0` all 60 in 3.3 min**. Plus **`#33707`** (merged
+    12-06T19:32Z: qwen4exp `SIGMOID->SCALE->DSV4_HC_POST` fusion, **160 extra launches per token** removed),
+    **`#33528`** (Vulkan ROUND: 0.49999997 gave 1, odd ints [2^23,2^24) off by one), **`#33949`** (open: raw FP32
+    into TF32 `mma` truncates - **21.7-23.3x relative L2** in the MMF window), **`#33956`/`#33957`** (server aborts on
+    `top_k` > candidates), **`#33934`/`#33948`** (`/v1/messages` lone text block misses the prompt cache),
+    **`#33972`** (**`scripts/moe-cache-tune.py` ValueError** at line 595 - third defect in that instrument family),
+    **`#33945`** (closed; its own reporter corrected the premise - `lightning-indexer.cu` already has a 4-head path).
+  - **COLIBRI SHIPPED `v2.4.0` (12-06T22:21:24Z, 6 assets, 150,262,692 B) WITH A WINDOWS CUDA ZIP (93,451,261 B).**
+    Qwen4-35B-A3B on the Qwen3.8 engine with n-gram table, vision, MTP and XML tool calls: **UD-Q4_K_XL CUDA 78-106**,
+    DFlash2 drafter 72-133, **`--vram 8` at 131072 positions 29-39**, Vulkan 61-65, CPU 9.6-13, **ISTA IQ3_XXS
+    105-132**, **IQ2_S 118-140**; **DFlash2 1.73 tok/forward vs MTP 1.59 (3.54 vs 2.06 on code)**. Vision on the
+    card: **448x448 first token 0.6 s vs 66-73**, 1280x960 1.9 s vs 14.2, 12 MP 2.9 s vs 293 s. Fixes `#3249`
+    (trunk-first: Qwen3.8-27B at 32768 on a 10 GB card was 54.6 -> 10.0, now 44 vs 13) and `#3247` (kv-slots).
+    **`#3291` is the 12 GB evidence and a planner defect**: RTX 3060 12 GB + 256 GB RAM gives Qwen4 UD-Q4_K_XL
+    **CUDA 46-48**, **Vulkan 31-37** because **9,683 of 10,240 experts land on the card and 557 get a 231 MiB host
+    pool out of 15 GiB of RAM** (18-24 s on the host per bench) - **slower than the 10 GB card with 32 GB RAM
+    (42-45)**; ISTA IQ3_XXS fits whole, 73-74 (83-91 MTP); **MTP pays +20-60 %** on Vulkan and the 3080 wherever
+    the chain is not saturated.
+  - **PACKS MOVED THREE TIMES AND ONE MOVE IS NORMAL.** **`unsloth/Qwen4-35B-A3B-GGUF` `85a51187` -> `400b9113`**
+    (lastModified **12-07T14:07:33Z**, 23 min before this window closed), **61 -> 67 files**, downloads 11.2M ->
+    **14.43M**; its tree now has `MTP/` and `engram/` (**engram BF16 40,960,917,696**), UD-Q4_K_XL shard 1
+    24,719,106,144 unchanged, and **the commits endpoint returned empty** so it is a revision and a file count, not
+    a read diff. **Gyro `ca1b9e0c9a` -> `fb2330c2`** is **card-only** (commit "Card: ask for a like"), all nine
+    weight sizes byte-equal to the 11-17 record - **seventh card-only move**. **`omko-ai` re-pushed under one
+    `Release` commit at 12:54Z with every quant exactly 32 bytes smaller** (IQ2_S 25,540,333,440; IQ2_XS
+    24,474,365,824; IQ4_XS 32,036,540,288; Q4_K_M 35,184,586,624) - invisible to a GB-level check. AtomicChat moved
+    on three "Remove unused file" commits; ISTA moved at 14:16Z. **Unverified:** `strata-engine/Qwen4-...-Strata`
+    and `unsloth/Inkling-2-Mini-GGUF` (empty bodies twice - an empty read is not "unchanged").
+  - **`[ARX]` ADVANCED to Monday 7 December: cs.CL `45 of 45` new (144 ids / 141 titles), cs.LG `128 of 128`
+    (373 / 371).** The day's paper is the one our selection order rests on: **"Shall I Uncensor Thee Now or Later?
+    A Tale of Abliteration and Quantization"** (12-04) - **Qwen3.8-27B, Gemma-4-31B and Gemma-4-26B-A4B**, MPOA/ARA
+    edits, **GGUF Q8_0..Q2_K**, three edit/quantise orders against **repeat-run, sham and two-machine noise floors**,
+    **972 harmful prompts** with WildGuard: **"quantization was no safeguard"** in these files. Also **FinJev** (a
+    System One probability model, **FinJevBench 39,914 cases / 31 tasks** - a decision-track candidate), **FT-GRPO**
+    (GRPO repetition collapse coincides with attention drifting off the image; probe used only in reward ties) and
+    **"LLMs as Implicit Imputers" v2** (**confidence stays high as context degrades**). Titles kept unread: MiniMax
+    Sparse Attention 2, LongCat Recall Sparse Attention, KANRoute, **CORE-DRAFT** (draft-length routing),
+    RaZeR NVFP4, Value-Aware Stochastic KV Eviction.
+  - **`[YT]` ONE IN-WINDOW UPLOAD ON A 12 GB CARD. `TM7fAFui2i4`** (Alex, **2026-12-07**, 1,402 s, 4,870 views):
+    *"the exact same model... on the exact same 12 GB RTX 3060. On llama.cpp, Qwen4 writes code at about 40 tokens a
+    second. On Strata it goes up to 87"* [00:00:05-00:00:17]; **Strata 0.2.27 / q4-lite 0.1.74 / CUDA 13**
+    [00:02:02-00:02:13]; three mechanisms - purpose-built for the model (it **refuses to launch without naming it**),
+    **its own 22 GB reconversion plus an expert profile**, and **CUDA graphs** [00:02:41-00:03:45]; the test plan
+    includes **~124,000-token prompts**, a **55-task** coding set with the desktop up, an **8 GB clamp**, and
+    Strata's **Loop mode**. **The catch was not read** - captions 429'd on the retry - and since Strata converts the
+    file and profiles experts, the 87-vs-40 gap is not one variable; shortlisted only with the 8 GB clamp as the
+    local test. In-window unread: `jA69flmcTXk`, `CyLIbOWT5Eg` (a two-settings recipe).
+  - **`[RD]` READABLE THROUGH ARCTIC SHIFT (100 posts, 488,743 B) AFTER TWO 422s** (*"Timeout. Maybe slow down a
+    bit"*). **`1yehuq3`** is the instrument item: a 12-04 llama.cpp benchmark where **UD-IQ3_XXS beats Q4_K_M on 4
+    of 6 tasks** (contract compliance 75.0 vs 64.6, null schema 41.7 vs 34.7, synthesis 86.7 vs 95.0, tool calling
+    **100.0 vs 88.3**) - *"quantization isn't just degrading weight precision, it's shifting router logits"* - with
+    a harness (`oren40/inferlab`) that rejects runs without raw artifacts. **`1yeip4g`** (101 points) is the third
+    report of Qwen4's **non-English** failure in three days, reproducible through OpenRouter. **`1yejrkh`** merges
+    the **LPFchan Multilingual-Fix LoRA v3.0** (**17.67 MiB, rank-37, on `lm_head`**) into a Basalt pack's head, with
+    a **byte-exact reconversion check** (`--no-lora` reproduces `head_i8`, 18/20 sections identical). **`1yeisrh`**
+    is a failed but clean writeup of why **per-token precomputation stops at layer 0** in Gated DeltaNet.
+  - **`[HN]` 943 STORIES AND NOTHING ON AXIS** - `Qwen4` 4, `llama.cpp` 1, `GGUF` 0, `quantization` 0, `KV cache`
+    0, `local LLM` 3. The first query used an epoch **24 h in the future** and returned nbHits 1 (fourth instance).
+  - **`[METHOD]` Nine faults, four repeats.** The **HN epoch** fault above; the **arXiv id/title join is
+    misaligned**, not merely short - two abs pages returned papers the listing attributed to other ids, so every
+    paper is cited from its own abs page; **captions landed in WSL `/tmp`, the instance restarted, the file was
+    gone**, and the re-fetch to `/mnt/c` **429'd on `en`** (thirteenth instance - captions now go to a Windows path
+    in the same call that parses them); **Arctic Shift 422 twice** then 200 after ~50 s; **`pullpush` is not a
+    window source** (its "newest" posts were five weeks old); **HF's `/commits/main` empty for three repos** and
+    **`unsloth/Inkling-2-Mini` empty twice** (unverified, not unchanged); **omko-ai's -32 B re-push**; **the Strata
+    listing caps at exactly 100** so a 100-item window is truncated; and **a llama.cpp tag's tree time is not its
+    `published_at`** - `b13045`'s tree is **06:56:18Z** and the page **12:01Z**, so `#33802` (08:36Z) is in no tag
+    although the page looks later. Gates use `compare`, never a date.
+  - **Shortlist, cheapest first:** (1) **write the pinning declaration and the build gate** - `b13042` first with
+    `#33612`, 27.7 GiB budget, +16.9 s load, 1.77x/1.94x, `#33966`/`#33777`/`#33802` in no tag, `b12611` has none,
+    and `--list-devices` as the cudart load check; (2) **the `#8598` control arm** - one `exe` swap, 0.1.55 vs
+    0.1.73, `standard-v1`, 131072, 3 reps, reading chunk/lend/cache lines; (3) **three VOID-before-`reused` rules**
+    (`#8562` spent budget, `#8617` alternating chats, `#8524` Inkling slot promotion); (4) **the drafter readback**
+    (`draft layer loaded ... N MiB` plus `--mtp` on the engine line); (5) **one `--cache-ram 0` pair** on our pack
+    (two starts, no download); (6) **one Colibri v2.4.0 arm on Qwen4** (Windows CUDA zip, 93 MB, two starts) with
+    `#3291`'s 3060 envelope; (7) **the 3-bit-vs-4-bit task claim** on two packs, scored on 454 questions or the
+    414/692 suite (gated). **Owed, not ranked:** `#33946`'s layer-wise prefill, `#33969`'s vision regression,
+    `#33949`'s TF32 boundary, Strata `#8577` (sm_75 `gdn_chunk` crash - a VOID class), Colibri `#3287`/`#3285`,
+    FinJev, the multilingual LoRA recipe, and the Qwen4 uncensored set (still no published KLD).
+  - **Gated on Kevin:** the **Strata bump** (target unchanged - app 0.2.28, Control 0.1.75.2, `q4-lite` 0.1.75.1,
+    Qwen/Inkling/Ling 0.1.73 - now with `#8598` as a **rollback-priced control**); a **llama.cpp download at
+    `>= b13042`** (first tag with `#33612`) and the next tag after 12:18Z for `#33966`/`#33777`/`#33802`; the
+    **Qwen4 pack** (omko-ai IQ2_XS 24.47 GB or UD-Q4_K_XS-class, now on a **new unsloth revision**); and unchanged
+    the **SOLOS fork build**, **SQ-10/SQ-15**, the **display-to-iGPU cable change**, the **ComfyUI image pair**, the
+    **DeepSeek IQ2_XXS download**, the **`STRATA_OWN_CPU_QUANT` decision**, the **Colibri probe**, and the
+    **September 29 candidate tests**.
+
 - **2026-12-06, scheduled scan: a RTX 5070 12 GB owner measures the three settings Strata's own setup does not pick,
   llama.cpp's expert-cache direct I/O merges with no flag and an arithmetic turn-on, and Qwen4's greedy output turns out
   to depend on where the prompt was split.** `NEWS-2026-12-06.md`, written against **`NEWS-2026-12-05.md`** (closed
