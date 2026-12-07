@@ -2,13 +2,13 @@
 
 Updated **2026-12-06**. Owner: Kevin, machine DARKTEXAS.
 
-> **Latest harness result (2026-12-06):** `harness-lab/docs/HARNESS-COMPARE-2026-12-06c.md` - `claude` 12/12 attempted,
-> **10/12 first_run** in 121.98 min, `plain` control **0/12** in 6.07 min. The claude arm had been refused (`0/12`,
-> "unavailable") because `run_argv` killed process trees only on timeout; sessions now run in a kill-on-close job object
-> (`harness-lab e6c8423`). The same run exposed a second defect - a report name chosen independently of its results file
-> overwrote the previous report - fixed by choosing the pair once (`harness-lab a39cb3f`). The two `claims-gate-*` cells
-> are real 900 s timeouts. Details and resume rules: **`harness-lab/docs/STATE-2026-12-06.md`**; never start a second
-> workload while a `llama-server` is resident.
+> **Latest harness result (2026-12-06):** `harness-lab/docs/HARNESS-COMPARE-2026-12-06e.md` - `claude` 12/12 attempted,
+> **12/12 first_run** in 137.53 min against a real control: `plain` **6/12** in 2.57 min (7/12 in its own proof run).
+> Three fixes landed the same day, all measured: sessions run in a kill-on-close job object (`e6c8423`); an arm's budget
+> is its measured tail, so claude runs at 1200 s and not the 900 s cap that was killing cells that pass in 832-955 s
+> (`8f775ed`); and the prompt is built only after the repository copy and its seed exist - before that the plain control
+> was sent an empty file list and its 0/12 in `06c`/`06d` was an artifact (`7ae4855`). Do not quote those two control
+> numbers as a lead. Details and resume rules: **`harness-lab/docs/STATE-2026-12-06.md`**.
 
 Updated **2026-11-29**. Owner: Kevin, machine DARKTEXAS.
 
