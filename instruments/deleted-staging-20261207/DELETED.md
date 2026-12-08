@@ -20,3 +20,16 @@ Provenance is preserved beside this file:
 
 Both are re-fetchable from those records. Not deleted: the smaller `staged-strata-0.1.47`, `staged-strata-20261007` and
 `staged-strata-20261008` directories (4.67 GB total), the candidate evidence, and every `candidates-*` ledger.
+
+## Also deleted 2026-12-07: Kolibri-1 and Nemotron-3.5-Lightning
+
+| model | bytes | sha256 | links deleted |
+|---|---|---|---|
+| `Kolibri-1-Q3_K_M.gguf` | 37,523,996,640 | `b797de9cebb5f8b6e12e32a57c76776c83c2c077e6804fa4835aa6ab5e9e79da` | 21 |
+| `Nemotron-3.5-Lightning-30B-A3B-Q4.gguf` | 25,430,738,944 | `5c19f6282f4fc51cb114cb6c876d70ca2fc3b9cf0fbd0a018d9908f4fe1f63b3` | 10 |
+
+Every hardlink of each inode was removed; zero paths remain. The provenance records are beside this file
+(`kolibri-1-20261007-staged.json`, `kolibri-1-20261007-REPORT.md`, `nemotron-3.5-lightning-20261007.md`). The Kolibri
+staged directory keeps its patched runtime, probe and evidence; only the weights went.
+
+Measured: C: free 315.16 GB -> **373.82 GB** (58.66 GB from these two families).
