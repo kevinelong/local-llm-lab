@@ -1,0 +1,48 @@
+{
+  "created_utc": "2026-10-05",
+  "status": "staged_verified_not_installed",
+  "purpose": "Re-pin of the Strata inference engine from v0.1.27 (staged 2026-09-30) to the current v0.1.39, so any later run uses the current binary and the current API surface.",
+  "supersedes": {
+    "engine_tag": "v0.1.27",
+    "staged_record": "C:/Users/kevin/ai_bench/queue-20260930-strata/staged.json",
+    "note": "The v0.1.27 clone, binary, hashes and the Qwen3.8-Flash-Next Coder GGUF from the 2026-09-30 staging are unchanged and preserved. This record only adds the newer engine binary."
+  },
+  "engine": {
+    "repo": "https://github.com/Niko1221/Strata",
+    "tag": "v0.1.39",
+    "published": "2026-10-04T12:32:47Z",
+    "commit": "6f32ec070f23ced9f50e704d854d775da52591ab",
+    "license": "MIT",
+    "asset": "strata-windows-x64.zip",
+    "asset_bytes": 123629160,
+    "asset_sha256": "a862bcfa2330cd1c23f9b5d6e49f4027da8f8313842bd62e858ec6cd4533813a",
+    "url": "https://github.com/Niko1221/Strata/releases/download/v0.1.39/strata-windows-x64.zip",
+    "extracted_dir": "C:/Users/kevin/ai_bench/staged-strata-20261005/engine-bin-v0.1.39",
+    "files": [
+      {"name": "strata.exe", "bytes": 112774144, "sha256": "d4c3a51f60d7a35abab8ab335fb20a0ff325c508a1e59d14a15f22c0d64afd0c"},
+      {"name": "strata-vision.exe", "bytes": 108195328, "sha256": "c3a237999ff4f73309593ae409981f4ec8eb184902566d8a1b30622eeef8a4f8"},
+      {"name": "BUILD.json", "bytes": 201, "sha256": "915e2e29bcd605be14f305c2028581e9d7b2c11082097bbad750e8823217ee16"}
+    ],
+    "build": {"version": "0.1.39", "source": "release", "archs": [75, 86, 89, 120], "vision_archs": [75, 86, 89, 120], "ptx": true, "cuda": "13.0", "vision": "gpu", "portable": true},
+    "driver_requirement": "NVIDIA driver 580 or newer; this machine reports 610.60. sm_120 covers the RTX 5070.",
+    "other_assets_same_tag": [
+      {"name": "strata-windows-x64-cuda12.zip", "bytes": 175358734, "sha256": "41407c01342de44e1eebf56fed46a840941a0b8328ccbf0cded0786c96838ad6", "note": "old NVIDIA cards (Pascal/Volta) and drivers older than 580; not needed here"},
+      {"name": "strata-windows-x64-hip.zip", "bytes": 598941708, "sha256": "79672951142fdf9ac20268b5a57c6f902a74015cbbcd1a3a2b46d3791704741b", "note": "AMD; not needed here"}
+    ]
+  },
+  "changed_since_v0_1_27": [
+    "OpenAI Responses API /v1/responses, so Codex CLI works (author tested with Codex 0.160.0, including a tool loop).",
+    "The API surface is now three shapes: OpenAI /v1, Anthropic Messages, and OpenAI /v1/responses.",
+    "Opt-in multi-request batching: \"parallel\": N in strata-<model>.json. On a 12 GB card it cuts waiting time but costs decode speed; not for the first screen.",
+    "repeat_stop_tokens (default 256): a reply repeating one token that many times is ended. Relevant to the MiMo repeated-reasoning loop recorded in this lab.",
+    "vram_elastic: hand VRAM back while the model runs.",
+    "Long-prompt expert ring sizing; a 12 GB card never reaches the zero-doorbell path.",
+    "Author's own RTX 5070 numbers, v0.1.39 vs v0.1.38, medians: Q2_0 story 68.4 -> 72.7 tok/s, code 75.8 -> 80.0."
+  ],
+  "cautions_unchanged": [
+    "On a 12 GB card most experts stream from the SSD, so low-RAM mode is disk-bound; any run here is a correctness and start-up test, not a speed test.",
+    "Mandatory sampling probe before any scored run: the endpoint must honour the declared parameters, or the harness result is confounded.",
+    "Model licence: the staging repo tags apache-2.0, but the Qwen3.8-Flash-Next weights it quantizes are under the Qwen Community License 1.0. Local evaluation is fine; a hosted-service or product use needs its own licence review.",
+    "Do not enable 'experimental speed projection' (refusal-removal control vector, off by default)."
+  ]
+}

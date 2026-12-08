@@ -1,0 +1,35 @@
+{
+  "created_utc": "2026-10-07T20:09:01Z",
+  "purpose": "Q2_0 quant of the original Qwen3.8-Flash-Next for Strata on 64 GB; the Coder pack we run only publishes IQ1_M.",
+  "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+  "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+  "note": "shard 2 and mmproj are hardlinked from the Coder IQ1_M staging because they are byte-identical",
+  "items": [
+    {
+      "name": "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+      "bytes": 37623740192,
+      "sha256": "69820c02ec7d0b45ef2ebb19d6620299db749fe2aded7f39f93c6b88b199b720",
+      "path": "C:\\Users\\kevin\\ai_bench\\staged-strata-q2-0-20261007\\Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+      "verified": true
+    },
+    {
+      "name": "Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf",
+      "bytes": 28800138432,
+      "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113",
+      "from": "C:\\Users\\kevin\\ai_bench\\staged-strata-20260930\\gguf\\Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00002-of-00002.gguf",
+      "path": "C:\\Users\\kevin\\ai_bench\\staged-strata-q2-0-20261007\\Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf",
+      "verified": true
+    },
+    {
+      "name": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+      "bytes": 907543008,
+      "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+      "from": "C:\\Users\\kevin\\ai_bench\\staged-strata-20260930\\gguf\\mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+      "path": "C:\\Users\\kevin\\ai_bench\\staged-strata-q2-0-20261007\\mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+      "verified": true
+    }
+  ]
+}
