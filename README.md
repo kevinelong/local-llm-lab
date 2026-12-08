@@ -778,6 +778,24 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-08 &middot; [Daily news scan: a q8_0 K/V cache stops being slow on CUDA - 68 to 122 tok/s at 128k on an sm_120 laptop, in no tag yet - Strata ships 0.2.29 with Qwen's new MTP head, and the same release's Control layer halves decode on one measured card](NEWS-2026-12-08.md)**
+
+A **24.0 h** window on **32.27 GiB free physical** and **30.55 GiB of commit** (22.6 GiB above the floor). The day's
+item is **llama.cpp `#33682`, merged 12-07T17:48Z and in no tag through `b13075`** (`compare` = ahead 2; the tag's
+own commit is dated 12-07T15:53Z while its page says 12-08T12:50Z): sparse flash attention now takes a **q8_0** K/V
+cache, so a quantised cache stops falling back to the dense vec kernel - **68 -> 122 tok/s at 128k on an RTX 5090
+Laptop (sm_120)**, **98 % of f16 at 128k** on Ada/Ampere, **KLD unmoved** (0.01795 -> 0.01833, PPL ratio 1.0040 ->
+1.0033), and a **10/10 recall at 200k**. That retires half of the 12-05 `#33776` VOID: **q8_0 is legal again, `q4_0`
+is not** (its fix is open as `#34075`). Four hours of the same window are a trap - `#34030` turned two CUDA fusion
+families **off** (`gemma4 rms_norm_mul_rope` 546 -> **0** launches), reported 08:43Z and fixed 13:17Z by `#34089`,
+so a build from that band measures a fusion-disabled CUDA. Strata published **0.2.29** (app 0.2.29, **Control
+0.1.77**, Qwen4 engines **0.1.77**, main Qwen/Inkling/Ling engine still **0.1.73**) carrying **Qwen's official MTP
+head of 12-07** (+6.2 % to +13 % MTP, DFlash2 **1.05-1.27x**), and inside the same window **`#8820`** measures that
+Control layer **halving decode 64 -> 25 tok/s** on a 4070 Laptop, restored to 60.2 by reverting **Control alone**
+while keeping the new engine. Also: `#34101` thins hybrid context checkpoints (224K -> 148K tokens re-processed, 4
+restarts -> 0), a 267-point Reddit PSA says the n-gram table should be **BF16 because it costs disk and not VRAM**,
+and the arXiv index advanced to **8 December** (cs.CL 133 new, cs.LG 304).
+
 **2026-12-07 &middot; [Daily news scan: llama.cpp merged host-expert pinning for Windows and it is 1.77-1.94x on our exact flags, Strata's engine 0.1.73 decodes Qwen3.8-Flash-Next at half of 0.1.55 on a 12 GB card, and Colibri ships Qwen4 with a Windows CUDA zip](NEWS-2026-12-07.md)**
 
 A **24.0 h** window on **34.26 GiB free physical** and **25.90 GiB of commit** (17.9 GiB above the floor). The day's

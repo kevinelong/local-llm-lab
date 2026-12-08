@@ -1,5 +1,207 @@
 # Local AI lab working instructions
 
+- **2026-12-08, scheduled scan: llama.cpp merged - and has not yet tagged - sparse flash attention for a q8_0 K/V
+  cache, which retires half of the VOID this lab wrote three days earlier: 68 -> 122 tok/s at 128k on an sm_120
+  laptop, KLD unmoved, and `q4_0` still slow. Strata shipped 0.2.29 with Qwen's official MTP head, and in the same
+  window one owner measured that release's **Control layer halving decode**.**
+  `NEWS-2026-12-08.md`, written against **`NEWS-2026-12-07.md`** (closed 12-07T14:30Z); window
+  **2026-12-07T14:30Z -> 12-08T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:25Z**. This **is** the scheduled
+  run (previous file's own close at 14:30Z; this process began 14:30:06Z). Reading only - nothing downloaded as a
+  model or installed, **no engine started, no inference, no benchmark**, **`ai_bench` untouched**; WSL started three
+  times for `yt-dlp` and shut down. Gates at start: **32.27 GiB free physical of 63.46**, **commit free 30.55 GiB of
+  a 78.96 GiB limit - 22.6 GiB above the 8 GiB floor**, GPU **2,235 of 12,227 MiB**, driver **617.24**. Listeners:
+  **11434 pid 41956** (Ollama - a new pid since 53280), **8006 pid 45564** (this lab's ComfyUI). Nothing ended, no
+  gate lowered. Lab state carried: installed engine **0.1.66**, measured llama.cpp **`b12611`**, staged `unsloth`
+  UD-IQ2_XXS + mmproj-F16, own pack `q2_0`.
+  - **THE DAY'S ITEM IS llama.cpp `#33682`, MERGED 12-07T17:48:37Z (`9b2d8001a`) AND IN NO TAG.** Sparse flash
+    attention (the `n_kv_max` hint the `qwen4exp` QSA layers set) now also takes the **sparse MMA kernel when the
+    K/V cache is `q8_0`**; the index lists are computed **before** the f16 conversion and only the listed rows go
+    through the `kv_rows` converter, so a quantised cache stops falling back to the dense vec kernel that reads
+    every cell. Tested on an **RTX 5090 Laptop (sm_120)**, Qwen4-35B-A3B IQ4_XS, `llama-bench -fa 1 -p 0 -n 128
+    -r 2`: q8_0 **124.82 / 92.26 / 67.91 -> 142.41 / 135.64 / 121.93** t/s at d16384 / d65536 / d131072, i.e.
+    **68 -> 122 at 128k**; q4_0 unchanged (130.07 / 92.89 / 67.68). Server: **135.6 t/s at 7k, 124.8 at 91k, 110.4
+    at 183k**, **10-code recall 10/10 at 200k** (answer generated at 112 t/s vs 42 before), `-kvu` at npp 32768
+    shows **no graph reallocations**, `test-backend-ops -o FLASH_ATTN_EXT` **4640/4640**. Quality, measured the
+    lab's way (`-ub 1` so every scored token is a decode step): KL vs f16 **0.01795 +/- 0.00073 -> 0.01833 +/-
+    0.00076**, PPL ratio 1.0040 -> 1.0033, so **the change does not move q8_0's own error**. **This retires half of
+    the 12-05 `#33776` VOID**: on CUDA, **`-ctk/-ctv q8_0` is legal again and `q4_0` is not** (its fix is open as
+    `#34075`, updated 13:30Z, and the PR notes a vec-over-rows path "can follow in a separate PR"). Our `b12611`
+    predates it, so nothing stored is invalidated; a future KV row must **name which of the two PRs its build
+    carries**. **Gate by `compare`, never by date**: `compare/b13075...9b2d8001a` = **ahead 2, behind 0**.
+  - **THE SAME REPO INTRODUCED AND FIXED A FUSION REGRESSION IN FOUR HOURS, AND THAT BAND IS A TRAP.**
+    **`#34030`** (*ggml-alloc: reuse view parents in place*, `866dc60a3`, 12-07T21:36Z) makes the allocator compute
+    the Q/K norm in place, so the CUDA fusion range check turns **`rms_norm_mul_rope`** down. `nsys` launch counts
+    on master `aa16847d7`, with vs without `866dc60a3` reverted: gemma4 `rms_norm_mul_rope` **0 vs 546**, gemma4
+    mmvq+GLU **252 vs 291**, qwen4 `rms_norm_mul_rope` **45 vs 90**. Reported **08:43Z**, fixed by **`#34089`**
+    (CUDA, merged **13:17:03Z**; reporter re-counted on HIP 2x R9700: 0 -> 490), Vulkan twin **`#34092` open**. So a
+    llama.cpp CUDA row whose build sits between `866dc60a3` and the first tag carrying `#34089` is a
+    **fusion-disabled** row, and no tag published by 14:30Z today carries it.
+  - **llama.cpp ALSO MERGED THE CHECKPOINT-POLICY FIX THAT OUR `reused` RULE HAS BEEN ASKING FOR BY HAND.**
+    **`#34101`** (merged **13:41:21Z**, in no tag: ahead 26): since `#28302` the min-step spacing applied only once
+    a slot held `--ctx-checkpoints` of them, so **every user message kept one**; on hybrid models each is a **full
+    recurrent state**, so long agent conversations carried **20-24**, they were **two-thirds of a cached
+    conversation**, the default 8 GiB prompt cache held **4 conversations**, and the rest re-processed everything.
+    Measured (M5 Max, Qwen4-35B-A3B UD-Q8_K_XL, 6 conversations x 8 turns, ~2.5K new tokens/turn): **224K tokens
+    re-processed in 162 s with 4 restarts -> 148K in 116 s with none**, and the `#28302` edit case unchanged at
+    **371 tokens**. Open sibling **`#34087`** takes checkpoints *during* prefill. **Declaration consequence:
+    `reused` on a multi-turn agent row measures the checkpoint policy as much as the engine.**
+  - **BOTH OF OUR MODEL FAMILIES GOT CUDA WORK.** **`#33925`** (merged 12-08T08:15Z): the **Inkling 2** loop
+    controller reads its inputs in place instead of from per-token column copies that also broke the PDL chain -
+    **tg128 +3.8 %**, tg256@d32768 +2.8 % on a 5090, **KLD mean 0.000000 / max 0.000058 / top-1 100 %**, seven other
+    models byte-identical. **`#33868`** (merged 07:35Z): **GDN** conv-state + prologue fusions for Qwen3.5/3.6,
+    Qwen4 and `qwen4exp` - **tg128 ~204.5 -> ~211.4 (+3.3 %)**, **kernels per token 2,311 -> 2,101**, both fusions
+    on **30/30 GDN layers**, MTP text and drafted/accepted counts identical, Blackwell-only.
+  - **THREE CORRECTNESS ITEMS THAT CHANGE WHAT A ROW MEANS.** **`#33820`** (merged 12-07T14:51Z, last commit of the
+    previous window): jinja wrote floats with `std::to_string`, so **`5e-07` became `0.0`** and a tool call's
+    `tolerance` was quoted back as `0.0`; now Python's `str()`. **"This changes real prompts"** - Gemma 4 and
+    MiniCPM5 templates write tool-call arguments with `{{- ... -}}`, 327 of 555 differential expressions now match
+    jinja2. **`#34065`** (open, 06:04Z): a request `logit_bias` **drops the `--ignore-eos` ban** while reporting
+    `ignore_eos: true`, and `"ignore_eos": false` **keeps** it so a grammar request 400s (first bad `e1efd0991`,
+    #24150) - our token-count protocols send `ignore_eos`. **`#33974`** (merged 13:24Z) fixes **argmax returning -1
+    on all-neg-inf rows** on metal/cuda/webgpu, closing the "Metal sampling returns -1 for a 512-token vocab" class.
+  - **STRATA SHIPPED `v0.2.29` (published 12-08T06:29:11Z) AND THE TARGET MOVED, WITH ONE NUMBER THAT MATTERS PER
+    FAMILY.** App **0.2.29**, **Control 0.1.77**, `strata-q4-lite` **0.1.77** for NVIDIA Windows/Linux and Metal;
+    AMD engines stay **0.1.76**; **the main Qwen/Inkling/Ling engine is still 0.1.73** (feed seq **152**,
+    `generated_at` 13:23:25Z, 14 packages, windows cuda13 **513,439,435 B**). Windows assets: q4-lite cuda13
+    **694,765,674 B**, cuda12 **1,165,028,368 B**, control zip **63,651,130 B**, installer **104,398,241 B**. The
+    headline is **a file**: *"Qwen updated the MTP file of Qwen4-35B-A3B on 2026-12-07"* - Unsloth GGUF builds
+    (UD-Q4_K_XL..Q8_K_XL), **GSQ-RCO**, Compact/Balanced/Ultra now use it, **answers identical**, and **GSQ-RCO
+    re-fetches only the last part of the file**. Vendor MTP old -> new: PRO 6000 UD-Q4_K_XL **385 -> 414**, 5090
+    Laptop Compact **201 -> 217**, GSQ-RCO IQ2_S **389 -> 418**, R9700 IQ3_S **143 -> 157 (+9.8 %)**, RX 7900 XT
+    Ultra **98 -> 111**. **DFlash2 is now opt-in** (cc 7.5+, answers identical to 0.1.76 on 36 prompts), **1.05-1.27x**
+    over MTP - **RTX 3060 IQ2_S 120 -> 133**, Compact 62 -> 68 - with two declared costs: **on Compact/Balanced/Ultra
+    free-form chat can be slower than MTP**, and the drafter uses **~800 MB less card memory**. Also: **GSQ-RCO
+    builds in the app** (IQ2_S 13.4 / IQ3_XXS 15.5 / IQ3_S 16.6 GB), and **empty answers fixed** (a code fence glued
+    to `</think>`: **IQ3_XXS 16/60 -> 0/220**, IQ3_S 6/100 -> 0/100). Known issues that become fields: **no sampling
+    settings sent means the card's temperature 1.0**, so ~1-2 in 100 replies skip a tool call; a picture sent while
+    another chat is writing **gets no answer**; the ~1.7 GB draft-layer fetch shows "100 %" while it downloads.
+  - **AND THE BUMP'S CONTROL ITEM IS A CONTROL-LAYER REGRESSION, NOT AN ENGINE ONE. Strata `#8820`** (filed 14:09Z,
+    zero comments): RTX **4070 Laptop 8 GB**, 31.2 GiB, Windows 11, Qwen4-35B-A3B **UD-IQ4_XS**, MTP `spec 3`,
+    262144 / `--kv int8` / `--kv-resident 32768` / `--expert-cache auto` / `--prefill 4096`. Real-usage log binned by
+    version: **Control 0.1.75.2 + engine 0.1.75.1 = 64.0 (71 req, 8-20K) and 66.2 (81 req, 20-40K); 0.1.77/0.1.77 =
+    27.0 and 24.8**. Controlled 32K A/B: **Control 0.1.75.2 + engine 0.1.77 = 1,318 tok/s prefill and 60.2 decode**,
+    vs 1,376 / 56.6-57.4 with the old engine - **so the Control layer is the cause and the new engine is fine**. The
+    log detail: the engine falls back to **`experts via mmap` with an unbuffered file tier**, free RAM goes **UP**
+    from ~2-3 to ~8-9 GB, and **the arena need grew by exactly `--ram-keep-gib 7.00`** - the same double-count shape
+    `#7781` priced for the PLE table on 12-04. **Our bump's control arm is now two-part: engine-alone AND
+    Control-alone**, and `--ram-keep-gib` is a declared field.
+  - **A THIRD-PARTY 3090 BENCHMARK OF 0.1.77 GIVES THE SWITCH MECHANISMS. Strata `#8805`** (12:46Z, updated 14:25Z):
+    UD-Q6_K_XL **205.3 (0.1.75.1) -> 230.9 (0.1.77 + 1207 MTP) -> 240.7 (DFlash2 selq4)** short-prompt medians;
+    UD-IQ4_XS **263.3 -> 305.1 (+16 %) -> 293.9**, and **312.5** with its tuned stack. Five mechanisms worth keeping:
+    (1) **the drafter's VRAM buys experts on a spilled pack** - DFlash2 `selq4` **356 vs 950 MiB** freed **~594 MiB
+    and +228 resident experts** (6,942 -> 7,170), which is where its win comes from; on a **100 %-resident** pack **MTP
+    wins** chat and prose - so **which drafter is faster is a function of whether the weights fit**; (2) **three
+    bit-exact prefill switches** (`STRATA_PF_HC_REGION`, `_FUSE_COMBINE_WRITE`, `_FUSE_INJECT`) **+5.0 / +4.3 / +2.7 %**
+    with **8/8 drop-one runs bit-exact**; (3) **`STRATA_SELECT_F16=1`** against the **26.2 % `qsa select`** bottleneck:
+    `pp285k` **4,558 -> 5,292 (+19.3 %)**; (4) **`HC_Q8_FAST=1` (+3.3-3.65 %) and `NV8211=1` (bit-exact) are bad
+    together** - prose **283.1 -> 269.2 (-4.9 %)**; (5) **`STRATA_TOPK_WIDE_V2=1` -3.12 % with greedy hash
+    divergence**. Limits stated: one 3090, `--parallel 1`, **8-12 GB sm_86 and `.strata` tiers untested**.
+  - **THREE STRATA DEFECTS THAT MAKE A ROW VOID RATHER THAN SLOW.** **`#8666`**: with q4-lite's default **elastic
+    virtual KV**, decode crossing an unmapped **2 MiB CUDA VMM page boundary** dies with `logits D2H: an illegal
+    memory access` - and the arithmetic is exact: the Q4_0 V cache is **288 B/token**, so 3 x 2,097,152 / 288 =
+    **21,845.33**, and **two independent runs with different `--max-ctx` and `--kv` both died at 21,845**
+    (`--kv k8v4` and `--kv q4_0`). Synthetic repro **2/2**; workaround **`--kv-init-cells 524288`** (pre-map 2.81 GiB)
+    gives **0 crashes**. **`#8813`**: `--expert-cache auto` logs *"priced: 0 MiB of draft head and buffers"* while
+    DFlash2 loads 170-221 + 399-449 MiB on the last stage and leaves **315 MiB** free - the planner-at-zero family
+    (Colibri `#3291`, Strata `#4474`). **`#8822`**: `standard-v1` defines
+    `MODEL_SUFFIXES = (".gguf", ".safetensors", ".pack", ".bin")` - **no `.strata`** - so a native pack returns
+    **status `nonconforming`, exit 6, "no model file could be hashed"** with 21/21 requests fine. **A
+    `nonconforming` verdict on a native pack is a tooling artifact.**
+  - **WINDOWS DATA LOSS IN THE APP, AND THE RULE IT BUYS. `#8825`** (14:27Z): Desktop 0.2.29 / Control 0.1.77 on
+    **Windows `10.0.26300`** - our build - data dir **`D:\Strata-models`**; after a full install with **SHA-256 of
+    all 44 GB verified**, an **app restart deleted** both `.gguf` shards, the prepared trunk view, **`mtp-rt\`** and
+    the **run config**, while zero-byte **`.done` markers survived** - so "load model" **silently started a 44 GB
+    re-download**, twice in one day. Host log at the restart: `control #3 begin runtime cleanup`. Related
+    **`#8819`**: closing the window leaves an **orphan host on port 30450** and every later start fails. **Rule: the
+    app never manages a staged pack's lifecycle**; bumps go through the Terminal or a staged tree, and an `exe`-swap
+    arm remains the right shape for measurement.
+  - **HF: QWEN'S MTP HEAD LANDED IN THREE PUBLISHER TREES THROUGH THREE MECHANISMS, AND IN TWO OF THEM EVERY SIZE IS
+    UNCHANGED.** `unsloth/Qwen4-35B-A3B-GGUF` **`400b9113` -> `252c8a4e65`** (mod 12-07T21:12:51Z, 67 files, dl
+    17,046,819) with a new **`MTP/`** tree (`mtp-Qwen4-35B-A3B-BF16` **3,763,559,936 B**, Q4_K/Q5_K/Q6_K/Q8_0) and
+    **three "Official Qwen4 MTP update" commits 13:51-14:07Z plus "Fix script" 21:12Z**;
+    `strata-engine/Qwen4-35B-A3B-Strata` **`be0314cb8e`** (06:17:23Z) where **`MTP.strata` and a new
+    `MTP-ptq-e45bb9529f2e.strata` are both exactly 375,226,368 B** and **every tier is byte-for-byte the 12-05
+    size**; `ISTA-DASLab/...GSQ-RCO-GGUF` **`5ad37d0645`** (09:39:40Z, 19 files) which avoids a re-download with
+    **`mtp-patch/mtp-patch-20261207.bin` 486,792,192 B**; `AtomicChat/Qwen4-35B-A3B-GGUF` **`0e9b4ef1e8` ->
+    `91ef407731`**, **103 -> 135 files**; new drafter repo **`RadixArk/Qwen4-35B-A3B-Dflash2` `162f0a55c9`**,
+    5 files, **69,554 downloads in a day**. **A size or file-count check cannot see the Strata move.**
+  - **`[ARX]` ADVANCED to Tuesday 8 December: cs.CL 133 new + 92 cross (150 replacements), cs.LG 304 new + 258
+    cross (365)** - the freeze of 12-06/12-07 is over. The paper to keep is **`2612.09976`** *"Depth as a Unified
+    Knob: Hidden-State Rotation Co-Governs Reasoning and Safety in Loop LMs"* (6 Dec): a **looped LM's inference-time
+    depth knob moves reasoning accuracy and safety refusal together**, harmful-vs-safe is **linearly decodable at
+    AUC 0.781 at the shallowest depth and invariant across all four iterations**, while the 2048-D hidden state
+    **rotates around that fixed direction**. Our model is `inkling2_loop`, so **loop depth is a safety-relevant
+    setting**, and we have no field for it. Read too: **`2612.09186`** - injected bit flips in quantised deployments
+    across x86/Arm/NVIDIA-TensorRT/Hailo NPU, where **error type and severity are a strong function of where the
+    fault occurred** (the right vocabulary for our `//////` and NaN-logits classes). Titles naming our axes
+    (`LoopSeer`, **two** `GALA` KV-cache entries, `QUILL`, `MEMENTO`, `Averages Hide Needles`, `Tessera`, `CMoE`,
+    `SPIRIT`, `Sillage`) are recorded **unread** because the id/title join is still misaligned - see [METHOD].
+  - **`[YT]` ONE IN-WINDOW UPLOAD AND ITS BUILD NUMBER IS WRONG, WHICH IS THE LESSON.** `fzb3DEpmzL4`, SimplyExplain,
+    **2026-12-08**, 865 s, 5,427 views, captions **111.23 KiB on `en-orig`** after `en` 429'd. It re-narrates
+    `#33682` correctly (`-ctk q8_0 -ctv q8_0` with `-fa on`, both halves needed, ~**700 MB per 128k tokens** for a
+    mixed cache, 16K worth only ~14 %) and then gives **two different build gates**: *"build 13,056 ... any build
+    with that number or higher has the fix"* and *"grab the first one numbered 13,077 or above"*. **Neither is true
+    yet** - no tag published through `b13075` carries the merge. `nWi-BAke1yw` (12-08, 1,300 s, Strix Halo/R9700,
+    Lemonade/Gufo/Loom/Radiance) is named and **unread**.
+  - **`[RD]` READABLE - 100 posts - AND THE TOP ITEM IS A TABLE PRECISION PSA WITH A MECHANISM.
+    `1yfceun` (267 pts, 61 c)** quotes **ISTA's own discussion #14**: *"we do not recommend using smaller N-gram
+    quants like Q4 under any circumstances"*, Q8_0 *"may lead to some degradation"*, and the reason the size does not
+    matter at the card - ***"a token reads 16 rows from the table's file (4 KB of BF16 rows), so a larger table takes
+    disk space, not GPU memory"***. A user measured the **BF16 table ~30 % faster than Q8_0 (85 -> 110 tps)** while
+    running Q8_0 weights. **This inverts the trade this lab has been making for two months** (the 12-05 file treated
+    a 28.8 GB table as the blocker); 16 rows x 160 values x 2 B = **5,120 B per token**, a random read.
+    **`1yfsvs7` (26 pts)** is a third-party **before/after of today's MTP head** on 2x 5060 Ti: JSON list **258 ->
+    303 (+18 %)**, JSON label +12 %, quote +10 %, code edit +7 %, chat +6 %, essay +3 % - plus a **draft-depth 2/3/4
+    ladder** where **depth 2 wins chat/essay/32K/128K, depth 3 wins codebench, depth 4 wins JSON lists**. Also named
+    unread: `1yfyjyh` (Unbound vs Unsloth IQ4_XS on a 3090 at 131k across **four KV caches**) and `1yfte9c` (GSQ-RCO
+    uncensored, 6/100 refusals, 24 GB) - and one KLD datum this lab keeps missing: a 32 GB R9700 owner reporting
+    **0.0198 vs the official FP8's 0.0264**.
+  - **`[HN]` FOUR ON-AXIS STORIES AND NOT ONE IS A MEASUREMENT.** Corrected epoch: `local llm` **4**, `llama.cpp`
+    **2**, `local model` **12**, `VRAM` **25**, `quantization` **1**, `GGUF` **0**, `speculative decoding` **0**.
+    **106 pts** *Jeveration* (a frozen VLM returning one 512 px image as one decision - our decision track's output
+    shape), **79 pts / 121 comments** *"Local LLM Development is here?"* (a blog post, 12-07), **Hence-mini 4B/9B**
+    (Apache-2.0 autocomplete), Cohere Transcribe 2.0/Nano.
+  - **`[METHOD]` NINE FAULTS, THREE REPEATS - AND TWO OF THEM DECIDED A CLAIM. (1) The HN epoch, fifth instance**:
+    I used **1796548200** = 2026-12-06T09:10Z, 29 h early, and the tell was a `local llm` count of 6 over "24 h";
+    correct is **1796653800**. **(2) The arXiv id/title join is misaligned and this time it lied**: 375 titles to 376
+    ids (cs.CL) and 927 to 932 (cs.LG), and four fetched "ids" returned **completely different papers**
+    (`2612.10494` came back as a speech-emotion benchmark, not `LoopSeer`). **Never cite a title from the listing** -
+    fetch the id and quote its own abs page. **(3) A tag's publication time is not its tree time**, which decided
+    the gate: `b13075` is *published* 12-08T12:50Z but its commit is **12-07T15:53Z**, so a tag published 21 h
+    later still predates a 17:48Z merge. **(4) `jq` on the feed's `shape_engines` failed as on 12-06** - each value
+    **is** the package array, so `.shape_engines | to_entries[] | .value[]` is the form (`.value.packages[]` errors).
+    **(5) The Strata listing caps at 100 against 807 items** - the tail below `#8799` is unread and unclaimed.
+    **(6) The `en` caption track 429'd, `en-orig` served** (fifteenth instance). **(7) Ollama's "default num_predict
+    to 8k" is an integration-test change**, not a product default - the body says "test runs", and reading it
+    prevented a false defect report. **(8) The Strata page grew in place in the opposite direction from last week**:
+    published 06:29:11Z, five Mac assets created **13:32:05Z**, feed `generated_at` **13:23:25Z** - so this time the
+    feed follows the page. **(9) "0.2.29" still names more than one binary set** (q4-lite 0.1.77, main engine 0.1.73)
+    - third scan with that ambiguity.
+  - **Shortlist, cheapest first:** (1) **write the build gate + the KV default** - no tag through `b13075` carries
+    `#33682` (ahead 2) or `#34101` (ahead 26); `-ctk/-ctv q8_0` becomes the declared CUDA KV choice and the 12-05
+    `#33776` VOID narrows to **`q4_0`** (`#34075` open); (2) **three declaration fields plus the Control arm** -
+    **Control version separate from engine version** (`#8820`: 60.2 restored by reverting Control alone),
+    **`--ram-keep-gib`** (the arena grew by exactly it), **`--kv-init-cells`/elastic KV** (`#8666`'s deterministic
+    IMA at 21,845); (3) **make the BF16 n-gram table the default** with the **5,120 B/token read** arithmetic and
+    ISTA's "no 4-bit tables"; (4) **read the four Windows/instrument defects into the VOID list** (`#8825` data
+    loss, `#8819` orphan port, `#8822` `.strata` unhashable, `#8813` drafter priced at 0 MiB) and keep the app out
+    of pack management; (5) **one gated download + two starts**: `-ctk q8_0 -ctv q8_0 -fa on` vs f16 at
+    16k/64k/128k with the KV bytes read back - **only after a tag carries `#33682`**; (6) **two starts: draft depth
+    2/3/4 at 32K** on our pack, reading `drafts_offered`/`accepted`, behind item 2's Control arm; (7) **gated: the
+    MTP head (~1.7 GB) only with a Control arm**, stating whether the weights fit. **Owed, not ranked:** `#33814`
+    (**Clef decision head grows with `n_ubatch^2`** - b12651 **20,018 MiB** vs b12257 **3,891 MiB** at
+    `-c = -b = -ub = 16384`; `--fit on` then puts **0/33 layers** on the card and a 12,393-token prompt takes
+    **36.86 s** vs 2.17 s, and a decision model's whole prompt is **one ubatch**); `#33820`'s rendered floats for
+    tool-call rows; `#34065`'s `logit_bias`/`ignore_eos` interaction; Ollama's Anthropic thinking-block conversion;
+    Colibri's **20-PR inkling2 L4 batch** (`#3300`-`#3319`) and Maxwell datapoint (`#3322`).
+  - **Gated on Kevin:** a **llama.cpp download at the first tag whose tree is past `9b2d8001a`** (carries `#33682`
+    and, later, `#34101`/`#34089`/`#33925`/`#33868`); the **Strata bump** (now app 0.2.29 / Control 0.1.77 /
+    q4-lite 0.1.77 / main engine **0.1.73**, with `#8820` as a **Control-layer** control and `#8825` as a
+    pack-safety rule); the **MTP head re-fetch** (1.7 GB, or the GSQ-RCO 486 MB patch); the **Qwen4 pack**; and
+    unchanged the **SOLOS fork build**, **SQ-10/SQ-15**, the **display-to-iGPU cable change**, the **ComfyUI image
+    pair**, the **DeepSeek IQ2_XXS download**, the **`STRATA_OWN_CPU_QUANT` decision**, the **Colibri probe** and
+    the **September 29 candidate tests**.
+
 - **2026-12-07, scheduled scan: llama.cpp merged host-expert pinning for Windows and tagged it, worth 1.77-1.94x on
   the exact flags this lab runs; Strata's Qwen engine 0.1.73 decodes Qwen3.8-Flash-Next at half of 0.1.55 on a 12 GB
   Windows card; and Colibri ships Qwen4 with a Windows CUDA zip whose own 3060 row prices a planner defect - 15 GiB
