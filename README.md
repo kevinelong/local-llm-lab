@@ -778,6 +778,31 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-10 &middot; [Daily news scan: the last file's headline item became installable 56 minutes after it closed - `b13077` is that merge - and walking through the gate now costs 64 MiB of compute buffer on a q8_0 cache, while QSA attention changed summation order in an untagged merge and Strata's Control 0.1.78 appeared with no release note](NEWS-2026-12-10.md)**
+
+A **48.0 h** window on **33.73 GiB free physical** and **29.97 GiB of commit** (21.97 GiB above the floor), because
+**no scan ran on 2026-12-09** - the log runs 12-08's `exit 0` straight to 12-10's start line with nothing between,
+while `Get-ScheduledTaskInfo` reports `NumberOfMissedRuns: 0`, so the cause is not established and the check that
+settles it is the log's start line. The day's item is a **correction that runs the lab's way**: `#33682` does not
+land in `b13079`, it lands in **`b13077`, whose tree IS the merge commit** - a bracket between `b13075` and
+`b13079` skipped it, `b13076` does not exist, and a YouTube upload that said `B13077` was right where this lab was
+nearly wrong. First tags by `compare`: `b13077` (`#33682`), **`b13083`** (`#34030`), **`b13098`** (`#34089`),
+**`b13101`** (`#34101`), `b13129` (`#34163`); newest `b13145` is *published* 12-10T12:54Z with a **12-09T16:50Z
+tree**, so three of the window's largest merges are in no tag. The price: **`#34308`** measures a **q8_0 K/V cache
+costing +64 MiB of CUDA compute buffer** from `b13083` - a step between `-ub` 1792 and 1920, f16 instead
+*shrinking* 64.5 MiB, and not `#34089`. **`#33963`** moves the MoE cache's look-up and fill **inside the graph**
+(decode -2.8 % to -6.0 %, CUDA, pinned experts, ub 1-8, **identical at `-ub 1` and different at 2-8**), and
+**`#33007`** takes QSA through **K/V row lists** (+6.4 % decode at 128k, attention kernel 1330 -> 855 ms) while its
+own PPL note - 2.1708 -> 2.1733, matching the fusion-disabled baseline because *"this model's indexer top-k
+amplifies small changes in the summation order"* - **voids text identity for `qwen4exp`**. Strata's `#8820` Control
+regression reached **three rigs on two OSes**, and the accused layer published **Control 0.1.78** as an asset on an
+unchanged tag with no release note. **`#33970` was closed with its mechanism unchanged** ("closed is not fixed",
+third instance): the working value is `--cache-ram 4096`. Packs: **unsloth shipped DFlash2 drafters as GGUF**
+(**240 MB Q4_K_M** against the MTP head's 1.58 GB) and a **`.strata` v3 (QAT)** generation appeared with no release
+note. **ComfyUI `v0.48.0`** finally shipped and carries **aimdo 0.6.2**, unblocking a 12-06 item. The most
+applicable third-party item is one flag: removing **`--kv-resident 32768`** took Qwen3.8-Flash-Next from **3/8 to
+7/8 tasks** in Strata - the same flag our own q1 measured as a 9-11x **decode** lever.
+
 **2026-12-08 &middot; [Daily news scan: a q8_0 K/V cache stops being slow on CUDA - 68 to 122 tok/s at 128k on an sm_120 laptop, in no tag yet - Strata ships 0.2.29 with Qwen's new MTP head, and the same release's Control layer halves decode on one measured card](NEWS-2026-12-08.md)**
 
 A **24.0 h** window on **32.27 GiB free physical** and **30.55 GiB of commit** (22.6 GiB above the floor). The day's
