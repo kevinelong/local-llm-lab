@@ -70,3 +70,11 @@ sign test p=0.0156, RESOLVED** against a declared 10 % threshold, with a 1.2 % c
 So the honest number for `-ncmoe 32` vs `40` on this pack is **about +18 %**, not the 1.14x median this document
 reported from a triple and not the 1.63x a single cell showed. The first protocol attempt was **VOID** (8.3 % control
 spread from charging clock ramp-up to the control), which is why the tool now discards a warm-up run.
+
+## Superseded by the paired grid
+
+The whole grid was re-asked with every cell **paired** against the baseline (`docs/FLAGS-PAIRED-SUMMARY-2026-12-11.md`).
+The single-shot numbers in the table at the top of this document are kept as history; the decisions are the paired
+ones: `-ncmoe 32` **+15.2 %** (9/9, p=0.0039, family-wise over 11 cells), `-ncmoe 24` **-37.5 %**, `q8_0` -4.1 % (not
+resolved), `threads 8` +8.4 % (real, below the 10 % threshold), `threads 24` -5.3 %, `ub 128` decode +0.6 % with the
+prefill claim still single-shot.
