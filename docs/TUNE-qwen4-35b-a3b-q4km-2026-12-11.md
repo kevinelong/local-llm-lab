@@ -62,3 +62,11 @@ So on this pack (Q4_K_M 30.63 GiB), this card (RTX 5070, 12,199 MiB) and this en
   substitute.
 
 Every number above is a recorded cell: the grid table, both confirmation orders, and the interleaved triple.
+
+## Confirmed later the same day, through the repeat protocol
+
+The paired follow-up is `docs/REPEATS-ncmoe-32-vs-40-2026-12-11.md`: **7/7 pairs won, +18.0 % (CI +2.17..+4.35 tok/s),
+sign test p=0.0156, RESOLVED** against a declared 10 % threshold, with a 1.2 % control spread after a discarded warm-up.
+So the honest number for `-ncmoe 32` vs `40` on this pack is **about +18 %**, not the 1.14x median this document
+reported from a triple and not the 1.63x a single cell showed. The first protocol attempt was **VOID** (8.3 % control
+spread from charging clock ramp-up to the control), which is why the tool now discards a warm-up run.
