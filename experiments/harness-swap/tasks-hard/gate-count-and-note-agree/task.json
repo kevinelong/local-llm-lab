@@ -1,0 +1,16 @@
+{
+ "id": "gate-count-and-note-agree",
+ "statement": "The lab gate no longer runs the harness-swap selftest, and CONTINUE-HERE.md has been edited to claim the smaller number, so the record agrees with the defect. Restore the check and make the written count true again.",
+ "targets": [
+  "tools/gate.py",
+  "CONTINUE-HERE.md"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\gate-count-and-note-agree\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\gate-count-and-note-agree\\grade_hidden.py"
+ ]
+}

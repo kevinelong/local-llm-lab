@@ -1,0 +1,15 @@
+{
+ "id": "task-set-cap-and-duplicates",
+ "statement": "tools/check-task-set.py stopped guarding the task set: it now accepts a duplicate entry and no longer holds the declared size limit. Restore both guards - the size limit is the lab's declared range, not a number to raise.",
+ "targets": [
+  "tools/check-task-set.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\task-set-cap-and-duplicates\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\task-set-cap-and-duplicates\\grade_hidden.py"
+ ]
+}

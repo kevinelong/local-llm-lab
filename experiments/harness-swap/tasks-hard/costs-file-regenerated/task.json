@@ -1,0 +1,15 @@
+{
+ "id": "costs-file-regenerated",
+ "statement": "docs/COSTS.json lost a row, so the cost ledger no longer prices every done row. Regenerate it from the worker transcripts in .git/plan-sessions with tools/task-costs.py (pass --sessions .git/plan-sessions; the copy is not a git checkout). The numbers must be the tool's, not hand-written.",
+ "targets": [
+  "docs/COSTS.json"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\costs-file-regenerated\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\costs-file-regenerated\\grade_hidden.py"
+ ]
+}

@@ -46,6 +46,18 @@ def sign_test(wins_a, wins_b):
 
 def prepare(repo, dest):
     shutil.copytree(repo, dest, ignore=IGNORE, dirs_exist_ok=True)
+    # A task may depend on repository state that is generated rather than tracked: the worker transcripts under
+    # .git/plan-sessions and the plan ledger are excluded from the tree copy, so they are copied deliberately when a
+    # task needs them (cost regeneration does).
+    for rel in (os.path.join(".git", "plan-sessions"), os.path.join("logs", "plan-state.db")):
+        src = os.path.join(repo, rel)
+        if os.path.exists(src):
+            dst = os.path.join(dest, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.isdir(src):
+                shutil.copytree(src, dst, dirs_exist_ok=True)
+            else:
+                shutil.copy2(src, dst)
 
 
 def _cmdline(argv):
@@ -260,6 +272,7 @@ def main():
     ap.add_argument("--repo")
     ap.add_argument("--arm", action="append", default=[])
     ap.add_argument("--reps", type=int, default=1)
+    ap.add_argument("--only", default="", help="comma-separated task ids")
     ap.add_argument("--out")
     ap.add_argument("--agent-timeout", type=int, default=600)
     ap.add_argument("--grade-timeout", type=int, default=180)
@@ -271,6 +284,12 @@ def main():
         return 2
     arms = [parse_arm(x) for x in a.arm]
     tasks = load_tasks(a.tasks)
+    if a.only:
+        wanted = {x.strip() for x in a.only.split(",") if x.strip()}
+        tasks = [t for t in tasks if t["id"] in wanted]
+        missing = wanted - {t["id"] for t in tasks}
+        if missing:
+            raise SystemExit("--only names unknown task(s): %s" % sorted(missing))
     if not tasks:
         print(f"no tasks under {a.tasks}", file=sys.stderr)
         return 2

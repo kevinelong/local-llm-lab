@@ -1,3 +1,13 @@
+## 2026-12-11 (six tasks, three reps): 36/36 passes, latency resolved, one claim retracted
+
+- Six validated tasks (three new: the checker's cap/duplicates, the cost file regenerated from transcripts, the gate's
+  checks against its written count), **3 reps x 2 arms = 36 sessions**.
+- **Correctness saturated: omp 6/6, codex 6/6, 0 discordant -> NOT RESOLVED.** The seat measures latency, not capability,
+  at this difficulty.
+- **Latency RESOLVED**: codex faster in **6/6** tasks, per-task medians **120.7 s vs 58.7 s = 2.06x**, sign **p=0.03125**.
+- **Retracted**: the "codex 2/3, one visible_only" from the n=1 round did not reproduce - `visible_only` fired **0/36**.
+  That was rep variance; three reps is what shows it.
+
 ## 2026-12-11 (the harder rung): a hidden second test, and it caught one arm
 
 - Three tasks in `experiments/harness-swap/tasks-hard/`, each validated **seeded / plausible-partial / complete**:
