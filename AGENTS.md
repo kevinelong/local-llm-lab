@@ -1,5 +1,167 @@
 # Local AI lab working instructions
 
+- **2026-12-11, scheduled scan (24.0 h): one allocator merge, `#34030`, now has three independently measured
+  costs - a +64 MiB q8_0 compute-buffer tax, two CUDA fusion families turned off, and a ~10 % decode loss on
+  `inkling2_loop`, which is our staged pack's architecture - and only the last is both open and ours. The same
+  window moved the build gate where the usual check cannot see it: three llama.cpp tags exist with no release
+  object at all.**
+  `NEWS-2026-12-11.md`, written against **`NEWS-2026-12-10.md`** (closed 12-10T14:30Z); window
+  **2026-12-10T14:30Z -> 12-11T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:0xZ** (about 55 batched calls and
+  two caption fetches). This **is** the scheduled run (the log's `Fri 12/11/2026 6:30` start line; the task's
+  `Last Result 267009` is the in-flight code and is not read from inside the run). Reading only - **no engine
+  started, no inference, no benchmark**, **`ai_bench` untouched**; WSL started once for `yt-dlp` and shut down.
+  Gates at start: **27.31 GiB free physical of 63.46**, **commit free 22.14 GiB of 78.96 - 14.14 GiB above the
+  8 GiB floor**, GPU **4,164 of 12,227 MiB**, driver **617.24**. Listeners: **11434 pid 84204** (Ollama, same
+  pid as 12-10) and **nothing on 8006** - the image track's ComfyUI server (pid 131368) is gone, which gates
+  item 7. Lab state carried: installed engine **0.1.66**, measured llama.cpp **`b12611`**, staged `unsloth`
+  UD-IQ2_XXS + mmproj-F16, own pack `q2_0` (`qwen4exp`).
+  - **THE HEADLINE IS `#34369`, AND IT IS OUR MODEL.** Inkling 2 Mini `inkling2_loop` on one **RTX 3090
+    (sm_86)**: decode **88 -> 79.5 tok/s (-9.7 %)** from **`b12973`** (`59b716523`) to **`b13085`**
+    (`aa16847d7`), prompt flat, a qwen35 27B unaffected; **`866dc60a3` = `#34030`** (ggml-alloc: reuse view
+    parents in place, 12-07) is **the only change to `ggml/src/ggml-alloc.c`** in 112 commits, and reverting
+    that one file restores **87.6-88.1**. Mechanism from Nsight: the Inkling **loop-controller fusion**
+    (`ggml_cuda_try_fuse_loop_ctrl`) **no longer fires**, the subgraph runs as many small kernels, **~300k
+    extra launches over 316 tokens**, GPU kernel time **+4 %**, per-launch overhead the ~10 %. Fusion code,
+    kernels and graph are byte-identical - **only the allocator changed**. Our rows are `b11480`/`b12611`
+    (pre-merge) so nothing recorded is invalidated, but **every tag from `b13083` carries it, including
+    `b13190`**, and the issue has **0 comments** with no revert merged.
+  - **ONE MERGE, THREE COSTS, TWO FIXED.** `#34079` counted the other face: gemma4 `rms_norm_mul_rope`
+    launches **0 vs 546** and qwen4 **45 vs 90** with `#34030`; fixed by **`#34089`** (CUDA) and **`#34092`**
+    (Vulkan, merged 12-11T07:15, in `b13190`), with a third-party HIP arm showing **490 launches restored and
+    greedy output byte-identical**. **`#34308`** got its first comment (12-10T16:04): a third party's
+    **hypothesis**, not a fix - the stricter `view_src` reuse check in `ggml_gallocr_allocate_node` at
+    `-ub 2048`. Our arms run `-ub` 512 or below, i.e. below the 1792 -> 1920 step, so the +64 MiB line reads
+    "not paid here unless a row raises `-ub`".
+  - **THE BUILD GATE MOVED OFF THE RELEASES FEED.** `releases` stops at **`b13171`** (pub 12-11T06:49) but
+    `git/refs/tags` holds **`b13178`, `b13186`, `b13190`**, and all three answer **404** as release objects -
+    llama.cpp now has ComfyUI's "tagged but not released" condition. Newest tag **`b13190`** = commit
+    **`e43fe3ba5`** (a `release:` commit), tree **12-11T11:33:09Z**, and by `compare` it carries `#33682`,
+    `#34030`, `#34089`, `#34101`, `#34163`, `#33963`, `#33007`, `#34092`, `#34337`, `#34351`, `#34034`,
+    `#31489`, `#34328`, `#33779`, `#34226`, `#34316`, `#34254`, `#34301` (Kolibri -> **Bienenelfe** rename)
+    and `#33451`; **`#34349` and everything after 11:33Z are in no tag**. Page time is not tree time, fourth
+    scan (`b13171` published 06:49 with a tree of 12-10T13:17). **Gate by refs + `commits/<tag>` + `compare`;
+    use `releases` only for assets.**
+  - **THE REST OF llama.cpp'S 18 COMMITS.** **`#34092`** is the **Vulkan twin of `#34163`** (both backends now
+    refuse the same reuse shapes) and **`#34337`** refuses the OpenCL q4_K gate/up GLU on overlap - **fifth
+    fusion-refusal in a week, third backend**. **`#34351`** adds `/models/unload?wait=1` (a synchronous unload,
+    i.e. a readable instrument); **`#31489`** + **`#34328`** add service mode and a model-residency budget;
+    **`#34226`** extends MoE-cache direct io to macOS; **`#34254`** adds optional attention biases to dflash
+    (a spec row cannot cross it); **`#34316`** Dspark Spark2.5; **`#34034`** cohere-transcribe-2.0;
+    **`#33779`** Vulkan scalar FA on narrow KV tiles. **`#34411`**: CUDA's default per-thread stack costs
+    **114 MiB of VRAM on an RTX 4080 before anything is allocated** (238 -> 124 MiB with
+    `cudaLimitStackSize 0`, matching 76 SMs x 1536 threads x 1 KiB) - the fourth invisible-VRAM mechanism and
+    a 0.9 % baseline tax here.
+  - **THREE PROTOCOL VOIDs FROM THIS WINDOW.** **`#32836`** (open since 11-22, updated today): on **Inkling 2
+    Mini** `--reasoning-budget` **re-arms on each new thinking block** (`reasoning-budget.cpp` resets
+    `remaining = budget`), so thinking never ends - `finish_reason: length`, empty content, budget message
+    twice. That is our family and our own mitigation (10-08: budget 6144 -> 10/10 at 70/70), so a budgeted
+    Inkling row must also report `max_tokens`/`finish_reason`. **`#34297`**: `-b 1 -ub 1` aborts at startup on
+    Windows - our `-ub 1` KLD arms must declare a normal `-b`. **`#34075`** gained one comment (a HIP quality-
+    check waiver request, unrelated `F8_E4M3` kernel) and is **still unmerged**; its table stands (d131072
+    **50.72 -> 96.07**, KLD 0.024533).
+  - **STRATA'S 0.1.76-0.1.78 BAND NOW HAS TWO SILENT CORRUPTION PATHS.** **`#9373`**: `remote_expert_opt.cu`
+    hard-codes **`K = 10`** while q4_lite routes **8**; with `--expert-cache-device1 ... --remote-expert-opt`
+    rows and weights are indexed with stride 10, answers are corrupted and **nothing is logged** (16-task
+    suite: main **8/8**, helper no-flag **8/8**, helper + flag **4/16**; one-line fix given). **`#9372`**: the
+    peer's expert rows go **uncomputed** when the int8 size floor turns a short chunk's layer off - values
+    **~1e37/inf**, layer 6 NaN, **GDN state carries it**, garbage until restart, intermittent by chunk split.
+    **`#9340`**: engine **livelock after client disconnect** on **Windows 26300** - 99 % GPU, ~4.6 cores
+    spinning, **`/v1/models` still answers and `runtime status` says ready**, zero completions, kill only.
+    **`#9366`** 0.1.78 Arc B70: **38 fastfails in a day**; **`#9355`** R9700 HIP whole-PC shutdowns;
+    **`#9359`** Qwen4 vision **2/5 digits vs llama.cpp 5/5** on the same mmproj; **`#9338` closed** (q4_lite
+    0.1.75.1 has no GPU kernels for the GSQ tiers the catalog offers). **No release and no feed change**:
+    `v0.2.29` still 31 assets / 5,893,278,836 B, feed **sequence 154**; engine/inkling2/ling32 **0.1.73**,
+    hy4 **0.1.67**, q4_lite **0.1.77** CUDA / **0.1.78** `sycl-port bmg-g31` only.
+  - **STRATA `#9347` RETRACTED ITS OWN MECHANISM AND KEPT THE SYMPTOM** - grouped expert kernels match
+    **bitwise across widths 1/2/4** in an isolated fixture (same L2 error 0.00847), the live divergence at
+    position 36 is unresolved, layer-26 GDN and SSM projections match bitwise. sm_86, not ours, but the third
+    instrument on the batch-invariance axis. **`#9374`** is an RTX 4060 Laptop 8 GB tuning report whose
+    transferable pieces are `STRATA_VERIFY_MAX_T` 64 -> 16 (free VRAM 400 -> 266 MiB), a wider lookup window,
+    per-layer expert cache (hit **46 -> 71.6 %**) and fp16-KV + 4096 resident, with **int8 KV reported 2x
+    slower** (37.5 vs 91.8) and `--kv-grow` unavailable on Windows WDDM. **Its title's "2.18x" does not follow
+    from its own numbers** (100.3 vs 91.8 is 1.09x), it is one rig/one run, and it is cross-posted as maya
+    `#1677` - one source, not two.
+  - **COMFYUI: v0.48.1 AND v0.48.2 ARE TAGS WITH 404 RELEASES** (chain now six; newest published
+    **v0.48.0**). In-window commits include **`#17964`** CUDA graphs for LTXAV/Qwen Image 2.1/Krea2 - and
+    **`#18370`** reports MiniMax-H3 hanging at 0 % with 100 % GPU util **since exactly that commit**, 3/3,
+    reverting restores; it was **closed `not_planned`**. Two silent quantised-path failures on **sm_120**:
+    **`#18358`** Krea2 Turbo `int8_convrot`/`fp8_scaled` render **desaturated/grayscale** on an RTX 5070 Ti
+    with sampling completing and no error (a LoRA >= 0.35 or the full checkpoint restores colour), and
+    **`#18357`** Ideogram 4.6 `int8_convrot` **silently ignores the reference image** while bf16 is correct;
+    **`#18362`** (closed) gives the code cause for a third: since `#18322` the last tapped Llama layer is
+    appended **before** `self.norm`. **`#18361`** is `cast_buffer` applying a LoRA **twice** (`W + 2 x LoRA`).
+  - **OLLAMA UNCHANGED FOR US**: stable **v0.40.21**; **v0.40.22 still `prerelease: true` with rc0's
+    12-05T16:41:42Z timestamp**; **12 commits, all MLX** (inkling2 relative attention `#20356`, batched
+    DFlash2 `#20296`, batched spec decode `#20344`, MLX disk caches). New issue worth keeping: **`#20349`** -
+    loading a model **never verifies its blobs**, so a corrupted blob serves wrong output silently.
+  - **HF: ONE REVISION MOVED AND IT IS A README/TABLE MOVE.** `AtomicChat` **`b338cc4283` -> `60ab358dc5`**
+    at 142 files unchanged (quality-table commits, still no KLD); `unsloth/Qwen4` unchanged by sha with
+    downloads **+2.09 M**; `strata-engine` (`7075570aad`), `RadixArk`, `ISTA-DASLab`, `unsloth/Inkling` and
+    `agentionai/Gyro` (tenth day) all unchanged. The **DFlash2 drafter GGUFs (240 MB Q4_K_M)** and the
+    **`.strata` v3 QAT packs** from 12-10 remain unread by any engine.
+  - **arXiv ADVANCED to Friday 11 December: cs.CL 64 new / 37 cross / 54 replacements; cs.LG 116 / 119 / 128**
+    (titles 155 and 363, matching the counters; the `abs/` regex returned 158/370). **The join was misaligned
+    and lied**: three ids fetched from the listing returned unrelated papers, so every quoted title came from
+    the abs page. **`2612.17080` LoopExit** (10 Dec) is the paper for `inkling2_loop`: "cuts prefill compute
+    and persistent KV nearly in half without rewriting the three-stage backbone or adding parameters, exiting
+    prefill midway while keeping all R rounds during decoding". **`2612.16084` APRO-MoE** keeps an executable
+    low-precision base of every expert in memory so **only precision upgrades read SSD**, with a routing-history
+    policy - the inverse of our `--cpu-moe` trade. Also read: **`2612.16389` Trans-KV** (rotation raises error
+    on dense separate projections, lowers it on MoE shared projections), **`2612.16196` BraidKV** (place KV by
+    bandwidth demand, not reuse probability), **`2612.16243` KVCC** (KV optimisations composed from a small op
+    set), **`2612.15928` LoopBit** (low-bit looped), **`2612.15818` Healing** (one latent per 16-layer block),
+    and **`2612.15529` Capacity-Law** (a **27 Aug replacement**: 235B MoE on 32 GB host, O_DIRECT 2.34-2.37
+    GB/s, 0.29-0.38 tok/s CPU decode, **mean unique experts U(4)=18.98 > 16 slots**).
+  - **`[YT]` TWO IN-WINDOW VIDEOS, AND THE WEIGHTS & WONDERS ONE IS THE BEST sm_120 FIVE-ENGINE TABLE YET**
+    (`_UX3Kv0Uhts`, 2026-12-10, 1,131 s, 57,718 views; `en` 429, `en-orig` 140,480 B): one **RTX 5060 Ti
+    16 GB**, Qwen4 4-bit - llama.cpp **47 -> 82** after tuning, best at **131,072** (82 / 770) and **42** at
+    524,288 when "<3 GB was left for the experts"; **PolyStrata 126**, **NInfer All 130**, **Strata 145** at
+    524,288 (DFlash2) and **39-105** at a 1M window with **>10 GB KV in system RAM**; **Basalt 175** at
+    917,504 with **6,833 -> 1,277 -> 667** experts on the card as context grows and prefill **5,460 ->
+    1,240**. Also: **no GPU-unlock mod exists for RTX 50**, whose 16-bit math runs at **~56 %** of full speed.
+    `KCR6WB9WTO8` (2026-12-11, 1,332 s, 38 views, V100 16 GB): Strata **528/85.4**, Colibri **39-40** where
+    Strata gives **74-75**, Avalon ~1,400 prompt. Both second-hand, one run each.
+  - **`[RD]` THE BEST LOW-RAM RECIPE THIS LAB HAS SEEN** (`1yi5so0`, 166 pts, 52 comments, 12-11T07:36Z):
+    RTX 3060 12 GB + **16 GB RAM**, CachyOS - UD-IQ4_XS vs GSQ IQ3_XXS: prompt **2,312/2,325** at 16K, decode
+    **63.34/69.12**, adaptive spec **104.70/149.08**, coding peak **151.48/195.33** (DFlash2), agentic **~75**
+    at 512K. GSQ's lower weight size yields **only ~12 %** ordinary decode because IQ3_S unpacking is more
+    expensive, and **GSQ >32K on the host-backed LONG path is unresolved**. The engine is a **fork**
+    (Betelgeuse: phase-aware expert cache, host-backed KV), so five of its flags are not mainline. Three
+    mechanisms transfer anyway: a **~276 MiB bounded DFlash2 drafter**, **prefill releases expert cache and
+    restores it after** (500-600 -> 2,300 t/s at 8K), and a **GPU hot cache over host KV**.
+    **`[HN]` is quiet**: over the window, `local llm` **29**, `llama.cpp` **3**, `GGUF` **3**,
+    `quantization` **8**, `speculative decoding` **0**, `KV cache` **3**, `Qwen4` **67**, `Strata` **69**,
+    `Inkling` **51**, `offload` **7** - **no on-axis story above 8 points**; the 43 stories above 60 are the
+    open-weight policy cluster and product news.
+  - **Shortlist, cheapest first:** (1) **rewrite the build gate to `b13190` and gate by git refs** (three tags
+    with 404 release objects; `#34349` and all of 12-11 after 11:33 untagged); (2) **add the Inkling-2 band to
+    the VOID block** (`#34369`: -9.7 % from `#34030`, every tag from `b13083`); (3) **add three protocol
+    declarations** (`-b 1 -ub 1` aborts; `--reasoning-budget` re-arms on Inkling 2; Strata `--remote-expert-opt`
+    corrupts q4_lite silently); (4) **do not bump Strata** (two silent corruption paths, a livelock on our OS
+    build, a SYCL 0.1.78 fastfail burst, HIP shutdowns, a vision misread, no release/feed change); (5) **two
+    header/info reads** (the 240 MB DFlash2 drafters, the `.strata` v3 reader); (6) **one gated download at
+    `>= b13190`** carrying two measurements in one binary (the Inkling band and the q8_0 KV ladder, with
+    `sched_reserve` read back); (7) **one image pair + one prompt ablation** on the quantised path once the
+    8006 server is back (`#18358`/`#18357`). **Owed, not ranked:** `#34075`'s HIP waiver, `#34314`'s SYCL root
+    cause, `#34411`'s stack limit, `#34301`'s rename, `#33451`'s rope base, ComfyUI `#18361`/`#18370`,
+    Ollama `#20349`, maya `#1657`/`#1654`, ik_llama `#3136`/`#3105`.
+  - **`[METHOD]` Eight faults.** The **releases feed lagged the tag list** (three tags with 404 release
+    objects) - the 12-10 method would have missed them; a **tag-name sort produced impossible numbers**
+    (`b26469`, `b241649`) and was discarded in favour of `commits/<tag>`; the **arXiv join was misaligned and
+    lied** (three ids returned unrelated papers, fourth instance); **replacement papers sat on the new-listing
+    page** (`2612.15529` is 27 Aug); **`en` captions 429'd, `en-orig` served** (seventeenth instance); the
+    **Reddit 100-post cap covered 18 of 24 h**; the **`jq` feed parse failed the same way for the third time**
+    (`shape_engines` is an object whose key is `packages` - `.shape_engines.packages[]` is the form); and a
+    **`gh search issues` "Revert 34030" matched body text**, returning the regression report itself.
+  - **Gated on Kevin:** the **llama.cpp download at `>= b13190`** (supersedes every earlier gate; one binary
+    carries `#33682`, `#33963`, `#33007`, `#34089`/`#34092`, `#34101`/`#34163`, the rename and `#33451`, and
+    it carries the Inkling `#34030` band), the **Strata bump** (unchanged target, now with two silent
+    corruption paths in the 0.1.76-0.1.78 band), the **DFlash2 drafter GGUF (240 MB)**, the **`.strata` v3
+    packs** (15.26 / 24.87 GB), and unchanged the **Qwen4 pack**, the **SOLOS fork build**, **SQ-10/SQ-15**,
+    the **display-to-iGPU cable change**, the **ComfyUI image pair** (now also `#18358`/`#18357`), the
+    **DeepSeek IQ2_XXS download**, the **`STRATA_OWN_CPU_QUANT` decision**, the **Colibri probe** and the
+    **September 29 candidate tests**.
+
 - **2026-12-10, scheduled scan over a 48 h window (no 12-09 run): last file's headline item became installable
   in the same hour it was written - `b13077`'s tree IS the `#33682` merge commit, published 15:26:17Z on 12-08,
   56 minutes after that file closed - and by the time it was walkable two quantities that decide whether a row is

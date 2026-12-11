@@ -778,6 +778,30 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-11 &middot; [Daily news scan: one allocator merge now has three measured costs - and the third is a ~10 % decode loss on our own model family - while three llama.cpp tags appeared with no release object at all](NEWS-2026-12-11.md)**
+
+A **24.0 h** window on **27.31 GiB free physical** and **22.14 GiB of commit** (14.14 GiB above the floor). The
+day's item is a regression **on the architecture we hold**: **`#34369`** measures **88 -> 79.5 tok/s (-9.7 %)** on
+Inkling 2 Mini `inkling2_loop` from `b12973` to `b13085`, bisects it to **`#34030`** (the allocator merge this
+lab's last file priced at +64 MiB of q8_0 compute buffer), and shows the mechanism - the Inkling **loop-controller
+fusion stops firing**, ~300k extra kernel launches over 316 tokens, GPU kernel time up only 4 %. Reverting one
+file restores 88; **every tag from `b13083` carries it and no revert is merged**, so an Inkling row now names a
+build below that or declares the band. **`#34079`** counts the same merge's other cost (gemma4 `rms_norm_mul_rope`
+**0 vs 546** launches), fixed on CUDA by **`#34089`** and on Vulkan by **`#34092`** - merged today, in `b13190`.
+The **build gate moved where the usual check cannot see it**: `releases` stops at `b13171`, while **`b13178`,
+`b13186` and `b13190` are tags with 404 release objects** - ComfyUI's "tagged but not released" condition arriving
+at llama.cpp - and `b13190`'s tree (**12-11T11:33Z**) carries `#33963`, `#33007`, `#34092`, `#34337` and the
+**Kolibri -> Bienenelfe** rename. Three protocol VOIDs: **`-b 1 -ub 1` aborts at startup on Windows**, and
+**`--reasoning-budget` re-arms on every new thinking block on Inkling 2**, so a budgeted row also reports
+`finish_reason`. Strata's **0.1.76-0.1.78 band** produced two **silent corruption** paths (`#9373`'s top-k
+hard-coded to 10 against q4_lite's 8; `#9372`'s uncomputed peer rows carrying NaN through the GDN state), a
+**livelock on our OS build** (`#9340`), and no release or feed change at all. arXiv's new listing has the paper for
+`inkling2_loop` - **`2612.17080` LoopExit**, prefill early exit with cache sharing - and **APRO-MoE** keeps an
+executable low-precision base of every expert so only precision upgrades read SSD. **ComfyUI `v0.48.1`/`v0.48.2`
+are tags with 404 releases**, and two quantised-path failures on **sm_120** corrupt output silently. The best
+practical item is [RD]: an **RTX 3060 12 GB + 16 GB RAM** recipe at **195 tok/s** peak on DFlash2, on a fork, with
+its own caveats stated.
+
 **2026-12-10 &middot; [Daily news scan: the last file's headline item became installable 56 minutes after it closed - `b13077` is that merge - and walking through the gate now costs 64 MiB of compute buffer on a q8_0 cache, while QSA attention changed summation order in an untagged merge and Strata's Control 0.1.78 appeared with no release note](NEWS-2026-12-10.md)**
 
 A **48.0 h** window on **33.73 GiB free physical** and **29.97 GiB of commit** (21.97 GiB above the floor), because
