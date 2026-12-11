@@ -1,19 +1,45 @@
 {
- "the-cost-columns-come-from-the-transcripts": {
-  "as_of": "2026-12-04",
-  "cache_read_tokens": 16344064,
+ "a-35b-moe-on-this-card-is-measured": {
+  "as_of": "2026-12-11",
+  "cache_read_tokens": 54079360,
   "cache_write_tokens": 0,
-  "cost_usd": 0.123252,
-  "minutes": 5.15,
-  "minutes_source": "transcript span",
-  "recorded_cost_usd": 0.123252,
-  "requests": 42,
-  "status": "pending",
-  "tokens_in": 16724898,
-  "tokens_out": 28491
+  "cost_usd": 0.263146,
+  "minutes": 45.14,
+  "minutes_source": "ledger",
+  "recorded_cost_usd": 0.263146,
+  "requests": 126,
+  "status": "done",
+  "tokens_in": 54492878,
+  "tokens_out": 64801
+ },
+ "the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument": {
+  "as_of": "2026-12-11",
+  "cache_read_tokens": 32410496,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.181953,
+  "minutes": 15.1,
+  "minutes_source": "ledger",
+  "recorded_cost_usd": 0.181953,
+  "requests": 78,
+  "status": "done",
+  "tokens_in": 32816545,
+  "tokens_out": 39691
+ },
+ "the-cost-columns-come-from-the-transcripts": {
+  "as_of": "2026-12-11",
+  "cache_read_tokens": 20603648,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.139679,
+  "minutes": 5.84,
+  "minutes_source": "ledger",
+  "recorded_cost_usd": 0.139679,
+  "requests": 52,
+  "status": "done",
+  "tokens_in": 20988251,
+  "tokens_out": 33629
  },
  "the-docs-gate-is-vendored-into-the-repo": {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "cache_read_tokens": 14033536,
   "cache_write_tokens": 0,
   "cost_usd": 0.119155,
@@ -25,8 +51,34 @@
   "tokens_in": 14425092,
   "tokens_out": 30535
  },
+ "the-flags-are-searched-not-guessed": {
+  "as_of": "2026-12-11",
+  "cache_read_tokens": 22277504,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.149487,
+  "minutes": 24.09,
+  "minutes_source": "ledger",
+  "recorded_cost_usd": 0.149487,
+  "requests": 55,
+  "status": "done",
+  "tokens_in": 22663130,
+  "tokens_out": 41351
+ },
+ "the-gradient-probe-fails-first": {
+  "as_of": "2026-12-11",
+  "cache_read_tokens": 33733504,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.224307,
+  "minutes": 17.58,
+  "minutes_source": "ledger",
+  "recorded_cost_usd": 0.224307,
+  "requests": 74,
+  "status": "done",
+  "tokens_in": 34151431,
+  "tokens_out": 100696
+ },
  "the-harvest-runs-on-a-schedule": {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "cache_read_tokens": 31606144,
   "cache_write_tokens": 0,
   "cost_usd": 0.194065,
@@ -38,8 +90,21 @@
   "tokens_in": 32033090,
   "tokens_out": 58674
  },
+ "the-instrument-does-not-cut-its-own-answers": {
+  "as_of": "2026-12-11",
+  "cache_read_tokens": 182195456,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.828977,
+  "minutes": 14.63,
+  "minutes_source": "ledger",
+  "recorded_cost_usd": 0.828977,
+  "requests": 426,
+  "status": "done",
+  "tokens_in": 182893990,
+  "tokens_out": 296018
+ },
  "the-kld-harness-exists-and-selftests": {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "cache_read_tokens": 11651200,
   "cache_write_tokens": 0,
   "cost_usd": 0.103934,
@@ -52,7 +117,7 @@
   "tokens_out": 22568
  },
  "the-repeats-protocol-is-a-script": {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "cache_read_tokens": 13794944,
   "cache_write_tokens": 0,
   "cost_usd": 0.130685,
@@ -65,7 +130,7 @@
   "tokens_out": 50742
  },
  "the-task-set-is-per-repo-tasks-with-acceptance": {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "cache_read_tokens": 34974080,
   "cache_write_tokens": 0,
   "cost_usd": 0.189395,
@@ -78,7 +143,7 @@
   "tokens_out": 43789
  },
  "the-vendored-skills-meet-the-spec": {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-11",
   "cache_read_tokens": 21279744,
   "cache_write_tokens": 0,
   "cost_usd": 0.147951,
