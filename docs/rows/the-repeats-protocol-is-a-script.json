@@ -2,15 +2,17 @@
  "id": "the-repeats-protocol-is-a-script",
  "title": "A repeat protocol exists: N runs at -t 1, a paired comparison, and the settings recorded per request",
  "acceptance": "python instruments/repeats.py --selftest must exit 0 on a stubbed responder with a known flip rate, and python tools/check-docs.py --root . must exit 0",
- "note": "The lab's knowledge A/B (2026-10-09) used a paired McNemar against a 1.33-point SE and one run per arm; both were prose, so neither could be re-run, and 2026-12-04 showed why one run is not a sample: at temperature 0 with a pinned seed, f16 produced two different 25-fact lists against itself on 16 CPU threads. instruments/repeats.py makes the protocol runnable: N runs at -t 1 (a settings block that says anything else is refused by name), one flushed JSONL line per request carrying the whole settings block plus the seed sent and the served model, a self-flip check that voids the comparison instead of averaging it, and the paired statistics - b/c discordant counts, exact McNemar, paired and unpaired SE - with a three-way verdict (RESOLVED / NOT RESOLVED at this n / VOID) that never reports a null as equality. Its --selftest asserts the arithmetic against hand values on stubs with a known flip rate, including that unpaired_se(0.8853, 0.8970, 1100, 1100) is the note's own 1.33 points. This row also creates tools/check-docs.py: every row's acceptance named it and eb34a74 created no such file, so no acceptance in the loop could go green; it is declared here because a worker may not edit an acceptance, and its own --selftest plants one defect per check so the gate can be seen to fail.",
+ "note": "The lab's knowledge A/B (2026-10-09) used a paired McNemar against a 1.33-point SE and one run per arm; both were prose, so neither could be re-run, and 2026-12-04 showed why one run is not a sample: at temperature 0 with a pinned seed, f16 produced two different 25-fact lists against itself on 16 CPU threads. instruments/repeats.py makes the protocol runnable: N runs at -t 1 (a settings block that says anything else is refused by name), one flushed JSONL line per request carrying the whole settings block plus the seed sent and the served model, a self-flip check that voids the comparison instead of averaging it, and the paired statistics - b/c discordant counts, exact McNemar, paired and unpaired SE - with a three-way verdict (RESOLVED / NOT RESOLVED at this n / VOID) that never reports a null as equality. Its --selftest asserts the arithmetic against hand values on stubs with a known flip rate, including that unpaired_se(0.8853, 0.8970, 1100, 1100) is the note's own 1.33 points. This row also creates tools/check-docs.py: every row's acceptance named it and eb34a74 created no such file, so no acceptance in the loop could go green; it is declared here because a worker may not edit an acceptance, and its own --selftest plants one defect per check so the gate can be seen to fail. DONE 2026-12-11: instruments/repeats.py --selftest exits 0 (threads=16 refused by name; RESOLVED b=2/c=10 p=0.0386; NOT RESOLVED b=6/c=4 p=0.7539; VOID on one planted self-flip; exact McNemar 0/5=0.0625, 4/4=1.0; 3 JSONL rows per prompt each carrying settings/seed/model). Real run against llama-server 59b7165 -t 1 with MiniCPM5-2B-Q8 and 3 prompts: 9 rows, b=c=0, self_flips=0, verdict NOT RESOLVED (identical arms - a plumbing run). Two defects found by running it: the prompt record was posted where text was wanted (HTTP 400) and the selftest's set(\"p0\",) never fired the flip case.",
  "files": [
   "instruments/repeats.py",
-  "tools/check-docs.py"
+  "tools/check-docs.py",
+  "docs/evidence/the-repeats-protocol-is-a-script.md",
+  "results/repeats-2026-12-11.jsonl"
  ],
  "kind": "none",
  "size": "small",
  "budget": 30,
  "origin": "measured",
- "status": "pending",
+ "status": "done",
  "position": 2
 }
