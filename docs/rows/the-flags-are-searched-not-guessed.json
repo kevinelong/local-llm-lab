@@ -2,15 +2,15 @@
  "id": "the-flags-are-searched-not-guessed",
  "title": "A search over llama.cpp flags is run and measured, so a \"4.8x faster\" claim is either reproduced or refused on this card",
  "acceptance": "python instruments/tune_flags.py --selftest must exit 0 on a stub runner with a known best config, and a real run must write docs/TUNE-<model>-<date>.md naming the baseline and best config, both measured with llama-bench, and python tools/check-docs.py --root . must exit 0",
- "note": "Source: \"I Let Qwen 4 Tune Its Own llama.cpp Settings - 4.8x Faster\" (wavZYPxEZXo, added 2026-12-05), which reports 4.8x and 2.1x from tuning. Our own flags are chosen by habit (-t 16, -ngl 0 or 99, KV f16). A grid over threads, batch, ctx, KV type and offload is cheap (llama-bench, seconds per cell) and would either find a gain we are leaving on the table or prove there is none here. Search space declared; every cell recorded, not just the winner.",
+ "note": "Source: \"I Let Qwen 4 Tune Its Own llama.cpp Settings - 4.8x Faster\" (wavZYPxEZXo, added 2026-12-05), which reports 4.8x and 2.1x from tuning. Our own flags are chosen by habit (-t 16, -ngl 0 or 99, KV f16). A grid over threads, batch, ctx, KV type and offload is cheap (llama-bench, seconds per cell) and would either find a gain we are leaving on the table or prove there is none here. Search space declared; every cell recorded, not just the winner. DONE 2026-12-11: instruments/tune_flags.py --selftest exits 0 on a stub runner (known best found, a failing runner recorded as errors). Real run: 11 declared cells on ggml-org Qwen4-35B-A3B Q4_K_M (30.63 GiB), llama.cpp 59b7165 + loop patch, CUDA 13.5.79, RTX 5070. Baseline -ncmoe 40 26.00 tg; grid best -ncmoe 32 42.48 (1.63x) - REFUSED by confirmation: B/A/A/B 26.11 / 26.09 / 34.81 / 19.99, interleaved A/B x3 medians 26.87 vs 23.54 = 1.14x with a -10..+20% run-to-run spread at stable VRAM (1.85 GiB used). Conclusion: the video's 4.8x does not exist on this substrate; the real gain is ~14%, and single-cell ranking below ~20% needs the repeats protocol (the pending row). Largest single losses: -ub 128 (pp 325->139), -t 24 (tg 26->15.8).",
  "files": [
   "instruments/tune_flags.py",
-  "docs/TUNE-nimble-9b-2026-12-05.md"
+  "docs/TUNE-qwen4-35b-a3b-q4km-2026-12-11.md"
  ],
  "kind": "none",
  "size": "medium",
  "budget": 45,
  "origin": "market",
- "status": "pending",
+ "status": "done",
  "position": 12
 }
