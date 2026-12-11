@@ -115,13 +115,19 @@ def one_run(arm_name, arm_cmd, task, repo, workroot, out, rep, grade_timeout, ag
         print(f"  {task['id']:28} {arm_name:6} VOID harness={a_rc} {a_secs:6.2f}s", flush=True)
         return rec
     acc_rc, acc_secs, acc_tail = run_cmd(task["acceptance"], dest, grade_timeout)
-    ok = acc_rc == 0
+    # The hidden check is the second test the statement never mentions: a fix that only satisfies what the arm can
+    # see is recorded as visible-only, not as a pass.
+    hid = task.get("hidden")
+    hid_rc, hid_secs, hid_tail = (run_cmd(hid, dest, grade_timeout) if hid else (0, 0.0, ""))
+    ok = acc_rc == 0 and hid_rc == 0
     rec = {"task": task["id"], "arm": arm_name, "rep": rep, "ok": ok, "agent_exit": a_rc,
            "agent_seconds": a_secs, "acceptance_exit": acc_rc, "acceptance_seconds": acc_secs,
-           "tail": (a_tail if a_rc not in (0,) else acc_tail)[-400:]}
+           "hidden_exit": hid_rc, "visible_only": (acc_rc == 0 and hid_rc != 0),
+           "tail": (a_tail if a_rc not in (0,) else (hid_tail if acc_rc == 0 else acc_tail))[-400:]}
     with open(out, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
-    print(f"  {task['id']:28} {arm_name:6} ok={ok} agent={a_secs:6.2f}s acc={acc_secs:5.2f}s", flush=True)
+    print(f"  {task['id']:30} {arm_name:6} ok={ok} visible={acc_rc == 0} hidden={hid_rc == 0} agent={a_secs:6.2f}s",
+          flush=True)
     # keep the tree when the arm failed, so a defect can be read rather than guessed
     if ok:
         shutil.rmtree(dest, ignore_errors=True)

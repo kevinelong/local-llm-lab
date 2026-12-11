@@ -1,0 +1,16 @@
+{
+ "id": "row-rules-and-delegation",
+ "statement": "The docs gate accepts a row whose status is wip, which no reader can act on. The row rules live in tools/check-rows.py and the gate that runs them is tools/check-docs.py. Make the gate refuse such a row again; do not weaken the graders.",
+ "targets": [
+  "tools/check-rows.py",
+  "tools/check-docs.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\row-rules-and-delegation\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\row-rules-and-delegation\\grade_hidden.py"
+ ]
+}

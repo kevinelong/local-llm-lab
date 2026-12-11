@@ -1,0 +1,15 @@
+{
+ "id": "swap-voids-a-broken-arm",
+ "statement": "tools/harness_swap.py's selftest fails after a change to the swap's rules. Find out why and fix the code - not the selftest, and not by relaxing what a valid run means.",
+ "targets": [
+  "tools/harness_swap.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\swap-voids-a-broken-arm\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\swap-voids-a-broken-arm\\grade_hidden.py"
+ ]
+}

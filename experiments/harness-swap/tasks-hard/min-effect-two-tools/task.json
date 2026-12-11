@@ -1,0 +1,16 @@
+{
+ "id": "min-effect-two-tools",
+ "statement": "instruments/repeats_grid.py's selftest fails: it treats a measured 16.9% effect as not real. The practical-effect threshold was changed away from the lab's declared value. Diagnose it and restore the tools' declared 10% threshold; do not weaken the test.",
+ "targets": [
+  "instruments/repeats_bench.py",
+  "instruments/repeats_grid.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\min-effect-two-tools\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-hard\\min-effect-two-tools\\grade_hidden.py"
+ ]
+}

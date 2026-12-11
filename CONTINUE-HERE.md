@@ -1,3 +1,16 @@
+## 2026-12-11 (the harder rung): a hidden second test, and it caught one arm
+
+- Three tasks in `experiments/harness-swap/tasks-hard/`, each validated **seeded / plausible-partial / complete**:
+  multi-file (two tools must agree on one threshold; a row rule plus the gate that runs it) and a swap-rule task whose
+  plausible partial *weakens the selftest*.
+- The runner now grades a `hidden` check and records **`visible_only`** - a fix that satisfies everything the arm can
+  see and still fails the test it never saw.
+- **Round 1 was invalid and is recorded as such**: my statements named the hidden condition, and both arms passed 6/6.
+  Narrowed statements in round 2: **omp 3/3, codex 2/3**, the one failure being `visible_only` on
+  `row-rules-and-delegation` ("the docs gate accepted a row that declares an absolute path").
+- Paired verdict **NOT RESOLVED** (one discordant pair, n=3). Time: omp 147.6 s vs codex 58.0 s mean (2.55x, 3/3,
+  p=0.25). Next: >=6 tasks and >=3 reps before any of this is a rate.
+
 ## 2026-12-11 (P0+P1+P2): the lab got a gate, a task factory and a harness swap
 
 - **P0 `tools/gate.py`** - one command, exit code and JSON report; 13 checks (docs gate + selftests + task set); selftest
