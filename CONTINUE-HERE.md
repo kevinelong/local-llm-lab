@@ -1,3 +1,14 @@
+Two of the four rows from that sweep are now **done** (reading only, 2026-12-10):
+`the-long-context-speed-claims-name-their-kernel` and `the-50kb-asm-engine-is-read-for-its-tricks`.
+
+- The 80%-long-context claim is **#33682** (q8_0 sparse-KV decode, `9b2d8001a`, merged 12-07T17:48:37Z, first build
+  **b13077**), with **#33007** row lists merged 12-10T09:02:47Z (`d521ac52`) and **#34075** (q4_0) still open. Our build
+  **b12994 (`c3e91d61a`)** predates both, and the q8_0 path costs +64 MiB CUDA compute buffer from **b13083** (#34308 OOM).
+- `alesha-pro/llm.asm` at `9f40f01`: hand-assembled SM86 SASS (dp4a GEMV at `q4k/kernels_q4k_dp4a_sm86.asm:2,17-18`),
+  an 11 GiB PLE table via EFI_BLOCK_IO, and a self-comparison of 5,609.52/224.55 tok/s against 5,111/154 pinned CUDA
+  (pp512/tg64) - **+9.75 % prefill, +45.8 % decode**, which is where the video's "10 %" comes from. None of it runs on
+  sm_120, so nothing was installed or benchmarked.
+
 ## 2026-12-10: the Watch Later harvest ran again, and filed four rows
 
 The 02:40 job had been failing since 12-05 on expired cookies (COOKIES-EXPIRED.txt: "the playlist refused these cookies").

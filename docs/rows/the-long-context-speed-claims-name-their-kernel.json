@@ -4,12 +4,13 @@
  "acceptance": "python tools/check-docs.py --root . must PASS, then powershell -NoProfile -Command \"$c=(Select-String -Path docs/evidence/the-long-context-speed-claims-name-their-kernel.md -Pattern 'PR #|build b[0-9]{5}|sparse attention|262144|128k' -AllMatches | Measure-Object).Count; if ($c -lt 4) { exit 1 }\" must exit 0 - a reading row, judged by the evidence file containing the four named facts.",
  "note": "Sources, all 2026-12-10 harvest: 'Qwen 4 Just Got Up to 80% Faster at Long Context on Your NVIDIA GPU' (https://www.youtube.com/watch?v=fzb3DEpmzL4) whose comments carry 87 tok/s at 128k q8 on an RTX 3060 12GB (1800 tok/s prefill), 249 tok/s on a 5070 Ti 16GB, and the outlier 'with sparse attention ... totally voids the purpose of using a long context'; 'Qwen 4 35B at 700 Tokens a Second' (Y_LugvAKQ-Y) claiming 700 tok/s single stream at 262,144 context. UNVERIFIED. The news for the same day already tracks #33007 (QSA through K/V row lists) and #33963 (MoE lookup in-graph), so this row is the bridge from a video claim to the PR that would make it true here.",
  "files": [
-  "docs/MARKET-SWEEP-2026-12-10.md"
+  "docs/MARKET-SWEEP-2026-12-10.md",
+  "docs/evidence/the-long-context-speed-claims-name-their-kernel.md"
  ],
  "kind": "none",
  "size": "small",
  "budget": 30,
  "origin": "market",
- "status": "pending",
+ "status": "done",
  "position": 15
 }
