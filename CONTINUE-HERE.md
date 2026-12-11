@@ -1,3 +1,13 @@
+The other two rows from the 2026-12-10 sweep are now settled (2026-12-10):
+
+- `the-cpu-only-baseline-is-compared-with-ours-by-name` - **done**. Their 19 tok/s (36 GB file, 48-64 GB RAM, 16-core Xeon)
+  against our Qwen4-35B-A3B UD-IQ2_XXS 21.78 GiB (2.06 bpw) CPU-only **21.31 tok/s**, and the Coder-30B-A3B IQ4_XS
+  **31.33 tok/s**; +12 % on 1.65x fewer bytes is quantisation, not the engine - not comparable as an engine claim.
+- `the-loop-file-shape-is-measured-not-assumed` - **blocked by name**, not by the memory gate: the published "looped"
+  pack is the standard ggml-org Q4_K_M GGUF plus `llama-qwen4-loop.patch` (engine patch), llama-bench has no loop flag and
+  no upstream PR exists; no nvcc on Windows or in WSL to build it, and the 21.78 GiB pack is no longer on disk. Gates were
+  fine (32.09 GiB free physical, 32.79 commit, D: 36 GB free) and that is recorded.
+
 Two of the four rows from that sweep are now **done** (reading only, 2026-12-10):
 `the-long-context-speed-claims-name-their-kernel` and `the-50kb-asm-engine-is-read-for-its-tricks`.
 

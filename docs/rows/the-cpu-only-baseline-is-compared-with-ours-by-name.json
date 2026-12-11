@@ -2,14 +2,15 @@
  "id": "the-cpu-only-baseline-is-compared-with-ours-by-name",
  "title": "The CPU-only 35B baseline in the wild is put beside ours, and the difference is named",
  "acceptance": "python tools/check-docs.py --root . must PASS, then powershell -NoProfile -Command \"$c=(Select-String -Path docs/evidence/the-cpu-only-baseline-is-compared-with-ours-by-name.md -Pattern '19 tok/s|32.3 tok/s|not comparable' -AllMatches | Measure-Object).Count; if ($c -lt 3) { exit 1 }\" must exit 0 - their number, ours and the attribution in one file.",
- "note": "Source, 2026-12-10 harvest: 'Qwen 4 Without a GPU: 35B at 19 Tokens/s on a $16 Xeon' (https://www.youtube.com/watch?v=Uzqa1tA9m38): a 36 GB file, 48 GB RAM minimum, 30% faster on the same CPU. Ours: the AGENTS.md CPU-MoE note measured 32.3 tok/s at -t 16 for a 256-token decode, 8/16/24 threads 30.4/32.3/29.5. UNVERIFIED on their side; the row exists so the two numbers are never quoted without each other.",
+ "note": "Source, 2026-12-10 harvest: 'Qwen 4 Without a GPU: 35B at 19 Tokens/s on a $16 Xeon' (https://www.youtube.com/watch?v=Uzqa1tA9m38): a 36 GB file, 48 GB RAM minimum, 30% faster on the same CPU. Ours: the AGENTS.md CPU-MoE note measured 32.3 tok/s at -t 16 for a 256-token decode, 8/16/24 threads 30.4/32.3/29.5. UNVERIFIED on their side; the row exists so the two numbers are never quoted without each other. DONE 2026-12-10 (reading): their 19 tok/s at 36 GB/48-64 GB RAM on a 16-core Xeon against our Qwen4-35B-A3B UD-IQ2_XXS 21.78 GiB (2.06 bpw) CPU-only 21.31 tok/s and the Coder-30B-A3B IQ4_XS 31.33 tok/s; +12% with 1.65x fewer bytes is quantisation, not the engine, so the two are not comparable as an engine claim. Our 32.3 tok/s thread-ladder number is named with its substrate. Evidence: docs/evidence/the-cpu-only-baseline-is-compared-with-ours-by-name.md.",
  "files": [
-  "docs/MARKET-SWEEP-2026-12-10.md"
+  "docs/MARKET-SWEEP-2026-12-10.md",
+  "docs/evidence/the-cpu-only-baseline-is-compared-with-ours-by-name.md"
  ],
  "kind": "none",
  "size": "small",
  "budget": 30,
  "origin": "market",
- "status": "pending",
+ "status": "done",
  "position": 18
 }
