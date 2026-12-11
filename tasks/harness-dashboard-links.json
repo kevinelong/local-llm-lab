@@ -1,0 +1,17 @@
+{
+ "id": "harness-dashboard-links",
+ "title": "Every file link the worker dashboard renders exists",
+ "repo": "C:/Users/kevin/harness-lab",
+ "task": "docs/DASHBOARD.md",
+ "acceptance": "python tools/check-dashboard-links.py",
+ "why": "a stale page links a file that no longer exists and looks live until clicked",
+ "rehearsed": {
+  "when": "2026-12-11",
+  "exit": 0,
+  "seconds": 0.13,
+  "command": [
+   "python",
+   "tools/check-dashboard-links.py"
+  ]
+ }
+}

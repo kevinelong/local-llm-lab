@@ -1,0 +1,17 @@
+{
+ "id": "resume-targets",
+ "title": "The resume's target list is consistent",
+ "repo": "C:/Users/kevin/kevin-long-resume-project",
+ "task": "README.md",
+ "acceptance": "python tools/check-targets.py",
+ "why": "a target list that disagrees with itself sends applications nowhere",
+ "rehearsed": {
+  "when": "2026-12-11",
+  "exit": 0,
+  "seconds": 0.08,
+  "command": [
+   "python",
+   "tools/check-targets.py"
+  ]
+ }
+}

@@ -1,0 +1,151 @@
+{
+ "ts": "2026-12-11T09:51:27",
+ "repo": "C:\\Users\\kevin\\local-llm-lab",
+ "ok": true,
+ "results": [
+  {
+   "name": "docs",
+   "exit": 0,
+   "seconds": 0.16,
+   "ok": true,
+   "tail": [
+    "check-docs: 424 markdown file(s) under C:\\Users\\kevin\\local-llm-lab",
+    "check-docs: 16 row(s), docs/PLAN.json absent (git-ignored): index check skipped",
+    "check-docs: ok"
+   ],
+   "required": true
+  },
+  {
+   "name": "docs-selftest",
+   "exit": 0,
+   "seconds": 0.19,
+   "ok": true,
+   "tail": [
+    "PASS plan-acceptance-drift    docs/PLAN.json: 'a-good-row' carries a different acceptance than docs/rows/a-good-row.json",
+    "PASS all 15 checks",
+    "PASS all 11 document-half checks, and the row half exit 0"
+   ],
+   "required": true
+  },
+  {
+   "name": "taskset-dry",
+   "exit": 0,
+   "seconds": 1.01,
+   "ok": true,
+   "tail": [
+    "  ok  video-gates                            powershell -NoProfile -File scripts/gates.ps1  [C:/Users/kevin/local-video-models]",
+    "       task: tasks\\video-gates.json  repo task file: C:/Users/kevin/local-video-models\\README.md",
+    "check-task-set: ok - 15 task(s) resolve, nothing was run"
+   ],
+   "required": true
+  },
+  {
+   "name": "task-costs",
+   "exit": 0,
+   "seconds": 0.12,
+   "ok": true,
+   "tail": [
+    "PASS cost_usd is a number, never null",
+    "PASS the round trip reproduces the same numbers",
+    "task-costs: selftest ok"
+   ],
+   "required": true
+  },
+  {
+   "name": "task-factory",
+   "exit": 0,
+   "seconds": 0.19,
+   "ok": true,
+   "tail": [
+    "REFUSED noexe                              executable not on PATH: definitely-not-a-real-exe-xyz",
+    "REFUSED good-again                         duplicate of an existing repo+command",
+    "SELFTEST OK: green candidate written with its rehearsal, four refusals by name, no overwrite"
+   ],
+   "required": true
+  },
+  {
+   "name": "repeats",
+   "exit": 0,
+   "seconds": 1.04,
+   "ok": true,
+   "tail": [
+    "flat case: b=6 c=4 p=0.7539 -> NOT RESOLVED",
+    "flip case: self_flips=1 -> VOID",
+    "SELFTEST OK: refusal by name, resolved/flat/void cases, JSONL rows, exact McNemar"
+   ],
+   "required": true
+  },
+  {
+   "name": "repeats-bench",
+   "exit": 0,
+   "seconds": 2.03,
+   "ok": true,
+   "tail": [
+    "  warmup 1/1: 26.00 tok/s (discarded)",
+    "unstable ctl : VOID  control spread 28.4% over 3 runs (26.00..35.10 tok/s, CV 16.4%) > 5% - the instr",
+    "SELFTEST OK: clear effect resolved, equal arms refused, unstable control voided, rows complete"
+   ],
+   "required": true
+  },
+  {
+   "name": "repeats-grid",
+   "exit": 0,
+   "seconds": 2.26,
+   "ok": true,
+   "tail": [
+    "  flash-attn off                   base 6/6: 20.00",
+    "  flash-attn off                   cell 6/6: 20.40",
+    "SELFTEST OK: +18 % resolved, a -50 % cell resolved as a loss, +2 % refused, rows complete, multiplicity arithmetic holds"
+   ],
+   "required": true
+  },
+  {
+   "name": "tune-flags",
+   "exit": 0,
+   "seconds": 1.58,
+   "ok": true,
+   "tail": [
+    "== best-of: ncmoe 32 + kv q8_0: -ngl 99 -ncmoe 32 -fa on -b 2048 -ub 512 -t 16 -ctk q8_0 -ctv q8_0",
+    "   ERROR no bench rows",
+    "SELFTEST OK: known best found, baseline measured, failures recorded"
+   ],
+   "required": true
+  },
+  {
+   "name": "kld",
+   "exit": 0,
+   "seconds": 0.09,
+   "ok": true,
+   "tail": [
+    "ok    refusal named: logp above zero -> logp above zero at position 0 in --a",
+    "ok    refusal named: unnormalised row -> logp row is not normalised at position 0 in --b: sum of probabilities = 2.000000000",
+    "selftest: ok (known KLD, exact zero, top-1 counting, five named refusals)"
+   ],
+   "required": true
+  },
+  {
+   "name": "gradient-probe",
+   "exit": 0,
+   "seconds": 0.19,
+   "ok": true,
+   "tail": [
+    "untagged                 -> profile  ramp_step=  1 channel_delta=[0, 0, 0] anchor_vs_p3=0 anchor_vs_srgb=117",
+    "                          missing or non-P3 cICP tag: None (expected (12, 13, 0, 1)); a viewer cannot know the space",
+    "SELFTEST OK: correct=P3 ok, P3-tagged sRGB bytes=profile, quantised=banding, untagged=profile"
+   ],
+   "required": true
+  },
+  {
+   "name": "instrument-cap",
+   "exit": 0,
+   "seconds": 0.12,
+   "ok": true,
+   "tail": [
+    "PASS a fact list that finished is not marked",
+    "PASS the deep forms get a larger allowance than the multiple-choice form  deep=2048 mmlu=512",
+    "8 of 8 checks passed"
+   ],
+   "required": true
+  }
+ ]
+}

@@ -40,3 +40,4 @@ logs/
 
 # plan ledger state is not tracked (status lives in it)
 docs/PLAN.json
+gate-report.json

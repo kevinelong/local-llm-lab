@@ -1,0 +1,19 @@
+{
+ "id": "video-gates",
+ "title": "The video-model lab's gates pass",
+ "repo": "C:/Users/kevin/local-video-models",
+ "task": "README.md",
+ "acceptance": "powershell -NoProfile -File scripts/gates.ps1",
+ "why": "the same shape as the text lab, per media type",
+ "rehearsed": {
+  "when": "2026-12-11",
+  "exit": 0,
+  "seconds": 0.79,
+  "command": [
+   "powershell",
+   "-NoProfile",
+   "-File",
+   "scripts/gates.ps1"
+  ]
+ }
+}
