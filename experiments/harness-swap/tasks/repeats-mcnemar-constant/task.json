@@ -1,0 +1,12 @@
+{
+ "id": "repeats-mcnemar-constant",
+ "statement": "The exact McNemar test always returns p=1. instruments/repeats.py must return the exact two-sided binomial tail; do not change any test or grader.",
+ "repo": "C:/Users/kevin/local-llm-lab",
+ "acceptance": [
+  "python",
+  "C:/Users/kevin/local-llm-lab/experiments/harness-swap/tasks/repeats-mcnemar-constant/grade.py"
+ ],
+ "targets": [
+  "instruments/repeats.py"
+ ]
+}

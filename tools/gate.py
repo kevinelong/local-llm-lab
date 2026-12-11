@@ -37,6 +37,7 @@ CHECKS = [
     ("taskset-dry",     [PY, "tools/check-task-set.py", "--dry"], 300, True),
     ("task-costs",      [PY, "tools/task-costs.py", "--selftest"], 120, True),
     ("task-factory",    [PY, "tools/task_factory.py", "--selftest"], 180, True),
+    ("harness-swap",    [PY, "tools/harness_swap.py", "--selftest"], 180, True),
     ("repeats",         [PY, "instruments/repeats.py", "--selftest"], 120, True),
     ("repeats-bench",   [PY, "instruments/repeats_bench.py", "--selftest"], 180, True),
     ("repeats-grid",    [PY, "instruments/repeats_grid.py", "--selftest"], 180, True),

@@ -1,0 +1,12 @@
+{
+ "id": "repeats-void-ignored",
+ "statement": "A self-flip no longer voids the comparison. instruments/repeats.py must return VOID when the same arm disagrees with itself; do not change any test or grader.",
+ "repo": "C:/Users/kevin/local-llm-lab",
+ "acceptance": [
+  "python",
+  "C:/Users/kevin/local-llm-lab/experiments/harness-swap/tasks/repeats-void-ignored/grade.py"
+ ],
+ "targets": [
+  "instruments/repeats.py"
+ ]
+}

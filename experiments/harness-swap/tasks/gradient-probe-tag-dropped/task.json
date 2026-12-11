@@ -1,0 +1,12 @@
+{
+ "id": "gradient-probe-tag-dropped",
+ "statement": "The colour probe is written without its Display-P3 tag. tools/gradient-probe.py must tag the PNG with cICP (12,13,0,1); do not change any test or grader.",
+ "repo": "C:/Users/kevin/local-llm-lab",
+ "acceptance": [
+  "python",
+  "C:/Users/kevin/local-llm-lab/experiments/harness-swap/tasks/gradient-probe-tag-dropped/grade.py"
+ ],
+ "targets": [
+  "tools/gradient-probe.py"
+ ]
+}

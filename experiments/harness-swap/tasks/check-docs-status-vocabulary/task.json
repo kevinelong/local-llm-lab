@@ -1,0 +1,12 @@
+{
+ "id": "check-docs-status-vocabulary",
+ "statement": "The row checker accepts a status no reader can act on: tools/check-rows.py was widened to include wip. Restore the vocabulary to pending, done and blocked - the rows gate must refuse anything else. Do not change any test or grader.",
+ "repo": "C:/Users/kevin/local-llm-lab",
+ "acceptance": [
+  "python",
+  "C:/Users/kevin/local-llm-lab/experiments/harness-swap/tasks/check-docs-status-vocabulary/grade.py"
+ ],
+ "targets": [
+  "tools/check-rows.py"
+ ]
+}

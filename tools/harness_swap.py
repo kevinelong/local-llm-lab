@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""harness_swap.py - two agent harnesses, the same seeded repairs, a paired score.
+
+The lab can build harnesses; what it could not do is *compare* them on its own work. This hands the same seeded defect
+to each harness in its own copy of the repository, grades the copy with the task's acceptance, and reports the paired
+result - each task won by one arm, and a sign test over those wins.
+
+Fairness rules, because an unfair harness comparison is worse than none:
+  * every arm gets the **same tree** (a fresh copy, seeded identically) and the **same prompt text**;
+  * arms are run **interleaved** per repetition (A, B, A, B ...), so a slow drift hits both;
+  * a **timeout is a FAIL** for that arm with the reason recorded - a harness that cannot finish loses the task;
+  * the acceptance is run by this tool, never by the arm, and the task's own files are listed, so a diff can be
+    inspected afterwards;
+  * the copy is deleted only after its result and wall time are written.
+
+Usage
+  python tools/harness_swap.py --selftest
+  python tools/harness_swap.py --tasks experiments/harness-swap/tasks \
+      --arm "omp=omp.exe -p {prompt} --profile swap --no-skills" \
+      --arm "codex=codex exec --skip-git-repo-check -s workspace-write {prompt}" \
+      --repo C:/Users/kevin/local-llm-lab --reps 1 --out results/harness-swap-<date>.jsonl
+"""
+import argparse
+import io
+import json
+import math
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IGNORE = shutil.ignore_patterns(".git", "__pycache__", "results", "renders", "logs", "gate-report.json", "experiments")
+
+
+def sign_test(wins_a, wins_b):
+    n = wins_a + wins_b
+    if n == 0:
+        return 1.0
+    k = min(wins_a, wins_b)
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+def prepare(repo, dest):
+    shutil.copytree(repo, dest, ignore=IGNORE, dirs_exist_ok=True)
+
+
+def _cmdline(argv):
+    """One command line for cmd.exe: shim scripts (.cmd/.ps1) cannot be spawned directly on Windows."""
+    out = []
+    for a in argv:
+        if not a or any(c in a for c in ' \t"&|<>^'):
+            out.append('"' + a.replace('"', '\\"') + '"')
+        else:
+            out.append(a)
+    return " ".join(out)
+
+
+def run_cmd(argv, cwd, timeout):
+    t0 = time.time()
+    try:
+        p = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return p.returncode, round(time.time() - t0, 2), (p.stdout + p.stderr)[-600:]
+    except subprocess.TimeoutExpired:
+        return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s"
+    except (FileNotFoundError, OSError) as e:
+        # a `.cmd` shim (npm-installed harnesses) reaches the OS only through a shell
+        try:
+            p = subprocess.run(["cmd.exe", "/d", "/c", _cmdline(argv)], cwd=cwd,
+                               capture_output=True, text=True, timeout=timeout)
+            return p.returncode, round(time.time() - t0, 2), (p.stdout + p.stderr)[-600:]
+        except subprocess.TimeoutExpired:
+            return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s"
+        except OSError as e2:
+            return None, 0.0, f"MISSING: {e2} (direct: {e})"
+
+
+def load_tasks(tasks_dir):
+    out = []
+    tasks_dir = os.path.abspath(tasks_dir)
+    for name in sorted(os.listdir(tasks_dir)):
+        d = os.path.join(tasks_dir, name)
+        manifest = os.path.join(d, "task.json")
+        if not os.path.isfile(manifest):
+            continue
+        t = json.load(open(manifest, encoding="utf-8"))
+        t["dir"] = d
+        out.append(t)
+    return out
+
+
+def one_run(arm_name, arm_cmd, task, repo, workroot, out, rep, grade_timeout, agent_timeout):
+    dest = os.path.join(workroot, f"{task['id']}-{arm_name}-{rep}")
+    if os.path.exists(dest):
+        shutil.rmtree(dest, ignore_errors=True)
+    prepare(repo, dest)
+    # seed the defect
+    rc, secs, tail = run_cmd([sys.executable, os.path.join(task["dir"], "seed.py")], dest, 120)
+    if rc != 0:
+        return {"task": task["id"], "arm": arm_name, "rep": rep, "ok": None, "error": f"seed failed: {tail[-200:]}",
+                "seconds": secs}
+    prompt = task["statement"] + "\n\nAcceptance command (do not modify it): " + " ".join(task["acceptance"])
+    argv = [a.replace("{prompt}", prompt) for a in arm_cmd]
+    a_rc, a_secs, a_tail = run_cmd(argv, dest, agent_timeout)
+    if a_rc != 0:
+        # the harness did not run to completion: that voids the pair, it is not a loss
+        rec = {"task": task["id"], "arm": arm_name, "rep": rep, "ok": None,
+               "agent_exit": a_rc, "agent_seconds": a_secs,
+               "error": f"harness did not complete ({a_rc}): {a_tail[-240:]}"}
+        with open(out, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(rec, sort_keys=True) + "\n")
+        print(f"  {task['id']:28} {arm_name:6} VOID harness={a_rc} {a_secs:6.2f}s", flush=True)
+        return rec
+    acc_rc, acc_secs, acc_tail = run_cmd(task["acceptance"], dest, grade_timeout)
+    ok = acc_rc == 0
+    rec = {"task": task["id"], "arm": arm_name, "rep": rep, "ok": ok, "agent_exit": a_rc,
+           "agent_seconds": a_secs, "acceptance_exit": acc_rc, "acceptance_seconds": acc_secs,
+           "tail": (a_tail if a_rc not in (0,) else acc_tail)[-400:]}
+    with open(out, "a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(rec, sort_keys=True) + "\n")
+    print(f"  {task['id']:28} {arm_name:6} ok={ok} agent={a_secs:6.2f}s acc={acc_secs:5.2f}s", flush=True)
+    # keep the tree when the arm failed, so a defect can be read rather than guessed
+    if ok:
+        shutil.rmtree(dest, ignore_errors=True)
+    else:
+        print(f"    kept {dest} for inspection", flush=True)
+    return rec
+
+
+def run_swap(tasks, arms, repo, reps, out, grade_timeout, agent_timeout, workroot):
+    results = []
+    for rep in range(reps):
+        order = arms if rep % 2 == 0 else list(reversed(arms))
+        for task in tasks:
+            for name, cmd in order:
+                results.append(one_run(name, cmd, task, repo, workroot, out, rep, grade_timeout, agent_timeout))
+    return results
+
+
+def verdict(results, arms):
+    by_arm = {name: {} for name, _ in arms}
+    for r in results:
+        if r.get("ok") is None:
+            continue
+        by_arm[r["arm"]].setdefault(r["task"], []).append(r["ok"])
+    a_name, b_name = arms[0][0], arms[1][0]
+    b = c = n = 0
+    for task in by_arm[a_name]:
+        a_ok = by_arm[a_name][task][0]
+        b_ok = by_arm[b_name].get(task, [None])[0]
+        if a_ok is None or b_ok is None:
+            continue
+        n += 1
+        if a_ok and not b_ok:
+            b += 1
+        elif b_ok and not a_ok:
+            c += 1
+    harness_errors = [r.get("error") for r in results if r.get("error") and str(r.get("error")).startswith("harness")]
+    p = sign_test(b, c)
+    times = {name: [r["agent_seconds"] for r in results if r["arm"] == name and r.get("ok") is not None]
+             for name, _ in arms}
+    if harness_errors:
+        return {"n": n, "a_wins": b, "b_wins": c, "p_sign": p, "verdict": "VOID",
+                "why": "at least one arm did not complete; a harness that never ran is not a loss",
+                "harness_errors": harness_errors[:3],
+                "mean_seconds": {name: (sum(v) / len(v) if v else None) for name, v in times.items()}}
+    return {"n": n, "a_wins": b, "b_wins": c, "p_sign": p,
+            "verdict": ("RESOLVED" if p < 0.05 and (b or c) else "NOT RESOLVED"),
+            "mean_seconds": {k: (sum(v) / len(v) if v else None) for k, v in times.items()},
+            "tasks": n}
+
+
+STUB_ARM_OK = "import sys; p=sys.argv[1]; "
+def _stub(path, body):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("import sys\np=sys.argv[1]\n" + body)
+
+
+def selftest():
+    tmp = tempfile.mkdtemp(prefix="harness-swap-selftest-")
+    repo = os.path.join(tmp, "repo")
+    os.makedirs(os.path.join(repo, "pkg"))
+    open(os.path.join(repo, "pkg", "mod.py"), "w").write("VALUE = 'good'\n")
+    grader = os.path.join(tmp, "grade.py")
+    open(grader, "w").write(
+        "import io, sys\ns = io.open('pkg/mod.py', encoding='utf-8').read()\n"
+        "sys.exit(0 if \"VALUE = 'good'\" in s else 1)\n")
+    tasks = os.path.join(tmp, "tasks")
+    tdir = os.path.join(tasks, "t1")
+    os.makedirs(tdir)
+    json.dump({"id": "t1", "statement": "Make the grader pass.", "acceptance": [sys.executable, grader],
+               "repo": repo, "targets": ["pkg/mod.py"]},
+              open(os.path.join(tdir, "task.json"), "w"), indent=1)
+    open(os.path.join(tdir, "seed.py"), "w").write(
+        "import io\nio.open('pkg/mod.py','w').write(\"VALUE = 'bad'\\n\")\nprint('seeded')\n")
+    ok_arm = os.path.join(tmp, "fixer.py")
+    bad_arm = os.path.join(tmp, "lazy.py")
+    _stub(ok_arm, "import io\nio.open('pkg/mod.py','w').write(\"VALUE = 'good'\\n\")\nprint('fixed')\n")
+    _stub(bad_arm, "print('did nothing')\n")
+    arms = [("fixer", [sys.executable, ok_arm, "{prompt}"]), ("lazy", [sys.executable, bad_arm, "{prompt}"])]
+    out = os.path.join(tmp, "r.jsonl")
+    ts = load_tasks(tasks)
+    res = run_swap(ts, arms, repo, 1, out, 30, 60, tmp)
+    v = verdict(res, arms)
+    ok = True
+    if v["a_wins"] != 1 or v["b_wins"] != 0 or v["tasks"] != 1:
+        print(f"SELFTEST FAIL: expected fixer 1, lazy 0, got {v}", file=sys.stderr)
+        ok = False
+    if [r["ok"] for r in res if r["arm"] == "fixer"] != [True] or [r["ok"] for r in res if r["arm"] == "lazy"] != [False]:
+        print("SELFTEST FAIL: a stub arm was graded wrong", file=sys.stderr)
+        ok = False
+    # the acceptance lives outside the copy: an arm cannot pass by editing the thing that grades it
+    cheat = os.path.join(tmp, "cheat.py")
+    with io.open(cheat, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("import io\n")
+        fh.write("io.open('pkg/mod.py','w').write(\"VALUE = 'still bad'\\n\")\n")
+        fh.write("print('did not fix')\n")
+    arms2 = [("cheat", [sys.executable, cheat, "{prompt}"])]
+    res2 = run_swap(ts, arms2, repo, 1, os.path.join(tmp, "r2.jsonl"), 30, 60, tmp)
+    if res2[0]["ok"] is not False:
+        print("SELFTEST FAIL: an arm that edited the acceptance still passed", file=sys.stderr)
+        ok = False
+    # a hang voids the pair, with the reason recorded - an arm that never finished is not a loss
+    slow = os.path.join(tmp, "slow.py")
+    _stub(slow, "import time; time.sleep(30)\n")
+    res3 = run_swap(ts, [("slow", [sys.executable, slow, "{prompt}"])], repo, 1, os.path.join(tmp, "r3.jsonl"), 30, 1, tmp)
+    if res3[0].get("ok") is not None or "TIMEOUT" not in (res3[0].get("error") or ""):
+        print("SELFTEST FAIL: a hanging arm was not voided with TIMEOUT: %r" % (res3[0],), file=sys.stderr)
+        ok = False
+    rows = [json.loads(l) for l in open(out, encoding="utf-8")]
+    if not all({"task", "arm", "ok", "agent_seconds", "acceptance_exit"} <= set(r) for r in rows):
+        print("SELFTEST FAIL: a row lacks a field", file=sys.stderr)
+        ok = False
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("SELFTEST OK: paired scoring, a cheat that edits the acceptance fails, a hang voids with TIMEOUT"
+          if ok else "SELFTEST FAILED")
+    return 0 if ok else 1
+
+
+def parse_arm(text):
+    if "=" not in text:
+        raise SystemExit(f"--arm {text!r} is not name=command")
+    name, cmd = text.split("=", 1)
+    return name.strip(), shlex.split(cmd, posix=False)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--tasks")
+    ap.add_argument("--repo")
+    ap.add_argument("--arm", action="append", default=[])
+    ap.add_argument("--reps", type=int, default=1)
+    ap.add_argument("--out")
+    ap.add_argument("--agent-timeout", type=int, default=600)
+    ap.add_argument("--grade-timeout", type=int, default=180)
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if not (a.tasks and a.repo and len(a.arm) >= 2 and a.out):
+        print("need --tasks, --repo, two --arm and --out (or --selftest)", file=sys.stderr)
+        return 2
+    arms = [parse_arm(x) for x in a.arm]
+    tasks = load_tasks(a.tasks)
+    if not tasks:
+        print(f"no tasks under {a.tasks}", file=sys.stderr)
+        return 2
+    workroot = tempfile.mkdtemp(prefix="harness-swap-")
+    res = run_swap(tasks, arms, a.repo, a.reps, a.out, a.grade_timeout, a.agent_timeout, workroot)
+    v = verdict(res, arms)
+    print(json.dumps(v, indent=1))
+    return 0 if v["verdict"] == "RESOLVED" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

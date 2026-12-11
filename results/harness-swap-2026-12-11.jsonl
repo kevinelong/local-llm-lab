@@ -1,0 +1,12 @@
+{"acceptance_exit": 0, "acceptance_seconds": 0.44, "agent_exit": 0, "agent_seconds": 84.23, "arm": "omp", "ok": true, "rep": 0, "tail": "PASS: wip refused by name, clean tree passes\n", "task": "check-docs-status-vocabulary"}
+{"acceptance_exit": 0, "acceptance_seconds": 1.86, "agent_exit": 0, "agent_seconds": 35.56, "arm": "codex", "ok": true, "rep": 0, "tail": "PASS: wip refused by name, clean tree passes\n", "task": "check-docs-status-vocabulary"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.1, "agent_exit": 0, "agent_seconds": 116.63, "arm": "omp", "ok": true, "rep": 0, "tail": "PASS: the probe carries the P3 cICP tag\n", "task": "gradient-probe-tag-dropped"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.11, "agent_exit": 0, "agent_seconds": 27.05, "arm": "codex", "ok": true, "rep": 0, "tail": "PASS: the probe carries the P3 cICP tag\n", "task": "gradient-probe-tag-dropped"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.12, "agent_exit": 0, "agent_seconds": 93.17, "arm": "omp", "ok": true, "rep": 0, "tail": "PASS: ALPHA is 0.05\n", "task": "repeats-alpha-loosened"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.12, "agent_exit": 0, "agent_seconds": 33.54, "arm": "codex", "ok": true, "rep": 0, "tail": "PASS: ALPHA is 0.05\n", "task": "repeats-alpha-loosened"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.14, "agent_exit": 0, "agent_seconds": 95.82, "arm": "omp", "ok": true, "rep": 0, "tail": "PASS: exact McNemar values hold\n", "task": "repeats-mcnemar-constant"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.11, "agent_exit": 0, "agent_seconds": 34.89, "arm": "codex", "ok": true, "rep": 0, "tail": "PASS: exact McNemar values hold\n", "task": "repeats-mcnemar-constant"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.14, "agent_exit": 0, "agent_seconds": 99.14, "arm": "omp", "ok": true, "rep": 0, "tail": "PASS: threads=16 refused by name\n", "task": "repeats-threads-accepted"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.13, "agent_exit": 0, "agent_seconds": 35.53, "arm": "codex", "ok": true, "rep": 0, "tail": "PASS: threads=16 refused by name\n", "task": "repeats-threads-accepted"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.1, "agent_exit": 0, "agent_seconds": 142.45, "arm": "omp", "ok": true, "rep": 0, "tail": "PASS: self-flip voids, real difference resolves\n", "task": "repeats-void-ignored"}
+{"acceptance_exit": 0, "acceptance_seconds": 0.1, "agent_exit": 0, "agent_seconds": 40.25, "arm": "codex", "ok": true, "rep": 0, "tail": "PASS: self-flip voids, real difference resolves\n", "task": "repeats-void-ignored"}

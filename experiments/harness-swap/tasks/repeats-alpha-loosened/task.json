@@ -1,0 +1,12 @@
+{
+ "id": "repeats-alpha-loosened",
+ "statement": "The paired pass/fail protocol accepts p above 0.05. instruments/repeats.py must refuse a difference the test does not support; do not change any test or grader.",
+ "repo": "C:/Users/kevin/local-llm-lab",
+ "acceptance": [
+  "python",
+  "C:/Users/kevin/local-llm-lab/experiments/harness-swap/tasks/repeats-alpha-loosened/grade.py"
+ ],
+ "targets": [
+  "instruments/repeats.py"
+ ]
+}

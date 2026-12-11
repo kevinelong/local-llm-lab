@@ -1,0 +1,12 @@
+{
+ "id": "repeats-threads-accepted",
+ "statement": "The repeat protocol no longer refuses a settings block with more than one thread. instruments/repeats.py must refuse threads=16 by name; do not change any test or grader.",
+ "repo": "C:/Users/kevin/local-llm-lab",
+ "acceptance": [
+  "python",
+  "C:/Users/kevin/local-llm-lab/experiments/harness-swap/tasks/repeats-threads-accepted/grade.py"
+ ],
+ "targets": [
+  "instruments/repeats.py"
+ ]
+}

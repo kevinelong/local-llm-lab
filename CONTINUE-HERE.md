@@ -1,3 +1,21 @@
+## 2026-12-11 (P0+P1+P2): the lab got a gate, a task factory and a harness swap
+
+- **P0 `tools/gate.py`** - one command, exit code and JSON report; 13 checks (docs gate + selftests + task set); selftest
+  proves a failure, a hang and a missing command all fail it. `gate: PASS - 13 check(s)`.
+- **P1 `tools/task_factory.py`** - candidates are rehearsed for real (run, timed, exit 0) before a task is written;
+  duplicates by (repo, command) and growth past the checker's declared 10..15 range are refused by name. The set
+  stayed at 15: **the 40-task ambition collides with the repository's own cap, and the cap was not raised** - the power
+  table (12 tasks ~30 points, 40 ~20, 150 ~10) is in `docs/GATE-AND-FACTORY-2026-12-11.md` as a decision.
+- Fixed on the way: harness-lab's dashboard was a stale snapshot linking a deleted `PLAN.json`; regenerating it
+  returned its link gate to green (28 links, seeded dead link still rejected).
+- **P2 `tools/harness_swap.py`** - same seeded repair to two harnesses, each in its own copy, graded from outside the
+  copy. Six tasks validated to bite and heal. Three attempts: **VOID** (codex is a `.cmd` shim the runner could not
+  launch - fixed with a shell fallback, and an arm that does not complete now *voids* rather than scoring as losses),
+  **VOID** (both arms HTTP 402 Insufficient Balance), then valid.
+- Result: **6/6 both arms - correctness NOT RESOLVED**; **codex faster in 6/6 pairs** (medians 35.2 s vs 97.5 s,
+  mean 3.05x, sign p=0.03125). The ceiling is the finding: six one-marker repairs cannot separate capability; the next
+  rung needs multi-file defects, a hidden second test, and >=3 reps.
+
 The other two rows from the 2026-12-10 sweep are now settled (2026-12-10):
 
 - `the-cpu-only-baseline-is-compared-with-ours-by-name` - **done**. Their 19 tok/s (36 GB file, 48-64 GB RAM, 16-core Xeon)
