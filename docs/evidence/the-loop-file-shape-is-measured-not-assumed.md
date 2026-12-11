@@ -1,41 +1,81 @@
 # the-loop-file-shape-is-measured-not-assumed
 
-**Refused, and named: there is no looped pack to measure.** This row cannot run as written, and the reason is not the
-memory gate.
+Row: `the-loop-file-shape-is-measured-not-assumed` (origin market, 2026-12-10 Watch Later sweep).
+Measured **2026-12-11**, one inference workload at a time, gates checked before loading.
 
-## What is published as "looped Qwen 4 35B A3B"
+## What the row said when it was blocked, and what unblocked it
 
-Checked 2026-12-10 against Hugging Face and the repository's own file list:
+Blocked 2026-12-10 for three measured reasons: the "looped Qwen 4 35B A3B" on Hugging Face is the **stock
+`ggml-org` GGUF plus a llama.cpp patch** (so looping is an engine feature, not a pack), there was **no CUDA
+toolkit** on this box (`nvcc` absent on Windows and in WSL), and the verified 21.78 GiB pack was no longer on
+disk. On 2026-12-11:
 
-- `Shokou1/Looped-Qwen4-35B-A3B-3x-q4` ships **the standard `ggml-org` Q4_K_M GGUF** (`models/ggml-org-Q4_K_M/
-  Qwen4-35B-A3B-Q4_K_M.gguf` plus its `mtp-` file) and **`llama-qwen4-loop.patch`** - the loop count lives in a *patched
-  engine*, not in the weights. Tags: `recurrent-depth`, `weight-sharing`, `looped-transformer`.
-- Other publishers of the same idea (`sliderforthewin`, `rapid-mlx`, `TheBi11iona1re`, `SargeDev`, `Shokou1`) ship either
-  MLX/safetensors or their own GGUF names, none of which is the pack this row's acceptance names.
-- **llama.cpp has no loop parameter**: `llama-bench -h` on this machine's build shows no loop or repeat-layers flag, and a
-  search of `ggml-org/llama.cpp` PRs for looped/qwen4exp returned nothing.
+- **CUDA Toolkit 13.5.1** installed (`winget Nvidia.CUDA`), `nvcc` 13.5.79, **CMake 4.4.4**, and the VS 2022
+  BuildTools toolset (MSVC 14.44) that was already present.
+- **llama.cpp `59b716523f1ba73be12a9f0f51eb4c072b7fa523`** fetched (the commit `llama-qwen4-loop.patch`
+  names), the patch **applies cleanly** (3 files: `src/llama-model.cpp`, `src/llama-model.h`,
+  `src/models/qwen4exp.cpp`), and the tree builds with `-DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=120`.
+- **Pack**: `ggml-org/Qwen4-35B-A3B-GGUF` revision **`a13293c9`**, **Q4_K_M**, 3 shards, **30.63 GiB**,
+  to `D:\models\Qwen4-35B-A3B-Q4_K_M`. All three sha256 match the published hashes
+  (`3541f3a4…`, `5adee87d…`, `70d8ede7…`) and `check-packs.ps1` reports **PASS 3/3** (tensor-end ==
+  file-size, `padding=0`; shards 2-3 warn `no-chat-template`, correct for non-first shards).
 
-So "the same pack unlooped and at 1/2/3 passes" is not a measurement llama.cpp can make: the three-pass arm requires
-building a third-party patched engine, and the one-pass arm of a *looped* pack does not exist because the pack is the
-unlooped one.
+The patch's shape, read from the diff rather than guessed: `QWEN4_LOOP_PASSES` is `1|2|3`; the loop **replays
+layers 20-23** (4 of 40) with **independent cache addresses**, refuses an MTP layer (`n_layer_nextn != 0`)
+and refuses PLE input on those four layers. That is why the unsloth IQ2_XXS pack (which carries `blk.40`)
+is the wrong pack for this row and the stock ggml-org one is the right one.
 
-## The other two obstacles, measured
+## The measurement
 
-| obstacle | measurement (2026-12-10) |
-|---|---|
-| no CUDA toolchain to build the patched engine | `nvcc` is absent on Windows (no `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA`) and in WSL (`no-nvcc-in-wsl`) - a patched CUDA build cannot be produced here |
-| the verified CPU pack is no longer on disk | the 21.78 GiB `Qwen4-35B-A3B-UD-IQ2_XXS` that the 12-05 evidence measured is not under `D:\ai_bench-models` or `C:\Users\kevin\ai_bench` any more (only its run scripts remain), so a re-run needs a 22 GB download |
+Command per arm (identical placement, only the env var changes):
 
-**The memory and disk gates are not the obstacle, and that is recorded rather than used as an excuse:** free physical
-**32.09 GiB** (gate 9), commit headroom **32.79 GiB** (gate 8), `D:` free **36 GB** - a 22 GB pack would have fitted.
+```
+set QWEN4_LOOP_PASSES=<1|2|3>
+llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf ^
+  -ngl 99 -ncmoe 40 -p 512,0 -n 0,128 -r 3 -fa on
+```
 
-## What would make this row runnable
+Engine: built from `59b7165` + the loop patch, CUDA 13.5.79, `sm_120` (RTX 5070, 12,199 MiB).
+Placement: `-ngl 99 -ncmoe 40` - experts on the CPU, which is what a 30.63 GiB pack needs on a 12 GB card.
+Gates at the run: **free physical 33.1 GiB** (floor 9), **commit headroom 31.6 GiB** (floor 8).
 
-1. A llama.cpp checkout at a commit the `llama-qwen4-loop.patch` applies to, in WSL, and a CUDA toolkit there (or a
-   Windows CUDA toolkit) - **absent today**.
-2. The 21.78 GiB `UD-IQ2_XXS` pack re-downloaded and re-verified (`check-packs.ps1`), which the 12-05 evidence proved once
-   already (sha256 of both shards, `514843cf…` / `419b9385…`).
-3. Then the four arms the acceptance names, with the claimed side (90 tok/s unlooped, 55 tok/s at three passes, from
-   `El7YRX-d_e4`) beside ours - on **CPU** if no CUDA build exists, and the row says exactly that when it lands.
+| passes | tg128, forward order | tg128, reverse order | pp512, forward | pp512, reverse |
+|---|---|---|---|---|
+| 1 | 34.12 ± 3.29 | **35.10 ± 0.23** | 381.33 ± 34.21 | 344.44 ± 76.44 |
+| 2 | 31.50 ± 2.47 | **31.67 ± 1.49** | 611.26 ± 60.31 | 506.12 ± 36.51 |
+| 3 | 29.70 ± 2.65 | **27.35 ± 2.80** | 556.44 ± 59.56 | 542.97 ± 27.91 |
 
-Until (1) and (2) hold, the row stays **blocked** and no number is quoted from the video as if it were ours.
+The two orders were run because the first arm alone pays the 30.6 GiB read from D:; the reverse order makes
+the loop-free arm last and warm, and it is still the fastest decode — so the decode shape is not a cache
+artefact.
+
+## Findings
+
+1. **The loop costs 13-22 % decode here, not the claimed 39 %.** Warm-side ratios: 3 passes / 1 pass =
+   **0.779**; 2 / 1 = 0.902. Forward: 0.871 and 0.923. The video's 90 -> 55 tok/s is a 0.61 ratio, which this
+   substrate does not show. The honest statement: **the direction is right (more passes, less throughput),
+   the magnitude in the claim is not reproduced on a 12 GB card with experts on the CPU.**
+2. **Prefill gets *faster* with more passes (pp512: 344 -> 506 -> 543, warm), and that is not cache.** The
+   reverse-order run makes arm 1 last and warm and it is still the slowest; the ordering holds in both
+   directions. Hypothesis, not yet a finding: the four replayed layers reuse the same expert tensors, so a
+   second and third pass over them keeps those tensors' traffic local instead of cycling a broader working
+   set through the CPU. It is the one number here worth a follow-up; it is recorded as an open question.
+3. **Absolute throughput is placement-bound, and that is why the claim's numbers cannot be compared to
+   ours.** With `-ncmoe 40` the dense/attention path is on a 12 GB card and the experts are on the CPU; the
+   video implies a 24 GB-class GPU with far more on-device work. Our 34-35 tok/s at one pass is faster than
+   this lab's gpt-oss hybrid entry (**20.07**), and slower than Bonsai 27B (**64.80**), but neither is
+   like-for-like: different model, different pack, different placement. The comparison table above is the
+   deliverable, not a league position.
+
+## What is now on disk, and the one cost of this row
+
+`D:` holds the 30.63 GiB pack plus 11 MB residual: **4.7 GB free on a 954 GB drive (100 % used)**. The
+download was made inside the rule (the space was checked first: 36 GB free for 30.6 GB), but the drive is
+now full enough that the next model decision has to start with an eviction, not a download. The build tree
+(`C:\Users\kevin\tmp\llama-loop`, ~5 GB) and its CUDA toolchain are on `C:`, by design.
+
+## Repeat
+
+The commands above are the whole method. The evidence file and the row's note record the commit, the pack
+revision, the three sha256s and the flags, so the four numbers can be re-taken from scratch rather than
+trusted.
