@@ -1,3 +1,16 @@
+## 2026-12-10: the Watch Later harvest ran again, and filed four rows
+
+The 02:40 job had been failing since 12-05 on expired cookies (COOKIES-EXPIRED.txt: "the playlist refused these cookies").
+Re-signed the harvester's own Playwright profile (`browser.py --login` -> signed in, profile saved) and ran
+`harvest.py --lister browser --limit 40 --comments all`: **22 new items, 9 with transcripts, 22 with every comment**,
+bundle `Downloads\watch-later-transcripts-2026-12-10.zip`. Thirteen transcripts came back HTTP 429 (rate limit, not missing
+captions) - a later re-run fills them; the manifest records the ids, so the harvest stays idempotent.
+
+Classified in `docs/MARKET-SWEEP-2026-12-10.md`. Four rows filed:
+`the-long-context-speed-claims-name-their-kernel`, `the-loop-file-shape-is-measured-not-assumed`,
+`the-50kb-asm-engine-is-read-for-its-tricks`, `the-cpu-only-baseline-is-compared-with-ours-by-name`.
+Three of the nine transcripts map to tests we already have (the 12 GB pack row, the 2-bit quality row, the flags row).
+
 # Local LLM and harness lab: continue here
 
 Updated **2026-12-07**. A **takeover worker** owns the lab now: read

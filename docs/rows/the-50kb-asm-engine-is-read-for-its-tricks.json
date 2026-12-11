@@ -1,0 +1,15 @@
+{
+ "id": "the-50kb-asm-engine-is-read-for-its-tricks",
+ "title": "The 50 KB asm inference engine is read for the tricks that transfer",
+ "acceptance": "git clone <the repo> to a scratch dir and git -C <scratch> rev-parse --short HEAD must print a commit before anything is read; then python tools/check-docs.py --root . must PASS and powershell -NoProfile -Command \"$c=(Select-String -Path docs/evidence/the-50kb-asm-engine-is-read-for-its-tricks.md -Pattern 'applies|does not apply' -AllMatches | Measure-Object).Count; if ($c -lt 3) { exit 1 }\" must exit 0 - three techniques, each with its verdict.",
+ "note": "Source, 2026-12-10 harvest: 'Someone Wrote an OS That Only Runs an LLM - in 50KB!!!' (https://www.youtube.com/watch?v=OPjbqDwxKBU) - an OS that boots straight into Qwen3 0.6B, weights emitted as assembly, 'about a 10% speed up'. It is the kind of engine our magnitude note calls a throughput tool for small models: worth reading for tricks, never a quality verdict.",
+ "files": [
+  "docs/MARKET-SWEEP-2026-12-10.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 30,
+ "origin": "market",
+ "status": "pending",
+ "position": 17
+}

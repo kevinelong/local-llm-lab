@@ -1,0 +1,15 @@
+{
+ "id": "the-loop-file-shape-is-measured-not-assumed",
+ "title": "A looped model is measured against the unlooped one, or refused by the memory gate",
+ "acceptance": "powershell -NoProfile -File C:/Users/kevin/model-pack-safety/scripts/check-packs.ps1 -Path <the looped pack> must PASS first, then powershell -NoProfile -Command \"& C:/Users/kevin/local-llm-lab/instruments/llama-bench.exe -m <pack> -ngl 99 -ncmoe N -p 0 -n 128 -r 3\" must print tg lines unlooped and at 1/2/3 passes, and docs/evidence must hold both beside the claimed 90 and 55 tok/s. If the memory gate refuses, powershell -NoProfile -Command \"exit 3\" is replaced by the gate's own numbers written to the evidence file, and the row is refused by name.",
+ "note": "Sources, 2026-12-10 harvest: 'Everything You Need to Know About Looped Qwen 4 35B A3B' (https://www.youtube.com/watch?v=El7YRX-d_e4): a token runs through all 40 layers once unlooped, ~90 tok/s; three passes, ~55 tok/s; Strata ships an optional loop file. Same-day news section 9-13 tracks Strata v0.2.29 and its loop-file feature, so the shape exists in an engine we follow. UNVERIFIED: the claimed numbers are the claimed side of this row, not ours.",
+ "files": [
+  "docs/MARKET-SWEEP-2026-12-10.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 45,
+ "origin": "market",
+ "status": "pending",
+ "position": 16
+}
