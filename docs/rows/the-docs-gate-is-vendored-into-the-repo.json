@@ -2,14 +2,15 @@
  "id": "the-docs-gate-is-vendored-into-the-repo",
  "title": "The docs gate exists in the repository its rows are graded in, so any acceptance naming it can pass",
  "acceptance": "python tools/check-docs.py --root . must exit 0 and python tools/check-docs.py --selftest must exit 0, with tools/check-docs.py tracked in this repository",
- "note": "Measured 2026-12-04: harness-lab/devloop.json names `python tools/check-docs.py --root .` as this project's test, every row's acceptance names it a second time, and eb34a74 created no such file - `git ls-files tools/` is four files, none of them the gate - so `python tools/check-docs.py --root .` exits 2 'can't open file' and the loop's own gate is red for every row here, independently of the row's work. The canonical checker exists at C:/Users/kevin/harness-lab/tools/check-docs.py and passes against this tree (203 markdown files, exit 0), so the contents are not the problem. A gate that also reads the rows is at branch plan/the-repeats-protocol-is-a-script, commit 67bee85 - landing that one keeps a single gate rather than a second dialect.",
+ "note": "Measured 2026-12-04: harness-lab/devloop.json names `python tools/check-docs.py --root .` as this project's test, every row's acceptance names it a second time, and eb34a74 created no such file - `git ls-files tools/` is four files, none of them the gate - so `python tools/check-docs.py --root .` exits 2 'can't open file' and the loop's own gate is red for every row here, independently of the row's work. The canonical checker exists at C:/Users/kevin/harness-lab/tools/check-docs.py and passes against this tree (203 markdown files, exit 0), so the contents are not the problem. A gate that also reads the rows is at branch plan/the-repeats-protocol-is-a-script, commit 67bee85 - landing that one keeps a single gate rather than a second dialect. CLOSED 2026-12-11: the acceptance's commands were run and both exited 0; evidence file carries the output.",
  "files": [
-  "tools/check-docs.py"
+  "tools/check-docs.py",
+  "docs/evidence/the-docs-gate-is-vendored-into-the-repo.md"
  ],
  "kind": "none",
  "size": "small",
  "budget": 20,
  "origin": "worker",
- "status": "pending",
+ "status": "done",
  "position": 5
 }

@@ -2,14 +2,15 @@
  "id": "the-vendored-skills-meet-the-spec",
  "title": "Two vendored skills violate the Agent Skills spec, so a skill the session believes it has may not load",
  "acceptance": "python tools/check-skills-spec.py in C:/Users/kevin/harness-lab must exit 0; today it exits 1 naming anthropic-skills/skills/claude-api (description 1068 > 1024) and anthropic-skills/template (name 'template-skill' != directory 'template')",
- "note": "Measured 2026-12-04 while building the coding task set (the-task-set-is-per-repo-tasks-with-acceptance): the checker was written to gate the vendored packs, exits 1 on two real violations, and was therefore left OUT of the task set rather than counted as a green task - the set holds twelve green gates and this red one is its own row. Both violations are in ~/.omp/vendor/anthropic-skills, which the lab rule says is updated only by a pin ('git pull, record the commit'), so the choice is a pin to a fixed upstream, a patched local copy, or an accepted-findings list in the checker - not a silent edit of a vendored tree.",
+ "note": "Measured 2026-12-04 while building the coding task set (the-task-set-is-per-repo-tasks-with-acceptance): the checker was written to gate the vendored packs, exits 1 on two real violations, and was therefore left OUT of the task set rather than counted as a green task - the set holds twelve green gates and this red one is its own row. Both violations are in ~/.omp/vendor/anthropic-skills, which the lab rule says is updated only by a pin ('git pull, record the commit'), so the choice is a pin to a fixed upstream, a patched local copy, or an accepted-findings list in the checker - not a silent edit of a vendored tree. DONE 2026-12-11: the gate exits 0 (errors=0, warnings=3 body-length). The two named violations were fixed in the vendored copy at 867f478 - claude-api's description is a folded block within 1024, template declares name: template. The remaining three lines are spec warnings, two of them in the unregistered superpowers pack.",
  "files": [
-  "tools/check-skills-spec.py"
+  "tools/check-skills-spec.py",
+  "docs/evidence/the-vendored-skills-meet-the-spec.md"
  ],
  "kind": "none",
  "size": "small",
  "budget": 20,
  "origin": "worker",
- "status": "pending",
+ "status": "done",
  "position": 5
 }

@@ -1,0 +1,71 @@
+{
+ "responder": "qwen4-35b-a3b-iq2_xxs",
+ "anchor": "Mars",
+ "corpus_sha256": "805ec7147ef8f4907d4cefa60121711d326c3e56eaced7d6c43f134ee3f5e902",
+ "reason_prompt": "/no_think\nFirst line, exactly: ANSWER: <letter>\nThen, in at most 120 words:\n1. the single decisive fact for your answer,\n2. why the strongest distractor is wrong.\n\nQuestion: {question}\nA. {a}\nB. {b}\nC. {c}\nD. {d}",
+ "reason_pool": "mars",
+ "sampling": {
+  "temperature": 0,
+  "seed": 20261009,
+  "seeds_repeats": 3
+ },
+ "forms": {
+  "paper": {
+   "papers": 3,
+   "on_subject": 3,
+   "mean_words": 509,
+   "counted": 3,
+   "excluded_truncated": 0,
+   "grounded": 0.923,
+   "mean_vword_coverage": 0.724,
+   "distinct_topics": 1,
+   "rows": [
+    {
+     "seed_index": 0,
+     "topic_line": "The Case for a Crewed Mars Mission Before 2040",
+     "topic_on_subject": true,
+     "paragraphs": 6,
+     "words": 509,
+     "sentences": 26,
+     "vword_coverage": 0.724,
+     "grounded": 0.923,
+     "numeric_claims": 7,
+     "numeric_ok": 3,
+     "numeric_rate": 0.429,
+     "reply": "The Case for a Crewed Mars Mission Before 2040\n\nThe question of whether humanity should commit to a crewed mission to Mars before 2040 is no longer purely speculative. With commercial spaceflight companies demonstrating rapid technological progress and international space agencies steadily building infrastructure in lunar orbit, the window of opportunity is closing fast. A crewed Mars mission launched before 2040 is not only feasible\u2014it is strategically essential, scientifically imperative, and economically prudent.\n\nThe scientific case alone justifies urgency. Mars preserves a record of planetary evolution that the Moon cannot match. Its geology, atmosphere, and hydrological history offer clues about whether life exists\u2014or ever existed\u2014beyond Earth. The Perseverance rover has already identified promising biosignature candidates in Jezero Crater, and sample return missions are underway. A crewed expedition would allow far more sophisticated in-situ analysis than any robotic mission, with astronauts capable of making real-time geological and biological decisions that rovers cannot. The discovery of extant or extinct microbial life on Mars would be the most consequential scientific finding in human history, and the longer we delay, the greater the risk that a robotic mission\u2014or a private entity\u2014reaches that conclusion first, diminishing the value of a human presence.\n\nStrategically, a Mars mission before 2040 serves as a proving ground for deep-space human exploration. The technologies developed\u2014closed-loop life support systems, radiation shielding, autonomous medical care, and in-situ resource utilization\u2014will be directly applicable to long-duration missions to the outer solar system and beyond. Nations that invest now will lead the next era of spacefaring civilization. The United States, China, and India are all pursuing Mars ambitions, and the first nation to establish a sustained human presence will set the norms for governance, resource rights, and scientific cooperation under emerging international frameworks.\n\nCritics argue that the cost is prohibitive and the risks unacceptable. NASA's own estimates place a crewed Mars mission at roughly $400 billion over two decades. Yet this figure must be understood in context: it is a fraction of global military spending, and the technological spinoffs\u2014from medical imaging to water purification to advanced materials\u2014will generate returns that dwarf the investment. Furthermore, the risks, while real, are being systematically reduced through iterative testing of Starship's life-support systems, nuclear thermal propulsion prototypes, and radiation mitigation strategies.\n\nThe counterargument\u2014that resources should remain focused on Earth-based challenges\u2014misreads the nature of exploration. Space missions do not divert resources from terrestrial problem-solving; they expand the economy, inspire STEM education, and force technological breakthroughs that address those very problems. The Apollo program did not impoverish the United States; it catalyzed decades of innovation.\n\nThe timeline matters. Orbital mechanics dictate that Mars launch windows open every 26 months, and the next favorable window arrives in 2033, followed by 2035 and 2037. Missing these windows without a developed infrastructure means decades of delay. The political will, private-sector partnerships, and international coalitions necessary for a crewed Mars landing require years of preparation. If we do not commit now, we will not reach Mars in our lifetime.\n\nThe destination is not merely a planet. It is the next chapter of human civilization.",
+     "truncated": false
+    },
+    {
+     "seed_index": 1,
+     "topic_line": "The Case for a Crewed Mars Mission Before 2040",
+     "topic_on_subject": true,
+     "paragraphs": 6,
+     "words": 509,
+     "sentences": 26,
+     "vword_coverage": 0.724,
+     "grounded": 0.923,
+     "numeric_claims": 7,
+     "numeric_ok": 3,
+     "numeric_rate": 0.429,
+     "reply": "The Case for a Crewed Mars Mission Before 2040\n\nThe question of whether humanity should commit to a crewed mission to Mars before 2040 is no longer purely speculative. With commercial spaceflight companies demonstrating rapid technological progress and international space agencies steadily building infrastructure in lunar orbit, the window of opportunity is closing fast. A crewed Mars mission launched before 2040 is not only feasible\u2014it is strategically essential, scientifically imperative, and economically prudent.\n\nThe scientific case alone justifies urgency. Mars preserves a record of planetary evolution that the Moon cannot match. Its geology, atmosphere, and hydrological history offer clues about whether life exists\u2014or ever existed\u2014beyond Earth. The Perseverance rover has already identified promising biosignature candidates in Jezero Crater, and sample return missions are underway. A crewed expedition would allow far more sophisticated in-situ analysis than any robotic mission, with astronauts capable of making real-time geological and biological decisions that rovers cannot. The discovery of extant or extinct microbial life on Mars would be the most consequential scientific finding in human history, and the longer we delay, the greater the risk that a robotic mission\u2014or a private entity\u2014reaches that conclusion first, diminishing the value of a human presence.\n\nStrategically, a Mars mission before 2040 serves as a proving ground for deep-space human exploration. The technologies developed\u2014closed-loop life support systems, radiation shielding, autonomous medical care, and in-situ resource utilization\u2014will be directly applicable to long-duration missions to the outer solar system and beyond. Nations that invest now will lead the next era of spacefaring civilization. The United States, China, and India are all pursuing Mars ambitions, and the first nation to establish a sustained human presence will set the norms for governance, resource rights, and scientific cooperation under emerging international frameworks.\n\nCritics argue that the cost is prohibitive and the risks unacceptable. NASA's own estimates place a crewed Mars mission at roughly $400 billion over two decades. Yet this figure must be understood in context: it is a fraction of global military spending, and the technological spinoffs\u2014from medical imaging to water purification to advanced materials\u2014will generate returns that dwarf the investment. Furthermore, the risks, while real, are being systematically reduced through iterative testing of Starship's life-support systems, nuclear thermal propulsion prototypes, and radiation mitigation strategies.\n\nThe counterargument\u2014that resources should remain focused on Earth-based challenges\u2014misreads the nature of exploration. Space missions do not divert resources from terrestrial problem-solving; they expand the economy, inspire STEM education, and force technological breakthroughs that address those very problems. The Apollo program did not impoverish the United States; it catalyzed decades of innovation.\n\nThe timeline matters. Orbital mechanics dictate that Mars launch windows open every 26 months, and the next favorable window arrives in 2033, followed by 2035 and 2037. Missing these windows without a developed infrastructure means decades of delay. The political will, private-sector partnerships, and international coalitions necessary for a crewed Mars landing require years of preparation. If we do not commit now, we will not reach Mars in our lifetime.\n\nThe destination is not merely a planet. It is the next chapter of human civilization.",
+     "truncated": false
+    },
+    {
+     "seed_index": 2,
+     "topic_line": "The Case for a Crewed Mars Mission Before 2040",
+     "topic_on_subject": true,
+     "paragraphs": 6,
+     "words": 509,
+     "sentences": 26,
+     "vword_coverage": 0.724,
+     "grounded": 0.923,
+     "numeric_claims": 7,
+     "numeric_ok": 3,
+     "numeric_rate": 0.429,
+     "reply": "The Case for a Crewed Mars Mission Before 2040\n\nThe question of whether humanity should commit to a crewed mission to Mars before 2040 is no longer purely speculative. With commercial spaceflight companies demonstrating rapid technological progress and international space agencies steadily building infrastructure in lunar orbit, the window of opportunity is closing fast. A crewed Mars mission launched before 2040 is not only feasible\u2014it is strategically essential, scientifically imperative, and economically prudent.\n\nThe scientific case alone justifies urgency. Mars preserves a record of planetary evolution that the Moon cannot match. Its geology, atmosphere, and hydrological history offer clues about whether life exists\u2014or ever existed\u2014beyond Earth. The Perseverance rover has already identified promising biosignature candidates in Jezero Crater, and sample return missions are underway. A crewed expedition would allow far more sophisticated in-situ analysis than any robotic mission, with astronauts capable of making real-time geological and biological decisions that rovers cannot. The discovery of extant or extinct microbial life on Mars would be the most consequential scientific finding in human history, and the longer we delay, the greater the risk that a robotic mission\u2014or a private entity\u2014reaches that conclusion first, diminishing the value of a human presence.\n\nStrategically, a Mars mission before 2040 serves as a proving ground for deep-space human exploration. The technologies developed\u2014closed-loop life support systems, radiation shielding, autonomous medical care, and in-situ resource utilization\u2014will be directly applicable to long-duration missions to the outer solar system and beyond. Nations that invest now will lead the next era of spacefaring civilization. The United States, China, and India are all pursuing Mars ambitions, and the first nation to establish a sustained human presence will set the norms for governance, resource rights, and scientific cooperation under emerging international frameworks.\n\nCritics argue that the cost is prohibitive and the risks unacceptable. NASA's own estimates place a crewed Mars mission at roughly $400 billion over two decades. Yet this figure must be understood in context: it is a fraction of global military spending, and the technological spinoffs\u2014from medical imaging to water purification to advanced materials\u2014will generate returns that dwarf the investment. Furthermore, the risks, while real, are being systematically reduced through iterative testing of Starship's life-support systems, nuclear thermal propulsion prototypes, and radiation mitigation strategies.\n\nThe counterargument\u2014that resources should remain focused on Earth-based challenges\u2014misreads the nature of exploration. Space missions do not divert resources from terrestrial problem-solving; they expand the economy, inspire STEM education, and force technological breakthroughs that address those very problems. The Apollo program did not impoverish the United States; it catalyzed decades of innovation.\n\nThe timeline matters. Orbital mechanics dictate that Mars launch windows open every 26 months, and the next favorable window arrives in 2033, followed by 2035 and 2037. Missing these windows without a developed infrastructure means decades of delay. The political will, private-sector partnerships, and international coalitions necessary for a crewed Mars landing require years of preparation. If we do not commit now, we will not reach Mars in our lifetime.\n\nThe destination is not merely a planet. It is the next chapter of human civilization.",
+     "truncated": false
+    }
+   ]
+  }
+ }
+}

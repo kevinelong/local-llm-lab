@@ -156,3 +156,29 @@ events, so the check is close to saturated on this subject. It is reported as me
 - The mirror ships code only; the pinned corpus (`knowledge-deep-corpus-20261010.json`, sha256 `c41ba5b6…`, the file the
   instrument asserts) and `rescore.py` live in the non-repository scratch area
   `C:/Users/kevin/ai_bench/new-items-20261007/` and were copied in for the run, then removed.
+
+## Re-run 2026-12-11: the cap no longer cuts, and 509 is not a model change
+
+The instrument's reply cap was raised for the long forms after this document was written (`e9dd81a`, `994e12e`,
+2026-12-05 11:30/14:24) - a reply that ends with `finish_reason=length` is now marked truncated and **excluded from
+the length comparison** instead of being averaged. The paper form was re-run once to prove that on this pack:
+
+```
+python instruments/knowledge-deep-mirror/knowledge_deep.py --url http://127.0.0.1:11441   --model qwen4-35b-a3b-iq2_xxs --label qwen4-paper-recap-2026-12-11 --forms paper --seeds 3 --no-thinking --knob top
+paper  : 3 papers, 3 counted, mean 509 words, on-subject 3, distinct topics 1, grounded 0.923
+```
+
+From the result JSON (`knowledge-deep-result-qwen4-paper-recap-2026-12-11.json`):
+
+| field | value |
+|---|---|
+| `forms.paper.excluded_truncated` | **0** |
+| `rows[0..2].truncated` | `false`, `false`, `false` |
+| `rows[*].words` | 509, 509, 509 |
+| `corpus_sha256` | `805ec7147ef8f490…` |
+
+**509 is not a smarter model than 395.** Two things changed at once: the cap (2048 for deep forms, so the paper is no
+longer cut mid-sentence) and the **corpus** (`805ec714…` here against `05e8091a…` in the bands), so the number cannot
+be compared to the 395/412/414 row above. What the re-run does establish is the acceptance's point: a reply is no
+longer averaged into a length it did not reach - three replies, none truncated, and the length is the instrument's
+measurement rather than its cap.
