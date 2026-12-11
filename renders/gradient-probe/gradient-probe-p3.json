@@ -1,0 +1,98 @@
+{
+ "probe": "1024x64, 896 px pure-red ramp + 6 anchors x 21 px",
+ "tag": {
+  "chunk": "cICP",
+  "primaries": 12,
+  "transfer": 13,
+  "matrix": 0,
+  "full_range": 1,
+  "meaning": "Display P3 primaries, sRGB transfer"
+ },
+ "anchors": [
+  {
+   "name": "sRGB red",
+   "srgb": [
+    255,
+    0,
+    0
+   ],
+   "p3": [
+    234,
+    51,
+    35
+   ]
+  },
+  {
+   "name": "sRGB green",
+   "srgb": [
+    0,
+    255,
+    0
+   ],
+   "p3": [
+    117,
+    251,
+    76
+   ]
+  },
+  {
+   "name": "sRGB blue",
+   "srgb": [
+    0,
+    0,
+    255
+   ],
+   "p3": [
+    0,
+    0,
+    245
+   ]
+  },
+  {
+   "name": "sRGB cyan",
+   "srgb": [
+    0,
+    255,
+    255
+   ],
+   "p3": [
+    117,
+    251,
+    253
+   ]
+  },
+  {
+   "name": "sRGB magenta",
+   "srgb": [
+    255,
+    0,
+    255
+   ],
+   "p3": [
+    234,
+    51,
+    247
+   ]
+  },
+  {
+   "name": "white",
+   "srgb": [
+    255,
+    255,
+    255
+   ],
+   "p3": [
+    255,
+    255,
+    255
+   ]
+  }
+ ],
+ "ramp": {
+  "x_from": 0,
+  "x_to": 895,
+  "expected_step": 0.2849162011173184,
+  "channel": "r"
+ },
+ "tolerance": 2
+}
