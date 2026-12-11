@@ -2,14 +2,15 @@
  "id": "the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument",
  "title": "The Qwen4-35B-A3B IQ2_XXS pack that reads 126 tok/s here is scored on the facts/paper instrument, so \"two bits of Qwen4\" is a quality number and not just a speed one",
  "acceptance": "python instruments/knowledge-deep-mirror/knowledge_deep.py --model <qwen4 pack served at -ngl 99 -ncmoe 16> --forms facts,paper must run twice per form, and docs/QWEN4-IQ2-XXS-QUALITY-2026-12-06.md must state whether the pack lands inside the recorded bands for Qwen3-Coder-30B-A3B IQ4_XS (facts 24/25, grounded 1.000, numeric 0.895; paper 414 words, 1.000) and Ternary Bonsai 27B Q2_0 (25/25, 1.000, 0.929; 412 words, 0.947) at temperature 0 with enable_thinking=false",
- "note": "Found while measuring the speed row: a-35b-moe-on-this-card-is-measured put unsloth/Qwen4-35B-A3B-GGUF @ 85a51187 UD-IQ2_XXS on this card at 126.04 tok/s tg128 (pp512 3864), the fastest pack measured here, with 10.73 GiB of Engram table in host RAM and 10.6 GiB of backbone in VRAM. None of that tests the weights: 2.06 bpw, mixed IQ2_XXS/IQ2_XS/IQ2_S expert types, and the 2026-12-04 sweep carries an unverified third-party warning that Qwen4 is harder to quantize than 3.6/3.8 at the same BPW (much higher KLD). The instrument and its bands already exist, the pack is on disk, so this is one server plus four runs - and \"fast\" without it is a number about memory bandwidth, not about the model.",
+ "note": "Found while measuring the speed row: a-35b-moe-on-this-card-is-measured put unsloth/Qwen4-35B-A3B-GGUF @ 85a51187 UD-IQ2_XXS on this card at 126.04 tok/s tg128 (pp512 3864), the fastest pack measured here, with 10.73 GiB of Engram table in host RAM and 10.6 GiB of backbone in VRAM. None of that tests the weights: 2.06 bpw, mixed IQ2_XXS/IQ2_XS/IQ2_S expert types, and the 2026-12-04 sweep carries an unverified third-party warning that Qwen4 is harder to quantize than 3.6/3.8 at the same BPW (much higher KLD). The instrument and its bands already exist, the pack is on disk, so this is one server plus four runs - and \"fast\" without it is a number about memory bandwidth, not about the model. CLOSED 2026-12-11: the evidence file already met this acceptance and the row was pending only because the landing never marked it - measured on branch plan/the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument.",
  "files": [
-  "docs/QWEN4-IQ2-XXS-QUALITY-2026-12-06.md"
+  "docs/QWEN4-IQ2-XXS-QUALITY-2026-12-06.md",
+  "docs/evidence/the-2-bit-qwen4-pack-is-scored-on-the-quality-instrument.md"
  ],
  "kind": "none",
  "size": "small",
  "budget": 30,
  "origin": "worker",
- "status": "pending",
+ "status": "done",
  "position": 14
 }

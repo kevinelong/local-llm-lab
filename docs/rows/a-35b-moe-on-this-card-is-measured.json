@@ -2,14 +2,15 @@
  "id": "a-35b-moe-on-this-card-is-measured",
  "title": "A Qwen 4 35B-A3B pack on this 12 GB card is measured the same way as Bonsai and gpt-oss, so the comparison is ours",
  "acceptance": "powershell -NoProfile -File C:/Users/kevin/model-pack-safety/scripts/check-packs.ps1 -Path <the pack> must PASS first, then llama-bench -ngl 99 -ncmoe N must print pp and tg lines, and docs/ says whether it beats Bonsai 27B at 64.80 tok/s and gpt-oss at 20.07",
- "note": "Sources: \"Qwen 4 35B on a 16GB GPU - Day-One llama.cpp Install & Benchmarks\" (dOk2T0bw5dg) and \"Qwen 4 35B first tests - 16GB local LLM setup\" (zM61AQc_ptM), both 2026-12-05. A 16 GB card is one step above ours; the same class of pack on 12 GB with experts on CPU is the missing row in our table (Bonsai 64.80, gpt-oss hybrid 20.07, Coder IQ4 CPU 31.33).",
+ "note": "Sources: \"Qwen 4 35B on a 16GB GPU - Day-One llama.cpp Install & Benchmarks\" (dOk2T0bw5dg) and \"Qwen 4 35B first tests - 16GB local LLM setup\" (zM61AQc_ptM), both 2026-12-05. A 16 GB card is one step above ours; the same class of pack on 12 GB with experts on CPU is the missing row in our table (Bonsai 64.80, gpt-oss hybrid 20.07, Coder IQ4 CPU 31.33). CLOSED 2026-12-11: the evidence file already met this acceptance and the row was pending only because the landing never marked it - measured on branch plan/a-35b-moe-on-this-card-is-measured.",
  "files": [
-  "docs/MARKET-SWEEP-2026-12-05.md"
+  "docs/MARKET-SWEEP-2026-12-05.md",
+  "docs/evidence/a-35b-moe-on-this-card-is-measured.md"
  ],
  "kind": "none",
  "size": "medium",
  "budget": 45,
  "origin": "market",
- "status": "pending",
+ "status": "done",
  "position": 13
 }
