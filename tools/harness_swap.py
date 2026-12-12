@@ -23,6 +23,7 @@ Usage
 import argparse
 import io
 import json
+import re
 import math
 import os
 import shlex
@@ -33,6 +34,13 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Declared price used when an arm does not report its own cost (same source and date as task-costs.py:
+# DeepSeek public pricing, 2026-12-04). USD per token.
+PRICE_IN = 0.15 / 1_000_000
+PRICE_OUT = 0.60 / 1_000_000
+PRICE_CACHE_READ = 0.003 / 1_000_000
+PRICE_AS_OF = "2026-12-04"
+
 IGNORE = shutil.ignore_patterns(".git", "__pycache__", "results", "renders", "logs", "gate-report.json", "experiments")
 
 
@@ -71,23 +79,73 @@ def _cmdline(argv):
     return " ".join(out)
 
 
-def run_cmd(argv, cwd, timeout):
+def parse_usage(stdout):
+    """Tokens per arm, from what the arm itself reports.
+
+    omp --mode=json emits one `turn_end` per completed turn, each with message.usage; codex --json emits
+    `turn.completed` with usage. A text-mode fallback reads codex's "tokens used" line. No usage is invented: when an
+    arm reports none the record carries zeros and `usage_source: none`.
+    """
+    tot = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
+    found = False
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        t = ev.get("type")
+        u = None
+        if t == "turn_end":
+            u = ((ev.get("message") or {}).get("usage")) or None
+            if u:
+                tot["input"] += int(u.get("input") or 0)
+                tot["output"] += int(u.get("output") or 0)
+                tot["cache_read"] += int(u.get("cacheRead") or 0)
+                tot["cache_write"] += int(u.get("cacheWrite") or 0)
+                found = True
+        elif t == "turn.completed":
+            u = ev.get("usage") or None
+            if u:
+                tot["input"] += int(u.get("input_tokens") or 0)
+                tot["output"] += int(u.get("output_tokens") or 0)
+                tot["cache_read"] += int(u.get("cached_input_tokens") or 0)
+                found = True
+    if not found:
+        m = re.search(r"tokens used\s*\n?\s*([0-9][0-9,]*)", stdout)
+        if m:
+            tot["input"] = int(m.group(1).replace(",", ""))
+            found = True
+    if not found:
+        return {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0,
+                "tokens": 0, "cost_usd": None, "usage_source": "none"}
+    tokens = tot["input"] + tot["output"]
+    cost = (tot["input"] * PRICE_IN + tot["output"] * PRICE_OUT
+            + tot["cache_read"] * PRICE_CACHE_READ)
+    return {**tot, "tokens": tokens, "cost_usd": round(cost, 8), "usage_source": "arm-report"}
+
+
+def run_cmd(argv, cwd, timeout, with_usage=False):
     t0 = time.time()
     try:
         p = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-        return p.returncode, round(time.time() - t0, 2), (p.stdout + p.stderr)[-600:]
+        usage = parse_usage(p.stdout) if with_usage else None
+        return p.returncode, round(time.time() - t0, 2), (p.stdout + p.stderr)[-600:], usage
     except subprocess.TimeoutExpired:
-        return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s"
+        return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s", None
     except (FileNotFoundError, OSError) as e:
         # a `.cmd` shim (npm-installed harnesses) reaches the OS only through a shell
         try:
             p = subprocess.run(["cmd.exe", "/d", "/c", _cmdline(argv)], cwd=cwd,
                                capture_output=True, text=True, timeout=timeout)
-            return p.returncode, round(time.time() - t0, 2), (p.stdout + p.stderr)[-600:]
+            usage = parse_usage(p.stdout) if with_usage else None
+            return p.returncode, round(time.time() - t0, 2), (p.stdout + p.stderr)[-600:], usage
         except subprocess.TimeoutExpired:
-            return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s"
+            return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s", None
         except OSError as e2:
-            return None, 0.0, f"MISSING: {e2} (direct: {e})"
+            return None, 0.0, f"MISSING: {e2} (direct: {e})", None
 
 
 def load_tasks(tasks_dir):
@@ -110,36 +168,48 @@ def one_run(arm_name, arm_cmd, task, repo, workroot, out, rep, grade_timeout, ag
         shutil.rmtree(dest, ignore_errors=True)
     prepare(repo, dest)
     # seed the defect
-    rc, secs, tail = run_cmd([sys.executable, os.path.join(task["dir"], "seed.py")], dest, 120)
+    rc, secs, tail, _ = run_cmd([sys.executable, os.path.join(task["dir"], "seed.py")], dest, 120)
     if rc != 0:
-        return {"task": task["id"], "arm": arm_name, "rep": rep, "ok": None, "error": f"seed failed: {tail[-200:]}",
-                "seconds": secs}
+        return {"task": task["id"], "arm": arm_name, "rep": rep, "ok": None,
+                "error": f"seed failed: {tail[-200:]}", "agent_seconds": secs}
     prompt = task["statement"] + "\n\nAcceptance command (do not modify it): " + " ".join(task["acceptance"])
     argv = [a.replace("{prompt}", prompt) for a in arm_cmd]
-    a_rc, a_secs, a_tail = run_cmd(argv, dest, agent_timeout)
+    a_rc, a_secs, a_tail, usage = run_cmd(argv, dest, agent_timeout, with_usage=True)
     if a_rc != 0:
         # the harness did not run to completion: that voids the pair, it is not a loss
         rec = {"task": task["id"], "arm": arm_name, "rep": rep, "ok": None,
-               "agent_exit": a_rc, "agent_seconds": a_secs,
+               "agent_exit": a_rc, "agent_seconds": a_secs, "usage": usage,
                "error": f"harness did not complete ({a_rc}): {a_tail[-240:]}"}
         with open(out, "a", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(rec, sort_keys=True) + "\n")
-        print(f"  {task['id']:28} {arm_name:6} VOID harness={a_rc} {a_secs:6.2f}s", flush=True)
+        print(f"  {task['id']:30} {arm_name:6} VOID harness={a_rc} {a_secs:6.2f}s", flush=True)
         return rec
-    acc_rc, acc_secs, acc_tail = run_cmd(task["acceptance"], dest, grade_timeout)
+    acc_rc, acc_secs, acc_tail, _ = run_cmd(task["acceptance"], dest, grade_timeout)
     # The hidden check is the second test the statement never mentions: a fix that only satisfies what the arm can
     # see is recorded as visible-only, not as a pass.
     hid = task.get("hidden")
-    hid_rc, hid_secs, hid_tail = (run_cmd(hid, dest, grade_timeout) if hid else (0, 0.0, ""))
-    ok = acc_rc == 0 and hid_rc == 0
+    hid_rc, hid_secs, hid_tail = (run_cmd(hid, dest, grade_timeout)[:3] if hid else (0, 0.0, ""))
+    # The regression suite is what a fix must not break: a change that satisfies both graders and damages another
+    # instrument is recorded as broke_regression, not as a pass.
+    regress = task.get("regress") or []
+    reg_rows = []
+    for cmd in regress:
+        r_rc, r_secs, r_tail, _ = run_cmd(cmd, dest, grade_timeout)
+        reg_rows.append({"cmd": " ".join(cmd), "exit": r_rc, "seconds": r_secs, "tail": r_tail[-200:]})
+    regress_ok = all(r["exit"] == 0 for r in reg_rows)
+    ok = acc_rc == 0 and hid_rc == 0 and regress_ok
+    broke = (acc_rc == 0 and hid_rc == 0 and not regress_ok)
     rec = {"task": task["id"], "arm": arm_name, "rep": rep, "ok": ok, "agent_exit": a_rc,
-           "agent_seconds": a_secs, "acceptance_exit": acc_rc, "acceptance_seconds": acc_secs,
+           "agent_seconds": a_secs, "usage": usage,
+           "acceptance_exit": acc_rc, "acceptance_seconds": acc_secs,
            "hidden_exit": hid_rc, "visible_only": (acc_rc == 0 and hid_rc != 0),
+           "regress_ok": regress_ok, "broke_regression": broke, "regress": reg_rows,
            "tail": (a_tail if a_rc not in (0,) else (hid_tail if acc_rc == 0 else acc_tail))[-400:]}
     with open(out, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
-    print(f"  {task['id']:30} {arm_name:6} ok={ok} visible={acc_rc == 0} hidden={hid_rc == 0} agent={a_secs:6.2f}s",
-          flush=True)
+    tok = usage["tokens"] if usage else 0
+    print(f"  {task['id']:30} {arm_name:6} ok={ok} visible={acc_rc == 0} hidden={hid_rc == 0} "
+          f"regress={regress_ok} agent={a_secs:6.2f}s tokens={tok}", flush=True)
     # keep the tree when the arm failed, so a defect can be read rather than guessed
     if ok:
         shutil.rmtree(dest, ignore_errors=True)
@@ -159,6 +229,8 @@ def run_swap(tasks, arms, repo, reps, out, grade_timeout, agent_timeout, workroo
 
 
 def verdict(results, arms):
+    # Aggregation is per TASK, not per run: with reps > 1 every rep of an arm on a task must pass for that task to
+    # count as passed. Pairing per run would count three reps as three independent observations of the same task.
     by_arm = {name: {} for name, _ in arms}
     for r in results:
         if r.get("ok") is None:
@@ -167,8 +239,9 @@ def verdict(results, arms):
     a_name, b_name = arms[0][0], arms[1][0]
     b = c = n = 0
     for task in by_arm[a_name]:
-        a_ok = by_arm[a_name][task][0]
-        b_ok = by_arm[b_name].get(task, [None])[0]
+        a_ok = all(by_arm[a_name][task])
+        b_reps = by_arm[b_name].get(task)
+        b_ok = all(b_reps) if b_reps else None
         if a_ok is None or b_ok is None:
             continue
         n += 1

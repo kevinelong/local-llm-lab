@@ -1,0 +1,35 @@
+{
+ "id": "costs-names-its-price",
+ "kind": "feature",
+ "statement": "docs/COSTS.json records what each row cost but not the price that produced the numbers, so nobody can check them or reprice a row. Make the generated file self-describing: it must carry the price it used and the date that price was declared, and tools/task-costs.py must write both.",
+ "targets": [
+  "tools/task-costs.py",
+  "docs/COSTS.json"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design\\costs-names-its-price\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design\\costs-names-its-price\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}

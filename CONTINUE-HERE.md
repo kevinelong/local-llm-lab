@@ -1,3 +1,13 @@
+## 2026-12-11 (design-decision rung): a regression suite, usage per arm, and a real gap
+
+- Three tasks that need a decision, each with a **regression suite** (check-docs + repeats + gradient probe) and a
+  **hidden** behavioural check; validated feature-absent / plausible-partial / reference-fix.
+- Runner: `regress`, per-run `usage` (tokens + cost), and a verdict that **aggregates reps per task**.
+- **18 sessions**: `costs-names-its-price` **omp 3/3, codex 0/3** (codex wrote a price block and omitted the declared
+  date every time - a deterministic gap); `repeats-refuses-one-run` omp 2/3, codex 3/3; `swap-names-...` 3/3 both.
+- Verdict **NOT RESOLVED** (1-1 at task level). Latency codex 1.47x faster; **cost 3.8x tokens and 2.5x dollars**
+  (omp 436,731 tok / $0.083 per run; codex 1,659,367 tok / $0.231). **0/18 broke a regression.**
+
 ## 2026-12-11 (six tasks, three reps): 36/36 passes, latency resolved, one claim retracted
 
 - Six validated tasks (three new: the checker's cap/duplicates, the cost file regenerated from transcripts, the gate's

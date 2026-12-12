@@ -1,0 +1,34 @@
+{
+ "id": "repeats-refuses-one-run",
+ "kind": "feature",
+ "statement": "A single run is not a sample, and instruments/repeats.py still accepts one: --n 1 runs a whole session against a single per-prompt measurement. Make the protocol refuse fewer than two runs and say why in its own words.",
+ "targets": [
+  "instruments/repeats.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design\\repeats-refuses-one-run\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design\\repeats-refuses-one-run\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}
