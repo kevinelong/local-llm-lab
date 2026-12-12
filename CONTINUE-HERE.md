@@ -1,3 +1,15 @@
+## 2026-12-12: the second design batch saturated, the budget is in the verdict, and a path leak is fixed
+
+- Three "discriminating" tasks (property sweep on the effect threshold; a rename with the alias banned; one count in
+  three places) - all validated, **none discriminated: 18/18 passes, both arms 3/3 on every task**.
+  The goal "one task where omp fails deterministically" was **not achieved**, and is not claimed.
+- Verdict carries a **budget** from the run's rows: omp 3/3 at **$0.244/task**, 406,542 tok/run median, 1,279 s;
+  codex 3/3 at **$0.382/task**, 737,377 tok/run, 622 s -> codex 2.06x faster, 1.56x dearer, 1.81x the tokens.
+- **Path leak (fixed)**: prompts printed absolute task-dir paths, so an unsandboxed arm edited the REAL
+  `instruments/repeats.py` during the 2026-12-11 round. Graders now live in `.graders/` inside the work tree and are
+  referenced relatively. **That round's numbers are contaminated and must be re-run before quoting.**
+- 0/18 broke a regression - the suite has not yet caught real damage.
+
 ## 2026-12-11 (design-decision rung): a regression suite, usage per arm, and a real gap
 
 - Three tasks that need a decision, each with a **regression suite** (check-docs + repeats + gradient probe) and a

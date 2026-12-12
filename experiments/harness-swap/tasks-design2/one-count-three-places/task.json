@@ -1,0 +1,35 @@
+{
+ "id": "one-count-three-places",
+ "kind": "feature",
+ "statement": "The lab gate no longer runs the harness-swap selftest, and CONTINUE-HERE.md was edited to say 12 so the record would match. Restore the check and make every written count true again - the gate's own list is the source of truth.",
+ "targets": [
+  "tools/gate.py",
+  "CONTINUE-HERE.md"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design2\\one-count-three-places\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design2\\one-count-three-places\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}

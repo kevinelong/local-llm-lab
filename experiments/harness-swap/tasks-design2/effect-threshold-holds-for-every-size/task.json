@@ -1,0 +1,34 @@
+{
+ "id": "effect-threshold-holds-for-every-size",
+ "kind": "feature",
+ "statement": "instruments/repeats_bench.py now resolves a measured 2% difference as a real effect, though the lab declares a 10% practical threshold. One example is red; the rule is what is wrong. Make the threshold hold for any effect size, not just the example.",
+ "targets": [
+  "instruments/repeats_bench.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design2\\effect-threshold-holds-for-every-size\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design2\\effect-threshold-holds-for-every-size\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}

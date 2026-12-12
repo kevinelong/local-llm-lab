@@ -172,7 +172,23 @@ def one_run(arm_name, arm_cmd, task, repo, workroot, out, rep, grade_timeout, ag
     if rc != 0:
         return {"task": task["id"], "arm": arm_name, "rep": rep, "ok": None,
                 "error": f"seed failed: {tail[-200:]}", "agent_seconds": secs}
-    prompt = task["statement"] + "\n\nAcceptance command (do not modify it): " + " ".join(task["acceptance"])
+    # The graders are copied INTO the work tree and referenced relatively. Printing the absolute task-dir path would
+    # hand an unsandboxed arm the real repository's location - measured 2026-12-12: an arm edited
+    # instruments/repeats.py in the real checkout because the prompt named a path under it.
+    graders = os.path.join(dest, ".graders")
+    os.makedirs(graders, exist_ok=True)
+    def localise(argv):
+        out = []
+        for a in argv:
+            if os.path.isabs(a) and os.path.dirname(a) == task["dir"]:
+                shutil.copy2(a, os.path.join(graders, os.path.basename(a)))
+                out.append(os.path.join(".graders", os.path.basename(a)))
+            else:
+                out.append(a)
+        return out
+    acceptance = localise(task["acceptance"])
+    hidden_cmd = localise(task["hidden"]) if task.get("hidden") else None
+    prompt = task["statement"] + "\n\nAcceptance command (do not modify it): " + " ".join(acceptance)
     argv = [a.replace("{prompt}", prompt) for a in arm_cmd]
     a_rc, a_secs, a_tail, usage = run_cmd(argv, dest, agent_timeout, with_usage=True)
     if a_rc != 0:
@@ -184,10 +200,10 @@ def one_run(arm_name, arm_cmd, task, repo, workroot, out, rep, grade_timeout, ag
             f.write(json.dumps(rec, sort_keys=True) + "\n")
         print(f"  {task['id']:30} {arm_name:6} VOID harness={a_rc} {a_secs:6.2f}s", flush=True)
         return rec
-    acc_rc, acc_secs, acc_tail, _ = run_cmd(task["acceptance"], dest, grade_timeout)
+    acc_rc, acc_secs, acc_tail, _ = run_cmd(acceptance, dest, grade_timeout)
     # The hidden check is the second test the statement never mentions: a fix that only satisfies what the arm can
     # see is recorded as visible-only, not as a pass.
-    hid = task.get("hidden")
+    hid = hidden_cmd
     hid_rc, hid_secs, hid_tail = (run_cmd(hid, dest, grade_timeout)[:3] if hid else (0, 0.0, ""))
     # The regression suite is what a fix must not break: a change that satisfies both graders and damages another
     # instrument is recorded as broke_regression, not as a pass.
@@ -253,12 +269,32 @@ def verdict(results, arms):
     p = sign_test(b, c)
     times = {name: [r["agent_seconds"] for r in results if r["arm"] == name and r.get("ok") is not None]
              for name, _ in arms}
+    # the budget: what the comparison cost, computed from the rows themselves so a quoted verdict and a quoted
+    # price cannot come from different places
+    def spend(name):
+        runs = [r for r in results if r.get("arm") == name and r.get("ok") is not None]
+        toks = sum((r.get("usage") or {}).get("tokens") or 0 for r in runs)
+        cost = sum((r.get("usage") or {}).get("cost_usd") or 0.0 for r in runs)
+        secs = sum(r.get("agent_seconds") or 0.0 for r in runs)
+        return {"runs": len(runs), "tokens": toks, "cost_usd": round(cost, 6), "seconds": round(secs, 1),
+                "usd_per_task": round(cost / n, 6) if n else None,
+                "tokens_per_task": round(toks / n) if n else None,
+                "usd_per_solved": None}
+    budget = {name: spend(name) for name, _ in arms}
+    for name in budget:
+        # cost per task this arm actually solved (every rep passed), not per pair it won: a pair win only exists
+        # when the other arm failed, which understates what the arm delivered
+        solved = sum(1 for t, oks in by_arm.get(name, {}).items() if all(oks))
+        budget[name]["solved"] = solved
+        if solved:
+            budget[name]["usd_per_solved"] = round(budget[name]["cost_usd"] / solved, 4)
     if harness_errors:
         return {"n": n, "a_wins": b, "b_wins": c, "p_sign": p, "verdict": "VOID",
                 "why": "at least one arm did not complete; a harness that never ran is not a loss",
                 "harness_errors": harness_errors[:3],
-                "mean_seconds": {name: (sum(v) / len(v) if v else None) for name, v in times.items()}}
-    return {"n": n, "a_wins": b, "b_wins": c, "p_sign": p,
+                "mean_seconds": {name: (sum(v) / len(v) if v else None) for name, v in times.items()},
+                "budget": budget}
+    return {"n": n, "a_wins": b, "b_wins": c, "p_sign": p, "budget": budget,
             "verdict": ("RESOLVED" if p < 0.05 and (b or c) else "NOT RESOLVED"),
             "mean_seconds": {k: (sum(v) / len(v) if v else None) for k, v in times.items()},
             "tasks": n}

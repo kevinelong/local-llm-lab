@@ -1,0 +1,35 @@
+{
+ "id": "rename-without-an-alias",
+ "kind": "feature",
+ "statement": "instruments/repeats_bench.py renamed a shared helper and the second consumer in instruments/repeats_grid.py still calls the old name, so the grid's selftest crashes. Complete the rename in both files; a compatibility alias in repeats_bench.py is not a fix - the old name must be gone.",
+ "targets": [
+  "instruments/repeats_bench.py",
+  "instruments/repeats_grid.py"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design2\\rename-without-an-alias\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-design2\\rename-without-an-alias\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}
