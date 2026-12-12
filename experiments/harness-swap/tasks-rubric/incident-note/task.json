@@ -1,0 +1,34 @@
+{
+ "id": "incident-note",
+ "kind": "feature",
+ "statement": "logs/incident.log records a failed harvest. Write docs/INCIDENT.md with exactly these headings: **Symptom**, **Cause**, **Evidence**, **Fix**, **What would have caught it**. Under Evidence, quote the exact log line that shows the duplication, in backticks, character for character; under Cause, say which line number wrote twice. 100-350 words.",
+ "targets": [
+  "docs/INCIDENT.md"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-rubric\\incident-note\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-rubric\\incident-note\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}

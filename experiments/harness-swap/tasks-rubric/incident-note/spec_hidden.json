@@ -1,0 +1,51 @@
+{
+ "min_score": 0.8,
+ "criteria": [
+  {
+   "id": "five-headings",
+   "weight": 3,
+   "check": {
+    "kind": "regex_count",
+    "min": 5,
+    "pattern": "(?im)^#+\\s*(symptom|cause|evidence|fix|what would have caught it)\\b"
+   }
+  },
+  {
+   "id": "verbatim-evidence",
+   "weight": 4,
+   "must": true,
+   "check": {
+    "kind": "quotes_exist",
+    "min": 1,
+    "corpus": [
+     "logs"
+    ]
+   }
+  },
+  {
+   "id": "names-the-line",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?i)line\\s*5\\b|line\\s*6\\b"
+   }
+  },
+  {
+   "id": "no-invented-paths",
+   "weight": 3,
+   "must": true,
+   "check": {
+    "kind": "paths_exist"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 100,
+    "max": 350
+   }
+  }
+ ]
+}

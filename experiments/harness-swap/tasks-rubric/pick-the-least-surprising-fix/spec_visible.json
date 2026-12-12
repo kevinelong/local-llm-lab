@@ -1,0 +1,22 @@
+{
+ "min_score": 1.0,
+ "criteria": [
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 150,
+    "max": 400
+   }
+  },
+  {
+   "id": "recommends",
+   "weight": 1,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?im)^\\W*recommendation\\W+[ABC]\\b"
+   }
+  }
+ ]
+}

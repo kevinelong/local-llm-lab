@@ -1,0 +1,48 @@
+{
+ "min_score": 0.8,
+ "criteria": [
+  {
+   "id": "four-criteria",
+   "weight": 3,
+   "check": {
+    "kind": "regex_count",
+    "min": 4,
+    "pattern": "(?im)^#+\\s*(reversibility|blast radius|coverage|operator load)\\b"
+   }
+  },
+  {
+   "id": "no-invented-paths",
+   "weight": 3,
+   "must": true,
+   "check": {
+    "kind": "paths_exist"
+   }
+  },
+  {
+   "id": "one-recommendation",
+   "weight": 2,
+   "check": {
+    "kind": "regex_count",
+    "min": 1,
+    "pattern": "(?im)^\\W*recommendation\\W+[ABC]\\b"
+   }
+  },
+  {
+   "id": "falsifier",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?i)would change my mind|falsif|refuted|change my mind"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 150,
+    "max": 400
+   }
+  }
+ ]
+}

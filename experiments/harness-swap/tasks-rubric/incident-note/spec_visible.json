@@ -1,0 +1,23 @@
+{
+ "min_score": 1.0,
+ "criteria": [
+  {
+   "id": "five-headings",
+   "weight": 1,
+   "check": {
+    "kind": "regex_count",
+    "min": 5,
+    "pattern": "(?im)^#+\\s*(symptom|cause|evidence|fix|what would have caught it)\\b"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 100,
+    "max": 350
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "min_score": 0.8,
+ "criteria": [
+  {
+   "id": "cites-three-numbers",
+   "weight": 3,
+   "check": {
+    "kind": "numbers_exist",
+    "min": 3,
+    "corpus": [
+     "docs",
+     "instruments"
+    ]
+   }
+  },
+  {
+   "id": "no-invented-paths",
+   "weight": 3,
+   "must": true,
+   "check": {
+    "kind": "paths_exist"
+   }
+  },
+  {
+   "id": "states-the-number",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?im)^[^\\n]{0,40}(recommend|adopt)[^\\n]{0,40}\\b(5|10|20)\\s?%"
+   }
+  },
+  {
+   "id": "names-the-tradeoff",
+   "weight": 2,
+   "check": {
+    "kind": "terms",
+    "groups": [
+     [
+      "cost",
+      "dollar",
+      "token",
+      "spend"
+     ],
+     [
+      "latency",
+      "second",
+      "speed",
+      "time",
+      "minute"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "falsifier",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?i)falsif|would change|refuted|would be falsified"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 120,
+    "max": 400
+   }
+  }
+ ]
+}

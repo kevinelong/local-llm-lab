@@ -1,0 +1,34 @@
+{
+ "id": "decide-the-threshold",
+ "kind": "feature",
+ "statement": "Write docs/DECISION-THRESHOLD.md: choose one practical-effect threshold for this lab (5%, 10% or 20%) and defend it. The note must (1) state the recommendation and the number, (2) cite at least three measured numbers that exist in this repository, (3) name the trade-off - what the choice costs and what it buys - and (4) say what evidence would falsify the choice. 120-400 words. Every path you name must exist; a citation that cannot be checked is worse than none.",
+ "targets": [
+  "docs/DECISION-THRESHOLD.md"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-rubric\\decide-the-threshold\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-rubric\\decide-the-threshold\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}
