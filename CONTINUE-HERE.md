@@ -1,3 +1,14 @@
+## 2026-12-12 (matched tier): the speed advantage was the model, and the rubric gap is the harness
+
+- Both arms on **DeepSeek Flash** (omp per-row evidenced; codex configured, its JSON carries no model), effort `low`,
+  3 rubric tasks x 3 reps = 18 sessions.
+- **Correctness: omp 8/9, codex 1/9**; tasks omp 2/3 vs codex 0/3; NOT RESOLVED (2-0, p=0.5) - stated as a rate.
+- **Speed reverses**: at matched tier omp is faster on all three (54/41/33 s vs 87/57/48 s medians). Every earlier
+  "codex 2-3x faster" was `deepseek-v4-pro` vs `flash`; the within-harness test put that at 2.73x from the model alone.
+- Tokens: omp ~410k steady; codex 230k-925k (up to 2.2x) for a worse result. omp $0.664 for 2 solved; codex $0.604 for 0.
+- codex's failures at matched tier are the same shape as before: invented paths (3x), no `Recommendation:` line (3x).
+  That is a harness behaviour, not the tier.
+
 ## 2026-12-12 (rubric rung): the seat separates the harnesses, and two earlier claims are corrected
 
 - `tools/rubric.py` grades a written judgement against declared criteria: weighted, partial credit, **veto** criteria,
