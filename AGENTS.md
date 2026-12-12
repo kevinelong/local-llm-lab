@@ -1,5 +1,176 @@
 # Local AI lab working instructions
 
+- **2026-12-12, scheduled scan (24.0 h): yesterday's headline regression was RETESTED AND CLOSED AS FIXED - the
+  Inkling band is four digits wide, `b13083`..`b13137`, legal from `b13138` - and the day's real item is a
+  scheduler merge, `#34398`, whose own commit message says that until it, a graph that outgrew the scheduler
+  could silently LOSE its backend placement.**
+  `NEWS-2026-12-12.md`, written against **`NEWS-2026-12-11.md`** (closed 12-11T14:30Z); window
+  **2026-12-11T14:30Z -> 12-12T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:4xZ** (about 45 batched API
+  calls, two caption fetches, one arXiv listing pair and one API query). This **is** the scheduled run (the
+  log's `[Sat 12/12/2026  6:30:01.92] daily news scan start`; the task's `Last Result 267009` is the
+  in-flight code and is not read from inside the run). Reading only - **no engine started, no inference, no
+  benchmark**, **`ai_bench` untouched**; WSL started once for `yt-dlp` and shut down (`Ubuntu Stopped`
+  verified). Gates at start: **27.29 GiB free physical of 63.46**, **commit free 21.26 GiB of 78.96 - 13.26
+  GiB above the 8 GiB floor**, GPU **3,198 of 12,227 MiB** at **11 %** utilisation, driver **617.24**.
+  Listeners: **11434 pid 84204** (Ollama, the same pid as 12-10 and 12-11) and **nothing on 8006**. Lab
+  state carried: installed engine **0.1.66**, measured llama.cpp **`b12611`**, staged `unsloth` UD-IQ2_XXS +
+  mmproj-F16, own pack `q2_0` (`qwen4exp`).
+  - **THE HEADLINE IS A CORRECTION TO THE LAST FILE, AND IT IS A RETEST, NOT A "CLOSED IS NOT FIXED".**
+    **`#34369` closed `completed` 2026-12-11T19:14:25Z** after the reviewer pointed out that `b13085`
+    **predates two loop-controller fixes** - **`#33925`** (first in **`b13089`**) and **`#34098`** (first in
+    **`b13138`**). The reporter's retest on **`b13190`**: **91.2 tok/s** against **87.8** (`b12973`, pre-
+    regression) and **79.6** (`b13085`); `loop_ctrl_up_f32`/`_down_f32` **fire again** and total launches are
+    **lower than `b12973`**. So `#34030` **did** disable that fusion - the 12-11 mechanism stands - but no
+    revert of `ggml-alloc.c` was ever needed, and `b13190` is **3.8 % faster than pre-regression** because
+    **`#33726`** (Inkling relative-bias fusion, first in `b13129`) is new. **The gate is now four digits:
+    `b13083`..`b13137` VOID, legal from `b13138`.** Our rows (`b11480`/`b12611`) predate both sides.
+  - **THE DAY'S MECHANISM IS `#34398`** (*ggml: grow the scheduler in place instead of recreating it*,
+    merged 12-11T20:31:49Z, `2ce91a907`, **in `b13209`**). `reserve`/`_reserve_size`/`_alloc_graph` **grow**
+    their tables instead of asserting; `llama_context` **no longer replaces its scheduler when `max_nodes`
+    grows**, so **compute buffers are kept across a graph-size change**; and the pre-fix behaviour is the
+    finding - rebuilding **reset the hash table and lost the backends assigned while the graph was built**
+    (*"the attention on the CPU with `-nkvo`, or the MoE cache lookups on the device"*). **`sched_reserve`'s
+    number therefore changes meaning at this merge**, and it is the line two of this lab's VOID rules read.
+  - **THE BUILD GATE MOVED AGAIN, ONE TAG FURTHER.** `releases` still stops at **`b13171`** (12-11T06:49,
+    38 assets); `git/refs/tags` reaches **`b13209`** (commit `a48159cd9`, **tree 12-12T03:57:21Z**, release
+    object **404**); nine tags sit between them. `v1.1.1` remains the only non-prerelease (1 asset). By
+    `compare` (and mind the direction: `ahead 0 / behind N` means the sha **is in** the tag) `b13209` carries
+    **`#34398`**, **`#33620`**, `#33925`, `#34098` and **`#33812`** (**mtmd Chatterbox heap overwrite**,
+    behind 13 - so a memory-safety fix in the multimodal loader, which matters because our staged pack ships
+    `mmproj-F16`); **in no tag** are the **11** commits after the tag's tree time: `#34061`, `#34448`,
+    **`#34348`** (MMVF F32 few rows), `#34278`, `#34446`, `#34473`, `#34248`, `#34449`, `#34445`, `#33758`,
+    **`#34292`** (ahead 11, newest). **29 commits** in the window.
+  - **TWO qwen4exp ITEMS, ONE OF THEM A VOID RULE.** **`#34479`** + PR **`#34481`**: with **`-nkvo`** the two
+    QSA indexer gathers read a view of the **whole** indexer cache and are assigned to CUDA0, so the cache is
+    copied **twice per layer per token** - decode **10.77 / 4.35 / 1.52 / 0.43 t/s at 4K / 64K / 256K / 1M**
+    (**127 MiB per copy, 20 copies = 2.5 GiB/token at 256K**, ~10 GiB/token at 1M). The PR pins the gathers
+    to the CPU: **11.62 / 10.81 / 11.41 / 10.58** with **identical greedy output** and perplexity (q8_0 at
+    262,144: **2.54 -> 11.45**; without `-nkvo`, master is **17.93** at 262,144). **No recorded arm uses
+    `-nkvo`**, so this is a prospective rule: **a qwen4exp row with `-nkvo` and a long context is VOID.**
+    **`#34480`** (PR) is the other face: row-sparse FA **converts the whole KV to f16 in a scratch sized by
+    cache length**, so qwen4exp **will not load at long context** on an 8 GB card (**645.32 MiB OOM ->
+    209.32**) - the branch reads only selected rows, and its own correctness line is the lab's batch-
+    invariance finding from a third party (**outputs agree ~39 lines at 64k then diverge, and the same
+    binary re-run diverges at the same point** = CPU MoE nondeterminism).
+  - **A VISION ARM WITH A DRAFTER IS VOID BEFORE `#34319`.** External **DFlash/DFlash2 + `--mmproj`**:
+    **any request containing an image aborts** with `sequence positions remain consecutive: Y = X + 1`
+    (**HTTP 500**), text-only works; the drafter's separate 1-D draft KV cache is not written for the image
+    chunk, leaving a position gap; the fix fills zero rows, guarded to non-windowed caches; tested
+    Qwen4-35B-A3B + mmproj on Metal. **Ours because our staged pack ships `mmproj-F16`.**
+  - **A DECISION MODEL REACHED THE MAINLINE**: **`#33620`** *NVIDIA Nemotron 3.5 **Decision 8B** BF16*, merged
+    12-11T23:23:37Z (`441c2309d`, **in `b13209`**), with server-side **shared template rendering** and the
+    **decision state-end token**. BF16, ~16 GB: the cheapest new row the decision track (18 windows + the
+    3,880-record Bespoke suite, best local `nimble` 75.65/77.11 vs published Jev 76.0/77.3) could get.
+    Download gated on Kevin; the 12-11 `2611.15671` rule still applies - **accuracy hides flip-shares**.
+  - **STRATA DID NOT MOVE: 0 commits, `v0.2.29` 31 assets / 5,893,278,836 B, feed sequence 154**
+    (12-08T18:15:42Z). Three issues carry the information. **`#9446`** (6 comments): `presence_penalty`
+    **0.0 vs 1.5 gives identical output 10/10** on a repeat task while **`frequency_penalty` 2.0 breaks at
+    ~line 6** and **`repetition_penalty` 1.0 -> 30/30 lines, 2.0 -> 1 line**; a third party compiled the
+    penalty helper and found `presence_penalty` **does** move a 3x-seen token's logit **5.0 -> 3.5**, so the
+    no-op and the too-small-margin hypotheses are **not separated** - what is settled is that **a sampling
+    declaration must name `repetition_penalty`**, and `#3354` (the drafting-off effect) is not retracted.
+    It also records that the launcher **requires `--spec >= 2` even for plain decode on a native pack**.
+    **`#9470`**: the PLE residency policy picks `--ple-io ram` from `MemAvailable` on a **Windows 11 / 63.5 GB
+    / 5070 Ti 16 GB sm_120** box at **commit 73.8 of 80.3 GB and ~8 GB physical free**, and `direct` measures
+    **141.28 -> 176.19 t/s (+24.7 %)**, TTFT **-22.1 %**, **-11 GB** of working set, with the expert cache
+    equal and the KV window **smaller** on the winning arm - the second `--ple-io` datum, opposite direction
+    to the 10-24 `#7781` row (**40.4 -> 92.7** on a 96 GB box), so **the mode is declared and read back from
+    the start line**. **`#9523`**: a 3090 chain where DFlash2 **conf 0.5 beats 0.35 by +6.2 %** and `--draft-
+    cap 6` is **-4.8 %** (conflicting with 12-05's +39.6-49.6 on a 5090), `--spec 8` -5.6 %, `--pool-workers
+    8` -6.2 %, GPU unlock **prefill +12.4 % / decode flat**.
+  - **`#8820` GREW 3 -> 6 COMMENTS AND IS THE BUMP'S CONTROL ITEM.** A **5060 Ti 16 GB / 62 GB** box reads
+    **decode 50-66 -> 28-38 tok/s** with the arena line *"needs 46.84 GiB ... 43.23 GiB available (3.61 short)
+    ... experts via mmap"*; a **4070 Laptop 8 GB / 31.2 GiB** box supplies a **working downgrade** -
+    `STRATA_RAM_KEEP_GIB=0` + `STRATA_RESIDENT_HEADROOM_GIB=2` + **`--vram-reserve-mib 640`** (not 1024, which
+    eats the cache on 8 GB) - for **2,137 prefill / 53.6 decode at 32K** and **1,848 / 50.3 at 200K** against a
+    downgraded Control's **1,294 / 54.6** and **1,202 / 53.1**, arena need **23.25 -> 16.25 GiB**. Its edge:
+    at **31.2 GiB host / 262,144 context** the arena wants **16.25 GiB** of **17-22 GiB** left, so ~7 GiB of
+    ambient RAM decides whether it engages.
+  - **THE VENDOR'S STRATA WORK ARRIVED AS A 12-SECOND BATCH OF 14 AMD-ONLY OPT-IN PRs**, four explicitly
+    **LOSSY** (`STRATA_HEAD_Q4=1` requantises the **LM head to Q4_0 at load**; `STRATA_DENSE_MMQ=1`; BK64 /
+    64x64 prompt tiles on RDNA3; `STRATA_WMMA_GEMM=auto`). None applies to sm_120. The pattern is the
+    opposite of the `sm_120` fast-path history: **opt-in, default-off, and labelled when it changes numbers.**
+  - **RELEASES.** **Ollama `v0.40.22` was promoted to stable by RENAMING the tag** (`prerelease: false` now,
+    `published_at` **2026-12-05T16:41:42Z** = rc0's timestamp, `created_at` **2026-12-10T23:47:56Z** -
+    **published earlier than created**, so neither field dates it). Content is **MLX only**: conversation
+    paging to disk, DeepSeek V4.1 Flash on Apple (**>= 300 GB VRAM**), Inkling 2 Mini MLX, Qwen4 thinking
+    levels. **6 commits**, five docs and one MLX PLE staging. **No CUDA Inkling path** - the 11-18 rule holds.
+    **ComfyUI**: `v0.48.0` still newest published, **`v0.48.1`/`v0.48.2` are tags with 404 releases**,
+    **9 commits** (`#18385` a low-VRAM crash fix on the *audio* path). Its image-track story is a **pattern**:
+    `#15805` (*prompt has zero effect*), `#18335` (*reference pose overrides prompt*), with 12-10's `#18357`
+    and `#18358` = **four silent conditioning drops in six days**, all passing a free-VRAM gate and a
+    same-seed hash. **Colibri** 0 commits, `v2.4.0` unchanged.
+  - **HF: THE FIRST REAP-25 Qwen4 PACK, AT 18.6 GiB, TITLED "12 GB VRAM".**
+    `Privoid-ai/Qwen4-35B-A3B-12GB-VRAM-GGUF` (12-12T13:53Z, 1 download) is
+    **`Qwen4-35B-A3B-REAP25-IQ2_S.gguf` 19,977,013,152 B** plus **`kept_experts.json`, `results.json`,
+    `scores.png`, `vram_vs_score.png`**. So the title is true only in the `--cpu-moe` sense (**18.6 GiB against
+    12,227 MiB**), and **REAP-25 is the regime this lab already holds a paper for** - `2611.07654` (read
+    12-08): at **25 % pruning English loses a median 1.7 points while Lithuanian loses 21.4**. A **task**
+    instrument is the check, never a load check. Also new: **`aktor-lab/Qwen4-35B-A3B-DFlash2-FITQ-6.00bpw`**
+    (**1,805 dl**) and **`-Basalt-NVFP4`** (23,066 dl) - a **drafter packaged with the weights**. Unchanged by
+    revision and `lastModified`: `unsloth/Qwen4` **`3260a77d6f`**, `unsloth/Inkling-2-Mini` **`8078d14928`**
+    (**19 days**), `ISTA` **`5ad37d0645`**, `AtomicChat` **`60ab358dc5`**, `RadixArk` **`162f0a55c9`**, Gyro
+    **`fb2330c27f`** (**11th** card-only day); **`strata-engine` unverified** (two empty responses).
+  - **arXiv DID NOT ADVANCE - both pages still `Friday, 11 December 2026` (cs.CL 64/64, cs.LG 116/116), newest
+    submission 12-10.** Three papers from the frozen batch, all new to this lab and all fetched by id:
+    **`2612.16478` OPQSpec** (*"quantizing a draft model reduces its execution cost but can lower speculative
+    acceptance, offsetting the benefit"* - mixed-precision allocation by KL proxy plus a pre-verification
+    window, **up to 6.06x** over AR) is **the paper for our drafter's quantisation**; **`2612.13386` Watch
+    Your Norms** (**3 MoE models, 100 languages, 5 tasks**: graceful to **75 %** retained experts, collapse
+    below, and **low-resource languages degrade much faster**, traced to a **renormalization-induced norm
+    overshoot**) is the **first bound we have for a routing cut**; **`2612.13385`** scales **looping to a
+    700B MoE** (expert-tied loop, **+0.74 %** parameters), our `inkling2_loop` shape.
+  - **`[YT]` NO upload in the window at all** (24 candidates, 8 dated, newest 12-10), so two uncovered videos
+    were mined. **`uQ432ugsVX8`** (AgenticEngineering, 2026-12-10, 585 s, 4,851 views, `en` 429 -> **`en-orig`
+    71,101 B**): Magnitude **710 tok/s** on a 5090 vs Strata's best **520**, but **on a 12 GB RTX 3060 the
+    order REVERSES - Magnitude 77 vs Strata 133** - and the presenter states his own caveat (*"prompts
+    differ ... Magnitude does not publish its prompt set"*). Its transferable ideas: a **per-machine tuner run
+    against the real 4k/64k serving shape with the drafter in place**, **"draft width follows measured
+    acceptance, never a fixed number"**, and **layer-wise prefill** (llama.cpp's open `#33946` as a shipped
+    feature). Its *"eight drafted tokens cost the same as one"* **conflicts with our -7.3 % wall at 33 %
+    acceptance**. **`s3qVMING0bE`** (Deep Learning Done Dirt Cheap, 2026-12-04, 750 s, 3,135 views, `en-orig`
+    106,520 B) is an accurate explainer with **no benchmark of its own**; its one claim to check is
+    *"native 4-bit KV cache support"*, where our own rows measured a quantised K/V cache making qwen4exp run
+    **dense** FA (`#33776`) with `q4_0` sparse decode still open (`#34075`, **50.72 -> 96.07**).
+  - **`[RD]` 100 posts over ~22.4 h** (12-11T15:59Z -> 12-12T14:21Z): **three of the four most on-axis titles
+    have `[removed]` bodies** (the 12 GB Qwen4 GGUF release, the system-prompt tracer, the Strata-vs-DwarfStar
+    numbers) - titles only, not citable. Live: **`1yiyteq`** shows a prefill stall **confined to the first
+    chunk** (`1,028 of 42,169 tokens ... 32 s`, then 2,056 at 39 s) on PolyStrata; **`1yj1edy`** is a
+    Windows+WSL2 Ollama guardrail set whose first item is a **WSL2 keepalive for 11434**, our own class.
+    `[HN]` quiet: `local llm` **27**, `quantization` **16**, `GGUF` **9**, `llama.cpp` **7**, `offload` **7**,
+    `KV cache` **4**, `speculative decoding` **0**; its one on-axis item is **"IST-Austria releases
+    better-than-original Qwen4 quantization"** (2 pts, id 50855109) which **links the pack we already track**
+    at revision **`5ad37d0645`** - **a re-post, no new artifact**.
+  - **`[METHOD]` Nine faults.** The **`/tmp` path fault again**, and it ate a successful fetch (HTTP 200,
+    504,319 B, then *"No such file"*) - fixed by writing to **`.tmp-news/` inside the repo**; **`compare`
+    direction read once and correctly** (`ahead 0 / behind 7` means the sha **is in** the tag - misreading it
+    would have put `#34398` in no tag); **`en` 429 -> `en-orig`** (eighteenth); **HF dropped three
+    connections** including the `aktor-lab` pack, and `strata-engine` returned **empty twice** (unverified,
+    not unchanged); the **arXiv join was avoided** by using `id_list`, which returns id and title together;
+    **arXiv's export API returns 0 bytes over `http://`** and 49,059 over `https://`; **HN `search_by_date`
+    returned null titles/points** for most rows and `MoE`'s 3,914 is substring noise; **Reddit `[removed]`**
+    hit the highest-scoring on-axis posts; and a **14-PR batch inside 12 seconds** inflates any "updated"
+    count (290 items this window).
+  - **Shortlist, cheapest first:** (1) **rewrite the Inkling declaration to `b13083`..`b13137`, legal from
+    `b13138`, and move the gate to `b13209`** - the correction a reader of the last file needs first; (2) **add
+    four declarations** (`-nkvo` long-context qwen4exp VOID; drafter + `--mmproj` image VOID before `#34319`;
+    `sched_reserve` redefined at `#34398`; a Strata sampling block naming `repetition_penalty`); (3) **declare
+    `--ple-io` and read the chosen mode from the start line**, second and opposite datum to `#7781`; (4) **one
+    gated download at `b13209`** carrying the (now closed) Inkling confirmation and the deferred **q8_0 KV
+    ladder**, reporting `sched_reserve` before/after; (5) **`--draft-conf` 0.35 vs 0.5**, three independent
+    reports now say 0.5; (6) **two header/info reads** - the REAP-25 pack's `results.json` (per-task or one
+    average?) and the `.strata` v3 reader, carried a third file; (7) **one image pair + prompt ablation** once
+    8006 is back, against the four-case silent-conditioning family. **Owed, not ranked:** `#34075`, `#34308`,
+    `#34314`, `#34411`, `#34349`, `#33451`, `#34301`'s rename, ComfyUI's silent-conditioning cluster, Ollama
+    `#20349`, maya `#1657`/`#1654`, ik_llama `#3136`/`#3105`.
+  - **Gated on Kevin:** the **llama.cpp download at `>= b13209`**, the **Strata bump** (unchanged target app
+    0.2.29 / Control 0.1.78 / q4_lite 0.1.77 CUDA / main engine 0.1.73 - now with **`#8820`'s env pair** as
+    the control arm), the **REAP-25 pack** (18.6 GiB, task-check only), the **DFlash2 drafter GGUFs** and the
+    **`.strata` v3 packs**, the **Nemotron 3.5 Decision 8B** (BF16, ~16 GB), the **ComfyUI image pair** (gated
+    on the 8006 server), and unchanged the **Qwen4 pack**, the **SOLOS fork build**, **SQ-10/SQ-15**, the
+    **display-to-iGPU cable change**, the **DeepSeek IQ2_XXS download**, the **`STRATA_OWN_CPU_QUANT`
+    decision**, the **Colibri probe** and the **September 29 candidate tests**.
+
 - **2026-12-11, scheduled scan (24.0 h): one allocator merge, `#34030`, now has three independently measured
   costs - a +64 MiB q8_0 compute-buffer tax, two CUDA fusion families turned off, and a ~10 % decode loss on
   `inkling2_loop`, which is our staged pack's architecture - and only the last is both open and ours. The same

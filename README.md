@@ -778,6 +778,29 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-12 &middot; [Daily news scan: the last file's headline regression was retested and closed as fixed - the band is four digits wide - and the day's real item is a scheduler merge that could silently lose backend placement](NEWS-2026-12-12.md)**
+
+A **24.0 h** window on **27.29 GiB free physical** and **21.26 GiB of commit** (13.26 GiB above the floor), card
+idle at **11 %** and the image track's ComfyUI server still down. The file opens by **correcting the one before it**:
+**`#34369`** closed `completed` on 2026-12-11T19:14Z because `b13085` **predated two loop-controller fixes**
+(`#33925` in `b13089`, `#34098` in `b13138`), and a retest on **`b13190`** reads **91.2 tok/s against 87.8**
+pre-regression and **79.6** regressed - the fusion fires again, and a **new** relative-bias fusion (`#33726`) makes
+the current tag faster than the old one. So `#34030` **did** disable it, no `ggml-alloc.c` revert was ever needed,
+and the gate is **`b13083`..`b13137` VOID, legal from `b13138`**. The day's mechanism is **`#34398`**: the backend
+scheduler now grows in place, and its own commit message says that until it a graph that outgrew the scheduler
+**reset its table and lost the backends assigned during the build** - *"the attention on the CPU with `-nkvo`, or
+the MoE cache lookups on the device"* - which is the line two of this lab's VOID rules read. Two qwen4exp items
+follow: **`-nkvo` collapses decode to 1.52 t/s at 256K and 0.43 at 1M** because the QSA indexer cache is copied
+twice per layer per token (fixed by PR `#34481`, identical greedy output), and an external **DFlash drafter plus
+`--mmproj`** aborts any image request before `#34319`. Strata did not move at all - 0 commits, unchanged release and
+feed - but **`#9446`** shows `presence_penalty` inert on the one discriminating task while `repetition_penalty`
+bites, **`#9470`** measures `--ple-io direct` at **+24.7 %** on a **63.5 GB Windows** box under commit pressure (the
+opposite direction to our 10-24 row), and **`#8820`** grew from 3 to 6 comments with a working env-pair downgrade.
+Hugging Face produced the **first REAP-25 Qwen4 pack** - 18.6 GiB of weights titled "12 GB VRAM" - which is the
+exact regime the lab already holds a paper for (25 % pruning: English -1.7 points, Lithuanian **-21.4**). arXiv did
+not advance; three unread papers from the frozen batch are recorded, including **OPQSpec** on the acceptance cost
+of quantising a drafter, which is the paper for our own drafter stack.
+
 **2026-12-11 &middot; [Daily news scan: one allocator merge now has three measured costs - and the third is a ~10 % decode loss on our own model family - while three llama.cpp tags appeared with no release object at all](NEWS-2026-12-11.md)**
 
 A **24.0 h** window on **27.31 GiB free physical** and **22.14 GiB of commit** (14.14 GiB above the floor). The
