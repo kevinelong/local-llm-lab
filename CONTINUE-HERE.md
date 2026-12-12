@@ -1,3 +1,13 @@
+## 2026-12-12 (fully matched): a tie, and the defect that had faked a gap
+
+- Both arms on **deepseek-v4-flash at xhigh**, prompt on **stdin** via `tools/arm_with_model.py`, model recorded per
+  row from codex's own rollout. 18 sessions.
+- **omp 9/9, codex 8/9**; task-level 3/3 vs 2/3, `NOT RESOLVED` (p=1.0). **Latency equal** (59.2 vs 61.5 s means).
+  Tokens omp 3.77 M steady vs codex 4.33 M variable. **omp $0.241 per solved task, codex $0.332.**
+- **Retraction**: the previous matched round's codex 0/3 was **my bug** - `run_cmd`'s `cmd.exe` fallback mangles quoted
+  arguments, so a 200-word prompt with quotes arrived reshaped. The runner now **voids** a shell-needing arm whose
+  arguments contain `"&|<>^` instead of launching it mangled. All earlier codex rows are suspect for that reason.
+
 ## 2026-12-12 (matched tier): the speed advantage was the model, and the rubric gap is the harness
 
 - Both arms on **DeepSeek Flash** (omp per-row evidenced; codex configured, its JSON carries no model), effort `low`,

@@ -141,7 +141,14 @@ def run_cmd(argv, cwd, timeout, with_usage=False):
     except subprocess.TimeoutExpired:
         return None, round(time.time() - t0, 2), f"TIMEOUT after {timeout}s", None
     except (FileNotFoundError, OSError) as e:
-        # a `.cmd` shim (npm-installed harnesses) reaches the OS only through a shell
+        # A `.cmd` shim (npm-installed harnesses) reaches the OS only through a shell, and cmd.exe cannot be trusted
+        # with arguments that carry quotes or redirection characters: measured 2026-12-12, a 200-word prompt with
+        # quotes arrived mangled and every codex row failed for a reason that was mine, not the arm's. Refuse loudly
+        # and let the arm use a wrapper that passes its prompt on stdin.
+        unsafe = [a for a in argv[1:] if any(c in a for c in '"&|<>^')]
+        if unsafe:
+            return None, 0.0, ("SHELL-UNSAFE: %d argument(s) contain characters cmd.exe mangles; "
+                               "launch this arm through a wrapper that passes the prompt on stdin" % len(unsafe)), None
         try:
             p = subprocess.run(["cmd.exe", "/d", "/c", _cmdline(argv)], cwd=cwd,
                                capture_output=True, text=True, timeout=timeout)

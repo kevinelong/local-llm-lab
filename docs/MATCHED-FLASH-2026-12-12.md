@@ -1,3 +1,8 @@
+> **Corrected 2026-12-12 (later the same day):** this round's codex failures (0/3, 0/3) were caused by the runner
+> launching the codex arm through `cmd.exe`, which mangled the quoted task prompt. With the prompt delivered on stdin,
+> codex scores **8/9** on the same tasks - see `docs/MATCHED-V2-2026-12-12.md`. The latency reversal here still holds;
+> the correctness claim in this file does not.
+
 # The matched pair: both arms on DeepSeek Flash (2026-12-12)
 
 Every earlier round compared two tiers - omp on `deepseek-v4-pro`, codex on `deepseek/deepseek-v4-flash` - and attributed
