@@ -88,6 +88,7 @@ def parse_usage(stdout):
     arm reports none the record carries zeros and `usage_source: none`.
     """
     tot = {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0}
+    model = None
     found = False
     for line in stdout.splitlines():
         line = line.strip()
@@ -100,7 +101,9 @@ def parse_usage(stdout):
         t = ev.get("type")
         u = None
         if t == "turn_end":
-            u = ((ev.get("message") or {}).get("usage")) or None
+            msg = ev.get("message") or {}
+            model = msg.get("model") or model
+            u = (msg.get("usage")) or None
             if u:
                 tot["input"] += int(u.get("input") or 0)
                 tot["output"] += int(u.get("output") or 0)
@@ -121,11 +124,12 @@ def parse_usage(stdout):
             found = True
     if not found:
         return {"input": 0, "output": 0, "cache_read": 0, "cache_write": 0,
-                "tokens": 0, "cost_usd": None, "usage_source": "none"}
+                "tokens": 0, "cost_usd": None, "usage_source": "none", "model": None}
     tokens = tot["input"] + tot["output"]
     cost = (tot["input"] * PRICE_IN + tot["output"] * PRICE_OUT
             + tot["cache_read"] * PRICE_CACHE_READ)
-    return {**tot, "tokens": tokens, "cost_usd": round(cost, 8), "usage_source": "arm-report"}
+    return {**tot, "tokens": tokens, "cost_usd": round(cost, 8), "usage_source": "arm-report",
+            "model": model}
 
 
 def run_cmd(argv, cwd, timeout, with_usage=False):
