@@ -262,12 +262,36 @@ def one_run(arm_name, arm_cmd, task, repo, workroot, out, rep, grade_timeout, ag
     return rec
 
 
-def run_swap(tasks, arms, repo, reps, out, grade_timeout, agent_timeout, workroot):
+def completed(out):
+    """(task, arm, rep) triples already recorded with a verdict - the resume set.
+
+    A void row is not complete: the harness did not run, so that session must be retried.
+    """
+    done = set()
+    if os.path.exists(out):
+        with open(out, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("ok") is not None:
+                    done.add((r["task"], r["arm"], r["rep"]))
+    return done
+
+
+def run_swap(tasks, arms, repo, reps, out, grade_timeout, agent_timeout, workroot, skip=None):
     results = []
+    skip = skip or set()
     for rep in range(reps):
         order = arms if rep % 2 == 0 else list(reversed(arms))
         for task in tasks:
             for name, cmd in order:
+                if (task["id"], name, rep) in skip:
+                    continue
                 results.append(one_run(name, cmd, task, repo, workroot, out, rep, grade_timeout, agent_timeout))
     return results
 
@@ -410,6 +434,7 @@ def main():
     ap.add_argument("--arm", action="append", default=[])
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--only", default="", help="comma-separated task ids")
+    ap.add_argument("--skip-existing", action="store_true", help="do not repeat sessions already in --out")
     ap.add_argument("--out")
     ap.add_argument("--agent-timeout", type=int, default=600)
     ap.add_argument("--grade-timeout", type=int, default=180)
@@ -431,7 +456,10 @@ def main():
         print(f"no tasks under {a.tasks}", file=sys.stderr)
         return 2
     workroot = tempfile.mkdtemp(prefix="harness-swap-")
-    res = run_swap(tasks, arms, a.repo, a.reps, a.out, a.grade_timeout, a.agent_timeout, workroot)
+    done = completed(a.out) if a.skip_existing else set()
+    if done:
+        print("resume: %d completed session(s) already in %s are skipped" % (len(done), a.out), flush=True)
+    res = run_swap(tasks, arms, a.repo, a.reps, a.out, a.grade_timeout, a.agent_timeout, workroot, skip=done)
     v = verdict(res, arms)
     print(json.dumps(v, indent=1))
     return 0 if v["verdict"] == "RESOLVED" else 1

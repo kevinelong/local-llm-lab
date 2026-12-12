@@ -1,3 +1,16 @@
+## 2026-12-12 (rubric rung): the seat separates the harnesses, and two earlier claims are corrected
+
+- `tools/rubric.py` grades a written judgement against declared criteria: weighted, partial credit, **veto** criteria,
+  and invention checks (cited paths must exist, measurements must appear in the corpus, quotes must be verbatim).
+- Three rubric tasks, validated absent / partial / reference-fix. **18 sessions: omp 9/9, codex 2/9**; task-level
+  omp 3/3 vs codex 0/3, **NOT RESOLVED** (3/3 all-win is p=0.25 at n=3). The codex failures are checkable: three
+  `visible_only` vetoed for **invented paths**, three missing the required `Recommendation:` line.
+- Budget: omp **$0.241 per solved task** (3.77 M tokens, 1,251 s); codex $0.764 for **0 solved** (4.98 M tokens, 640 s).
+- **Retraction**: the 2026-12-11 "codex 0/3 deterministic gap" does **not** survive its clean re-run - it is **codex 2/3
+  vs omp 3/3**, and `repeats-refuses-one-run` is 3/3 both. Task-level NOT RESOLVED.
+- Runner: `--skip-existing` (announced, void rows retried), whole task dir staged into `.graders/`, graders
+  snapshotted/restored, tampering recorded.
+
 ## 2026-12-12: the second design batch saturated, the budget is in the verdict, and a path leak is fixed
 
 - Three "discriminating" tasks (property sweep on the effect threshold; a rename with the alias banned; one count in
