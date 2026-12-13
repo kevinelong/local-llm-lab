@@ -1,5 +1,163 @@
 # Local AI lab working instructions
 
+- **2026-12-13, scheduled scan (24.0 h): on OUR OWN ARCHITECTURE a build is a numerical configuration - two CPU builds
+  of one source diverge as much as CPU-vs-GPU - and the decision head's 20 GB compute buffer is gone in exchange for a
+  hard 1,024-span limit that FAILS instead of truncating.**
+  `NEWS-2026-12-13.md`, written against **`NEWS-2026-12-12.md`** (closed 12-12T14:30Z); window
+  **2026-12-12T14:30Z -> 12-13T14:30Z (24.0 h)**, read interval **14:30Z -> ~15:2xZ**. This **is** the scheduled run.
+  Reading only - **no engine started, no inference, no benchmark**, **`ai_bench` untouched**; WSL started once for
+  `yt-dlp` and shut down (`Ubuntu  Stopped` verified). Gates at start: **31.16 GiB free physical of 63.46**, **commit
+  free 40.61 GiB of 78.96 - 32.61 GiB above the 8 GiB floor**, GPU **1,970 of 12,227 MiB** at **1 %**, driver
+  **617.24**. Listeners: **11434 pid 60336** (Ollama, **a new pid** after three scans at 84204) and **nothing on 8006**.
+  Lab state carried: engine **0.1.66**, llama.cpp **`b12611`**, staged `unsloth` UD-IQ2_XXS + mmproj-F16, own pack
+  `q2_0` (`qwen4exp`).
+  - **THE HEADLINE IS `#34491` AND IT WAS FILED AS A BACKEND BUG, THEN RETRACTED BY ITS OWN REPORTER - WHICH IS THE
+    FINDING.** `b13209`, Strix Halo gfx1151, `unsloth` **UD-Q6_K_XL**, `llama-perplexity --kl-divergence-base`,
+    53 chunks x 512: CPU vs Vulkan **0.0325**, CPU vs ROCm **0.0334**, ROCm vs Vulkan **0.0302**, **CPU `b13004` vs CPU
+    `b13209` 0.0316** (99 % KLD 0.296, same top-p **92.01 %**), against the **Qwen3.6 control 0.0080**. So **two CPU
+    builds of one source, one machine**, diverge as much as any backend pair, and `qwen4exp` is **~4x** more sensitive
+    than `qwen35moe` at the same 256-expert/8+1/40-layer routing. Generation agrees: greedy matches one paragraph then
+    drifts into gender/verb/duplication errors; sampled puts a CJK character in a French answer. Mechanism is a
+    **hypothesis** (MoE top-k near-tie flips amplified by the hyper-connection residual - vendor-proposed, reporter
+    supplies the counter-example that qwen3.6 has the same routing, so something qwen4exp-specific amplifies it).
+    **Consequence: build = backend in the numerical column; a greedy qwen4exp identity claim is VOID across ANY two
+    builds, and a KLD row names both builds.** Ours are `b11480`/`b12611`, both inside the band.
+  - **THE SECOND ITEM IS A CAP WITH GOOD NEWS AND A NEW FAILURE MODE. `#34514` merged 12-12T23:42Z, closes `#33814`**
+    (the owed item from 12-08): the Clef decision head no longer grows with `n_ubatch^2` - **4,096: 1,490 -> 940 MiB;
+    8,192: 5,298 -> 1,908; 16,384: 20,146 -> 3,989 (5x)**. But `LLAMA_MAX_DECISION_SPANS` = **1024** and
+    `encode`/`decode` now **return -1** with `too many spans, n_spans = X > 1024` - a hard limit, **not** a silent
+    truncation - with `llama_n_spans_max()` as the readback (64 pooling, 1024 decision). A decision model's whole
+    prompt is one ubatch, so **`-ub` is now a capability field**. Our 18-window screens are far below it.
+  - **THE BUILD GATE MOVES TO `b13235`.** `b13235` = **`6790357d4`**, tree 12-13T02:39:20Z; the **releases feed still
+    stops at `b13171`** (third file running) and **eight tags** sit between; `ahead 0 / behind N` = the sha IS in the
+    tag, so `#34461` (behind 10), `#29286` (1), `#34505` (8) and `#34514` (4) are all **inside `b13235`**, while **ten
+    merges after the tag's tree are in no tag**. **25 commits** in the window.
+  - **TWO MORE ONE-FILE DOORS ON OUR ARCH.** **`#34461`** (fixes `#34403`, +4/-1): with `--split-mode layer` the
+    hyper-connection norm is **unnamed**, so the scheduler runs it on the *previous* layer's device and **two
+    hc-wide tensors cross every boundary** - on an RPC split a **15,132-token prompt took ~620 s**, 1,043 MB sent at
+    **64 KiB/token**, and the second `GET_TENSOR` cost **33 ms of a 103 ms token**; naming it `norm` halves the traffic.
+    **`#29286`** (+38/-6, from the repo's AI security scan): `ple_n_heads = (ple_ngram_size-1) * ple_heads_per_ngram`
+    was computed in **uint32** and range-checked after, so a wrapped product could pass - now uint64 + throw, plus
+    dflash target-layer and encoder-width checks. Same shape as `#33451`: metadata is validated where it was trusted.
+  - **STRATA SHIPPED `v0.2.30` FIVE HOURS AFTER THE LAST FILE CLOSED, AND ON NVIDIA A 12 GB CARD'S DEFAULT ROUTE
+    CHANGED.** Published **12-12T19:29:07Z**, **31 assets / 7,793,497,547 B**; feed **sequence 155** @
+    **16:10:29Z** - **3 h 19 min BEFORE the page** (ninth inversion). Per component (feed table, not prose): app
+    **0.2.30**, **Control 0.1.79**, **`q4-lite` 0.1.79** (Windows cuda13 **756,392,366 B**, build
+    **`bda530469671+cuda13.0`**, sm_75/86/89/120/compute_120, min driver **580.65**), **main `strata` engine still
+    0.1.73** (URL still `v0.2.25`), `inkling2`/`ling32` 0.1.73, `hy4` 0.1.67, Mac `q4-lite` **0.1.77**, Intel **0.1.74**.
+    **Qwen4 v3** files exist (Compact **15.3 GB**, Balanced **24.9 GB**) and, because v3 no longer fits 12 GB, Strata
+    now starts it on the **main engine** instead of `q4-lite` - the vendor's own RTX 5070 12 GB row: **decode 0.82x at
+    very short context, 1.06x at 1K, 1.33x at 4K, 1.05x at 16K**, prompt **2.0-2.2x faster**, and **~18 % slower than
+    v2 at ~100 tokens**. Engine 0.1.79 ships a **real identity claim** this time: *"golden outputs and greedy token ids
+    were identical, speed within x0.992-x1.013"*, RTX 5070 included, new options off by default. **v3's bytes were
+    already on the Hub** (vendor rev `7075570aad` unchanged) so the release adds an **update path, not weights**;
+    `STRATA_QWEN4_ON_MAIN=0` forces `q4-lite`, and the release itself calls that arm 2.5-3x slower when v3 does not fit.
+  - **THE BEST ENGINE THREAD OF THE WINDOW IS STRATA `#9655`, AND IT WITHDRAWS ITS OWN WORKAROUND.** First request
+    after start, **638 tokens, 0 of 638 read in 85,726 ms**, STOP *before layer 2*; the next read 37,223 tokens at
+    **1,493 tok/s**. Five cold starts of one 645-token prompt read **751 / 64 / 53 / 42 / 31 tok/s** (TTFT 0.9-20.7 s)
+    and every one printed **`PCIe share: start 0.20 from 16 pool workers`**, then measured **0.80** inside the request
+    (*"CPU pool 9.5 GB/s, link 27.8 GB/s"*) - the startup value assumes **64 GB/s** before it can measure, so the first
+    prompt pays it from **token 0**. `--pcie-frac 0.80` gave **180/192 tok/s** in two starts, then was **withdrawn as a
+    fix** with more samples (median ~3x, spread not collapsed); **steady state is free** (187K prompt, **2,251-2,273
+    prefill** across four arms, <1 % apart). Two declarations fall out: **a first-request rate measures `pcie_frac`
+    convergence**, and **`STRATA_PF_STEP_SYNC=1` prints only above 250 ms per step**, so a quiet log is not a dead
+    switch. Bonus datum: after **twelve engine starts in one WSL2 session**, two died with
+    `[pinned-memory-exhausted]` and `wsl --shutdown` cleared it - the first **count** on that class.
+  - **PREFIX REUSE ON `q4-lite` IS BROKEN BY ARGUMENT ORDER, AND THE FIX IS ALREADY ON MAIN (`#8563`).** Strata
+    **`#9566`**: with two parallel tool calls the next request gets **`cached_tokens: 0`** although the echo is
+    unchanged (1 call reuses **3,217/4,074**); the reporter first blamed the dropped separator, a token replay
+    **killed that** (`248059 248058` echoes **328/328**, an inserted LF **278/329**), and `STRATA_DEBUG=1` showed the
+    gap **empty in 7 of 7** two-call replies while caching stayed **0**. The discriminator is that the model writes
+    parameters in **its own order** and the server returns them in **schema order**, so the re-rendered history no
+    longer continues the resident stream and the engine **cannot rewind recurrent state**. `#8563` restores generated
+    order: **193/222 -> 222/222** and **193/250 -> 250/250**, stream and non-stream. **Third mechanism for `reused = 0`**
+    after `#8562` and `#8617` (both 12-07), none announced by the engine.
+  - **THREE ENGINES, ONE WINDOW: A MULTI-PARAMETER TOOL CALL IS THE LEAST RELIABLE PATH WE ALL HAVE.** llama.cpp
+    **`#34529`** returns **`arguments: {}`** as soon as a tool declares a **second** property (b13146 and b13042,
+    macOS/Metal, two conversions, stock template); Strata `#9566` breaks reuse on two args; Ollama **`#20444`**
+    silently corrupts UTF-8 in tool arguments (plus `#20452` big integers, `#20454` tool-name corruption). **Our
+    batteries are code repair - a systematically dropped second argument would read as "forgot and recovered"**, which
+    is exactly the one mangled `write` argument the 10-08 census records in 26 sessions. Item 6 of the shortlist is a
+    five-line assertion, not a new suite.
+  - **A TOOLCHAIN VOID ON OUR CARD: IQ1_S MoE EXPERTS + CUDA 13.2 ON sm_120 READ PERPLEXITY 695,392.** `ik_llama`
+    **`#2525`** closed `completed` 12-13T06:33Z as an **nvcc miscompile**: same source, **GPU 695,392 / CPU 6.22 on
+    13.2 / GPU 6.17 on 13.4**; `-ncmoe 48` correct, `-ncmoe 27` garbage, the same minus the IQ1_S gate/up via `-ot`
+    correct; IQ2_XXS/IQ4_XS unaffected; mainline reproduces. Ours is CUDA **13.5** and Q4_K_M, so **nothing recorded is
+    affected** - but it makes the **compiler minor** a declaration (generalising the 11-22 "a locally compiled engine is
+    not a qualified build"), and it is a precondition for the gated DeepSeek IQ-class download rather than a note about
+    it. Also **`#34508`**: `LLAMA_MOE_CACHE_IN_GRAPH=1` **with a drafter** produces broken code on a 3060 12 GB
+    (`=0` works; first bad commit claimed `b13146`) - the 12-10 optimisation's control variable is now a **VOID**.
+  - **THE CARRIED `.strata` QUESTION IS ANSWERED BY A THIRD PARTY, AND ITS ARTIFACT PROVES A SIZE CHECK CANNOT SEE A
+    STRATA PACK.** `Birdlex/Qwen4-35B-A3B-CyberSec-Agent-v1-Strata` (created 12-13T14:06Z) ships the vendor's exact
+    sizes - Balanced-v3 **24,869,666,816**, Ultra **28,078,309,376**, MTP **375,226,368**, Vision **893,190,144**,
+    PLE-Q4 **11,520,226,288**, PLE-Q8_0 **21,760,423,792** - because the fine-tune touched **only the 250 dense
+    layers**, which are transplanted into a **fixed-width** Section 1 (FWHT-128 + S8_K), so **file size is invariant to
+    the dense trunk** and **only the content hash (LFS oid) detects a change**. Its README also states the container is
+    **`.strata` v1.2** ("v3" names the *calibration generation*), that nothing else can read it, and that
+    **`strata-q4-lite --info`** validates the 6-section layout and **10,240 experts** without a load.
+  - **ARXIV: NO ANNOUNCEMENT BATCH - it is a weekend (12-12/12-13 are Sat/Sun), not a frozen index**, so both pages
+    still date **Friday 11 December** (cs.CL 158 ids, cs.LG 368) - the third read of that batch. Three frozen papers
+    read by `id_list` (never the lying join): **`2612.16699`** decision models become **confidently wrong when the
+    context is insufficient**, traced to the softmax over options, fixed by a **decision sink** - one extra option
+    scored independently of context - which is the **abstention arm plus its mechanism** our 0/4-caught screens needed;
+    **`2612.16903`** *Probe Hygiene*: same hidden states, **opposite conclusions**, paired interventions drop planted
+    shortcuts 0.76-0.97 -> **0.009**; **`2612.17319`** thinking **collapse** via usable information - the formal twin of
+    the "xhigh accuracy at low token cost" class.
+  - **RELEASES.** Ollama **`v0.40.22` unchanged** (promotion-by-rename trap, `published_at` 12-05 vs `created_at`
+    12-10), **1 commit**, **MLX only** (`#20340` routed-expert Metal kernels) - no CUDA Inkling path. ComfyUI **no
+    release** (v0.48.0), **`v0.48.1`/`v0.48.2` still 404**, **3 commits** incl. `6fe8a346` *Avoid useless weight
+    dequantization* - the image-track one, one commit and no test claimed. Colibri **0 commits**, v2.4.0. Adjacent:
+    **maya `#1713`** (a bench that measured **cached prompts** as prefill: decode 301-369 vs prompt **5-7 tok/s**,
+    `took back a conversation`) and **`#1710`** (2-GPU split collapses to token 0); **basalt `#2568`**
+    (`release_free_heap()` not called after evictions) and **`#2560`** (tool definitions lose their
+    `{"type":"function"}` wrapper - silent prompt mutation); **FreeToken `#929`** (all of `max_tokens` spent thinking;
+    `/v1/messages` accepts `thinking.budget_tokens` and **does not enforce** it - sixth engine on our truncation class).
+  - **HF: tracked set flat, the window's new repos are a Qwen4 fine-tune wave.** Unchanged by rev and `lastModified`:
+    `unsloth/Qwen4` `3260a77d6f`, `strata-engine/...-Strata` `7075570aad`, `ISTA` `5ad37d0645`, `AtomicChat`
+    `60ab358dc5`, `unsloth/Inkling-2-Mini` `8078d14928` (**20 days**), `Gyro` `fb2330c27f`. New and logged, none
+    recommended: `anik-jha/...-Abliterated-16GB-GGUF` (**REAP50** + UD-Q4_K_XL **13,387,799,680 B**, ngram table at the
+    known 11,520,258,240 constant, **self-validating** `eval/provenance.json`), `aktor-lab/...-Basalt-NVFP4`
+    **46,176,596,756 B**. `SC117/...-GSQ-RCO-GGUF` holds **only `.gitattributes`** (an empty repo, recorded so it
+    cannot become a fact).
+  - **`[YT]` NO upload in the window** (24 metadata calls, newest on-axis 12-10); mined **`6aALBTCneVw`** (AI Signal
+    Lab, **12-08**, 344 s, 2,129 views; **both** caption tracks served and **byte-identical at 45,129 B**) - RTX **4070
+    Super 12 GB / 32 GB**, Qwen4, 32K: **stock llama.cpp 47.6, hand-tuned 85.1, Strata 110** (second test 45.6 / 67.6 /
+    91), mechanism **11.9 of 12 GB filled with hot experts + experts streaming at ~3 GB/s**, Compact "~2 bits, same next
+    word 89 %". **Its numbers predate 0.2.30's route change** (0.82-1.33x), and it calls Strata "55,000 stars" - a
+    video is a recipe here, never a fact.
+  - **`[RD]` readable through Arctic Shift** (one 422 then 200 / 436,521 B / 100 posts, ~9 h of the window). **Two of
+    the most on-axis titles have `[removed]` bodies** - the **127K recall on an 8 GB RTX 5070 Laptop** across Basalt /
+    Strata / Atomic / llama.cpp, and the **sm_120 NVFP4 MoE + Multi-LoRA** kernels post. The keeper with a body is
+    **`1yjlh7w`** (47p): QUASAR claims **Q4_K_M beats Unsloth Q8_0** on AIME (**79 vs 73**) and GPQA-D (**82 vs 76**)
+    while publishing **mean and tail KLD** - and **AIME 2025 is 30 problems, so 6 points is 1.8 problems**; the KLD
+    columns are the readable ones, and `2612.16742` is the paper for the misreading. **[HN] quiet**: `local llm` 6,
+    `llama.cpp` 1, `quantization` **0**, `speculative decoding` **0**; the one on-axis claim is **`ukisai/Swift-Qwen4-
+    35B-A3B`** ("xhigh accuracy at low token cost"), a family being quantised by **six publishers in one day**.
+  - **`[METHOD]` Eight faults.** **An `updated_at` band is not evidence anything was said - largest instance yet**:
+    twelve Metal issues read as "closed at 14:17Z today" but every `closed_at` is **12-09T11:39Z** with one bulk-close
+    comment. **A failed fetch that leaves the previous file reads as fresh** - two HF trees "byte-identical for two
+    repos" was a **failed second curl** plus a stale file; caught by `wc -c < file` failing in the same block (the
+    `bash: No such file` I first blamed on the redirect). **Two parallel bash calls race on one shared cwd** (fixed with
+    absolute paths). **PS `$`-stripping, 19th**. **`en` and `en-orig` both served, identical** (inverse of the 429
+    pattern). Arctic Shift 422 then 200. `[removed]` bodies on 5 of 6 on-axis titles. The **`[InferHunt]` batch is a
+    robot** - 16 llama.cpp items filed and closed with **0 comments**, their Ollama twins still open, so it is a list of
+    shapes to check and **not a changelog**.
+  - **Shortlist, cheapest first:** (1) **add `#34491`'s magnitude + `#34514`'s cap** to the determinism/decision
+    declarations (an edit); (2) **write the 0.2.30 declaration** with the **route** as a field, Control 0.1.79 /
+    `q4-lite` 0.1.79 / main engine 0.1.73, feed 155, ~18 % short-context cost, identity band x0.992-x1.013 (an edit);
+    (3) **four declarations** - tool-call arg-order for `reused`, first-request = `pcie_frac` convergence (+ the 250 ms
+    step-log threshold), `LLAMA_MOE_CACHE_IN_GRAPH=1` + drafter VOID, compiler minor as a field (an edit); (4) **one
+    gated download at `b13235`** carrying the **two-build KLD pair** and the q8_0 KV ladder (~170 MB, ~1 h); (5)
+    **`--draft-conf` 0.35 vs 0.5** (two starts, owed since 12-11); (6) **the two-argument tool-call assertion** in the
+    existing smoke (minutes); (7) **image track when 8006 returns**: read `manual cast:` from the log, then one pair
+    (ComfyUI `#18416`, fp8 Z-Image silently falling back to fp32, **2.3 -> 12.6 s/it**). **Owed, not ranked:** the rest
+    of section 18.
+  - **Gated on Kevin:** the **llama.cpp download at `b13235`**, the **Strata 0.2.30 bump** (now with the route and the
+    v3 update path), the **Swift/QUASAR packs** (10-38 GB, `--cpu-moe` only), the **REAP50 pack** (12.5 GiB, tail-loss
+    caveat), the **DeepSeek IQ2_XXS download** (now with `#2525`'s compiler-minor precondition), the **ComfyUI image
+    pair**, and unchanged the Qwen4 pack, the SOLOS fork build, SQ-10/SQ-15, the display-to-iGPU cable change, the
+    `STRATA_OWN_CPU_QUANT` decision, the Colibri probe and the September 29 candidate tests.
+
 - **2026-12-12, scheduled scan (24.0 h): yesterday's headline regression was RETESTED AND CLOSED AS FIXED - the
   Inkling band is four digits wide, `b13083`..`b13137`, legal from `b13138` - and the day's real item is a
   scheduler merge, `#34398`, whose own commit message says that until it, a graph that outgrew the scheduler

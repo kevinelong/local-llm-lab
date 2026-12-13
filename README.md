@@ -778,6 +778,29 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-13 &middot; [Daily news scan: on our own architecture a build is a numerical configuration - two CPU builds of one source diverge as much as CPU-vs-GPU - and the decision head's 20 GB buffer is gone in exchange for a hard 1,024-span limit that fails instead of truncating](NEWS-2026-12-13.md)**
+
+A **24.0 h** window on **31.16 GiB free physical** and **40.61 GiB of commit** (32.61 GiB above the floor), card idle at
+**1 %**, the image track's ComfyUI server still down, and Ollama on **a new pid** after three scans. The day's item is
+**`#34491`**, filed as a Vulkan bug and **retracted by its own reporter**: on `qwen4exp` - our staged pack's
+architecture - **CPU `b13004` vs CPU `b13209` reads KLD 0.0316** (99 % 0.296, same top-p **92.01 %**), indistinguishable
+from CPU-vs-Vulkan **0.0325** and CPU-vs-ROCm **0.0334**, against **0.0080** for the Qwen3.6 control. So **two builds of
+one source on one machine** diverge as much as any two backends, and a greedy qwen4exp identity claim is void across
+**any** build pair - the magnitude behind three VOID rules this lab already carried without a number. Generation agrees:
+greedy drifts into gender and verb errors after one paragraph. Second, **`#34514` closes `#33814`**: the decision head's
+compute buffer drops **20,146 -> 3,989 MiB** at 16,384 - and the cost is a **hard 1,024-span limit that returns -1**
+rather than truncating, with `llama_n_spans_max()` as the readback, so a decision row's `-ub` becomes a capability
+field. Strata shipped **0.2.30** five hours after the last file closed (Control **0.1.79**, `q4-lite` **0.1.79**, main
+engine still **0.1.73**, feed **155** 3 h 19 min before the page) and on NVIDIA a 12 GB card's **default route changed**
+to the main engine on Qwen4 **v3** - vendor-priced at **0.82x** at ~100 tokens and **1.33x** at 4K, with a real
+identity band (**x0.992-x1.013**, RTX 5070 included) and **v3's bytes already on the Hub**. The best engine thread is
+**`#9655`**, which finds that the first request after start pays a **`pcie_frac` start of 0.20** against a measured
+0.80 (31-751 tok/s cold, **free** in steady state), then **withdraws its own `--pcie-frac 0.80` fix** with more samples;
+**`#9566`** shows `q4-lite` prefix reuse collapsing on **argument order** (3,217/4,074 with the right order, **0**
+without, fix `#8563` on main); and **three engines** report **multi-parameter** tool calls failing in one window while
+none of our batteries would notice. A toolchain VOID lands on our card too: **IQ1_S MoE experts on sm_120 + CUDA 13.2
+read perplexity 695,392** against 6.22 on CPU and 6.17 on 13.4 - ours is 13.5, and the field is the **compiler minor**.
+
 **2026-12-12 &middot; [Daily news scan: the last file's headline regression was retested and closed as fixed - the band is four digits wide - and the day's real item is a scheduler merge that could silently lose backend placement](NEWS-2026-12-12.md)**
 
 A **24.0 h** window on **27.29 GiB free physical** and **21.26 GiB of commit** (13.26 GiB above the floor), card
