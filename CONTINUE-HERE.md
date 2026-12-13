@@ -1,3 +1,14 @@
+## 2026-12-12 (six judgement tasks, matched): a rate, not a verdict - and cost is the asymmetry
+
+- 36 sessions, both arms `deepseek-v4-flash` at `xhigh`, model on every row.
+- **Task level omp 5/6, codex 3/6** (omp wins 2, ties 4, p=0.5 -> NOT RESOLVED). Per rep omp 17/18, codex 15/18.
+- **Latency: no direction** (means 80.1 vs 84.2 s; medians split 3-3).
+- **Cost holds**: omp 7.59M tok / $1.526 / **$0.305 per solved**; codex 13.09M / $2.001 / **$0.667 per solved** -
+  1.72x the tokens, 2.18x the money for the same wall clock.
+- All four failures were `visible_only`; no regressions broken, no grader tampered (36/36).
+- `pick-the-least-surprising-fix` is 3/3 for codex now, was 0/3 under the mangled prompt - the delivery defect, confirmed.
+- To decide: 12 tasks (9-3 becomes significant) or a genuine 6-0 sweep; four tasks tie and add no discrimination.
+
 ## 2026-12-12 (fully matched): a tie, and the defect that had faked a gap
 
 - Both arms on **deepseek-v4-flash at xhigh**, prompt on **stdin** via `tools/arm_with_model.py`, model recorded per
