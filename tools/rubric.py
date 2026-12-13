@@ -82,9 +82,14 @@ def check(kind, c, text, root):
         return not missing, ('all groups present' if not missing else 'missing group(s): ' + ', '.join(missing))
     if kind == 'paths_exist':
         cited = sorted(set(PATH_RE.findall(text)))
+        need = c.get('min', 0)
         missing = [p for p in cited if not os.path.exists(os.path.join(root, p))]
-        return not missing, (f'{len(cited)} path(s) cited, all exist' if not missing
-                             else 'path(s) that do not exist: ' + ', '.join(missing[:5]))
+        if missing:
+            return False, 'path(s) that do not exist: ' + ', '.join(missing[:5])
+        if len(cited) < need:
+            # a check with no citations passes vacuously, which is how an audit with no evidence scored 0.82
+            return False, f'{len(cited)} path(s) cited, need at least {need}'
+        return True, f'{len(cited)} path(s) cited, all exist'
     if kind == 'numbers_exist':
         body = corpus_text(root, c.get('corpus', ['docs']))
         # Only measurements count: a bare small integer is a count or a percentage in prose ("10%"), not a citation of
@@ -138,7 +143,7 @@ SELFTEST_SPEC = {
     "min_score": 0.8,
     "criteria": [
         {"id": "cites-numbers", "weight": 3, "check": {"kind": "numbers_exist", "min": 3, "corpus": ["."]}},
-        {"id": "no-invented-paths", "weight": 3, "must": True, "check": {"kind": "paths_exist"}},
+        {"id": "no-invented-paths", "weight": 3, "must": True, "check": {"kind": "paths_exist", "min": 1}},
         {"id": "trade-off", "weight": 2,
          "check": {"kind": "terms", "groups": [["cost", "dollar"], ["latency", "second", "speed"]]}},
         {"id": "falsifier", "weight": 2, "check": {"kind": "regex", "pattern": "(?i)falsif|would change|refuted"}},

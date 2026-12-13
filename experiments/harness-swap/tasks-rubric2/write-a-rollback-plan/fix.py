@@ -1,0 +1,6 @@
+import io
+
+body = '# Rollback plan for the price block\n\n## Verify\n`python tools/task-costs.py --dry` prices every row without writing, and `python tools/check-task-set.py --metrics` reads\nthe current file; both must be green before the change, and `git status --porcelain` must show the ledger clean so a\nfailure can be told apart from a pre-existing edit.\n\n## Apply\nChange `save()` in `tools/task-costs.py` to write the price block, then run `python tools/task-costs.py --sessions\n.git/plan-sessions` and confirm the metrics reader still prints 0 done rows without a recorded cost.\n\n## Rollback\nRestore the committed file and re-derive it, so a bad regeneration cannot leave a half-written ledger:\n`git checkout -- docs/COSTS.json && python tools/task-costs.py --sessions .git/plan-sessions`\nBoth halves are needed: the first restores the old shape, the second proves the tool can rebuild it.\n\n## Observe\nWatch `tools/check-task-set.py --metrics` for 24 hours. It must keep printing 0 done rows without a recorded cost; a\nsingle non-zero count means a reader broke, and the change rolls back before the next release window opens.\n'
+
+io.open('docs/ROLLBACK.md', 'w', encoding='utf-8', newline='\n').write(body)
+print('wrote write-a-rollback-plan/fix.py')

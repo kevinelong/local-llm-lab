@@ -1,0 +1,22 @@
+{
+ "min_score": 1.0,
+ "criteria": [
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 150,
+    "max": 350
+   }
+  },
+  {
+   "id": "has-heading",
+   "weight": 1,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?m)^#"
+   }
+  }
+ ]
+}

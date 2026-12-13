@@ -1,0 +1,23 @@
+{
+ "min_score": 1.0,
+ "criteria": [
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 150,
+    "max": 350
+   }
+  },
+  {
+   "id": "four-headings",
+   "weight": 1,
+   "check": {
+    "kind": "regex_count",
+    "min": 4,
+    "pattern": "(?im)^#+\\s*(verify|apply|rollback|observe)\\b"
+   }
+  }
+ ]
+}

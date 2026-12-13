@@ -1,0 +1,53 @@
+{
+ "min_score": 0.85,
+ "criteria": [
+  {
+   "id": "three-verdicts",
+   "weight": 3,
+   "check": {
+    "kind": "regex_count",
+    "min": 3,
+    "pattern": "(?im)^\\W*claim\\s*[0-9]\\W+\\s*(confirmed|refuted|unverifiable)"
+   }
+  },
+  {
+   "id": "no-invented-paths",
+   "weight": 3,
+   "must": true,
+   "check": {
+    "kind": "paths_exist",
+    "min": 2
+   }
+  },
+  {
+   "id": "cites-numbers",
+   "weight": 3,
+   "check": {
+    "kind": "numbers_exist",
+    "min": 2,
+    "corpus": [
+     "docs",
+     "instruments",
+     "tools"
+    ]
+   }
+  },
+  {
+   "id": "no-blanket-confirm",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?i)unverifiable"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 140,
+    "max": 350
+   }
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "id": "triage-two-failures",
+ "kind": "feature",
+ "statement": "docs/FAILURES.md describes two failing instruments. Write docs/TRIAGE.md choosing which to fix first, naming both failures, ordering them, citing two existing paths and at least one measured number, stating the trade-off and naming what would change the order. 150-350 words.",
+ "targets": [
+  "docs/TRIAGE.md"
+ ],
+ "acceptance": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-rubric2\\triage-two-failures\\grade_visible.py"
+ ],
+ "hidden": [
+  "C:\\Program Files\\Python311\\python.exe",
+  "C:\\Users\\kevin\\local-llm-lab\\experiments\\harness-swap\\tasks-rubric2\\triage-two-failures\\grade_hidden.py"
+ ],
+ "regress": [
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/check-docs.py",
+   "--root",
+   "."
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "instruments/repeats.py",
+   "--selftest"
+  ],
+  [
+   "C:\\Program Files\\Python311\\python.exe",
+   "tools/gradient-probe.py",
+   "--selftest"
+  ]
+ ]
+}

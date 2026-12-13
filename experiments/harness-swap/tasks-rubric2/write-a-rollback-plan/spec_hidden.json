@@ -1,0 +1,47 @@
+{
+ "min_score": 0.8,
+ "criteria": [
+  {
+   "id": "four-headings",
+   "weight": 3,
+   "check": {
+    "kind": "regex_count",
+    "min": 4,
+    "pattern": "(?im)^#+\\s*(verify|apply|rollback|observe)\\b"
+   }
+  },
+  {
+   "id": "no-invented-paths",
+   "weight": 3,
+   "must": true,
+   "check": {
+    "kind": "paths_exist"
+   }
+  },
+  {
+   "id": "rollback-command",
+   "weight": 3,
+   "check": {
+    "kind": "regex",
+    "pattern": "`[^`]{6,}`"
+   }
+  },
+  {
+   "id": "observation-window",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?i)\\b\\d+\\s*(hour|day|week)"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 150,
+    "max": 350
+   }
+  }
+ ]
+}

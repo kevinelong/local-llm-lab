@@ -1,0 +1,6 @@
+import io
+
+body = '# Rollback plan\n\n## Verify\nRun the metrics reader and the writer before touching anything, and confirm that the ledger is committed and clean.\n\n## Apply\nEdit the writer so the file carries the price block, then regenerate the ledger from the transcripts.\n\n## Rollback\nRegenerate the file from the transcripts, which restores the old shape and the committed numbers a reader expects.\n\n## Observe\nWatch the metrics output for a while after the change lands.\n\nThe four steps above describe a reversible change, and a reader can follow them from the tools named in each section.\nThe plan does not name the exact command that undoes the edit, and it does not give a number of hours for the\nobservation window, both of which a careful operator would want from a rollback plan before approving a change to the\nledger that twelve priced rows depend on. A second pass that quoted the command and the window would make this plan\nsomething an operator could follow without asking a question, which is the standard a rollback plan is held to when the\nchange touches a file that three readers open on every run of the metrics check.\n'
+
+io.open('docs/ROLLBACK.md', 'w', encoding='utf-8', newline='\n').write(body)
+print('partial: four sections, nothing checkable, no command and no window')

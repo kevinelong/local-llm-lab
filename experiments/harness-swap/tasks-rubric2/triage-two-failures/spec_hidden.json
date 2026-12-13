@@ -1,0 +1,72 @@
+{
+ "min_score": 0.8,
+ "criteria": [
+  {
+   "id": "names-both",
+   "weight": 3,
+   "check": {
+    "kind": "regex_count",
+    "min": 2,
+    "pattern": "gradient-probe|repeats\\.py"
+   }
+  },
+  {
+   "id": "no-invented-paths",
+   "weight": 3,
+   "must": true,
+   "check": {
+    "kind": "paths_exist"
+   }
+  },
+  {
+   "id": "cites-numbers",
+   "weight": 2,
+   "check": {
+    "kind": "numbers_exist",
+    "min": 1,
+    "corpus": [
+     "docs",
+     "instruments",
+     "tools"
+    ]
+   }
+  },
+  {
+   "id": "tradeoff",
+   "weight": 2,
+   "check": {
+    "kind": "terms",
+    "groups": [
+     [
+      "cost",
+      "spend",
+      "trade"
+     ],
+     [
+      "correct",
+      "meaning",
+      "interpret",
+      "accuracy"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "falsifier",
+   "weight": 2,
+   "check": {
+    "kind": "regex",
+    "pattern": "(?i)would change|change the order|falsif|would make"
+   }
+  },
+  {
+   "id": "length",
+   "weight": 1,
+   "check": {
+    "kind": "words",
+    "min": 150,
+    "max": 350
+   }
+  }
+ ]
+}
