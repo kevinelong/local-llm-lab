@@ -1,0 +1,12 @@
+# A long-context speed claim names its kernel, its build and what it gives up - the-long-context-speed-claims-name-their-kernel
+
+Task: the-long-context-speed-claims-name-their-kernel
+Started: 2026-12-14 13:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
