@@ -1,0 +1,12 @@
+# A looped model is measured against the unlooped one, or refused by the memory gate - the-loop-file-shape-is-measured-not-assumed
+
+Task: the-loop-file-shape-is-measured-not-assumed
+Started: 2026-12-14 15:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
