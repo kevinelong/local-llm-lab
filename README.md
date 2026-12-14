@@ -778,6 +778,30 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-14 &middot; [Daily news scan: qwen4exp loses exact recall at 406K at the llama.cpp b13146 -> b13159 boundary, and CUDA graph replay returns wrong F32 values after an F16/BF16 input switch](NEWS-2026-12-14.md)**
+
+A **24.0 h** window on **34.10 GiB free physical** and **31.23 GiB of commit** (23.23 GiB above the floor), card at
+**7 %**, the image track's ComfyUI server still down, Ollama on the same pid. The day's item is **`#34698`**, filed
+13:59Z with 0 comments: on `qwen4exp` - our own pack's architecture - a 406K-token exact-retrieval prompt reads **17/20
+on `b13146` and 1/20 on `b13159`**, most wrong answers being the **line before** the requested one; the 13-commit
+boundary contains exactly the two qwen4exp merges the 12-10/12-13 files already flagged (**`#33007`** QSA row lists,
+**`#34164`** PLE conv), no bisect between them, and **our `b12611` predates both** - so any long-context qwen4exp row
+on a build >= `b13159` is VOID. Second, **`#34681`**: with CUDA graphs on, a graph captured for an F16->F32 cast
+replayed for a BF16 input runs the F16 kernel and returns **1.875 for the bits of 1.0 - 8,192 of 24,576 values wrong**,
+disabling graphs is clean; no caller sets BF16 output yet (`#33024` merged today with default F32). The build gate
+moved to **`b13267`** (feed jumped to `b13265`): `#31234` reads **q4_0/q8_0 K/V in the CUDA tile kernel** (R9700
+numbers only, not run on NVIDIA, sparse attention stays FP16 only) and `#34122` writes the **q8_1 norm rows** for
+MMVQ, **default on**, **+7.0 %** on a small Q4_K_M on RTX PRO 6000 Blackwell with perplexity and MTP counts
+identical. Strata shipped **0.2.31** (app 0.2.31, Control **0.1.80**, engines unchanged: `q4-lite` 0.1.79 and main
+0.1.73; feed **156** 1 h 51 min before the page), fixing the v3 update from 0.2.29 and **"Load model just loads"**,
+with three readbacks: **`#9773`** Control silently starts `.strata` tiers with MTP, **`#9676`** `/metrics` now follows
+the calibrated `pcie_frac`, **`#9733`** `STRATA_VRAM_FREE=device` rounds and refuses start by ~0.01 GiB. ComfyUI
+**`#18375`** merged (**`diffusion_graphs` ignored unless the allocator is `cudaMallocAsync`** - stale-buffer replay
+gave all-NaN latents on ROCm), **`#18445`** batch-4 Qwen-Image MXFP8 decodes **flat gray** with async offload, and
+comfy-aimdo **`#147`** is a 12 GB Windows/WDDM stall at 100 % GPU / ~70 W. arXiv **advanced** to Monday 14 December
+(176 new papers), and two YouTube videos were mined (a 12-12 Windows 11 / 4070 Super 12 GB Strata recipe, and a
+12-13 Qwen4 vs Inkling-2-Mini comparison).
+
 **2026-12-13 &middot; [Daily news scan: on our own architecture a build is a numerical configuration - two CPU builds of one source diverge as much as CPU-vs-GPU - and the decision head's 20 GB buffer is gone in exchange for a hard 1,024-span limit that fails instead of truncating](NEWS-2026-12-13.md)**
 
 A **24.0 h** window on **31.16 GiB free physical** and **40.61 GiB of commit** (32.61 GiB above the floor), card idle at

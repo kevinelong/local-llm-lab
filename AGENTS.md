@@ -1,5 +1,110 @@
 # Local AI lab working instructions
 
+- **2026-12-14, scheduled scan (24.0 h): qwen4exp LOSES EXACT RECALL AT 406K at the llama.cpp b13146 -> b13159 boundary
+  (17/20 -> 1/20), and CUDA graph replay returns wrong F32 values after an F16/BF16 input switch - neither found by any
+  rate instrument.**
+  `NEWS-2026-12-14.md`, written against **`NEWS-2026-12-13.md`** (closed 12-13T14:30Z); window
+  **2026-12-13T14:30Z -> 12-14T14:30Z (24.0 h)**, read interval **14:30Z -> ~14:5xZ**. This **is** the scheduled run
+  (`[Mon 12/14/2026  6:30:02.07] daily news scan start`). Reading only - **no engine started, no inference, no
+  benchmark**, **`ai_bench` untouched**; WSL started once for `yt-dlp` and shut down. Gates at start: **34.10 GiB free
+  physical of 63.46**, **commit free 31.23 GiB of 78.96 - 23.23 GiB above the 8 GiB floor**, GPU **1,731 of 12,227 MiB**
+  at **7 %**, driver **617.24**. Listeners: **11434 pid 60336** (same pid as 12-13) and **nothing on 8006**. Lab state
+  carried: engine **0.1.66**, llama.cpp **`b12611`**, staged `unsloth` UD-IQ2_XXS + mmproj-F16, own pack `q2_0`
+  (`qwen4exp`).
+  - **THE HEADLINE IS `#34698` AND IT IS OUR ARCHITECTURE.** *Eval bug: qwen4exp: wrong exact recall on a 406K-token
+    prompt since b13159 (CUDA), b13146 is fine* - filed **12-14T13:59:54Z, open, 0 comments**. Official Windows CUDA
+    13.5 **arm64** zips, Windows ARM64 RTX Spark N1X (96 GB assigned to the GPU), `Qwen4-35B-A3B Q6_K` single-file
+    49.7 GB with embedded MTP. Prompt = **12,400 lines** `static int reg_N = mmio_read32(BASE + 0xHHHH)` + ask for 20
+    named offsets: **good `b13144`/`b13146` = 17/20, bad `b13159`/`b13171`/`b13265` = 1/20**; most wrong answers are
+    **the value of the line before (N-1)**; short prompts fine. `compare/b13146...b13159` (13 commits) contains
+    exactly the two qwen4exp merges the 12-10/12-13 files already flagged: **`#33007` (QSA K/V row lists, summation
+    order) and `#34164` (PLE conv `ggml_conv_2d_dw_direct`)** - no bisect between them, no mechanism stated. Our
+    **`b12611` PREDATES BOTH** (first in `b13159`), so nothing recorded is affected; **a qwen4exp long-context row on
+    any llama.cpp build >= `b13159` is VOID until bisected.** Our `longctx` battery (65K) cannot reach 406K.
+  - **SECOND: `#34681` - CUDA graph replay returns wrong F32 values after an F16/BF16 input switch.** Linux, RTX 3080
+    Ti (SM 86), `0f8f3d7b` (`b13258`), graphs on: a graph captured for an F16->F32 cast replayed for a **BF16** input
+    runs the F16 kernel - **8,192 of 24,576 values wrong** (BF16 `0x3f80` -> 1.875, expected 1.0); `GGML_CUDA_DISABLE_GRAPHS=1`
+    is clean; a local patch (source type in the snapshot, +40 B/node) gives 0/24,576; fix held by the 1-PR limit
+    (`#33958`). **No caller sets BF16 output today** - `#33024` (*MUL_MAT/MUL_MAT_ID write BF16 result*, merged
+    12-14T08:49Z, untagged) is default F32 and *"using it in llama.cpp is the next step"*. **A BF16-activation arm
+    with graphs on is VOID.**
+  - **THE BUILD GATE MOVED TO `b13267` (`fe1563f36`) AND THE RELEASES FEED JUMPED TO `b13265`.** The feed that had
+    stopped at `b13171` now carries `b13263`/`b13264`/`b13265` (published 11:55/12:48/13:08Z); **`b13267` has no
+    release object yet**. Inside it: **`#31234` merged 12-14T07:44Z = the tag's tree** - CUDA/HIP tile kernel reads
+    **q4_0/q8_0 K and V as stored** (head sizes multiple of 32, <= 64 Q columns, `GGML_CUDA_FA_QUANTS` default
+    already has both, **sparse attention stays FP16 only**; **measured on R9700 only, not run on NVIDIA**) and
+    **`#34122` merged 04:23Z** - fused norm writes the **q8_1 rows** for MMVQ, **default on**, `GGML_CUDA_NORM_Q8=0`
+    off: RTX PRO 6000 Blackwell, **+7.0 %** qwen2.5-0.5B Q4_K_M, **+3.0 %** Qwen3.5-35B-A3B Q8_0, +2.5 % gemma4,
+    +0.6 % Qwen3.8-27B, quantize launches 311 -> 120; **perplexity and MTP counts identical**; *"tested on Blackwell
+    (sm_120) only"*; not used with `GGML_CUDA_GRAPH_OPT=1`. Also in the window: `#34597` (**CUDA FA mask shared by
+    several sequences read past the mask** - wrong results/IMA; first tag `b13250`), `#33161` (512-head f16 kernel
+    stack **272 -> 16 B**, gemma-4-12B pp32000 **652 -> 1699 t/s** on A6000), `#34581` (`mm_ids_helper<1>`, 5070 Ti
+    pp 4062 -> 4782, bit-identical), `#29672` (PTQ1_0 ternary 1.75 bpw, ID 143, untagged), `#34533` (**clef-2**
+    support, untagged); **41 commits, 101 items created**; 18 commits after `b13267` in no tag.
+  - **STRATA SHIPPED `v0.2.31` - APP AND CONTROL ONLY, NO WINDOWS ENGINE MOVED.** Created 10:37:40Z, published
+    **10:40:34Z**, **21 assets / 994,706,219 B**; feed **sequence 156** @ **08:49:49Z** (1 h 51 min BEFORE the page,
+    tenth inversion); tag commit `53f58154d` dated 12-13T11:32:32Z. **app 0.2.31, Control 0.1.80
+    (63,731,451 B), `q4-lite` 0.1.79 unchanged** (`bda530469671+cuda13.0`, 756,392,366 B, sm_75/86/89/120, min driver
+    580.65), **main engine 0.1.73 unchanged** (Mac gets `q4-lite` 0.1.79 metal for the first time). Content: the
+    **v3 update from a 0.2.29 install** fixed (`#9572`); **"Load model just loads"** (0.2.30 re-ran setup and could
+    download an engine silently); engine packages >= 256 MB over 16 connections; **ModelScope** download source;
+    new Qwen4 builds incl. **UkisAI Swift** and SC117 abliterated; pictures fixes (`#9522/#9378/#9359`); custom Qwen4
+    GGUF keeps MTP (**~2x slower decode without it**, `#8937`). **111 Strata items created.** Three change a row:
+    **`#9773`** Control 0.1.78/0.1.79 **silently starts `.strata` tiers with MTP** when `dflash2` is asked - the
+    `engine_form()` probe markers are absent from `strata-q4-lite.exe` while `--features` prints `dflash2=1`; read the
+    drafter from the engine line. **`#9676`** `/metrics` now follows the calibrated `pcie_frac` (was stuck at start
+    0.35 while settled 0.25 on a 5070 Ti - the readback for 12-13's `#9655`). **`#9733`**
+    `STRATA_VRAM_FREE=device` refuses start by ~0.01 GiB and the default path leaves ~600 MiB of an 8 GB card unused,
+    expert cache clamped to ~3,230 slots. **`#9431`** (8 GB 4070 Laptop, sm_89) is the recipe: stock 8 GB tune turns
+    drafting off and uses `--kv-resident 4096`; **DFlash2 + `--kv-resident` 8192/16384 + `--prefill 4096`** = 47.9 ->
+    **68.4/75.3 tok/s**, 128k int8 KV fitting.
+  - **Llama.cpp `#34647`** rejects **Hadamard-folded Qwen4-Exp** packs at hyperparameter load ("qwen4exp is unverified
+    for the activation transform"; e.g. a V6-Clean 2.5 bpw H512 GGUF); our pack is standard. **MoE-cache PRs:**
+    `#34602` gives dropped layout groups' budget to the others (Inkling-2-Mini IQ3_S at 350 MiB: **6 of 8 groups
+    dropped, 154 of 350 MiB lost -> 4 dropped, 10.19 -> 11.03 t/s**, 2 starts each); `#34267` computes the CPU share
+    in-graph (**rest of `#32076`**, ub 1-8); `#34635` reads experts from a non-host CPU buffer, **`-ub <= 32`**.
+    `#33425` (q4_0/q5_0 FA Q8_1 correction) **closed unmerged**; q8_0 unaffected. **Ollama:** 1 merge (`#20464` gemma4
+    Nemotron Bolt, PLE promoted to 8 bits on quantized imports), 12 items created - tool-call serialization cluster
+    `#20473/#20477/#20478` (**Go templates HTML-escape JSON**: `<` -> `\u003c`), `#20481` "Falling Back To CPU" on
+    gfx1151, `#19848` cgroup headroom. **ComfyUI:** `#18375` merged - **`diffusion_graphs` ignored with a warning
+    unless the allocator is `cudaMallocAsync`** (native allocator/ROCm replayed stale buffers -> all-NaN Krea2);
+    `#18445` Qwen-Image 2.1 MXFP8 **batch 4 + async offload = flat gray images** (batch 1/2 clean); `#18393` Gemma 4
+    FP8 with `--disable-pinned-memory` 2.36-2.46 -> 7.43-8.21 tok/s; comfy-aimdo `#147` **12 GB RTX 3060 WDDM stall
+    at 100 % GPU / ~70 W**; `v0.48.1`/`v0.48.2` still 404. **HF:** tracked packs flat; **>100 new Qwen4 repos** (page
+    cap); **`Xylolabs/clef-2-Strata`** (96.96 GB native pack set, created 05:20 today, own KLD table, 49-question
+    decision head); `Majorana-1-GGUF` (1.72 bpw trellis, 10.2 GiB VRAM at 256k, needs a fork). **arXiv ADVANCED to
+    Monday 14 Dec**: cs.CL 66 new/46 cross/37 repl, cs.LG 110/133 (176 new); read `2612.17349` (capabilities degrade
+    unequally under quantisation), `2612.18591` (W4A16 shifts abstention), `2612.18252` DartMoQP, `2612.18060`
+    Downshift, `2612.17604` silent expert death, `2612.17862` (4-bit VLM safety +4.8 pp, verdict churn),
+    `2612.17470` FitKV, `2612.17739` BudgetSpec. **[YT]** two mined: `hSWH-evxM6M` (12-12, Lite AI Lab, 1143 s:
+    **Windows 11 / 4070 Super 12 GB / 31 GB RAM / Strata 0.2.29**, Compact 128k, one request at a time, VRAM 11.7/12,
+    RAM 29.6/31, **monitor** readouts 111/147 tok/s - not engine measurements - Claude Code 18 s, one edit loop, a
+    23-min abandoned first try; "60,000 stars" wrong) and `a9MuMan9MSs` (12-13, Luke's Dev Lab: Qwen4 vs Inkling 2
+    Mini Q4_K_XL on 16 GB, Qwen4 wins, Inkling 2-4x tokens and a Godot loop). **[RD]** Arctic Shift **full 24 h**
+    (100 posts): `1yjwlkb` per-layer MoE cache (miss-rate **U-shape**, asymmetric 5,232 slots -> 85-90 % hit);
+    `1ykl38p` Unbound language fixes; `1ykjzak` Swift NVFP4 claims not reproduced (68 LiveCodeBench); `1ykdegj` Opal
+    arithmetic (**56.8B total, 113.6 GB BF16, 20.5B n-gram table = 36 %**); `1yknqp9` Ollama tuning (31.6 -> 45.3 vs
+    llama.cpp 47.4). **[HN]** 947 stories: Neutree **Qwen3.8-27B** recipe (DFlash2 k=7 single-stream vs k=2 at
+    concurrency; Marlin +2.9 % single / -24 % at c64; GDN state replay 0.66 -> 0.19 ms; `--block-size 64` 31 -> 95),
+    **NVIDIA SoloSpec** open drafter weights (LoRA + LiteTree head, 9.41 tokens/round; llama.cpp LiteTree PRs
+    `#34665`/`#34666`/`#33583` open).
+  - **Shortlist, cheapest first:** (1) **rewrite the determinism/VOID block** - `#34698`'s 406K recall (VOID on
+    qwen4exp >= `b13159`), `#34681`'s graph-replay BF16 bug, `#31234`'s sparse-stays-FP16, `#34122`'s default-on +
+    `GGML_CUDA_NORM_Q8=0` control (an edit); (2) **write the 0.2.31 declaration** - Control 0.1.80 / engines
+    unchanged, plus `#9773`, `#9676`, `#9733` readbacks (an edit); (3) **MoE-cache declarations** - `#34602`,
+    `#34267`, `#34635`, per-group drop counts, `#33425` closed unmerged (an edit); (4) **one gated download at
+    `b13267`** with the q8_0 KV ladder, the `#34491` build pair and the `GGML_CUDA_NORM_Q8` pair (~1 h); (5) **the
+    DFlash2/`--kv-resident` recipe (`#9431`) + three cold starts with/without `--pcie-frac`** (5-6 starts, ~25 min,
+    after the bump); (6) **image track, gated on 8006** - allocator/dtype log read, then batch-1 vs batch-4 with
+    async offload off and a prompt ablation (`#18375`, `#18445`, `#18393`, aimdo `#147`); (7) **the two-argument
+    tool-call assertion** (still owed; now reinforced by Ollama `#20473/#20477/#20478`).
+  - **Gated on Kevin:** the **llama.cpp download at `b13267`** (now carries `#31234` + `#34122`; also on the "bad"
+    side of `#34698`), the **Strata bump** (app 0.2.31 / Control 0.1.80 / `q4-lite` 0.1.79 / main 0.1.73 - with
+    `#9773`/`#9733` as readbacks), the **Qwen4 GGUF** (needed for any `#34698`-shaped test), the **clef-2 / Swift
+    packs** (10-97 GB), and unchanged the Qwen4 pack, SOLOS build, SQ-10/SQ-15, the display-to-iGPU cable change,
+    the ComfyUI image pair, the DeepSeek IQ2_XXS download, the `STRATA_OWN_CPU_QUANT` decision, the Colibri probe
+    and the September 29 candidate tests.
+
 - **2026-12-13, scheduled scan (24.0 h): on OUR OWN ARCHITECTURE a build is a numerical configuration - two CPU builds
   of one source diverge as much as CPU-vs-GPU - and the decision head's 20 GB compute buffer is gone in exchange for a
   hard 1,024-span limit that FAILS instead of truncating.**
