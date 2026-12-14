@@ -10,6 +10,13 @@
   fork was not created: that is a disclosure decision.
 - Files: `src/llama-model.cpp`, `src/llama-model.h`, `src/models/qwen4exp.cpp`. The same diff remains at
   `C:/Users/kevin/tmp/loop.patch`.
+- **Built and benchmarked 2026-12-14**: engine b12974-3eaabb58b (CUDA 13.5, arch 1200), Q4_K_M pack hashed.
+  `QWEN4_LOOP_PASSES=2/3` verified live in the log (44/48 graph steps). llama-bench n=3 runs each:
+  decode **45.17 -> 39.98 -> 37.30 t/s** (-11.5 % / -17.4 %); prefill 433 -> 662 -> 638 t/s (anomalous
+  speedup, unexplained). **Quality invalid**: llama-perplexity passes=1 3.2827 +/- 0.09165, passes=2/3
+  `-nan` on all 30 chunks (also at `-c 128`); `llama-cli` on a 1.2 KB prompt gives coherent text at passes=1
+  and `3333333333333333` at passes=2/3. Write-up: `results/llama-loop-qwen4-2026-12-14.md`; artifacts
+  `results/llama-loop-qwen4-*.{jsonl,out}`.
 
 ## 2026-12-12 (six judgement tasks, matched): a rate, not a verdict - and cost is the asymmetry
 
