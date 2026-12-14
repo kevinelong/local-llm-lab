@@ -68,3 +68,26 @@ llama-perplexity (`-ngl 99 -ncmoe 40 -t 16 -fa on -c 512 -f corpus`):
   generation on real text. More passes cost decode speed and destroy logits; nothing here supports quality
   improvement. Loose end: why prefill is faster with more passes, and whether a residual/hc scale or a
   per-layer state is the NaN source.
+
+## NaN fix (same day, commit 56041b26d4 on `qwen4-loop`)
+
+- Cause: `llama_context::sched_copy_experts` copies only the selected experts of a host MoE weight into
+  one shared device copy and caches the selection by ids tensor. Loop steps alias the source layer's
+  weight tensors, so the second pass reuses that device copy with a different expert set. Eval-callback
+  with inline 2:3 on a 367-token prompt: layer 2 finite, duplicate layer `ffn_moe_gate-40` first NaN,
+  everything after NaN; `--device none` and `--no-op-offload` both finite.
+- Fix: in `sched_copy_experts`, return false for `LLM_ARCH_QWEN4EXP` with a non-empty
+  `qwen4_loop_schedule`, the same carve-out `LLM_ARCH_INKLING2_LOOP` already has; the scheduler then
+  takes the generic full-weight copy path.
+- Verified after the fix (Q4_K_M, `-ngl 99 -ncmoe 40 -fa on`, same corpus/machine):
+  - llama-perplexity `-c 512 -b 512 -ub 512`: passes 1 = **3.2827 +/- 0.09165**, 2 = **3.4791 +/- 0.09972**,
+    3 = **3.8832 +/- 0.11541** (all 30 chunks finite; passes 1 matches the pre-fix baseline).
+  - `llama-cli` on the 1.2 KB prompt: passes 2 and 3 both coherent.
+  - llama-bench (n = 2 independent runs per arm, `-r 3` each, same flags):
+    - pp512: passes 1 = 419.36 (419.81 / 418.90), 2 = 305.51 (319.39 / 291.64),
+      3 = 306.12 (315.03 / 297.21) t/s. The earlier prefill speedup is gone; full host-weight copies
+      for the aliased layers cost ~27 % prefill.
+    - tg128: passes 1 = 41.95 (42.38 / 41.51), 2 = 40.55 (41.32 / 39.78),
+      3 = 36.91 (37.35 / 36.46) t/s.
+  - Artifacts: `results/llama-loop-qwen4-fixed-bench-20261214.jsonl`,
+    `results/llama-loop-qwen4-fix-perp-p{1,2,3}.out`, `results/llama-loop-qwen4-fix-cli-p{2,3}.out`.

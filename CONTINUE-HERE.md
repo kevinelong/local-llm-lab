@@ -17,6 +17,12 @@
   `-nan` on all 30 chunks (also at `-c 128`); `llama-cli` on a 1.2 KB prompt gives coherent text at passes=1
   and `3333333333333333` at passes=2/3. Write-up: `results/llama-loop-qwen4-2026-12-14.md`; artifacts
   `results/llama-loop-qwen4-*.{jsonl,out}`.
+- **NaN fixed 2026-12-14** (llama-loop commit `56041b26d4`): `sched_copy_experts`'s partial host-MoE
+  expert copy cached the selection while looped layers share one device copy; qwen4exp loop models now
+  take the generic full-copy path like `LLM_ARCH_INKLING2_LOOP`. Re-verified: perplexity passes 1/2/3 =
+  3.2827 / 3.4791 / 3.8832 (finite; quality degrades with depth), CLI coherent; llama-bench n=2/arm
+  pp512 419.36 -> 305.51 -> 306.12, tg128 41.95 -> 40.55 -> 36.91 t/s. The old prefill speedup was the
+  broken partial copy; see the results note's "NaN fix" section.
 
 ## 2026-12-12 (six judgement tasks, matched): a rate, not a verdict - and cost is the asymmetry
 

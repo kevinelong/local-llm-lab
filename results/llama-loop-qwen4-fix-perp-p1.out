@@ -1,0 +1,11 @@
+0.00.926.655 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.03.716.602 I cmn          init: llama threadpool init, n_threads = 16
+0.03.958.916 I 
+0.03.958.958 I system_info: n_threads = 16 (n_threads_batch = 16) / 24 | CUDA : ARCHS = 1200 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.03.958.968 I perplexity: tokenizing the input ..
+0.03.964.699 I perplexity: tokenization took 5.726 ms
+0.03.964.716 I perplexity: calculating perplexity over 30 chunks, n_ctx=512, batch_size=512, n_seq=1
+0.08.188.760 I perplexity: 4.22 seconds per pass - ETA 2.10 minutes
+[1]2.5584,[2]3.7942,[3]3.7794,[4]3.7162,[5]3.3296,[6]3.4129,[7]3.3027,[8]3.2906,[9]3.1589,[10]3.4777,[11]3.5785,[12]3.2978,[13]3.4999,[14]3.5477,[15]3.5381,[16]3.4288,[17]3.3982,[18]3.4406,[19]3.3360,[20]3.3009,[21]3.3005,[22]3.2767,[23]3.3066,[24]3.2137,[25]3.2898,[26]3.3041,[27]3.2087,[28]3.2578,[29]3.2804,[30]3.2827,
+0.47.244.406 I Final estimate: PPL = 3.2827 +/- 0.09165
+
