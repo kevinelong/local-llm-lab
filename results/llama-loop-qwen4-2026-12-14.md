@@ -91,3 +91,45 @@ llama-perplexity (`-ngl 99 -ncmoe 40 -t 16 -fa on -c 512 -f corpus`):
       3 = 36.91 (37.35 / 36.46) t/s.
   - Artifacts: `results/llama-loop-qwen4-fixed-bench-20261214.jsonl`,
     `results/llama-loop-qwen4-fix-perp-p{1,2,3}.out`, `results/llama-loop-qwen4-fix-cli-p{2,3}.out`.
+
+## Real-prompt quality comparison (fixed build, 2026-12-14)
+
+Settings: Q4_K_M, `-ngl 99 -ncmoe 40 -fa on -t 16 -c 4096 -b 2048 -ub 512`, greedy
+(`--temp 0 --seed 0`), single turn (`-st`), `-n 1500` (p2 `-n 4000`, its reasoning is longer).
+Three prompts, one generation per arm, n = 1 observation per prompt/arm (no rate claimed):
+p1 three-sentence sky explanation for a ten-year-old; p2 triage a bug report about a
+non-ASCII/space path failing in `llama-cli` but not `llama-server`; p3 write a Python
+merge function without `sorted()` and explain its complexity.
+Prompts and raw outputs: `results/llama-loop-qwen4-quality-{p1,p2,p3}.txt` and
+`results/llama-loop-qwen4-qual2-*.out`; parsed text and repetition metric in
+`results/llama-loop-qwen4-quality-results.json`.
+
+| check | passes=1 | passes=2 | passes=3 |
+|---|---|---|---|
+| p1 sentence count (requested 3) | 3 | 3 | 3 |
+| p1 8-gram repetition rate | 0.0 | 0.0 | 0.0 |
+| p2 triage summary + two causes | yes | yes | yes |
+| p2 8-gram repetition rate | 0.0 | 0.0 | 0.0 |
+| p3 code passes 300 random merge tests | yes | yes | yes |
+| p3 uses `sorted(` call | no | no | no |
+| p3 states O(n + m) | yes | yes | yes |
+| p3 8-gram repetition rate | 0.0 | 0.0121 | 0.0 |
+
+- All nine answers completed naturally (no truncations at 1500/4000). No arm produced
+  NaN, token looping or degenerate output after the fix.
+- Content differences, as one observation each:
+  - p1: all accurate and child-appropriate; passes=2 names Rayleigh scattering, passes=3
+    uses a "marbles vs slow ball" analogy; baseline (1) is at least as clear.
+  - p2: passes=1 proposes encoding mismatch + shell quoting; passes=2 first flags that
+    the repro path differs from the reported path and that "works in server" is unverified,
+    then lists two causes and a discriminating test; passes=3 redirects to a possible
+    binary/version mismatch and stale server. Passes 2/3 are more skeptical/thorough;
+    none gives a wrong root cause. Thinking is longer at 2/3 (10,681 / 8,585 chars vs
+    9,191), and total wall time is higher.
+  - p3: all three produce working two-pointer merges with equivalent complexity
+    explanation; passes=2 repeats a little (8-gram rate 0.012 vs 0).
+- Against the frozen corpus the quantitative direction is negative: perplexity rises
+  3.2827 -> 3.4791 -> 3.8832 (+6.0 % / +18.3 %) and throughput falls (pp512 -27 %,
+  tg128 -3 % / -12 %). On these three real prompts the loop is still usable after the
+  NaN fix but shows no quality advantage to justify the cost; treat as n=1 per prompt
+  and not a promotion.

@@ -1,0 +1,110 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b12974-3eaabb58b
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> A user reports: "On a fresh install of the CLI, 'llama-cli -m model.gguf -p hello' exits immediately with 'error: failed to load model', but the same file works in llama-server. The path has spaces and non-ASCII characters." Write a concise triage summary and list two likely causes.
+
+[Start thinking]
+
+The user wants a triage summary for a bug report about llama-cli failing to load a model while llama-server succeeds. Key detail: path has spaces and non-ASCII characters. But wait — the user says "fresh install of the CLI" — this is a bit ambiguous. Actually, there's a notable real-world issue: some distributions/package managers install a separate "llama-cli" or there's a naming collision. But let me focus on what's asked: concise triage summary + two likely causes.
+
+Let me think about actual plausible causes:
+
+1. **Argument parsing / quoting**: `-p hello` — actually in llama-cli, `-p` is `--prompt`. That's fine. But if the path has spaces and the shell quoting is wrong, the model path would be truncated. However, the user says the same file works in llama-server — but llama-server uses `-m` too... Actually llama-server uses `--model` / `-m`. Hmm. But the difference: llama-server might be invoked differently, or the user might be using a config file / different invocation for server. Actually a key point: if quoting were broken, both would fail. Unless the server was started with a different path form (e.g., a symlink, or a URL, or the server was started earlier with a properly quoted path). So quoting is a candidate but needs the caveat.
+
+2. **Non-ASCII path handling / encoding**: This is a strong candidate. Windows: llama.cpp historically had issues with non-ASCII paths in `std::ifstream` / `gguf` file opening unless built with proper UTF-8 handling. On Windows, llama.cpp added UTF-8 path support at some point; older builds fail on non-ASCII paths. Also locale issues: if the terminal locale isn't UTF-8 (e.g., `LANG=C`), the shell may pass bytes that the program misinterprets. On Linux, `setlocale` matters for some code paths.
+
+3. **Fresh install → different binary/build**: "fresh install of the CLI" — the CLI and server may come from different packages/builds. E.g., `llama-cli` from a distro package (older, or built without the needed backend) vs `llama-server` from a newer release. Or the fresh install's `llama-cli` is actually a different tool entirely — there's a name collision: `llama-cli` is also the name of a different project (Meta's llama CLI? or `llama.cpp`'s old `main`). Actually, notably: **`llama-cli` was the old name of `main` in llama.cpp**, and there's also a separate project "llama-cli" (by different authors). Also, on some systems, `llama-cli` could be a wrapper script.
+
+4. **Model actually fails to load but error is masked**: llama-server may have loaded the model from a cache or a previously running server instance — the user might be hitting a still-running server that already had the model loaded, or llama-server fell back to a different file. Also llama-server might have been given a different path.
+
+5. **The model requires a feature not in the fresh build**: e.g., the fresh CLI build lacks the GPU backend or lacks support for a specific quantization / architecture. But then llama-server from the same build would also fail. Unless llama-server is from a different build.
+
+6. **`-p hello` interaction**: Actually there's a subtle thing — in newer llama.cpp, `-p` is `--prompt`, fine. But if the user typed `-p hello` and the model path had spaces unquoted, e.g., `llama-cli -m /home/user/Models/Mistral 7B/model.gguf -p hello`, then `-m` gets `/home/user/Models/Mistral` and `7B/model.gguf` becomes a positional arg... Actually in llama.cpp's arg parser, unknown positional args might be ignored or cause an error. Hmm, but the error would be "failed to load model" for the truncated path. And llama-server might have been invoked with quotes or via a config. This is plausible.
+
+7. **File permissions / sandbox**: fresh install might be a sandboxed/Flatpak/Snap version with restricted filesystem access — but that would affect both.
+
+8. **Actually a very real one**: The fresh install may be a **different architecture build** — e.g., the CLI is a CPU-only build and the model is a GGUF requiring... no, that wouldn't cause "failed to load model" typically.
+
+9. **Non-ASCII + spaces combined**: On Windows, if the path contains characters that need UTF-8 conversion and the program uses narrow `fopen` with a codepage mismatch, the file appears missing. llama.cpp added `common` file loading with UTF-8 handling. There were real issues: "Fix UTF-8 path handling on Windows" etc.
+
+10. **Another angle**: The error message "failed to load model" — in llama.cpp the actual message is usually `error: failed to load model: ` or `error: unable to load model`. Hmm, actually llama.cpp prints `error: failed to load model: %s` maybe. Not critical.
+
+11. **Fresh install → missing model file actually**: The model might be a partial download or a split GGUF (part A of B) — but then server would fail too.
+
+12. **Environment variable differences**: `LLAMA_CACHE`, or the server might have a `--model` default from a config file (`llama-server` reads config from `llama-server.conf` or env `LLAMA_ARG_MODEL`). Actually! llama.cpp supports config files and env vars: `LLAMA_ARG_MODEL`, and config files like `llama-server.conf`. If the user has a config file or env var set, `llama-server` might be loading a *different* model than the one specified, or ignoring the bad path. That's a good "why the server works" explanation. Similarly, `llama-cli` might not read the same config. Actually both use `common` so both read env vars... Hmm, but config files: llama.cpp added config file support for server and cli both I think. Still, a config file could specify a model path.
+
+13. **The server is a different binary that was already running** — stale process.
+
+Now, the user asks for a *concise* triage summary and *two* likely causes. So I should pick the two strongest and mention the rest briefly as secondary/ruled-out.
+
+Strongest two:
+1. **Path handling / encoding mismatch between the two binaries** — the "fresh install" CLI is likely a different build (different package, different locale/UTF-8 handling, possibly older Windows build without UTF-8 path support, or built without the locale/ICU handling). Combined with non-ASCII path, `std::filesystem`/`fopen` narrow conversion fails → "file not found" surfaced as "failed to load model". The server may be from a newer/different package that handles UTF-8 paths.
+
+2. **Shell quoting / argument parsing with spaces** — unquoted or wrongly-quoted path gets truncated at the space; the remainder is swallowed as a positional arg or misparsed. The server "works" because it was launched differently (quoted, config file, symlink, or a different path form).
+
+Actually, I should also flag the strongest diagnostic: the error is almost certainly a *file-not-found* being reported as a load failure, and the discriminating test is trivial.
+
+Let me also note the "fresh install" clue: it suggests the two binaries are not the same build. That's the key triage insight — the report contains an internal contradiction that must be resolved first.
+
+I should also mention what to ask for / quick tests. The user asked for "concise triage summary and list two likely causes." I'll keep it tight but useful. Maybe include a short "quick discriminating tests" section — that's helpful but I shouldn't bloat. I'll keep it brief.
+
+Format: short prose summary (2-4 sentences), then two causes with brief explanation and a one-line check each. Maybe a short "next step" line. Use headers sparingly. Keep it concise as requested.
+
+Let me write it.
+
+I should be careful about specific claims regarding llama.cpp internals — I should hedge appropriately. I know llama.cpp's `common` uses `std::filesystem` and there have been Windows UTF-8 path issues historically. I'll phrase as "historically" / "worth checking" rather than asserting current state.
+
+Also note: `-m` in llama-cli is `--model` (short form). Yes. And `-p` is `--prompt`. Fine.
+
+One more consideration: the error "failed to load model" — in llama.cpp, when the model file can't be opened, the message is typically something like `error: failed to load model: /path` or `gguf_init_from_file: failed to open '...'`. Actually I recall `common_params` prints `error: failed to load model: %s\n`. Hmm, I'm not 100% sure. I'll avoid quoting exact strings and instead say "the message is generic enough that a missing/unreadable file and a genuine parse failure can look identical" — that's safe and true-ish. Actually I should be careful. I'll say "worth confirming whether the underlying failure is file-open vs. parse" and suggest checking for a preceding line or running with more verbosity.
+
+Let me write concisely.
+[End thinking]
+
+## Triage summary
+
+The report contains a contradiction that should be resolved before anything else: **the same file loads in one binary and not the other, so the two invocations are not equivalent.** The "fresh install of the CLI" is the strongest clue — the failing `llama-cli` and the working `llama-server` are very likely different builds (different package, version, or build flags), or the server was launched with a different effective path. The path encoding is probably a red herring *by itself*; it matters only because it amplifies whatever difference exists between the two invocations. Priority: establish binary equivalence and the exact resolved path before investigating model corruption.
+
+## Two likely causes
+
+**1. The two binaries are not the same build, and only one handles the path correctly.**
+A "fresh install" of a CLI often means a distro package, a snap/flatpak, or an older release — while `llama-server` may be a newer or manually built binary. Non-ASCII paths have historically been a weak spot in file-opening code paths (narrow vs. wide string conversion, locale-dependent filesystem APIs), and sandboxed installs add filesystem restrictions on top. A path that one build resolves cleanly can fail in another, and a file-open failure can surface as a generic load error.
+*Check:* run both binaries with `--version` (or equivalent) and compare; then retest the CLI against a copy of the model at an ASCII-only path with no spaces.
+
+**2. Argument parsing at the space, not the encoding.**
+If the path is unquoted or quoted incorrectly, the model argument is truncated at the first space and the remainder is either rejected or silently consumed as another argument. This would explain a clean "load" failure with no obvious cause. The server "working" is consistent, not contradictory — it may have been started with correct quoting, via a config file or environment variable, or through a symlink or different path form.
+*Check:* re-run the CLI with the path in single quotes and confirm the exact string the process receives (e.g., via `strace`/`dtruss`, or simply by testing a symlinked ASCII path).
+
+## Suggested next step
+
+Ask the user for: exact output of both commands with the model path replaced by a symlink at `/tmp/m.gguf`, plus `--version` for both binaries. That single test separates all three hypotheses (build difference, path handling, quoting) in one run.
+
+Worth noting but lower priority: a stale server process that already had the model loaded, or a config file / environment override pointing the server at a different file — both would make the server appear to succeed while loading something other than the file under test.
+
+[ Prompt: 14.9 t/s | Generation: 38.8 t/s ]
+
+
+Exiting...

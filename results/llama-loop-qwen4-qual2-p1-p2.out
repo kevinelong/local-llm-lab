@@ -1,0 +1,49 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b12974-3eaabb58b
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain why the sky is blue in three sentences for a curious ten-year-old.
+
+[Start thinking]
+
+The user wants a three-sentence explanation of why the sky is blue, aimed at a curious ten-year-old. Keep it simple, accurate, engaging. Three sentences exactly.
+
+Key science: sunlight looks white but is made of all colors. Air molecules scatter short wavelengths (blue) more than long ones (red) — Rayleigh scattering. Our eyes are more sensitive to blue and we also see a mix, so sky looks blue. Also why sunsets are red could be a bonus but keep to three sentences.
+
+Let me write it nicely.
+
+Sentence 1: Sunlight looks white but is secretly a mix of all the colors of the rainbow, each traveling as a wave of a different size.
+Sentence 2: When sunlight hits the air, the tiny gas molecules bounce the short, choppy blue waves in every direction much more strongly than the long, smooth red ones — scientists call this Rayleigh scattering (maybe skip the name or include it as a fun fact for a curious kid).
+Sentence 3: So when you look up, even at a part of the sky far from the sun, your eyes are catching that scattered blue light from all around, and the sky seems to glow blue.
+
+That's three sentences. Good.
+[End thinking]
+
+Sunlight looks white, but it's actually a secret mix of every color of the rainbow, each one traveling as a little wave — and blue waves are short and choppy while red waves are long and smooth. When sunlight zooms into the air, it bumps into tiny gas molecules, and those molecules bounce the short blue waves in every direction much more strongly than the red ones (scientists call this "Rayleigh scattering"). So no matter which way you look, your eyes are catching that scattered blue light bouncing around up there, and the whole sky seems to glow blue!
+
+[ Prompt: 35.4 t/s | Generation: 36.8 t/s ]
+
+
+Exiting...

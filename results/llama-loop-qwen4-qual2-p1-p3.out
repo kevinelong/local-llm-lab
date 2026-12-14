@@ -1,0 +1,45 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b12974-3eaabb58b
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain why the sky is blue in three sentences for a curious ten-year-old.
+
+[Start thinking]
+
+The user wants an explanation of why the sky is blue, in three sentences, for a 10-year-old. I should give an accurate explanation — sunlight is made of all colors, air scatters short wavelengths (blue) more than long ones (Rayleigh scattering), and our eyes see that scattered blue light. Keep it simple, engaging, three sentences.
+
+I could mention that it's not just because of oceans (common myth) but that might be extra. Keep to three sentences but make them clear and fun.
+
+Let me write it accurately: sunlight looks white but is a mix of all colors; air is made of tiny bits of gas that bounce light; blue light bounces more because it travels in shorter, quicker waves (scatters more in all directions), so we see blue everywhere.
+
+Three sentences.
+[End thinking]
+
+Sunlight looks white, but it's actually a mix of all the colors, each traveling as a tiny wave — and blue waves are shorter and bouncier than red ones. When sunlight zooms into the air, it bumps into tiny bits of gas, and those bouncy blue waves scatter in every direction much more easily, like marbles thrown into a crowd versus a slow rolling ball. So no matter where you look, your eyes are catching all that scattered blue light bouncing around up there — that glow is the whole sky!
+
+[ Prompt: 34.8 t/s | Generation: 35.0 t/s ]
+
+
+Exiting...

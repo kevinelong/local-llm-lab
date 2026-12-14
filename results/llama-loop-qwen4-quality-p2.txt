@@ -1,0 +1,1 @@
+A user reports: "On a fresh install of the CLI, 'llama-cli -m model.gguf -p hello' exits immediately with 'error: failed to load model', but the same file works in llama-server. The path has spaces and non-ASCII characters." Write a concise triage summary and list two likely causes.

@@ -1,0 +1,43 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b12974-3eaabb58b
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain why the sky is blue in three sentences for a curious ten-year-old.
+
+[Start thinking]
+
+The user wants a three-sentence explanation of why the sky is blue, aimed at a ten-year-old. Keep it simple, engaging, accurate. Three sentences exactly.
+
+Key science: sunlight looks white but is made of all colors; air molecules scatter short wavelengths (blue/violet) more than long ones (red) — Rayleigh scattering; our eyes are more sensitive to blue than violet, and some violet is absorbed high up, so we see blue.
+
+Three sentences, kid-friendly, maybe an analogy.
+[End thinking]
+
+Sunlight looks white, but it's actually a mix of all the colors of the rainbow traveling as tiny waves, some shorter and some longer. When that light hits the gases in our air, the shorter blue waves bounce off the tiny molecules in every direction like a million little pinballs, while the longer red and yellow waves mostly zoom straight through. So when you look up at any part of the sky, your eyes catch all that scattered blue light — and we see blue everywhere except right where the sun is!
+
+[ Prompt: 36.2 t/s | Generation: 38.1 t/s ]
+
+
+Exiting...

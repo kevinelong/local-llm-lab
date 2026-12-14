@@ -23,6 +23,12 @@
   3.2827 / 3.4791 / 3.8832 (finite; quality degrades with depth), CLI coherent; llama-bench n=2/arm
   pp512 419.36 -> 305.51 -> 306.12, tg128 41.95 -> 40.55 -> 36.91 t/s. The old prefill speedup was the
   broken partial copy; see the results note's "NaN fix" section.
+- **Real-prompt check after fix (2026-12-14)**: 3 prompts x 3 arms, greedy, n=1 each
+  (sky explanation, bug-report triage, Python merge function). All 9 completed naturally;
+  all objective checks pass in all arms (3 sentences, summary + 2 causes, code passes 300
+  random tests, no `sorted(`), p3 passes=2 has 0.0121 8-gram repetition vs 0.0 for 1/3.
+  No quality gain from 2/3; perplexity remains worse (+6.0 % / +18.3 %). Raw outputs in
+  `results/llama-loop-qwen4-qual2-*.out`; details in the results note.
 
 ## 2026-12-12 (six judgement tasks, matched): a rate, not a verdict - and cost is the asymmetry
 

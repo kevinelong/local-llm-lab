@@ -1,0 +1,164 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b12974-3eaabb58b
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> A user reports: "On a fresh install of the CLI, 'llama-cli -m model.gguf -p hello' exits immediately with 'error: failed to load model', but the same file works in llama-server. The path has spaces and non-ASCII characters." Write a concise triage summary and list two likely causes.
+
+[Start thinking]
+
+The user wants a triage summary for a bug report about llama-cli failing to load a model while llama-server succeeds, with a path containing spaces and non-ASCII characters.
+
+Let me think about what's actually going on technically. This is a plausible-but-ambiguous report. Key facts:
+- Fresh CLI install
+- `llama-cli -m model.gguf -p hello` — note the command shown uses a bare filename `model.gguf`, not a path with spaces. That's a discrepancy worth flagging: the repro command doesn't match the described condition.
+- Exits immediately with "error: failed to load model"
+- Same file works in llama-server
+- Path has spaces and non-ASCII characters
+
+Important triage considerations:
+
+1. The error message "error: failed to load model" is not a standard llama.cpp error string. llama.cpp typically emits messages like `error: failed to load model: 'path': No such file or directory` or `llama_model_load: error loading model: ...` or `common_init_from_params: failed to load model '...'`. Actually in recent llama.cpp, `common_init_from_params` prints `error: failed to load model: '%s'\n` — hmm, let me be careful. I shouldn't assert exact strings with confidence. I should say the message looks truncated/generic and the real cause is usually in the lines above it (llama_model_load / gguf / mmap errors). That's a safe, useful triage point: ask for full stderr.
+
+2. Two likely causes. Given the constraints (path with spaces + non-ASCII, CLI fails but server works), plausible causes:
+
+**Cause A: Shell quoting / argument parsing.** The spaces. If the user typed the path unquoted or with wrong quoting, the shell splits the argument. But then llama-server would presumably also fail if invoked the same way... unless the server was launched differently (e.g., via a script, a config file, a Docker volume mount, or with `-m` pointing to a different path). Actually a strong variant: llama-server may have been given the model via a different mechanism — `--model` vs positional, or a config file, or the server was started in a different working directory / different container where the path is different. So the "same file works in llama-server" may not be the same path.
+
+**Cause B: Non-ASCII / encoding.** llama.cpp reads the model path as a narrow `std::string` and passes it to `fopen`/`std::ifstream`. On Windows, the ANSI code page conversion (CP_ACP) can mangle non-ASCII characters, so a path with characters outside the active code page (or requiring UTF-8 → UTF-16 conversion) fails to open, while a server launched from a different environment (e.g., WSL, a UTF-8-aware terminal, or with `--model` from a UTF-8 config) succeeds. Windows builds historically had issues with non-ASCII paths; there's been work on UTF-8 support. Also on Linux, a locale mismatch (e.g., `LANG=C`/POSIX) can matter less for byte paths but matters if the file was copied with a different normalization — NFC vs NFD! That's a great one: macOS HFS+/APFS and some tools normalize filenames to NFD, while the terminal or a script may emit NFC. Byte-for-byte different, so `open()` fails with ENOENT. Windows NTFS also does normalization in some APIs. This is a genuinely strong cause for "works in one tool, not another" if the two tools receive the path from different sources (typed vs. drag-and-drop vs. tab-completion vs. config file).
+
+**Cause C: Different binaries / different builds.** "Fresh install of the CLI" — maybe llama-cli and llama-server come from different installations (e.g., CLI from a package manager/brew, server from a prebuilt release or a different version). Different builds may have different features: e.g., one built with curl support, one without; one built for a different CUDA/Metal target; one is a newer version that requires a newer GGUF version. Actually a very strong one: **GGUF version mismatch** — a newer llama-server (updated) can load a GGUF that an older llama-cli can't, or vice versa. But that wouldn't be path-related. Still, "fresh install of the CLI" is a strong hint that the CLI binary may be a different version/build than the server.
+
+**Cause D: mmap / memory / file locking.** If llama-server is still running and holding the file... no, that doesn't cause failure to load on Linux/Windows (shared read). Not a great cause.
+
+**Cause E: Argument parsing of `-p hello` — no.** Actually, wait. There's a subtle one: in llama.cpp, `-p` is `--prompt`. But there was a change where `--prompt` handling... no. Another: if the path is interpreted... Hmm, actually there IS a classic issue: if the model path is not given correctly, llama.cpp may treat subsequent args oddly. Not worth it.
+
+**Cause F: Relative vs absolute path + working directory.** The repro shows `model.gguf` (relative). If the CLI is invoked from a different cwd than the server, relative path fails. Combined with "fresh install," the CLI might be on PATH from a different directory. This is quite likely and mundane.
+
+The user asked for exactly two likely causes. I should pick the two strongest and most defensible, and note the discrepancy.
+
+Best two:
+1. **Path handling / encoding at the CLI's argument boundary** — quoting + non-ASCII conversion (Windows ANSI code page, or NFC/NFD normalization mismatch), so the CLI opens a mangled path and gets ENOENT, while the server got the path from a source that preserved it (config file, different shell, different cwd).
+2. **The two binaries aren't actually equivalent** — "fresh install of the CLI" suggests a different version/build/install prefix than the server; the server may also have been pointed at a different (or already-cached/copied) path, e.g., via `--model` in a config, a symlink, or a container mount. So "same file works" is unverified.
+
+Hmm, but the user asked for two likely causes given the path has spaces and non-ASCII. Maybe they want causes that explain the path sensitivity. Let me make cause 1 cover the path/encoding and cause 2 cover the binary/version divergence, and mention the cwd/relative-path thing inside one of them or as a quick check. Actually I could fold "relative path + cwd" into cause 1 as a sub-case since the repro literally shows a bare filename.
+
+Let me structure:
+
+**Triage summary** — short paragraph: what's reported, what's inconsistent, severity/priority, what's needed.
+
+**Likely causes** — two, each with mechanism + why it fits + one-line check.
+
+**Quick disambiguation** — a few commands. Keep concise. The user said "concise," so I shouldn't write a huge doc. But a short set of checks is genuinely useful for triage. I'll keep it tight.
+
+Key triage points to flag:
+- The repro command doesn't contain the spaces/non-ASCII path — it shows `model.gguf`. So the report is internally inconsistent; the actual invocation matters.
+- "error: failed to load model" is a wrapper message; the real errno/reason is in surrounding lines (llama_model_load / gguf / common_init). Need full stderr.
+- "Same file works in llama-server" needs verification: same absolute path, same binary version, same cwd, same user.
+- Fresh install → check `which -a llama-cli llama-server`, versions, build flags.
+
+Let me also be honest about uncertainty: I don't know the platform (Windows vs Linux vs macOS), which drastically changes which cause is more likely. Non-ASCII + spaces + "works in server but not CLI" strongly suggests Windows or a locale/encoding issue. I should ask for platform.
+
+Let me write it. Format: brief headers, short bullets. Not too long. Maybe ~350-450 words.
+
+I should avoid over-asserting specific llama.cpp internals I'm not sure about. I'll phrase things as "typically" / "check whether."
+
+Let me draft.
+
+---
+
+**Triage summary**
+
+Reported: fresh CLI install; `llama-cli -m model.gguf -p hello` exits immediately with "failed to load model"; same file loads in llama-server. Reporter attributes it to spaces + non-ASCII in the path.
+
+Two things need resolving before root cause:
+
+1. The repro doesn't match the claim. The command shows a bare relative filename `model.gguf`, not a path with spaces or non-ASCII. Either the command was simplified (and the real one matters) or the path isn't involved at all.
+2. "Same file works in llama-server" is unverified. It may be a different binary, version, cwd, user, or path (config file, symlink, container mount).
+
+The quoted error is a wrapper; the actual failure reason (ENOENT vs. bad magic vs. unsupported GGUF version vs. backend/OOM) is in the lines around it. Priority: medium — likely user error or environment, but non-ASCII path handling would be a real bug if confirmed.
+
+**Likely causes**
+
+1. Path is mangled or split before the loader sees it. ...
+2. The two binaries aren't the same thing. ...
+
+**Checks** (ordered)
+
+Then a note on what would confirm a real bug.
+
+Let me write the final version with good detail but concise.
+
+For cause 1, mechanism details:
+- Spaces: unquoted or wrongly-quoted path splits into multiple argv entries; `-m` gets the first fragment. Check: `printf '%s\n' "$@"` or run with the path in single quotes / use tab-completion.
+- Non-ASCII: on Windows, narrow-char paths go through the ANSI code page unless the build/toolchain uses UTF-8; characters outside the active code page become `?` or mojibake → ENOENT. On macOS/some tools, NFC vs NFD normalization means a typed path and an on-disk name can be byte-different. On Linux, less likely unless a locale/encoding conversion happens in a wrapper script.
+- Why server survives: it may have received the path from a UTF-8 config file, a different shell/locale, or a drag-and-drop that produced the correct bytes.
+- Check: `ls -b` / `ls | od -c` or `python3 -c "import os,sys; print([os.fsencode(x) for x in sys.argv[1:2]])"` — maybe too much. Simpler: copy to `/tmp/m.gguf` and retry. That's the single best test.
+
+For cause 2:
+- "Fresh install of the CLI" — the CLI may be from a package manager while the server is from a prebuilt release (or vice versa), differing in version and build flags. A GGUF built by a newer llama.cpp can be rejected by an older one ("unknown model architecture / unsupported version"), and that failure is path-independent but would look identical in a truncated report.
+- Also: fresh install may mean a different cwd, a stale `~/.cache`, or a second copy of the model that the server actually loads.
+- Check: `which -a llama-cli llama-server`, run both with `--version`, and run `llama-server -m <exact same absolute path>` in the same shell.
+
+Good. Also mention: if copying to `/tmp/m.gguf` (ASCII, no spaces) fixes it → path/encoding. If it still fails → binary/version/model-file issue, not the path.
+
+That's a clean decision tree. Let me finalize.
+
+Keep it tight. Use headers and bullets.
+[End thinking]
+
+## Triage summary
+
+**Reported:** Fresh CLI install. `llama-cli -m model.gguf -p hello` exits immediately with "failed to load model." Same file reportedly loads fine in `llama-server`. Reporter attributes the failure to spaces and non-ASCII characters in the path.
+
+**Two inconsistencies block root-causing:**
+
+1. **The repro doesn't match the claim.** The command shows a bare relative filename (`model.gguf`), not a path with spaces or non-ASCII. Either the command was simplified — in which case the real invocation is the whole bug — or the path is irrelevant.
+2. **"Works in llama-server" is unverified.** It may be a different binary, version, cwd, user, or path (config file, symlink, container mount, cached copy).
+
+Also note the quoted string is a wrapper message. The actual failure reason — `ENOENT` vs. bad magic vs. unsupported GGUF version vs. backend/OOM — appears in the surrounding `llama_model_load` / `gguf` lines. Full stderr is required.
+
+**Priority:** Medium. Likely environment or invocation error, but confirmed non-ASCII path handling would be a genuine bug.
+
+## Two likely causes
+
+**1. The path is split or re-encoded before the loader sees it.**
+Unquoted or wrongly-quoted paths split on spaces, so `-m` receives only the first fragment. Separately, non-ASCII bytes can be mangled in transit: on Windows, narrow-char paths pass through the ANSI code page unless the build uses UTF-8, so characters outside the active code page become `?` or mojibake; on macOS and some sync tools, NFC vs. NFD normalization makes a typed path byte-different from the on-disk name. The server can survive this if it received the path from a different source — a UTF-8 config file, a different shell/locale, or drag-and-drop that produced correct bytes.
+
+**2. The two binaries aren't equivalent.**
+"Fresh install of the CLI" suggests it may come from a different package or install prefix than the server, differing in version and build flags. A GGUF written by a newer llama.cpp is rejected by an older one (unknown architecture / unsupported version), and that failure is path-independent but looks identical in a truncated report. A fresh install also implies a different cwd, so a relative `model.gguf` may simply not resolve.
+
+## Fastest disambiguation
+
+1. Copy the model to `/tmp/m.gguf` (ASCII, no spaces) and retry the CLI.
+   - **Fixes it** → cause 1; get the exact original argv and platform.
+   - **Still fails** → not the path; go to cause 2.
+2. `which -a llama-cli llama-server` and run both with `--version`.
+3. Run `llama-server -m <same absolute path>` in the *same shell, same cwd*, to confirm the comparison is real.
+
+**Need from reporter:** platform and OS version, full unedited stderr, exact command with the real path, and output of step 2.
+
+[ Prompt: 15.3 t/s | Generation: 41.9 t/s ]
+
+
+Exiting...

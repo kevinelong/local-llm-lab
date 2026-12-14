@@ -1,0 +1,130 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b12974-3eaabb58b
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> A user reports: "On a fresh install of the CLI, 'llama-cli -m model.gguf -p hello' exits immediately with 'error: failed to load model', but the same file works in llama-server. The path has spaces and non-ASCII characters." Write a concise triage summary and list two likely causes.
+
+[Start thinking]
+
+The user wants a concise triage summary and two likely causes. Let me think about what's actually going on with llama.cpp CLI vs server regarding paths with spaces and non-ASCII characters.
+
+Key facts about llama.cpp:
+- `llama-cli` (formerly `main`) uses `llama_model_load_from_file` / the model loading path. On Windows, the C++ `std::ifstream`/fopen-based file opening is ANSI (locale-dependent), so non-ASCII (UTF-8) paths fail unless converted to wide strings. llama.cpp has some handling: in `llama_model_load_from_file` there's `common_init_from_params`, and there's a `llama_model_loader` that uses `std::ifstream`. Actually llama.cpp added `common_path_to_wstring` / on Windows uses `_wfopen` in some places. There's a known issue where non-ASCII paths fail on Windows.
+- Spaces in paths: the shell may split arguments if not quoted. But the user says the same file works in llama-server — presumably they quoted properly there, or the server was given the path differently. Actually a very likely cause: the CLI invocation isn't quoted, so `-m` receives only the first token. But then llama-server would have the same problem... unless the user used a different invocation.
+- Another likely cause: argument parsing. `llama-cli` uses its own arg parser; `-m` / `--model`. Hmm, but there's a subtlety: `llama-cli` in newer versions... Actually there's a known thing where `llama-cli` treats unknown args. Hmm.
+- Another: the model file is a split/sharded GGUF or the file is actually a different format. But "works in llama-server" rules that out mostly.
+- Another real cause: `llama-cli` may be resolving the path relative to a different working directory, or the CLI is a different binary/version (fresh install may have installed two versions — e.g., a package manager version vs. built version), so the CLI is an older build lacking UTF-8 path support.
+- Another: on Windows, `llama-cli` might be a wrapper/batch script that mangles arguments.
+- Another: the model path contains characters that the CLI's arg parser interprets, e.g., a leading `-` or the path being interpreted as a flag.
+- Another: `llama-cli` requires `--model` before other args? No.
+- Another real one: llama-server may have been started with `--model` pointing to a path that was already resolved/copied, or the server has the model loaded from a cache.
+- Another: the CLI is trying to load with mmap and the path with non-ASCII fails on `fopen` while the server uses a different loader path (e.g., server uses `llama_model_load_from_file` with `llama_model_loader` that on Windows uses wide-char APIs). Actually in llama.cpp, `common_init_from_params` calls `llama_model_load_from_file` → `llama_model_loader` → `llama_file` / `std::ifstream`. There's `common.rs`... Hmm.
+
+Actually, I recall llama.cpp has in `common/common.cpp`:
+```cpp
+#ifdef _WIN32
+#include <windows.h>
+...
+static std::string common_path_to_utf8(...)
+```
+and there's `llama_model_loader` using `std::ifstream` which on Windows with MSVC uses UTF-8? Not by default.
+
+Also relevant: `llama-cli` has a `--model` alias `-m`. And there's a known behavior where `llama-cli` prints "error: failed to load model" from `common_init_from_params` returning false.
+
+Also: the CLI might be failing because of the prompt `-p hello` combined with... no.
+
+Another strong candidate: **the fresh install's CLI is a different/older binary or a shim** — e.g., on Windows the "fresh install" via an installer put `llama-cli.exe` in a path, and the user is invoking a `.bat` wrapper that doesn't quote `%1`.
+
+Another: **argument order / `--log-disable`**? No.
+
+Another: **the CLI defaults to `--no-mmap`?** No.
+
+Let me also consider: the user might be on a system where the CLI resolves the model relative to CWD and the server was launched from the model's directory. That's a "likely cause" but weak.
+
+Also: **`-p` vs `--prompt`** — in some versions `-p` is `--path`? No, `-p` is `--prompt`. Hmm, actually in llama.cpp `common_params` there's `-p, --prompt`. Fine.
+
+Another real one: **the CLI's model loading uses `fopen` with the raw UTF-8 bytes; on Windows the ANSI code page can't represent them → file not found.** The server, if it's a different build (e.g., the official release binary built with UTF-8 manifest / `utf-8` code page flag, or a Python/Go wrapper), may handle it. But if both are the same build, this wouldn't differ. So the differing behavior suggests either different binaries or different invocation.
+
+Hmm — actually there IS a real difference: llama-server in recent versions... no.
+
+Let me think about a genuinely plausible differentiator: **llama-server may accept the model via `--model` and also fall back to Hugging Face download / model registry**, so "the same file works in llama-server" might actually be the server loading a *different* file (a cached/downloaded copy) rather than the user's path. That's a great triage point: verify the server actually loaded that exact file (check the log line for the resolved path and size).
+
+Also: **spaces** — if the user typed the path unquoted in the shell, `-m` gets `C:\Users\Name` and the rest become positional args. llama-cli might then... Actually llama-cli would error "unknown argument". But if the remaining tokens happen to be consumed... Hmm. Actually a very common real scenario: the user runs `llama-cli -m C:\My Models\model.gguf -p hello` unquoted → shell splits → `-m` = `C:\My`, then `Models\model.gguf` is an unrecognized positional → error. But the error message would differ.
+
+Another differentiator: **llama-server was started with the model already specified in a config file or the working directory was the model dir**, so the path was relative and simple.
+
+Also: **`llama-cli` on a fresh install may be missing a required shared library / the model file is fine but the CLI is a stale copy** — no, error is specific.
+
+Also: **non-ASCII in the *install* path** — if llama.cpp is installed under a directory with non-ASCII characters, the CLI may fail to load its own resources... but the error says model.
+
+Also: **the CLI may be applying `--model` through `common_params` which calls `gguf_load` with a `std::string` built from `std::filesystem::path::string()`** — on Windows, `path::string()` returns the narrow ANSI conversion, losing non-ASCII. Whereas the server might use `path::u8string()` or wide APIs. This is a plausible real code-level cause.
+
+Also: **`llama-cli` might be reading the model from stdin or requiring `--file`**? No.
+
+Another: **the fresh install is a different build flavor (e.g., CUDA vs CPU) and the model requires a feature** — no, error is load failure, and server works.
+
+Another: **the CLI is being run through a wrapper that strips quotes** (e.g., an npm/pip shim, a `.cmd` file, or `npx`). Windows `.cmd`/`.bat` shims notoriously mangle quoting. That's a strong candidate for "spaces" specifically.
+
+OK. Let me also consider: **the model file is a symlink or the path contains a `~`** — the CLI may not expand `~`. Actually llama.cpp does not expand `~` in `--model`? I believe it doesn't. But that's not spaces/non-ASCII.
+
+Also: **locale/encoding of the terminal** — if the shell's code page is not UTF-8 (e.g., cp1252 or cp936), the bytes passed to the process are not UTF-8, so the CLI sees mojibake. llama-server might have been launched from a UTF-8-aware context (e.g., an IDE, a service, or PowerShell 7 with UTF-8). This is a strong candidate: **the argument bytes are encoded in the OEM/ANSI code page, not UTF-8**, and the CLI expects UTF-8. Different launch contexts → different encodings.
+
+Good. Now, the answer should be a concise triage summary + two likely causes. I should also probably note what info to gather (version, OS, exact command, log output) — but the user asked for concise triage summary and two likely causes. I'll keep it tight, maybe add a short "next checks" line since that's useful for triage. Keep it brief.
+
+Format: short summary paragraph (2-3 sentences), then two causes with brief explanation and a quick discriminator/fix. Maybe a one-line "fastest disambiguator". Keep concise.
+
+Let me write it.
+
+Likely cause 1: Path encoding mismatch at the OS/shell boundary (Windows ANSI/OEM code page vs UTF-8). The CLI opens the file with narrow-char APIs (`std::ifstream`/`fopen`) using the raw bytes it received; if the shell passed the path in the local code page (or the CLI converts via `path::string()`), non-ASCII chars become invalid and the open fails. llama-server may have been launched from a UTF-8 context or uses wide-char APIs.
+
+Likely cause 2: Argument splitting/quoting — the unquoted path with spaces is split by the shell (or by a `.cmd`/`.bat`/npm shim wrapper), so `-m` receives a truncated path. The server invocation may have been quoted or used a config/relative path.
+
+I could also mention as a runner-up: different binaries/versions. But they asked for two. I'll add a brief "also worth ruling out" one-liner maybe. Keep it minimal — maybe fold into the triage summary as a note. I'll include a short "quick discriminator" line.
+
+I'll be careful not to over-claim specific llama.cpp internals as certain. Use hedged language.
+
+Length: moderate, maybe 200-250 words.
+[End thinking]
+
+## Triage summary
+
+Fresh install, model file is valid (proven by `llama-server` loading it), failure is specific to `llama-cli` and correlates with a path containing spaces and non-ASCII characters. This points away from a corrupt/incompatible GGUF and toward the **path string being mangled before it reaches the file open** — either at the shell/wrapper boundary or inside the CLI's narrow-char path handling. The differing behavior between the two binaries is the key signal: they are almost certainly not receiving or processing the same byte sequence.
+
+## Two likely causes
+
+**1. Encoding mismatch on the argument path (Windows, most likely).**
+The CLI receives raw bytes and opens the file with narrow-char APIs (`std::ifstream`/`fopen`, or a `path::string()` conversion). If the shell passed the path in the local ANSI/OEM code page rather than UTF-8, or the CLI converts a wide path to narrow, the non-ASCII characters become invalid and the open fails. `llama-server` may have been launched from a UTF-8 context (PowerShell 7, an IDE, a service) or may use wide-char APIs, so it resolves the same file fine.
+
+**2. Quoting lost before the CLI sees it.**
+An unquoted path with spaces is split by the shell, so `-m` gets a truncated prefix and the remainder becomes stray positional args. A `.cmd`/`.bat`/npm/pip shim wrapper can also strip quotes even when the user typed them correctly. The server invocation may have been quoted, relative, or supplied via config.
+
+## Fastest discriminator
+
+Run both with the model in a plain ASCII, space-free path (e.g. `C:\tmp\m.gguf`). If the CLI succeeds, it's path handling, not the model. Also capture the exact command line, OS/shell, and `llama-cli --version` vs `llama-server --version` — a version or build mismatch from the fresh install is worth ruling out.
+
+[ Prompt: 30.3 t/s | Generation: 44.5 t/s ]
+
+
+Exiting...
