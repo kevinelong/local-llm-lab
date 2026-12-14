@@ -214,11 +214,12 @@ def control_requests(port, folder=None):
     if not isinstance(content, str) or content.strip() != 'LOCAL_OK':
         raise RuntimeError('plain-text control did not return LOCAL_OK')
 
-    tool_payload = fixed_request('Call emit_result with value 7. Do not answer in prose.')
+    tool_payload = fixed_request('Call emit_result with value 7 and text LOCAL_OK. Do not answer in prose.')
     tool_payload['tools'] = [{'type': 'function', 'function': {
-        'name': 'emit_result', 'description': 'Emit an integer result.',
-        'parameters': {'type': 'object', 'properties': {'value': {'type': 'integer'}},
-                       'required': ['value'], 'additionalProperties': False}}}]
+        'name': 'emit_result', 'description': 'Emit an integer result and a text label.',
+        'parameters': {'type': 'object',
+                       'properties': {'value': {'type': 'integer'}, 'text': {'type': 'string'}},
+                       'required': ['value', 'text'], 'additionalProperties': False}}}]
     # This pinned Prism server parses tool_choice as a string. Object form is
     # silently downgraded to auto with a warning; one required tool is explicit.
     tool_payload['tool_choice'] = 'required'
@@ -231,7 +232,9 @@ def control_requests(port, folder=None):
             or len(calls) != 1 or calls[0]['function']['name'] != 'emit_result'):
         raise RuntimeError('forced-tool control did not return emit_result')
     arguments = json.loads(calls[0]['function']['arguments'])
-    if arguments != {'value': 7} or type(arguments.get('value')) is not int:
+    expected = {'value': 7, 'text': 'LOCAL_OK'}
+    if (arguments != expected or type(arguments.get('value')) is not int
+            or type(arguments.get('text')) is not str):
         raise RuntimeError(f'forced-tool arguments failed control: {arguments!r}')
 
     stream_payload = {**tool_payload, 'stream': True, 'stream_options': {'include_usage': True}}
@@ -241,7 +244,8 @@ def control_requests(port, folder=None):
     stream_calls = list(streamed['calls'].values())
     stream_arguments = json.loads(stream_calls[0]['arguments']) if len(stream_calls) == 1 else None
     if (len(stream_calls) != 1 or stream_calls[0]['name'] != 'emit_result'
-            or stream_arguments != {'value': 7} or type(stream_arguments.get('value')) is not int):
+            or stream_arguments != expected or type(stream_arguments.get('value')) is not int
+            or type(stream_arguments.get('text')) is not str):
         raise RuntimeError('SSE tool control did not reconstruct expected arguments')
     return {'plain': {'request': plain_request, 'response': plain, 'ms': plain_ms},
             'tool': {'request': tool_payload, 'response': tool,

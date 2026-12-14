@@ -30,6 +30,19 @@
   No quality gain from 2/3; perplexity remains worse (+6.0 % / +18.3 %). Raw outputs in
   `results/llama-loop-qwen4-qual2-*.out`; details in the results note.
 
+## 2026-12-14 (lab queue edits): declarations updated and two-argument tool assertion added
+
+- `DECLARATION-TEMPLATE.md`: §1b adds the dated Strata **0.2.30** and **0.2.31** release declarations
+  (Control 0.1.80 / engines unchanged at 0.2.31; route change on 12 GB NVIDIA in 0.2.30; `#9773`,
+  `#9676`, `#9733` readbacks); §6/§9/§12 add `#34698` qwen4exp 406K recall VOID on `>= b13159`, `#34681`
+  CUDA graph dtype VOID, `#34491` build-pair KLD, `#34514` decision-span cap, `#31234` tile/sparse FA
+  quants, `#34122` `GGML_CUDA_NORM_Q8`, `#34508` MoE-cache-in-graph + drafter VOID, the MoE-cache PR
+  declarations (`#34602`, `#34267`, `#34635`, `#33425`), first-request `pcie_frac`, tool-call argument
+  order, compiler-minor field, and a two-property tool requirement; §11 copy-paste fields updated.
+- `benchmarks/compare_bonsai_packing_20260922.py`: the tool control now declares two properties
+  (`value` int, `text` str) and asserts both in the JSON and SSE responses; its unit test asserts the
+  schema and that a dropped second argument raises.
+
 ## 2026-12-12 (six judgement tasks, matched): a rate, not a verdict - and cost is the asymmetry
 
 - 36 sessions, both arms `deepseek-v4-flash` at `xhigh`, model on every row.

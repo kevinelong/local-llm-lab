@@ -35,14 +35,25 @@ class PackingTests(unittest.TestCase):
     def test_required_tool_control_uses_pinned_server_string_format(self):
         plain = {'choices': [{'message': {'content': 'LOCAL_OK'}}]}
         tool = {'choices': [{'finish_reason': 'tool_calls', 'message': {'tool_calls': [
-            {'function': {'name': 'emit_result', 'arguments': '{"value":7}'}}]}}]}
-        stream = {'calls': {0: {'name': 'emit_result', 'arguments': '{"value":7}'}}}
+            {'function': {'name': 'emit_result', 'arguments': '{"value":7,"text":"LOCAL_OK"}'}}]}}]}
+        stream = {'calls': {0: {'name': 'emit_result', 'arguments': '{"value":7,"text":"LOCAL_OK"}'}}}
         with mock.patch.object(packing, 'request_json', side_effect=[(plain, 1), (tool, 1)]) as request, \
                 mock.patch.object(packing, 'request_sse', return_value=(stream, 1)) as sse:
             packing.control_requests(1234)
         self.assertEqual(request.call_args_list[1].args[2]['tool_choice'], 'required')
         self.assertFalse(request.call_args_list[1].args[2]['parallel_tool_calls'])
+        properties = request.call_args_list[1].args[2]['tools'][0]['function']['parameters']['properties']
+        self.assertEqual(set(properties), {'value', 'text'})
         self.assertEqual(sse.call_args.args[1]['tool_choice'], 'required')
+
+    def test_two_argument_tool_control_rejects_a_dropped_second_argument(self):
+        plain = {'choices': [{'message': {'content': 'LOCAL_OK'}}]}
+        dropped = {'choices': [{'finish_reason': 'tool_calls', 'message': {'tool_calls': [
+            {'function': {'name': 'emit_result', 'arguments': '{"value":7}'}}]}}]}
+        with mock.patch.object(packing, 'request_json', side_effect=[(plain, 1), (dropped, 1)]), \
+                mock.patch.object(packing, 'request_sse'):
+            with self.assertRaisesRegex(RuntimeError, 'forced-tool arguments failed control'):
+                packing.control_requests(1234)
 
     def test_pinned_download_allows_content_addressed_cdn_redirect(self):
         body = b'pinned-test-model'

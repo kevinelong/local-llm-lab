@@ -360,6 +360,12 @@ moved one thread's four cells **+6.2 % / +19.7 % / -9.3 % / -9.3 %**. So a promp
 under is not comparable to one quoted with a different cap, and an A/B whose arms land on different sides of the step
 measures the step. The field is `auto_cap_tokens` in
 [DECLARATION-TEMPLATE.md](DECLARATION-TEMPLATE.md).
+**2026-12-13/14 declarations** add the Strata 0.2.30/0.2.31 release blocks (§1b), the qwen4exp 406K-recall
+VOID on builds `>= b13159` (`#34698`), the CUDA-graph BF16 dtype VOID (`#34681`), build-pair KLD (`#34491`),
+the decision-span cap (`#34514`), tile/sparse FA quants (`#31234`), `GGML_CUDA_NORM_Q8` (`#34122`),
+MoE-cache-in-graph + drafter VOID (`#34508`), the MoE-cache PR declarations (`#34602`, `#34267`, `#34635`,
+`#33425`), first-request `pcie_frac`, tool-call argument order, compiler minor, and the two-property
+tool-call assertion now checked in `benchmarks/compare_bonsai_packing_20260922.py`.
 
 ## 3. The numbers
 
