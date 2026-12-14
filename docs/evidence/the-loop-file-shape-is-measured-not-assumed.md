@@ -79,3 +79,25 @@ now full enough that the next model decision has to start with an eviction, not 
 The commands above are the whole method. The evidence file and the row's note record the commit, the pack
 revision, the three sha256s and the flags, so the four numbers can be re-taken from scratch rather than
 trusted.
+
+## 2026-12-14: the 12-11 numbers were a broken partial expert copy - NaN, fixed, re-measured
+
+The 12-11 runs above were taken before the loop's output was checked for NaN. On 2026-12-14, with the fixed
+build (`56041b26d4` on `qwen4-loop`, private repo `kevinelong/llama-loop`; CUDA 13.5, arch 1200, same Q4_K_M
+pack and hashes):
+
+- **The 12-11 "prefill gets faster with more passes" finding was the bug, not a property of the loop.**
+  `llama_context::sched_copy_experts` copies only the selected experts of a host MoE weight into one shared
+  device copy and caches the selection; looped layers alias the source layer's weight tensors, so a second
+  pass reused the copy with a different expert set. First NaN at `ffn_moe_gate-40`; `--device none` and
+  `--no-op-offload` were finite. Fix: qwen4exp loop models return false from `sched_copy_experts` like
+  `LLM_ARCH_INKLING2_LOOP`. The anomaly disappeared: pp512 **419.36 -> 305.51 -> 306.12** t/s (n=2
+  independent runs per arm, `-r 3` each), tg128 **41.95 -> 40.55 -> 36.91** t/s under the same flags.
+- **Quality: finite now, worse with depth.** `llama-perplexity -c 512 -b 512 -ub 512` on the 56,188 B corpus:
+  passes 1 = **3.2827 +/- 0.09165**, 2 = **3.4791 +/- 0.09972**, 3 = **3.8832 +/- 0.11541** (pre-fix passes
+  2/3 were `-nan` on all 30 chunks). Three real prompts (sky explanation, bug-report triage, Python merge),
+  greedy, one run each: all 9 answers complete/coherent and objective checks pass in all arms, but no
+  quality gain over baseline.
+- Write-up and artifacts: `results/llama-loop-qwen4-2026-12-14.md` ("NaN fix" and "Real-prompt quality
+  comparison" sections), `results/llama-loop-qwen4-fixed-bench-20261214.jsonl`,
+  `results/llama-loop-qwen4-fix-perp-p{1,2,3}.out`, `results/llama-loop-qwen4-qual2-*.out`.
