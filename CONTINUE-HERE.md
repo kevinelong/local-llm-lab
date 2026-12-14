@@ -1,3 +1,16 @@
+## 2026-12-14 (llama-loop patch committed and pushed): Qwen4 loop passes live in a private repo
+
+- The working tree `C:/Users/kevin/tmp/llama-loop` (an unshallow clone of `ggml-org/llama.cpp`, detached at
+  `59b716523f1ba73be12a9f0f51eb4c072b7fa523`) carried a 3-file patch since 12-11: `QWEN4_LOOP_PASSES=2|3` appends
+  layers 20..23 as aliased execution/cache steps with independent KV addresses (44/48 graph steps for a 40-layer
+  Qwen4-Exp without MTP); default 1 leaves the graph unchanged; it rejects non-40-layer, MTP, PLE-input or shared-KV
+  shapes by name. **Not built or benchmarked yet.**
+- Committed as `3eaabb58b9474471076a99fef3d2f3902b788035` on branch `qwen4-loop` and pushed to a new **private**
+  repo `https://github.com/kevinelong/llama-loop` (remote `private`; `origin` stays upstream for fetches). A public
+  fork was not created: that is a disclosure decision.
+- Files: `src/llama-model.cpp`, `src/llama-model.h`, `src/models/qwen4exp.cpp`. The same diff remains at
+  `C:/Users/kevin/tmp/loop.patch`.
+
 ## 2026-12-12 (six judgement tasks, matched): a rate, not a verdict - and cost is the asymmetry
 
 - 36 sessions, both arms `deepseek-v4-flash` at `xhigh`, model on every row.
