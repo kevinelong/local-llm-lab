@@ -19,9 +19,11 @@
     pack (UD-Q6_K_XL), 53 chunks, different build pair; ours is ~8x larger on Q4_K_M. One observation, no
     same-build control; greedy qwen4exp identity across builds is unsupported here too.
   - Artifacts: `results/qwen4-b13267-item4-*`; 3.8 GB base logits file deleted.
-- **Follow-ups from the second scan shortlist (edits, not yet applied)**: build-gate/AVX-VNNI rule
-  (`#33343` untagged; `#34731` SVE QEMU-only; `#34744` closed unmerged), Strata `#9828`/`#9816`/`#9802`/
-  `#9812`/`#9777`/`#9810` declaration lines, ComfyUI `#18447`/`#18459`/etc. (8006 still down).
+- **Follow-ups from the second scan shortlist**: `DECLARATION-TEMPLATE.md` updated for the build gate
+  `b13298`/`b13299` (`#34046`, `#34635`, `#34371`), AVX-VNNI `#33343` untagged rule and `--no-repack`
+  control, `#34730`/`#34731`/`#34744`, Strata `#9828`/`#9829`/`#9816`/`#9802`/`#9812`/`#9777`/`#9810`
+  and ComfyUI `v0.49.0` tag-only, `#18447`/`#18460`/`#18458`/`#18455`/`#18459` (8006 still down).
+  Common `DECLARATION-TEMPLATE.md` §6/§9/§12 and README updated.
 - **Workers**: iimage manual-no-records row and lumen row-specs/0020 landed; fc aa-6 landed; harness-lab
   worker round finished mid-testing. No worker was started while the model was resident.
 

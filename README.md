@@ -365,7 +365,10 @@ VOID on builds `>= b13159` (`#34698`), the CUDA-graph BF16 dtype VOID (`#34681`)
 the decision-span cap (`#34514`), tile/sparse FA quants (`#31234`), `GGML_CUDA_NORM_Q8` (`#34122`),
 MoE-cache-in-graph + drafter VOID (`#34508`), the MoE-cache PR declarations (`#34602`, `#34267`, `#34635`,
 `#33425`), first-request `pcie_frac`, tool-call argument order, compiler minor, and the two-property
-tool-call assertion now checked in `benchmarks/compare_bonsai_packing_20260922.py`.
+tool-call assertion now checked in `benchmarks/compare_bonsai_packing_20260922.py`. The second 12-14 scan
+(`NEWS-2026-12-14b.md`) adds the `b13298`/`b13299` build-gate declarations, `#33343` AVX-VNNI untagged rule,
+`#34730`/`#34731`/`#34744`, the Strata `#9828`/`#9816`/`#9802`/`#9812`/`#9777`/`#9810` readbacks, and the
+ComfyUI `v0.49.0` tag-only / `#18447` dynamic-VRAM declarations (§6, §9, §12).
 
 ## 3. The numbers
 
