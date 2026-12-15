@@ -1,3 +1,8 @@
+## 2026-12-15 working rule (Kevin)
+
+- **When the queue falls behind, test the latest (newest tag/build/model/release), not the backlog.**
+  Older owed items stay as owed; they do not displace the newest change in a shortlist or a test slot.
+
 ## 2026-12-14 (second research pass + b13267 item 4 tests)
 
 - **Research**: the scheduled 06:30 scan had already committed `NEWS-2026-12-14.md`; a second same-day

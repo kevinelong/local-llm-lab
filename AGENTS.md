@@ -1,5 +1,10 @@
 # Local AI lab working instructions
 
+- **2026-12-15, working rule (Kevin): when we get behind, test the LATEST, not the backlog.** Always
+  pick the newest tag/build/model/release as the test target; older unexecuted backlog items stay listed
+  as owed and do not displace the latest item from the shortlist or the day's test. If a queue has a
+  backlog and a fresh change, the fresh change runs first. Record this in scan shortlists and handoffs.
+
 - **2026-12-15, scheduled scan (14.0 h): the AVX-VNNI Q4_K repack GEMM is TAGGED at `b13327` and Qwen4-Exp
   Hadamard-folded weights now LOAD at the same tag (correcting 12-14's refusal reading); Strata's default
   `answer_room` is documented in source and confirms a thinking-row declaration gap; a new sm_120 8 GB laptop
