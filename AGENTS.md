@@ -9790,6 +9790,18 @@ sweep, batched - not a claim of a longer read). This **is** the
     across sessions, never the totals.
   - No engine resident afterwards; gates clear. Twelve loads in this item, none longer than 23 s.
 
+- **2026-12-15, nightly scan topic watchlist added (Kevin, from YouTube bookmarks):** every scan sweeps
+  the topics and channels in `tools/scan-topics.md` in addition to the platform rules - Qwen 4/35B-A3B
+  variants, uncensored/abliterated/Swift finetunes and 41 GB-lighter mods; Qwen 4 Air/Flash Next leaks
+  and Qwen-SVG; 500K-1M context and GPU economics (P100s, sub-$500 GPUs, 6/8/12/16 GB VRAM, 266 tok/s
+  on 16+16 GB); DeepSeek V4.1 Flash 1214, MiniCPM5-15B-A2.5B, HARU voice, Strata on 6-8 GB VRAM; local
+  agent harnesses (Hermes 1.0, A0 Lite, self-tuning llama.cpp); image/video/game-dev evals (Ideogram
+  4.6, Qwen-Image, Qwen 4 game-dev tickets); malware in uncensored local AI, 27 KB AI OS, computer
+  inside a model; cheap/used GPUs; and the channels RepoChad, Sam Witteveen, Kai, Unbiased Bob, Luke's
+  Dev Lab, Better Stack, Cian Mag, Bruno Vega and Kai, Cloud Codes, Tech With Tim, Bijan Bowen, Junk
+  GPU Lab, Weights & Wonders, SimplyExplain, Local Explained, The Lazy GPU, KernelDeep, No place like
+  localhost, negy.ai. The scan prompt names the watchlist file; a topic with nothing new is listed as
+  checked-and-nothing-moved.
 - **Standing rule (2026-10-20, Kevin's instruction): the README is updated whenever a result changes a
   recommendation *or* adds real knowledge - and it keeps a "Tried, and it made no difference" record.** Null
   results, wrong predictions, artifacts and abandoned arms belong in it beside the wins, because the next
