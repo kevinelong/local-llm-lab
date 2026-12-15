@@ -1,0 +1,20 @@
+0.00.250.855 I srv    load_model: loading model 'D:\models\qwen4-genesis-hadamard\Qwen4-35B-A3B-Genesis-Hadamard-NVFP4.gguf'
+0.00.250.855 I srv    load_model: local path 'D:\models\qwen4-genesis-hadamard\Qwen4-35B-A3B-Genesis-Hadamard-NVFP4.gguf'
+0.00.321.217 I llama_model_loader: - kv  11:                       qwen4exp.block_count u32              = 40
+0.00.321.260 I llama_model_loader: - kv  60:                     prism.hadamard.version u32              = 1
+0.00.321.261 I llama_model_loader: - kv  61:                  prism.hadamard.block_size u32              = 16
+0.00.321.261 I llama_model_loader: - kv  62:                   prism.hadamard.transform str              = normalized-sylvester-walsh-hadamard
+0.00.321.262 I llama_model_loader: - kv  63:                        prism.hadamard.axis str              = input-last-dimension
+0.00.321.262 I llama_model_loader: - kv  64:                   prism.hadamard.sign_mode str              = explicit
+0.00.321.264 I llama_model_loader: - kv  65:                prism.hadamard.weight_names arr[str,120]     = ["blk.0.ffn_gate_exps.weight", "blk.0...
+0.00.321.265 I llama_model_loader: - kv  66:                 prism.hadamard.sign_widths arr[i32,2]       = [512, 2048]
+0.00.321.266 I llama_model_loader: - kv  67:                 prism.hadamard.sign_values arr[i32,2560]    = [1, -1, -1, -1, -1, -1, 1, 1, -1, 1, ...
+0.00.793.364 I llama_model_loader: - kv  11:                       qwen4exp.block_count u32              = 40
+0.00.793.400 I llama_model_loader: - kv  60:                     prism.hadamard.version u32              = 1
+0.00.793.401 I llama_model_loader: - kv  61:                  prism.hadamard.block_size u32              = 16
+0.00.793.401 I llama_model_loader: - kv  62:                   prism.hadamard.transform str              = normalized-sylvester-walsh-hadamard
+0.00.793.402 I llama_model_loader: - kv  63:                        prism.hadamard.axis str              = input-last-dimension
+0.00.793.402 I llama_model_loader: - kv  64:                   prism.hadamard.sign_mode str              = explicit
+0.00.793.404 I llama_model_loader: - kv  65:                prism.hadamard.weight_names arr[str,120]     = ["blk.0.ffn_gate_exps.weight", "blk.0...
+0.00.793.405 I llama_model_loader: - kv  66:                 prism.hadamard.sign_widths arr[i32,2]       = [512, 2048]
+0.00.793.406 I llama_model_loader: - kv  67:                 prism.hadamard.sign_values arr[i32,2560]    = [1, -1, -1, -1, -1, -1, 1, 1, -1, 1, ...

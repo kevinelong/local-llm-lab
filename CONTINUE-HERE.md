@@ -12,6 +12,16 @@
   internal `-r 3`). `#34647` folded Qwen4-Exp weights **not tested** (no folded pack here);
   open PRs `#34774`/`#34777`/`#34755`/`#34757` are not in this binary.
 - Artifacts: `results/b13333/*`; temporary 125 MB logits deleted.
+- **Folded Hadamard pack tested 2026-12-15** (b13333): the exact `#34647` "V6-Clean 2.5bpw H512" pack is
+  not publicly locatable; tested public `jan1k/Qwen4-35B-A3B-Genesis-Hadamard-NVFP4-GGUF` (40.14 GiB,
+  sha256 `10914727...fa980`, deleted after test). `load_tensors_hadamard: loaded 120 Hadamard-folded
+  weight(s) (0 inverse-lookup) using 2 rotation(s) and 4 sign vector(s)`; CLI `-ngl 99 -ncmoe 32` answered
+  **Paris** (exit 0; prompt 43.5 t/s, gen 20.1 t/s); llama-bench pp512 **559.48 ±68.12**, tg128
+  **36.45 ±0.07** t/s. Caveat: folds MoE experts only, not `attn_qkv_gate`, so `#34647`'s second hunk
+  was not exercised; numerical equivalence untested.
+- Ops note: an idle `llama-server` (pid 62444, Qwen4-35B-A3B Q4_K_M on b13333, port 8080, health ok)
+  was holding 22.4 GiB RAM before the folded download; stopped as an idle model server (rule: unload
+  resident models before loading).
 
 ## 2026-12-15 working rule (Kevin)
 
