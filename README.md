@@ -784,6 +784,24 @@ truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
 
+**2026-12-14 (b) &middot; [Daily news scan: llama.cpp merges the AVX-VNNI Q4_K repack GEMM on this box's CPU class with no tag carrying it yet, and a batch of new Strata issues pins silent flag paths and an sm_89 greedy-batch exactness gap](NEWS-2026-12-14b.md)**
+
+A **~10.1 h** second same-day run (2026-12-14T14:30Z -> 12-15T00:35Z) on **40.47 GiB free physical** and **35.96
+GiB of commit**, card at **8 %**, Ollama on a new pid, 8006 still down. **`#33343`** (AVX-VNNI Q4_K 8x8 repack
+GEMM: **+36 % pp512**, tg flat, logits byte-identical on an i7-13700 - our Arrow Lake CPU class) merged at
+21:07Z, **after** the newest tags `b13298` (tree 18:11Z) and `b13299` (tree 18:20Z), so a `b13299` download does
+not carry it; `#34046` (qwen35/35moe last-layer crop, greedy byte-identical) and `#34635` (moe-cache, `-ub` <= 32)
+are in `b13298`/`b13299`. Strata shipped no release and created **56 items**: **`#9828`** (sm_89 two-row Q8
+hyper-connection read changed a greedy token in a shared decode step; draft `#9829` leaves 12 wider-width diffs),
+**`#9812`** (past 64 tool images every request re-encodes all - 408-547 s, `/slots` idle), **`#9816`** (`--vision
+cpu` ignored), **`#9802`** (`--mtp on` silent without the sidecar; raw `.strata` MTP dropped), **`#9810`** (0.1.79
+slot/prefill regression on gfx1201), **`#9777`** (notes never name the Flash-Next engine 0.1.73). Ollama shipped
+**`v0.40.23-rc0`** with llama.cpp **`b13269`**; ComfyUI **tagged `v0.49.0` with a 404 release** and saw `#18447`
+(hooked conditioning dtype failure under dynamic VRAM). HF: AtomicChat moved with two MTP-integrated quants and a
+corrected BF16 table, **Inkling 2 Mini Base** (Apache 2.0, pre-SFT) appeared, 83 Qwen4 repos created; arXiv had
+not advanced at read time; no in-window YouTube upload (two uncovered videos mined); 100 Reddit posts covered the
+window; 683 HN stories.
+
 **2026-12-14 &middot; [Daily news scan: qwen4exp loses exact recall at 406K at the llama.cpp b13146 -> b13159 boundary, and CUDA graph replay returns wrong F32 values after an F16/BF16 input switch](NEWS-2026-12-14.md)**
 
 A **24.0 h** window on **34.10 GiB free physical** and **31.23 GiB of commit** (23.23 GiB above the floor), card at

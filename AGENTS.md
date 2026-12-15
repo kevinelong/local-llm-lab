@@ -1,5 +1,112 @@
 # Local AI lab working instructions
 
+- **2026-12-14, second run (~10.1 h, 16:23 local): llama.cpp MERGES THE AVX-VNNI Q4_K REPACK GEMM on this box's CPU
+  class with NO TAG carrying it yet, and a batch of new Strata issues pins silent flag paths and an sm_89
+  greedy-batch exactness gap.**
+  `NEWS-2026-12-14b.md`, written against **`NEWS-2026-12-14.md`** (closed 12-14T~14:5xZ); window
+  **2026-12-14T14:30Z -> 12-15T00:35Z (~10.1 h)**, read interval **00:23Z -> ~00:45Z**; a hand-started second
+  same-day run through `tools/daily-news-scan.cmd` (`[Mon 12/14/2026 16:23:34.86] daily news scan start`). Reading
+  only - **no engine started, no inference, no benchmark**, **`ai_bench` untouched**; WSL started once for
+  `yt-dlp` and shut down. Gates at start: **40.47 GiB free physical of 63.46**, **commit free 35.96 GiB of 71.96 -
+  27.96 GiB above the 8 GiB floor**, GPU **2,627 of 12,227 MiB** at **8 %**, driver **617.24**. Listeners:
+  **11434 pid 58384** (a **new pid** vs 60336) and **nothing on 8006/8080**. Lab state carried: engine **0.1.66**,
+  llama.cpp **`b12611`**, staged `unsloth` UD-IQ2_XXS + mmproj-F16, own pack `q2_0` (`qwen4exp`).
+  - **THE HEADLINE IS `#33343` MERGED 2026-12-14T21:07:02Z (`505128bff`) AND UNTAGGED.** *ggml-cpu : use AVX-VNNI in
+    the Q4_K 8x8 repack GEMM* - AVX2 + AVX-VNNI without AVX-512 (Alder Lake and newer client Intel; **our Arrow
+    Lake Core Ultra 9 285 is that class**; shortlisted 11-30). i7-13700 WSL2, 6 threads, Qwen3.5-4B **Q4_K_M**:
+    **pp512 101.4 -> 132.0 (+36 %)**, tg64 unchanged (GEMV untouched); **logits byte-identical** at `-ub 512 -t 6`,
+    `-ub 100 -t 6`, `-ub 512 -t 16`; differ with `--no-repack` (path proven); **not tested on MSVC** (compiled via
+    `__AVXVNNI__`); no runtime switch. **No tag carries it**: `b13298` = `4b6414fa9` (tree 18:11Z), `b13299` =
+    `db5c8a04f` (tree 18:20Z), `compare/b13298...505128bff` = ahead 15 / behind 0; `master` 21 ahead of `b13299`;
+    versioned release still `v1.1.1`. **A `b13299` download does NOT buy it** - the next tag after 21:07Z does.
+  - **llama.cpp ELSE IN THE WINDOW (32 commits, 37 items created; 14:39Z -> 23:44Z).** `b13298`/`b13299` contain
+    **`#34046`** (qwen35/35moe last-layer `inp_out_ids` crop before `wo`, pp512 +0.04-1.13 % near noise, **greedy
+    byte-identical incl. 35B MoE `-ncmoe 26`**, MTP path untouched), **`#34635`** (moe-cache reads non-host CPU
+    buffers; **`-ub` <= 32**; wllama) and `#34371` (Vulkan KV dequant/transpose). **Untagged besides `#33343`**:
+    `#34207` (CUDA hc_pre weights fused in-kernel; GLM gfx1151, 90 fewer launches/token, **bit-identical**, no CUDA
+    measurement), `#33624` circular pad, `#34580` **s390x only** (not our CPU), `#34421`, `#34732`, `#34738`.
+    Open PRs: `#34730` (**warn once when embedded MTP/nextn heads are skipped**; sidecars not covered), `#34718`
+    (MMVF for float `MUL_MAT_ID` on NVIDIA; 5070 Ti tg128 **68.19 -> 98.98** on Granite-Switch), `#34719` (fused
+    gate/up q8_1 bit-identical, NVFP4 path not), `#34742` HIP SSD Mamba-2. **`#34744`** (`--override-kv` on array
+    metadata silently ignored) and **`#34734`** (DFlash2 anchor skip) were **closed unmerged - not fixes**.
+    `#34731` SVE K-quant wrong at 512+ bits: QEMU only, no shipping CPU. `#34704`/`#34705` ggml-cpu pool affinity /
+    wake issues + `#34706` open.
+  - **STRATA: NO RELEASE; 14 COMMITS; 56 ITEMS CREATED (25 issues, 30 PRs; REST returned 55).** Relevant: `1066512be`
+    locks `gr_down_q8_fast_kernel`'s ssp order **only on CUDA >= 13.2** (#9141 follow-up); PR **`#9728`** merged
+    (served web-chat Qwen4 reuse: first token **7.348 -> 0.143 s**, cached 7,503 of 7,522; server-side still
+    `#9262` opt-in). New issues: **`#9828` + draft `#9829`** (sm_89 two-row Q8 hyper-connection read changed
+    request A's fourth greedy token **1196 -> 1073** when sharing a decode step; reproduced on 4070 Ti and L4;
+    draft fixes 20 -> 12 self-test diffs, **wider widths still open**, "affected outputs can change"; our
+    sm_120/CUDA 13.5 untested) -> a **batched greedy sm_89 row below CUDA 13.2 is an exactness gap**; **`#9812`**
+    (serve re-encodes ALL tool-returned pictures past 64 every request: 100 pics 547/544 s on 0.1.75.0, 80 ->
+    428/408 s on 0.1.80, `/slots` says idle, token cache fully hit; code-reading diagnosis `N+(N-64)` encodes);
+    **`#9816`** (`--vision cpu` silently ignored for Qwen4 Compact, tower stays on GPU); **`#9802`** (`--mtp off`
+    a no-op on Compact, maintainer-confirmed; **`--mtp on` silent no-op without sidecar**; raw
+    `Qwen4-35B-A3B-MTP.strata` dropped (main-converted expectation); manual conversion -> 391 MiB, 57/70
+    acceptance, +8-10 % decode at 32k+vision off, **128k+vision+MTP rc=6**); **`#9810`** (RX 9070 XT gfx1201:
+    0.1.76 tuned with calibrated STRP + `--prefill 7168` +94 % 4K / +61 % 32K prefill; **0.1.79 regression: -46
+    slots, 32K prefill -2.7 %, post-prefill decode -7.6 %**, user stays 0.1.76 - shipping q4-lite 0.1.79, AMD
+    only); **`#9777`** (release notes never say the Flash-Next engine is 0.1.73); `#9799` (QUASAR quant refused).
+  - **OLLAMA `v0.40.23-rc0`** (created 19:57:38Z, published 20:48:44Z, prerelease, 16 assets): **llama.cpp bump
+    `b13269`** (tree 12-14T08:09Z: carries `#31234` + `#34122`, NOT `#34046`/`#34635`), Inkling 2 Small (`#20371`),
+    MLX QSA kernels (`#20342`), Qwen MoE Metal experts (`#20340`), surface failed llama-server streams (`#20107`);
+    **8 commits, 24 items created** (8 tool-parser PRs; `#20506` open PR **sends machine model/memory/VRAM to
+    ollama.com**). Stable still `v0.40.22`.
+  - **COMFYUI `v0.49.0` IS A TAG WITH A 404 RELEASE** (commit `81ede5430` 22:59Z; release list still stops at
+    `v0.48.0`; `.1`/`.2` still absent); **17 commits, 15 items created**. **`#18447`**: hooked conditioning fails
+    under dynamic VRAM with a bf16 checkpoint run in fp16 (`mat1 and mat2 must have the same dtype, but got Half
+    and BFloat16`; renders with `--disable-dynamic-vram`; dummy zero rank-1 LoRA repro) + open fix **`#18448`**;
+    `#18459` Krea 2 KV-cache/training fix merged; `#17861` quantized-weights GEMM (**AMD only, no NVIDIA gain**);
+    `#18460` no bf16 cast for sparse attention on Turing; open `#18458` top_p mask slice change; `#18455` MiniMax
+    H3 artifacts traced to `5fd7777a7`. comfy-aimdo 0 commits/0 items.
+  - **HF: AtomicChat MOVED** `60ab358dc5` -> **`8f85a88842`** (148 files, 747,952 dl) with **AD-IQ1-Quality-v5
+    (20.36 GB)** and **AD-IQ3-Quality (30.85 GB)**, MTP-integrated (30 MTP tensors; Q6_K output; IQ1 Q2_0 PLE,
+    IQ3 IQ4_NL PLE), and a **corrected BF16 comparison on 87 multilingual windows that supersedes the old table
+    for IQ1/IQ3** (v5 -21.12 % KLD vs v4, -1.96 % vs KarLexAI KLX-IQ1_M; IQ3 -16.98 % vs AD-IQ3_S, **+12.55 % vs
+    Xylolabs Q3_K_M**). New: **`thinkingmachines/Inkling-2-Mini-Base`** (Apache 2.0, 12 files, 4,565 dl, created
+    12-09, lastMod 12-11; news page Dec 11; HN 15:49Z) = **pre-SFT base checkpoint of our family**, same 26.4B
+    looped MoE / 3.4B active / 5.4B across 3 passes, raw completion, no chat template - fine-tuning substrate,
+    not a chat candidate. Joakimpalm-Zen two recovered packs (640K IQ3 / 1M mix, Xyntetik Runner, 0 dl, 32K
+    scored), csah2k Strata pack, Millie-Qwen4 (13 files, lastMod 18:52Z), OpenUncensored DSV4.1 1214 (91 files,
+    191 likes, not ours). **83 Qwen4 repos created in-window** (cap 100); 1 strata-search; other tracked packs
+    unchanged.
+  - **ARX DID NOT ADVANCE AT READ TIME**: both pages still "Monday, 14 December 2026", cs.CL 66/66 of 149, cs.LG
+    110/110 of 360 (Tuesday batch not posted at 00:2xZ); re-read 12-15.
+  - **YT: NO in-window upload** (4 searches, 21 dated, newest 12-12); mined two uncovered, **second-hand**:
+    `hHgydmiZf4M` (Code Bear, 12-06, 36,262 views, en-orig 71,685 B after en 429: 6 checks - fit file, app, draft
+    head (Strata Auto may start without; Ollama depth 4 slower than none; ngram guesser **27 -> 86 tok/s**),
+    experts+RAM cache (21 -> 48; batch 157 -> 394), 4 slots split context / `-np 1` 27k -> 35k, thinking levels +
+    temp 1, cache kept per changing header) and `QONdRqRl_x0` (Andrew Darius, 12-12, en 29,062 B: GTX 1070 8 GB +
+    32 GB RAM; llama.cpp 22 -> 27 drafter -> pp batch 1024 186 -> 270; Strata 42 out of box / 520 prefill).
+  - **RD (Arctic Shift, 100 posts cover the window):** Tokenwing SSD predictive prefetch (sub-1 ms claim, 38-40
+    t/s on 7900 XTX, author's own engine); 8 GB 3070 agent-loop comparison (OpenCode/Strata 21/20 s vs LM Studio
+    39/34; OpenCode ~8K-token first request; LM Studio 9.7 default -> 60-65 with `-ncmoe 40` override); two
+    self-published Qwen4 640K/1M packs (16 GB card, Xyntetik Runner, 32K scored); 1M on 24 GB at 3.72 bpw
+    (142 t/s, 18.7 MiB free); Millie-Qwen4 post-train (SWE-bench 73.2 vs 74.6); SSD wear (Antigravity 287 GB in
+    3.5 h; 471 GiB idle writes).
+  - **HN (683 stories):** Inkling 2 Mini Base (5 pts); runtimernotes GB10 Qwen4 blog (5 pts; 17/18 of 20 jobs;
+    section "Qwen4 stops reasoning when the client drops it"); Renference R9700 Show HN; KV-Cartridge (compiled
+    KV modules for AGENTS.md/SKILL.md); Uncensored DSV4.1.
+  - **Shortlist, cheapest first:** (1) llama.cpp gate/VOID edit (b13298/99 vs untagged `#33343`; SVE `#34731`,
+    MTP-skip `#34730`, `#34744` closed unmerged); (2) Strata declaration edit (sm_89 batch exactness, `#9812`,
+    `#9816`, `#9802`, `#9777`, `#9810`, `#9728`); (3) ComfyUI edit (`v0.49.0` 404; `#18447`/`#18448`, `#18459`,
+    `#17861`, `#18458`); (4) HF log edit (AtomicChat move + corrected table; Inkling 2 Mini Base; recovered
+    packs); (5) one gated llama.cpp download at the **first tag after 21:07Z 12-14** with the AVX-VNNI pp512 pair
+    (default vs `--no-repack` on a Q4_K_M pack; MSVC untested); (6) local pair **no download**: `-np 1` vs default
+    slots + ngram draft on our staged pack; (7) the two-argument tool-call assertion (now 8 Ollama parser PRs).
+    Owed: `#34718`, `#34719`, `#34730`/`#34734`/`#34744`, `#9829`'s wider widths, `#9781` (AVX-512, N/A), `#20506`,
+    `#18448`/`#18458`.
+  - **Gated on Kevin:** the llama.cpp download (first tag after 21:07Z 12-14; `b13299` does NOT carry `#33343`),
+    the Strata bump (0.2.31 unchanged), the ComfyUI image pair (8006), the Qwen4 GGUF, clef-2/Swift packs, plus
+    unchanged the SOLOS build, SQ-10/SQ-15, display-to-iGPU cable, DeepSeek IQ2_XXS, `STRATA_OWN_CPU_QUANT`, the
+    Colibri probe and the September 29 candidate tests.
+  - **Method:** `gh search issues --created` undercounted (4 vs 37 llama.cpp, 2 vs 15 ComfyUI, 30 vs 56 Strata) -
+    use search API `total_count` / REST; `git/refs/tags` sorts by name; tag `published_at` != tree time;
+    `compare/<tag>...<commit>` ahead=0/behind>0 means the commit IS in the tag; HF `sort=createdAt` page caps at 100
+    (83 in-window); `en` 429 -> `en-orig` on one video, `en` served on the other; auto-captions repeat cues and
+    garble "4090" as "1490"; Arctic Shift 422 then 200; arXiv Tuesday batch not posted at 00:2xZ; runtimernotes
+    is client-rendered.
+
 - **2026-12-14, scheduled scan (24.0 h): qwen4exp LOSES EXACT RECALL AT 406K at the llama.cpp b13146 -> b13159 boundary
   (17/20 -> 1/20), and CUDA graph replay returns wrong F32 values after an F16/BF16 input switch - neither found by any
   rate instrument.**
