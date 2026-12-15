@@ -1,3 +1,18 @@
+## 2026-12-15 b13333 (latest tag) test results
+
+- Staged and verified **b13333** (`fdbe49388`, Clang 22.1.8; hashes in
+  `ai_bench/staged-llamacpp-b13333/STAGE.json`). Report: `results/qwen4-b13333-2026-12-15.md`.
+- **#33343 AVX-VNNI Q4_K repack, pure CPU (`--device none`)**, MiMo 9B Q4_K_M:
+  pp512 **153.71 ±4.10 vs 122.33 ±0.18 t/s with `--repack 0` = +25.7 %** (Arrow Lake, Windows,
+  Clang). Logits are **not byte-identical** on this box: KLD 0.003222 ±0.000821, Same top p
+  98.413 ±1.118 %, PPL 1.7800 vs 1.7675 (2 chunks x 128); an earlier run without `--device none`
+  was not CPU-isolated and showed KLD 0 (discarded as a CPU-repack measurement).
+- **Qwen4-35B-A3B Q4_K_M loads and runs on b13333**: default pp512 449.93 ±59.66, tg128
+  45.92 ±1.31; `--repack 0` pp512 447.67 ±64.71, tg128 47.91 ±0.08 (one observation per arm,
+  internal `-r 3`). `#34647` folded Qwen4-Exp weights **not tested** (no folded pack here);
+  open PRs `#34774`/`#34777`/`#34755`/`#34757` are not in this binary.
+- Artifacts: `results/b13333/*`; temporary 125 MB logits deleted.
+
 ## 2026-12-15 working rule (Kevin)
 
 - **When the queue falls behind, test the latest (newest tag/build/model/release), not the backlog.**
