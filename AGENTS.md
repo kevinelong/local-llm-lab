@@ -1,5 +1,162 @@
 # Local AI lab working instructions
 
+- **2026-12-15, scheduled scan (14.0 h): the AVX-VNNI Q4_K repack GEMM is TAGGED at `b13327` and Qwen4-Exp
+  Hadamard-folded weights now LOAD at the same tag (correcting 12-14's refusal reading); Strata's default
+  `answer_room` is documented in source and confirms a thinking-row declaration gap; a new sm_120 8 GB laptop
+  report stalls every verify step on 0.1.79.**
+  `NEWS-2026-12-15.md`, written against **`NEWS-2026-12-14b.md`** (closed 12-15T~00:45Z); window
+  **2026-12-15T00:35Z -> 14:35Z (14.0 h)**, read interval **14:30Z -> ~14:45Z**, the scheduled 06:30 run
+  (`[Tue 12/15/2026  6:30:01.90] daily news scan start`). Reading only - **no engine started, no inference, no
+  benchmark**, **`ai_bench` untouched**; WSL started once for `yt-dlp` and shut down (verified Stopped). Gates at
+  start: **36.74 GiB free physical of 63.46**, **commit free 28.40 GiB of 71.96 - 20.40 GiB above the 8 GiB
+  floor**, GPU **4,305 of 12,227 MiB** at **0 %**, driver **617.24**. Listeners: **11434 pid 58384** (Ollama),
+  **nothing on 8006/8080/30450**. Lab state carried: installed engine **0.1.66**, llama.cpp **`b12611`**,
+  staged `unsloth` UD-IQ2_XXS + mmproj-F16, own pack `q2_0` (`qwen4exp`).
+  - **THE BUILD GATE IS NOW `b13327` (or later) FOR BOTH `#33343` AND `#34647`.** `b13327` (tree `f8b8b0d8b`,
+    05:44:50Z, published 10:29:42Z): `compare/b13327...505128bff` = **ahead 0 / behind 14** -> **the AVX-VNNI Q4_K
+    8x8 repack GEMM IS IN IT** (pp512 101.4 -> 132.0, tg64 untouched, logits byte-identical on i7-13700 WSL2,
+    **MSVC untested**) and `compare/b13327...b046a8d2d` = ahead 0 / behind 4 -> **`#34647` (01:05:34Z) ENABLES
+    Hadamard-folded Qwen4-Exp weights** (loads 342 folded tensors, V6-Clean 2.5bpw H512, smoke-only; **corrects
+    12-14's "rejects" note**). Other tags: `b13304` (00:46Z, `#34197` Vulkan n-first), `b13331` (11:34Z,
+    `#34414` rpc), **`b13332`** (`a16e31ea3`, tree 08:28:09Z, published 14:15Z, is **`#33356`** BF16 rope cast
+    fusion), **`b13333`** (`fdbe49388`, tree 08:36:31Z, published 14:31:53Z, `#34459` SYCL test fix); `b13302`
+    (published 00:30:01Z, five minutes before the last window) is `#34207`. **30 commits** (to `557d16642`
+    13:29Z), **64 items created**. **IN NO TAG at `b13333`:** **`#34202`** (`d316259b1`, 10:48Z - a draft
+    context shares the **target's compute buffers**, so MTP/DFlash VRAM changes after it; 5 ahead), `#34769`
+    (Blackwell MoE MMQ tiles), `#34340` (drop draft sampler for Markov DSpark / greedy draw chain), `#33137`,
+    `#33830` (Vulkan fp8 matmul), `#34669` (rpc cached graphs).
+  - **llama.cpp NEW ITEMS THAT CHANGE DECLARATIONS.** **`#34774`** (open PR, 32 lines): warn when an MTP drafter
+    is left on CPU/auto while `--n-cpu-moe`/`--cpu-moe` pins experts - from thread **`#34485`**: 2x RTX 3060 /
+    6-core DDR3-1600 / no-AVX2, Qwen4-35B-A3B, default flags **4.98 t/s vs 9.90 no-MTP (-50 %)**; drafter in VRAM
+    (`--spec-draft-ngl 99`) **12.77/14.06 t/s, +17.6 % over best no-MTP**; p-min **0.5 is the knee**
+    (0.3 7.99/53.1 %, 0.5 8.73/73.1 %, 0.7 6.73/81.4 % but mean accept len 2.55 -> 2.14). **Our MTP rows run
+    MTP + `--cpu-moe`; drafter placement is unread.** **`#34777`** (open PR): default `n_threads_batch` to all
+    logical cores on **Windows hybrid CPUs** (P/E detect via `GetLogicalProcessorInformationEx`), i5-14400F
+    shared-box pp512 495 -> 520, pp2048 404 -> 490 at 6 -> 16 threads - **our Arrow Lake 8P+16E class**, our
+    arms set `-t` and not `-tb`. **`#34755`** (issue): **Windows CUDA builds `b13043..b13265`, first request
+    stack-overflow 0xc00000fd when layers spill to RAM (Meta backend)**, RTX 4080 32 GB + 35 GB qwen4exp, repro
+    has `-c 262144 -ctk q4_0 -ctv q4_0 -ub 4096 --split-mode tensor`; b13043 fine; our `b12611` predates the
+    window and arms use `--cpu-moe --load-mode none`, q4_0 KV already VOID. **`#34757`** (open PR):
+    `--cache-reuse` on **recurrent/hybrid** models does not rewind recurrent state - mamba-130m answers a
+    removed door code **4719**; keep cache_reuse 0. **`#34759`** (issue): `llama_memory_clear()` called before
+    `llama_synchronize()` after warmup and in `common_context_can_seq_rm` (in-flight decode can repopulate KV
+    after clear), master `0da2b846c` still has it. **`#34752`** (draft PR): opt-in `--moe-norm-cal` (Watch Your
+    Norms Eq. 4, arXiv 2612.13386). **`#34791`** (PR): fix Qwen4 DFlash draft vocab export (fixes `#33728`,
+    converter-only). `#34768` (MXFP4 few-row MMQ) and `#34747` (small-K MMVQ warp-per-row: 5060 Ti sm_120a,
+    Qwen4 IQ4_XS tg128 **+4.6-5.9 %**, Inkling IQ4_NL flat) are open PRs.
+  - **STRATA: no release, 0 commits on `main` (`a88dd1868` 12-14T21:05Z), 36 items created.** **`answer_room`**
+    is **documented and in source** (read directly): `docs/DETAILS.md` L547 + `terminal/serve/server_parts/
+    base.py` (`ANSWER_ROOM_MIN_CAP = 1024 # 0.1.45`, `INKLING_ROOM_MIN_CAP = 16`) - with thinking on and **no
+    budget**, `max_tokens >= 1024` wraps thinking when **25 % of the cap (min 512 tokens) is left**; no
+    `max_tokens` -> **75 % of context**; Inkling any `max_tokens >= 16`; injected *"I have thought about this
+    long enough; time to give my answer."* + `</think>`; `false` disables per model `.json`. **Any Strata
+    thinking row without a budget declares `answer_room`.** Surfaced by RD `1yl5ev8` (15 pts, 39 c) and YT
+    `inVoBsvU7nU`; performance-harm is opinion, not measured. **`#9847`** (Win 11 build 26300, **RTX 5060 Laptop
+    8 GB sm_120**, **Core Ultra 9 275HX 8P+16E**, Control 0.1.80 / **q4_lite 0.1.79**, Qwen4 Compact &
+    UD-IQ3_XXS): every step 40-90 s; warm-up width-1 47-92 s, totals 236-482 s; 23-token read 196 s; stall report
+    **`0 of 15 jobs claimed, 14 done; 15 workers parked`**, `verify window: the CPU experts of layer 23`,
+    **VRAM free 730-806 MiB**; unchanged with 32K, vision off, SM120_PERF=0, Sysmem Fallback, ple-io mmap, MTP
+    off; **bump readback + VOID on free VRAM < 1024 MiB or warm-up > 60 s**. **`#9854`** (A3000 sm_86, 602 MiB
+    free, 35.4 % cache, dflash2): non-finite logits after **52,683** thinking tokens then **3,106 requests
+    poisoned before first token** (3,097 503s) until full restart; **VOID on the `#879` line; restart, not
+    retry**. **`#9848`**: Control **0.1.80 rejects `Authorization: Bearer` (401), accepts `x-api-key`**. **`#9857`**
+    PR: Qwen4 boolean `True`/`true` tool-arg rewrite breaks slot reuse (cached **0 -> 246-341**; same as Ollama
+    `#20517` on MLX). **`#9830`** changing context on a custom GGUF triggers a **28 GB** official download;
+    `#9846` GPU-role override; `#9855` 3,105 retries no backoff; `#9850` SIGABRT reported as OOM; **`#9864`**
+    layer split keeps BF16 HC copies (4-card, 576 MiB freed); **`#9838`** RTX 3090 `--prefill 4096` +5.2 % /
+    +6.2 % over 2048 (decode 265.1); **`#9861`** old Xeon AVX-only + 4070 Ti 12 GB 1M curve (64K 124.8/3633 ->
+    1M 38.8/983).
+  - **OLLAMA: no release, 0 commits, 28 items.** `v0.40.23-rc0` unchanged, stable `v0.40.22`. **`#20531`**
+    tools + `response_format` constrains the whole reply to the schema so tool calls cannot happen (schema-valid
+    invented answer); fix PR **`#20533`**. **`#20515`** PR keep tool call+result together on trim; report
+    `context_length_exceeded`. **`#20527`** PR per-request backend sampling on GPU runners (avoids copying full
+    vocab logits to host every step). **`#20517`** MLX DFlash2 drops the whole prefix cache on any rewind once
+    > ~2048 tokens; boolean `False`/`false` trigger (Mac only). `#20514`/`#20513` output-limited incomplete /
+    `max_completion_tokens`.
+  - **COMFYUI: `v0.49.0` IS NOW A RELEASE** (2026-12-15T01:20:26Z, 5 assets; ACE Music V1 Flash, Seamless
+    Tiling nodes, Spark attention on 20/16 series, `#18347` Turing/Ideogram workaround); `v0.49.1` backport PR
+    closed, release 404; 2 commits, 13 items. **`#18469`** Qwen-Image 2.1 Cache `device=auto` blotchy
+    (gpu/cpu/off clean; persists `--disable-comfy-compiler`); **`#18470`** Qwen-Image 2.1 MXFP8 **flat gray
+    above ~250k latent tokens/step with async offload** (no warning); `#18462` Qwen4 W4/W8 text encoder PR
+    (>= 24 GB); `#18471` AVX install; `#18475` ROCm OOM. comfy-aimdo 0/0.
+  - **COLIBRI: `v2.4.0` unchanged, 0 commits, 4 items** (`#3442`/`#3444` serialize DFlash2 drafter KV state with
+    prefix cache; `#3441` MXFP4 row decode; `#3443` UI proxy auth).
+  - **HF: `SyzygyResearch/Majorana-1-GGUF` moved `7da69d7a02` -> `2571fe62b8` (05:26:06Z) README-only** (7 files,
+    `Majorana-1.gguf` 5,708,831,072 B unchanged). Tracked packs unchanged by sha+lastModified: unsloth/Qwen4
+    `3260a77d6f` (31.86 M dl, +1.4 M), strata-engine `7075570aad`, ISTA `5ad37d0645`, unsloth/Inkling `8078d14928`
+    (22 days), Gyro `fb2330c27f`, AtomicChat `8f85a88842`, clef-2 `0fe0dd3481`/`6eafd1a9a6`. Inkling-2-Mini-Base
+    `b733a3f323` 4,565 -> **5,783 dl** at unchanged bytes; Millie-Qwen4 424 -> 461 dl; Joakimpalm-Zen 0 ->
+    2,350 dl; csah2k 0 -> 572 dl. **Qwen4 sweep hit the 100-repo page cap with ALL 100 in window** (lower
+    bound); 2 strata-search repos.
+  - **arXiv ADVANCED to Tuesday 15 December**: cs.CL **134 new + 70 cross + 135 replacements = 339** entries,
+    cs.LG **289 + 231 + 316 = 836** (339/339 and 836/836 ids/titles parsed). Read: **2612.19421** CPD coherent
+    parallel drafting for **looped** LMs (our `inkling2_loop`); **2612.20396** on Qwen3-30B-A3B 8 -> 4 experts
+    **+6 % throughput but +15 % tokens** and thinking-end by 8,192 falls **56.4 % -> 41.0 %** (2 experts: closing
+    delimiter suppressed); **2612.20573** 75 %-hybrid Qwen3-4B/Qwen3.5-4B/Granite-4.0-H-Micro drop to **zero
+    standalone exact recall** with softmax prefix caches masked (softmax free-riding); **2612.22714** DEFECT
+    query-calibrated KV; **2612.22802** KV-Cheese agent eviction; **2612.19204** LuckySpec expert-pruned spec
+    decode; **2612.20436** **freezing routing predicts MoE quant distortion** where additive per-module scoring
+    fails; **2612.20448** **loop removal costs far less than layer pruning**; **2612.19709** PRO-KV pre-RoPE
+    mean subtraction (**q4_0 drops Qwen2.5-7B 80 % -> 0 % GSM8K**, fix restores); **2612.22688** Coda lossless
+    KV offload; **2612.21479** Ledger write-before-evict; **2612.20134** ScaleShift NVFP4 KV; **2612.22634**
+    AS1Bench (15,696 items, 80 tasks, decision models); **2612.19087** Tokenomics 1 roofline/KV economics.
+  - **YT: 3 in-window uploads dated 2026-12-15** - `tyEwg-ZlNQY` (Plain Spoken Tech, 419 s, 1 view: 2018 Dell
+    16 GB single-stick, Unsloth 2-bit 21.8 GB, llama.cpp: CPU **4.7**, Intel iGPU **2.6** (slower, borrows RAM),
+    Quadro **5.8**, auto-fit **6.1** tok/s; prefill 27/7/32-34; one live answer 7.1); `rwj30CKhWdA` (Panutat,
+    462 s, 4 views: Swift-Qwen4-35B-A3B on DGX station, 30 q x 6: developer -54 % thinking on Terminal-Bench vs
+    **median -29 %** single-turn (319 -> 228), **average -10 %** (797 -> 720), code average +13 %, one question
+    10,342 tokens; two "Q4KM" converters medians **246 vs 319** thinking tokens - converter gap as big as
+    Swift's effect; low effort saved more; no tools/long ctx); `vPdYpKTvceQ` (Tensor Garage, 734 s, 0 views:
+    llama.cpp MoE-cache roundup - 92 GB off NVMe 472 tok/s prefill, direct I/O 8-thread ring triggers >1.2x free
+    RAM, 85 % hit rate to tie CPU decode on tight PCIe, small cache slower than CPU offload (5060 Ti 44.23
+    plain), CPU miss share 0.5 + direct I/O 19.5 -> 35.9 on 3090, traps 8192 MB direct I/O crash and 0.9 on
+    Vulkan; Qwen4 ngram on SSD cuts RAM+VRAM >30 %). Two older mined: `eopp-C9NP78` (RepoChad, 12-09, 66k views,
+    14 engines; LM Studio lookup-table offload cap 23/41 layers; Ollama drafts 4 -> 2; Strata tail skip off,
+    Unsloth GGUF; captions garble names), `inVoBsvU7nU` (Cian Mag, 12-10, 56k views, Basalt 283 = 7-token block
+    drafting 94-97 % code / ~60 % prose; tool failure was front-end bug; answer_room documented in both).
+  - **RD: 100 posts cover the window (00:37Z -> 14:30Z)** - `1yl5ev8` answer_room; **`1yl4k5l`** "Strata is a
+    nightmare" (165 pts, 141 c: custom model triggers downloads, spreads GGUF, locked `strata-vbrowser` temp
+    dirs - matches `#9830`/`#9846`); `1ylekxs` vLLM module 5M ctx Inkling 2 Mini on 16 GB (MRCR 256-512K card
+    **46.4 %** vs module **87.5 %**; TTFT 93 s -> 1 s); `1ylgz4s` Qwen4 writes SQL near Gemini Flash but
+    **miscounts when reading results** (137 q, RTX 3060, gbag-bench); DSv4.1 1214 threads.
+  - **HN: 578 stories** - **"MoE offloading: favoring cached Q4 experts beats Q2 at equal RAM and I/O"**
+    (`chiumiento.com`, 14:24Z, 1 pt, read in full): llama.cpp + instrumented router, simulated cache, **no
+    timing**; Qwen3.8-Flash-Next 512 exp/top-10/shared, 67.5 GiB at 4 bits, budget 14.8 GiB: **4-bit + router
+    bias reads 34.2 MiB/tok at KLD 0.111; at 2-bit's 49.8 MiB/tok the 4-bit frontier is 0.091 vs 0.208 (ratio
+    0.436)**; 0.42-0.48 at three budgets where 2-bit holds <half experts; **within 10 % on the two models with
+    no shared expert**; 4-bit floor 13.8 vs 2-bit+bias 2.7 MiB/tok. **Our q2_0 vs a 4-bit pack + cache-aware
+    router**; free check is the existing route-prior/tail-skip task rows. **"Strata-Metal"**
+    (`RiccardoTOTI/strata-metal`, 2 pts) is an **independent Apple Metal engine** (MIT, 24 GB M4 Pro) - name
+    collision, not Niko1221. "Why xgrammar's disable_any_whitespace breaks Qwen3 JSON" (grammar/tool-schema
+    family), Inkling Metal 2.4x (Mac), llama.cpp vs Ollama AMD 8 GB (3 pts), KV-cache news; Skydive cluster not
+    our axis.
+  - **Shortlist, cheapest first:** (1) **llama.cpp gate/VOID edit** - b13327 carries `#33343` + `#34647`; b13332/
+    b13333 newest; `#34202`/`#34769`/`#34340`/`#33137` untagged; `#34755` VOID window `b13043..b13265`; `#34757`
+    hybrid cache-reuse; `#34774`/`#34777` readbacks; `#34759` clear race; (2) **Strata edit** - `answer_room`
+    declaration, `#9847`/`#9854`/`#9848`/`#9857`/`#9830` readbacks, 0.1.79 defect cluster reinforces no bump;
+    (3) **ComfyUI edit** - v0.49.0 release, `#18469`/`#18470` silent Qwen-Image faults; (4) **HF log edit** -
+    Majorana README-only move, 100-cap sweep; (5) **local no-download pair** - read MTP drafter placement on
+    `b12611` and test forced-to-GPU if supported; `-tb 16` vs default prefill; (6) **gated download at >= b13327
+    (prefer b13332/b13333)** for `#33343`+`#34647`, default vs `--no-repack` on a Q4_K pack (MSVC untested; Q4_K
+    pack needed); (7) **owed two-argument tool-call assertion extended** - boolean `True`/`true` round-trip,
+    tools+response_format (`#20531`/`#20533`), `<`/`&` escaping.
+  - **Owed, not ranked:** `#34202` MTP VRAM re-price, `#34791`, `#34752`, `#34768`/`#34747`, `#34753`, `#34750`/
+    `#34704`/`#34705`, `#34760`/`#34796`; Strata `#9857`/`#9864`/`#9861`/`#9835`; Ollama `#20515`/`#20527`/
+    `#20517`/`#20514`/`#20513`; ComfyUI `#18462`; Colibri `#3442`/`#3444`/`#3441`; arXiv 2612.20396/20573/
+    20436/20448/19709; RD `1ylekxs`/`1ylgz4s`; HN MoE blog.
+  - **Gated on Kevin:** llama.cpp download at **`>= b13327`** (prefer `b13332`/`b13333`) with the Q4_K pp512
+    pair (a small Qwen3.5-4B Q4_K_M is the PR's own test file if Q4_K is wanted); the **Strata bump** (unchanged
+    target app 0.2.31 / Control 0.1.80 / q4-lite 0.1.79 / main 0.1.73 - now with `#9847`/`#9854`/`#9848` as
+    readbacks), the **Qwen4 GGUF**, clef-2/Swift packs, plus unchanged the SOLOS build, SQ-10/SQ-15, the
+    display-to-iGPU cable change, ComfyUI image pair, DeepSeek IQ2_XXS, `STRATA_OWN_CPU_QUANT`, the Colibri probe
+    and the September 29 candidate tests.
+  - **Method:** PS `$`-stripping **22nd** (`.ps1` + `-File`); arXiv regex failed first (single-quoted
+    `class='list-title mathjax'`, `href ="/abs/..."` with a space) - 0/0 caught by block-count assertion, then
+    339/339 and 836/836; Reddit Arctic Shift 3x 422 "Timeout" then 200, payload is a `data` object; YouTube `en`
+    429 x4 -> `en-orig`; tag `published_at` != tree time (`b13332` 14:15Z, `b13333` 14:31Z; `b13302` published
+    00:30Z); adjacent-issue search jq projected only totals (no adjacent item claimed - a gap, not a null);
+    HF `sort=createdAt` 100-repo cap all in-window; HN `MoE` keyword is substring noise.
+
 - **2026-12-14, second run (~10.1 h, 16:23 local): llama.cpp MERGES THE AVX-VNNI Q4_K REPACK GEMM on this box's CPU
   class with NO TAG carrying it yet, and a batch of new Strata issues pins silent flag paths and an sm_89
   greedy-batch exactness gap.**

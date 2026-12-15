@@ -368,7 +368,14 @@ MoE-cache-in-graph + drafter VOID (`#34508`), the MoE-cache PR declarations (`#3
 tool-call assertion now checked in `benchmarks/compare_bonsai_packing_20260922.py`. The second 12-14 scan
 (`NEWS-2026-12-14b.md`) adds the `b13298`/`b13299` build-gate declarations, `#33343` AVX-VNNI untagged rule,
 `#34730`/`#34731`/`#34744`, the Strata `#9828`/`#9816`/`#9802`/`#9812`/`#9777`/`#9810` readbacks, and the
-ComfyUI `v0.49.0` tag-only / `#18447` dynamic-VRAM declarations (§6, §9, §12).
+ComfyUI `v0.49.0` tag-only / `#18447` dynamic-VRAM declarations (§6, §9, §12). The 12-15 scan
+(`NEWS-2026-12-15.md`) moves the llama.cpp gate to `b13327`/`b13332`/`b13333` (the AVX-VNNI Q4_K GEMM `#33343`
+and the Hadamard-folded Qwen4-Exp enable `#34647` are IN `b13327`; `#34202`/`#34769`/`#34340`/`#33137` untagged),
+adds the `#34755` layers-spilled-to-RAM Windows CUDA VOID window (`b13043..b13265`), the `#34757` hybrid
+`--cache-reuse` rule, the `#34774`/`#34777` readbacks, the Strata **`answer_room`** declaration (documented
+default: thinking wrapped at 25 % cap left / 75 % context when no budget) with the `#9847`/`#9854`/`#9848`/`#9857`
+readbacks, the ComfyUI `v0.49.0` release and `#18469`/`#18470` silent Qwen-Image faults, and the Majorana
+README-only revision move (§6, §12).
 
 ## 3. The numbers
 
@@ -786,6 +793,40 @@ terseness rather than correctness. Two instrument errors are disclosed in the fi
 truncated **10 of 10** items on every arm, and a rubric that encoded the **3200 MT/s** unit interval where
 the answer is the **6400 MT/s** one, moving all four arms in the same direction. Classifier unchanged,
 **10/10 agreement** again. Recommendation: make coverage **facts delivered / facts demanded**.
+
+**2026-12-15 &middot; [Daily news scan: the AVX-VNNI Q4_K GEMM is TAGGED at b13327 and Qwen4-Exp Hadamard-folded weights now load there, Strata's default answer_room is documented in source, and a new sm_120 8 GB laptop report stalls every verify step on 0.1.79](NEWS-2026-12-15.md)**
+
+The scheduled 06:30 run (window 2026-12-15T00:35Z -> 14:35Z, 14.0 h) on **36.74 GiB free physical** and
+**28.40 GiB of commit**, card at **0 %**, Ollama on pid 58384, 8006 still down. **Tagged build gate**:
+**`b13327`** (tree `f8b8b0d8b`, 05:44Z, published 10:29Z) is the first tag carrying **`#33343`** (AVX-VNNI Q4_K
+repack GEMM, +36 % pp512, tg flat, logits byte-identical, MSVC untested) **and `#34647`** (enables
+Hadamard-folded Qwen4-Exp weights - correcting the 12-14 refusal reading); newest **`b13333`** (tree 08:36Z,
+published 14:31Z); `b13332` is `#33356`; **`#34202`** (draft shares target compute buffers), `#34769`, `#34340`
+and `#33137` are **in no tag**. **30 commits**, **64 items created**, including **`#34774`** (MTP drafter on CPU
+with pinned experts: -50 % decode on a 6-core DDR3 box, +17.6 % when the drafter is in VRAM), **`#34777`**
+(batch threads default to all logical cores on Windows hybrid CPUs - our Arrow Lake class), **`#34755`** (Windows
+CUDA first-request stack-overflow regression `b13043..b13265` with layers spilled to RAM) and **`#34757`**
+(`--cache-reuse` on hybrid models returns removed text from recurrent state). **Strata** shipped nothing, made
+0 commits, and created **36 items**; **`answer_room`** was verified in `docs/DETAILS.md` and
+`server_parts/base.py` (on by default since 0.1.45: with thinking on and no budget, thinking is wrapped when
+25 % of a `max_tokens >= 1024` cap is left, or 75 % of context without `max_tokens`), and **`#9847`** (RTX 5060
+Laptop 8 GB sm_120 + Core Ultra 9 275HX, Win 26300, q4_lite 0.1.79: every step 40-90 s, 15 workers parked with
+0 claimed, 730-806 MiB free VRAM), **`#9854`** (non-finite logits after 52,683 tokens then 3,106 poisoned
+requests until restart), **`#9848`** (Control 0.1.80 rejects Bearer) and **`#9857`** (Qwen4 `True`/`true`
+boolean tool-arg rewrite breaks slot reuse: cached 0 -> 246-341). **Ollama** no release/commit, 28 items
+(`#20531` tools+response_format blocks tool calls + fix `#20533`; `#20515`; `#20527`; `#20517` MLX DFlash2
+reuse drop). **ComfyUI `v0.49.0` became a real release** (01:20:26Z) with `#18469`/`#18470` silent Qwen-Image
+2.1 faults. **Colibri** 4 items. **HF** Majorana moved README-only (`2571fe62b8`, file bytes unchanged); Qwen4
+sweep hit the 100-repo cap all in window. **arXiv** advanced to Tuesday 15 December (cs.CL 134 new, cs.LG 289
+new) with `2612.20396` (fewer experts +15 % tokens), `2612.20573` (hybrid standalone recall zero with softmax
+cache masked), `2612.19709` (pre-RoPE mean fixes q4_0's 80 % -> 0 % collapse) and `2612.19421` (looped parallel
+drafting). **YT** 3 in-window uploads (`tyEwg-ZlNQY`, `rwj30CKhWdA`, `vPdYpKTvceQ`); **RD** 100 posts cover the
+window (`1yl5ev8` answer_room, `1yl4k5l` Strata complaint thread); **HN** 578 stories, keeper the MoE cache-prior
+blog (Qwen3.8: 4-bit + router bias KLD 0.091 vs 2-bit 0.208 at equal traffic, no timing). Ranked shortlist of
+seven (cheapest first): llama.cpp gate/VOID edit; Strata `answer_room` + 0.1.79 readbacks edit; ComfyUI edit;
+HF log edit; local no-download MTP drafter placement + `-tb` pair; one gated download at `>= b13327` with the
+Q4_K pp512 / `--no-repack` pair; the owed two-argument tool-call assertion extended to booleans,
+tools+response_format and `<`/`&`.
 
 **2026-12-14 (b) &middot; [Daily news scan: llama.cpp merges the AVX-VNNI Q4_K repack GEMM on this box's CPU class with no tag carrying it yet, and a batch of new Strata issues pins silent flag paths and an sm_89 greedy-batch exactness gap](NEWS-2026-12-14b.md)**
 
