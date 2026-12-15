@@ -1,3 +1,30 @@
+## 2026-12-14 (second research pass + b13267 item 4 tests)
+
+- **Research**: the scheduled 06:30 scan had already committed `NEWS-2026-12-14.md`; a second same-day
+  pass was run by hand at 16:23 local (`logs/daily-news-scan-now.out`, log
+  `%TEMP%\daily-news-scan.log`) and committed `NEWS-2026-12-14b.md`, `AGENTS.md`, README as `044faaf`.
+  Headline: llama.cpp `#33343` (AVX-VNNI Q4_K repack GEMM, our CPU class) merged 21:07Z in **no tag**;
+  newest tags `b13298`/`b13299` still lack it; Strata opened 56 items including `#9828` (sm_89 greedy-batch
+  exactness), `#9816`/`#9802` silent flag paths; ComfyUI `v0.49.0` tag has a 404 release.
+- **Item 4 testing** (b13267, commit `fe1563f36`, staged `ai_bench/staged-llamacpp-b13267`, hashes in
+  `STAGE.json`; pack Qwen4-35B-A3B-Q4_K_M, 30.63 GiB): report
+  `results/qwen4-b13267-item4-2026-12-14.md`.
+  - `GGML_CUDA_NORM_Q8=0/1`: tg128 **43.80 -> 47.03 t/s (+7.4 %)** (n=3 in each arm), pp512 430.8 -> 438.7
+    inside spread.
+  - q8_0 KV ladder (`-ctk/-ctv q8_0 -fa on`, 1 start each): 16K/64K/128K KV 170/680/1360 MiB (+ indexer
+    42.5/170/340), sched_reserve 234.6/338.6/482.6 MiB, generation 35.1/36.6/36.7 t/s (prompt 35.0/35.5/33.3).
+  - Two-build KLD, CPU 30 chunks x 512 on 56,188 B corpus: base b12974 (`loop` schedule empty) vs b13267 ->
+    **Mean KLD 0.262648 +/- 0.007649**, same top-p 86.196 %, PPL 3.4716 vs 3.2988. `b12611` cannot load this
+    pack (`unknown pre-tokenizer type: 'qwen4'`), recorded failed. #34491's 0.0316/92.01 % was a different
+    pack (UD-Q6_K_XL), 53 chunks, different build pair; ours is ~8x larger on Q4_K_M. One observation, no
+    same-build control; greedy qwen4exp identity across builds is unsupported here too.
+  - Artifacts: `results/qwen4-b13267-item4-*`; 3.8 GB base logits file deleted.
+- **Follow-ups from the second scan shortlist (edits, not yet applied)**: build-gate/AVX-VNNI rule
+  (`#33343` untagged; `#34731` SVE QEMU-only; `#34744` closed unmerged), Strata `#9828`/`#9816`/`#9802`/
+  `#9812`/`#9777`/`#9810` declaration lines, ComfyUI `#18447`/`#18459`/etc. (8006 still down).
+- **Workers**: iimage manual-no-records row and lumen row-specs/0020 landed; fc aa-6 landed; harness-lab
+  worker round finished mid-testing. No worker was started while the model was resident.
+
 ## 2026-12-14 (llama-loop patch committed and pushed): Qwen4 loop passes live in a private repo
 
 - The working tree `C:/Users/kevin/tmp/llama-loop` (an unshallow clone of `ggml-org/llama.cpp`, detached at

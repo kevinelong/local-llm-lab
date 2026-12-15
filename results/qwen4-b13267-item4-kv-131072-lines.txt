@@ -1,0 +1,9 @@
+logs/item4/kv-131072.err:0.00.633.772 I llama_kv_cache: size = 1360.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  680.00 MiB, V (q8_0):  680.00 MiB
+logs/item4/kv-131072.err:0.00.634.991 I llama_kv_cache: size =  340.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  340.00 MiB, V (q8_0):    0.00 MiB
+logs/item4/kv-131072.err:0.00.639.060 D sched_reserve: worst-case: n_tokens = 512, n_seqs = 1, n_outputs = 1
+logs/item4/kv-131072.err:0.00.655.603 I sched_reserve:      CUDA0 compute buffer size =   482.64 MiB
+logs/item4/kv-131072.err:0.03.869.562 I llama_kv_cache: size = 1360.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  680.00 MiB, V (q8_0):  680.00 MiB
+logs/item4/kv-131072.err:0.03.878.070 I llama_kv_cache: size =  340.00 MiB (131072 cells,  10 layers,  1/1 seqs), K (q8_0):  340.00 MiB, V (q8_0):    0.00 MiB
+logs/item4/kv-131072.err:0.03.883.795 D sched_reserve: worst-case: n_tokens = 512, n_seqs = 1, n_outputs = 1
+logs/item4/kv-131072.err:0.03.905.910 I sched_reserve:      CUDA0 compute buffer size =   482.64 MiB
+logs/item4/kv-131072.out:[ Prompt: 33.3 t/s | Generation: 36.7 t/s ]

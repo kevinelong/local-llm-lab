@@ -1,0 +1,45 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b13267-fe1563f36
+model      : D:\models\Qwen4-35B-A3B-Q4_K_M\Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> Explain the difference between a binary tree and a hash table in two sentences.
+
+[Start thinking]
+
+The user wants a two-sentence explanation of the difference between a binary tree and a hash table. Keep it concise, exactly two sentences, and make it informative.
+
+Key differences:
+- Binary tree: stores keys in sorted (ordered) structure via comparisons, supports O(log n) search, range queries, ordered traversal, min/max.
+- Hash table: hashes key to compute bucket index, O(1) average lookup, but no ordering, no efficient range queries; worst case O(n).
+
+Two sentences.
+[End thinking]
+
+A binary tree stores keys in a sorted, comparison-driven structure where each node's position reflects its ordering relative
+
+[ Prompt: 35.0 t/s | Generation: 35.1 t/s ]
+
+
+Exiting...
