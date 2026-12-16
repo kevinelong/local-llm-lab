@@ -12,11 +12,19 @@
   **44.95 t/s** (+32.4 % vs plain mean), draft acceptance **95/209 = 45.45 %** in every run;
   DFlash2 output deterministic across runs but **not identical to plain greedy** (two token
   differences: "brief note" vs "brief explanation"; "Python's `+`" vs "The `+` operator").
-- **Caveat: #33695's `attn_input` path not exercised.** That GGUF (published 12-09, before #33695)
-  has no `dflash.target_feature_tap` metadata key, so b13385 stayed on the default `layer_input`
-  path; `--override-kv` does not reach the draft model (bogus value exited 0). Testing the new
-  `attn_input` branch needs a drafter re-converted with the b13385 converter or a GGUF carrying
-  `dflash.target_feature_tap=str:attn_input`.
+- **`#33695` attn_input tested via re-conversion (2026-12-16).** Converted
+  `RadixArk/Qwen4-35B-A3B-Dflash2` (rev `162f0a55`, safetensors 790,326,352 B sha256
+  `50dd263e...dc9d`) with the b13385 converter (`D:/build/llama.cpp-b13385-src` at `451ada150`,
+  target metadata `Qwen/Qwen4-35B-A3B` rev `c93e56b8`); output
+  `D:/models/qwen4-dflash2/dflash2-Qwen4-35B-A3B-b13385-attn_input-Q8_0.gguf` (431,124,192 B,
+  sha256 `78d6904e...e29b`) carries **`dflash.target_feature_tap=attn_input`**. Same-session
+  n=3 per arm, greedy 128-token prompt: generation **50.071 t/s** [49.23, 50.92, 50.06] vs
+  layer_input 45.198 [45.82, 44.70, 45.08] (**+10.8 %**) vs plain 34.603; draft acceptance
+  **300/522 = 57.47 %** vs 285/627 = 45.45 % (+12.0 pp); deterministic text per arm (attn_input
+  differs from both plain and layer_input). One prompt/seed: no quality verdict.
+- **Prior published GGUF caveat (12-09, before #33695):** it has no `dflash.target_feature_tap`
+  key, so it measured `layer_input` (45.45 %) only; `--override-kv` does not reach the draft model.
+  Superseded for the attn_input path by the conversion above.
 - **`#34911`** (per-device MoE-cache binding, `inkling2_loop` layer split) applies only to a
   multi-device split; this box has one GPU - not exercised. **`#34920`** multi-slot `////`
   declaration only (our runs use `-np 1`).
