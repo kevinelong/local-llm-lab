@@ -1,3 +1,27 @@
+## 2026-12-16 b13385 (latest tag) test results
+
+- Staged and verified **b13385** (`451ada150`, published 2026-12-16T18:50:05Z, Clang 22.1.8, `1.2.0-dev`;
+  hashes in `ai_bench/staged-llamacpp-b13385/STAGE.json`). Report: `results/qwen4-b13385-2026-12-16.md`.
+- **Plain Qwen4-35B-A3B Q4_K_M on b13385**: greedy 128-token prompt identical to b13333 (one pair);
+  n=3 generation `[34.21, 34.79, 32.89]` mean **33.96 t/s**, text identical across the three runs;
+  llama-bench `-r 3`: pp512 **438.52 ±60.43**, tg128 **45.72 ±0.35** (b13333: 449.93 ±59.66 /
+  45.92 ±1.31; no claimed regression).
+- **Qwen4 DFlash2 drafter on b13385**: public `foobarbif/Qwen4-35B-A3B-DFlash2-GGUF` Q8_0
+  (431,124,512 B, sha256 `1e439e77...704a`, rev `90c21e21`, 2026-12-09) loaded and ran with
+  `--spec-type draft-dflash2 --spec-draft-n-max 7`; n=3 generation `[45.30, 44.67, 44.89]` mean
+  **44.95 t/s** (+32.4 % vs plain mean), draft acceptance **95/209 = 45.45 %** in every run;
+  DFlash2 output deterministic across runs but **not identical to plain greedy** (two token
+  differences: "brief note" vs "brief explanation"; "Python's `+`" vs "The `+` operator").
+- **Caveat: #33695's `attn_input` path not exercised.** That GGUF (published 12-09, before #33695)
+  has no `dflash.target_feature_tap` metadata key, so b13385 stayed on the default `layer_input`
+  path; `--override-kv` does not reach the draft model (bogus value exited 0). Testing the new
+  `attn_input` branch needs a drafter re-converted with the b13385 converter or a GGUF carrying
+  `dflash.target_feature_tap=str:attn_input`.
+- **`#34911`** (per-device MoE-cache binding, `inkling2_loop` layer split) applies only to a
+  multi-device split; this box has one GPU - not exercised. **`#34920`** multi-slot `////`
+  declaration only (our runs use `-np 1`).
+- Artifacts: `results/b13385/*`; drafter left at `D:/models/qwen4-dflash2/`.
+
 ## 2026-12-15 b13333 (latest tag) test results
 
 - Staged and verified **b13333** (`fdbe49388`, Clang 22.1.8; hashes in
