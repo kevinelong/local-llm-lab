@@ -29,11 +29,41 @@ the same shortlist rule (name the local test that would settle a [YT]/[RD]/[HN] 
 8. **Hardware / DIY** - cheap GPUs for local AI (6 GPUs under $500, P100s, used Tesla/Quadro),
    RAM/VRAM builds, cooling/power, Mini-PCs and laptops running local models.
 
+## Update 2026-12-17 — repoll from 76 new Watch Later bookmarks
+
+The 2026-12-17 repoll returned **387** Watch Later videos, **76** of them new since the
+2026-12-15 snapshot (all at positions 1-76, ordered newest first). New clusters to sweep:
+
+9. **Exotic inference / offload / memory tricks** - 40B LLM on FPGA; AirLLM running 400B+
+   on a 4 GB laptop; `carillon` 35B MoE sharding across CPU PCs; a 10-year-old server chip
+   running AI with no GPU; cheap SSDs beating RAM for AI memory; `Gauss8D` Qwen 4 at
+   86 tok/s / 1M context on 12 GB VRAM; 716 tok/s and 512K context on 16 GB; 3.6x faster
+   Qwen 4 on 12 GB; 1-bit DeepSeek V4.1 Flash 1214; MXFP8 Qwen4-35B-A3B; Qwen4 35B
+   `ISTA DASLab GSQ RCO`; GPU overclocking via Rust; Python/host-side bottlenecks.
+10. **New releases, finetunes and comparisons** - NVIDIA Nemotron 3.5 Decision; NVIDIA's
+    own Qwen 4 35B; DeepSeek V4.1 Flash 1214 quants/updates/1-bit/vs Qwen4-35B; Qwen 4 Air;
+    Heretic uncensored Qwen 4; Swift finetune problems; `Loyal` 6GB 27B; GLM-5.2 + DSpark;
+    Ember 1.1; Dust 9B for 3D models; small-model speed/quality tests; DeepSeek API cost
+    per task; open models gap to frontier.
+11. **Agent harness patterns and ecosystems** - Harness Adapters (train a model to your
+    harness); PaperClip + Hermes; Hermes + Obsidian; Hermes Agent vs DeepSeek Harness +
+    Qwen 4 on CPU/P100s; Director; Hydra Flash (Perplexity model + agent pattern); an
+    agent API that controls its own browser; Claude Opus 5.5 Agent OS; Skydive clone /
+    reverse engineering; LLM swarm orchestration; 11 GPUs in 7 countries writing one reply.
+12. **Local creative tools** - Forma (1.7 MB headless Blender alternative for AI agents);
+    Qwen 4 editing/animating video with HyperFrames; ACE-Music V1 Flash local song
+    generator; Dust 9B 3D; local vector art/logo generators; voice control of a PC.
+13. **Security, DRM and provenance** - HDCP DRM key leak found by an AI agent; malware in
+    uncensored model packs; HF model provenance before running; uncensored model risks.
+
 ## Channels to check every run
 
 RepoChad, Sam Witteveen, Kai, Unbiased Bob, Luke's Dev Lab, Better Stack, Cian Mag,
 Bruno Vega and Kai, Cloud Codes, Tech With Tim, Bijan Bowen, Junk GPU Lab, Weights & Wonders,
-SimplyExplain, Local Explained, The Lazy GPU, KernelDeep, No place like localhost, negy.ai.
+SimplyExplain, Local Explained, The Lazy GPU, KernelDeep, No place like localhost, negy.ai,
+Make It Intuitive, Dubibubi, Bart Explains Local AI, Deep Learning Done Dirt Cheap,
+Neural Breakdown with AVB, RandoTechNerd, Suhas Rao, Codedigipt, Simplified Weights,
+Agent Mode Hq, Fahd Mirza, AI Signal Lab, Turing Post TV, Plausible, Marvijo AI Software.
 
 ## Discovery queries to rotate
 
@@ -44,3 +74,9 @@ SimplyExplain, Local Explained, The Lazy GPU, KernelDeep, No place like localhos
 - Qwen 4 Hermes 1.0 / A0 Lite tokens / Qwen 4 self-tuning llama.cpp
 - HARU-122B / HARU-4B / Qwen 4 game dev tickets / Ideogram 4.6 / Qwen-Image 2.1
 - uncensored local AI malware / 27 KB AI OS / computer inside AI model / local AI security
+- exotic inference: FPGA 40B / AirLLM 400B 4GB / carillon MoE CPU sharding / Gauss8D 86 tok/s 12GB 1M
+- Qwen4 MXFP8 / ISTA DASLab GSQ RCO / 1-bit DeepSeek 1214 / 716 tok/s 512K 16GB / 3.6x faster 12GB
+- NVIDIA Nemotron 3.5 Decision / NVIDIA Qwen 4 35B / DeepSeek V4.1 Flash 1214 update vs 35B
+- Harness Adapters / PaperClip + Hermes / Hydra Flash / Director / Skydive clone / Agent API browser
+- Forma headless Blender / HyperFrames Qwen 4 video / ACE-Music V1 Flash / Dust 9B 3D
+- HDCP DRM key leak AI agent / uncensored model malware / free HF model provenance
