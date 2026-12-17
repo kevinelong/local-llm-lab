@@ -1,0 +1,13 @@
+{
+  "id": "the-latest-llamacpp-tag-is-staged-with-checksum-verified-assets",
+  "title": "The latest llama.cpp tag b13418 is staged under ai_bench with checksum-verified Windows CUDA assets",
+  "acceptance": "python tools/gate-b13418-stage.py must exit 0: C:/Users/kevin/ai_bench/staged-llamacpp-b13418/STAGE.json names tag b13418 and commit b06819177df7a0d97d7dbe69a9247c018278393d, records llama-b13418-bin-win-cuda-13.5-x64.zip sha256 e330e083e2f7087127257dc9e7a96d48accf331c27af24b76f718dd00381817c and cudart-llama-bin-win-cuda-13.5-x64.zip sha256 c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba with matching local_sha256, both zips are present with matching sha256, bin/llama-cli.exe and bin/llama-bench.exe are extracted, and llama-cli --version reports build 13418",
+  "note": "Rule: test the latest build rather than the backlog. News-2026-12-17 names b13418 as the newest llama.cpp tag (commit b06819177, 2026-12-17T14:19:32Z). Download the two Windows CUDA 13.5 x64 assets from the GitHub release (llama-b13418-bin-win-cuda-13.5-x64.zip, 230060563 B; cudart-llama-bin-win-cuda-13.5-x64.zip, 426314199 B), verify their sha256 against the release digests, extract into ai_bench/staged-llamacpp-b13418 (bin/ layout like staged-llamacpp-b13333), and write STAGE.json with staged_at_local, purpose, release_api, tag_name, published_at, target_commitish, assets (name, size, digest, local_sha256, match), version_output and version_reading (build_id 13418, commit b06819177). No benchmark runs in this row.",
+  "files": ["tools/gate-b13418-stage.py"],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 22
+}
