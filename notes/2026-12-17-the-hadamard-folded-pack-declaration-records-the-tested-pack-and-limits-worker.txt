@@ -5,8 +5,28 @@ Started: 2026-12-17 10:49
 
 ## What this turn changed
 
+DECLARATION-TEMPLATE.md section 2 gained hadamard_folded_pack, hadamard_folded_pack_sha256 and
+hadamard_folded_pack_limits, with a dated 2026-12-15 paragraph; the section 11 copy-paste block
+carries the three fields; the provenance paragraph records the addition.
+
 ## What was measured
+
+No new model run: the facts come from results/qwen4-b13333-2026-12-15.md (b13333, 2026-12-15):
+jan1k/Qwen4-35B-A3B-Genesis-Hadamard-NVFP4-GGUF, 43,106,810,016 B (40.14 GiB), sha256
+10914727f24d9b658950e751eb4d094cf3e729f64f39521c47d0103c193fa980, 120 folded MoE expert weights,
+2 rotations, 4 sign vectors, block size 16, answer Paris (exit 0), pp512 559.48 +- 68.12 t/s /
+tg128 36.45 +- 0.07 t/s. Limits recorded: attn_qkv_gate folding NOT exercised and numerical
+equivalence untested.
+
+python tools/gate-hadamard-declaration.py -> OK, exit 0 (fails at base).
+python tools/check-docs.py --root . -> ok, exit 0.
 
 ## Not done, and why
 
+tools/gate-hadamard-declaration.py left unchanged: it already carried every acceptance check.
+No model load or KL measurement: this row is a declaration edit, not a new inference row.
+
 ## What is now fragile
+
+Nothing in code. The test pack was deleted after the 2026-12-15 run, so a re-test is one
+hf download; the exact PR-named V6-Clean H512 pack was never publicly located.
