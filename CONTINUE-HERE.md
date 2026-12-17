@@ -22,6 +22,12 @@
   layer_input 45.198 [45.82, 44.70, 45.08] (**+10.8 %**) vs plain 34.603; draft acceptance
   **300/522 = 57.47 %** vs 285/627 = 45.45 % (+12.0 pp); deterministic text per arm (attn_input
   differs from both plain and layer_input). One prompt/seed: no quality verdict.
+- **Draft n_max sweep on attn_input (2026-12-16):** same session, n=3 per arm, greedy 128-token
+  prompt: n_max=3 gen mean **51.783 t/s** [51.64,51.90,51.81], draft 267/333 (80.18 %), hash
+  `af5534587317`; n_max=4 **49.650** [47.83,50.29,50.83], 276/408 (67.65 %), hash `94fceaf33e63`;
+  n_max=7 **50.717** [50.61,50.85,50.69], 300/522 (57.47 %), hash `94fceaf33e63`. n_max=3 is
+  +4.3 % vs 4 and +2.1 % vs 7 (small at n=3); acceptance denominators differ by depth, so rates are
+  not directly comparable. All 9 runs deterministic per arm.
 - **Prior published GGUF caveat (12-09, before #33695):** it has no `dflash.target_feature_tap`
   key, so it measured `layer_input` (45.45 %) only; `--override-kv` does not reach the draft model.
   Superseded for the attn_input path by the conversion above.
