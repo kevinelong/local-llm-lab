@@ -1,0 +1,12 @@
+# The declaration template records the tested Hadamard-folded Qwen4-Exp pack and its limits - the-hadamard-folded-pack-declaration-records-the-tested-pack-and-limits
+
+Task: the-hadamard-folded-pack-declaration-records-the-tested-pack-and-limits
+Started: 2026-12-17 10:49
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
