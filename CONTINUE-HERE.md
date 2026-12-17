@@ -31,6 +31,11 @@
   **50.950** [50.22,51.46,51.17], 267/333 (80.18 %), hash `af5534587317`. n_max=3 is best;
   n_max=1 -19.7 % and 2 -9.9 % vs 3 in-session; 4/7 close (~1.6 % cross-session 3 spread). Acceptance
   denominators differ by depth, so rates are not directly comparable. All runs deterministic per arm.
+- **Mid n_max sweep (3/5/6) on attn_input (2026-12-16):** same session n=3 per arm: n_max=3 control
+  **51.137 t/s** [51.03,51.30,51.08], 267/333 (80.18 %), hash `af5534587317`; n_max=5 **49.970**
+  [48.90,50.28,50.73], 285/465 (61.29 %), hash `1964aa27903b`; n_max=6 **50.333**
+  [49.34,50.87,50.79], 294/492 (59.76 %), hash `0f4249d70237`. n_max=5/6 within ~1.6 % of 3;
+  full 1..7 ladder: 1 40.92, 2 45.91, 3 50.95-51.78, 4 49.65, 5 49.97, 6 50.33, 7 50.72 t/s.
 - **Prior published GGUF caveat (12-09, before #33695):** it has no `dflash.target_feature_tap`
   key, so it measured `layer_input` (45.45 %) only; `--override-kv` does not reach the draft model.
   Superseded for the attn_input path by the conversion above.
