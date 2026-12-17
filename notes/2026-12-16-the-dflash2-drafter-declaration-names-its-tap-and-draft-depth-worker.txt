@@ -5,8 +5,27 @@ Started: 2026-12-16 23:58
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md §5 gained dflash2_drafter_sha256, dflash2_target_feature_tap and
+  dflash2_draft_n_max rows, a dated paragraph naming the b13385-converted drafter (attn_input,
+  sha256 78d6904e...) vs the published 12-09 GGUF (layer_input, no tap key) and n_max=3 as the
+  measured best, plus the explicit one-prompt/one-seed/128-token limitation warning.
+- DECLARATION-TEMPLATE.md §11 copy-paste block carries the three fields; provenance paragraph updated.
+- tools/gate-dflash2-declaration.py now also asserts the phrases b13385, 12-09, measured best,
+  one prompt and one seed.
+
 ## What was measured
+
+- Base gate failed (exit 1, missing fields); after the edit:
+  python tools/gate-dflash2-declaration.py -> gate: OK, exit 0.
+- python tools/check-docs.py --root . -> ok, exit 0.
+- Values are read from results/qwen4-b13385-2026-12-16.md (attn_input 50.071 t/s / 57.47 % vs
+  layer_input 45.198 t/s / 45.45 %; n_max ladder 1..7 with 3 best at 50.95-51.78 t/s).
 
 ## Not done, and why
 
+- No new benchmark run; this row is declaration/reporting only, per the row spec.
+
 ## What is now fragile
+
+- The published 12-09 drafter's sha256 is quoted truncated (1e439e77...704a) as in the source note;
+  the b13385-converted hash is full.

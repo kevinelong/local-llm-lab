@@ -25,7 +25,12 @@ missing = [x for x in required if x not in text]
 if missing:
     print("gate: FAIL - DECLARATION-TEMPLATE.md is missing: %s" % ", ".join(missing))
     sys.exit(1)
-if "one prompt" not in text.lower() or "seed" not in text.lower():
+low = text.lower()
+for phrase in ["b13385", "12-09", "measured best"]:
+    if phrase not in low:
+        print("gate: FAIL - DECLARATION-TEMPLATE.md does not state %r" % phrase)
+        sys.exit(1)
+if "one prompt" not in low or "one seed" not in low or "seed" not in low:
     print("gate: FAIL - declaration does not state the one-prompt/one-seed limit")
     sys.exit(1)
 print("gate: OK - DFlash2 declaration fields and measurement limits are present")
