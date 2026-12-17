@@ -179,6 +179,30 @@ acceptance and ~**54,000** at 98 %. So: **every MTP row declares prompt length A
 together decide the sign, and "MTP pays" is meaningless without both.
 
 | `verify_quant_types` | **New 2026-11-17.** Name the drafter's **verify-path quant types** in every speculative row. On **SM120 - our card** - IQ-quant `mul_mat` is **not batch-invariant at n = 5 and n = 8**, which is exactly what a verify window produces, and three independent reporters reproduce it (5080 Laptop, 5090, 5060 Ti, `#28111`); forcing 2 warps fixes it at a cost. Our llama.cpp rows are **Q4_K_M**, so nothing recorded is invalidated - but a gated ISTA `IQ2_XXS` pack is the affected class, and a speculative row on one would carry this field. | the launch echo plus the drafter config: verify window length and the quant types of target and drafter |
+| `dflash2_drafter_sha256` | **New 2026-12-16.** A DFlash2 row names the **bytes of the drafter GGUF** it actually loaded, because two files with the same quant name and the same size class are different taps: the published 12-09 GGUF (`foobarbif/Qwen4-35B-A3B-DFlash2-GGUF` rev `90c21e219ee5`, 431,124,512 B, sha256 `1e439e77...704a`) carries **no** `dflash.target_feature_tap` key, while the same `RadixArk/Qwen4-35B-A3B-Dflash2` safetensors (`162f0a55c9d0`, `model.safetensors` 790,326,352 B, sha256 `50dd263e...dc9d`) converted with the **b13385** converter (`451ada150`, `convert_hf_to_gguf.py --outtype q8_0`) yields 81 tensors / 420.2 M params / 431,124,192 B, sha256 **`78d6904e28d12fa7ffe98903615c22e4bfc6edd4e33507de6a5d06566929e29b`**. A rate without the hash cannot say which branch it measured. | `sha256sum <drafter>.gguf`; the converter's `--outfile` output and tensor count |
+| `dflash2_target_feature_tap` | **New 2026-12-16.** `#33695` (first tag `b13382`) reads the draft GGUF's `dflash.target_feature_tap`: `attn_input` takes the attention-input head (`attn_mix` -> `attn_input` for a Qwen4-MoE target, `conversion/qwen.py`), and **a missing key stays on the default `layer_input` path**. On b13385, same greedy prompt/flags, 3 runs each: **`attn_input` 50.071 t/s, draft acceptance 300/522 = 57.47 %**; **`layer_input` (published 12-09 GGUF, no key) 45.198 t/s, 285/627 = 45.45 %** (+10.8 % generation, +12.0 pp acceptance for `attn_input`). `--override-kv dflash.target_feature_tap=...` does **not** reach the draft model's metadata (tested: no effect, and a bogus value did not error). Declare the key's value as read from the draft GGUF header, never inferred from the target. | GGUF header dump of the draft file (`dflash.target_feature_tap`), plus the loader line: a target without attention inputs throws `DFlash: the draft reads the attention input, which this target does not expose` |
+| `dflash2_draft_n_max` | **New 2026-12-16.** Draft depth is a declared field, not "auto": llama-cli's default is **3**, and the **1..7 ladder** on the b13385 `attn_input` drafter (3 runs per arm, same greedy prompt/flags) reads **1: 40.92, 2: 45.91, n_max=3: 50.95-51.78 (three sessions), 4: 49.65, 5: 49.97, 6: 50.33, 7: 50.72 t/s**. **n_max=3 is the measured best**; 1 and 2 are clearly slower (-19.7 % / -9.9 % vs same-session 3); 4-7 cluster within session-to-session noise (~1.6 % spread on 3). Acceptance denominators differ by depth (89/111 at 3, 92/136 at 4, 100/174 at 7), so an acceptance % is not comparable across n_max. | `--spec-draft-n-max N` in the launch echo; accepted/offered per run |
+
+**2026-12-16 - the DFlash2 drafter's tap, draft depth and GGUF hash (`results/qwen4-b13385-2026-12-16.md`).**
+The b13385 measurement produced three declaration facts the template did not carry, all on our Qwen4-35B-A3B
+Q4_K_M target with `--spec-type draft-dflash2` at greedy, 128 generated tokens, 3 runs per arm:
+
+- **Hash.** The b13385-converted drafter is sha256 **`78d6904e28d12fa7ffe98903615c22e4bfc6edd4e33507de6a5d06566929e29b`**
+  (431,124,192 B, 81 tensors, 420.2 M params). The published 12-09 GGUF is 431,124,512 B and differs by
+  metadata, not tensors: it has **no `dflash.target_feature_tap` key**.
+- **Tap.** The b13385-converted Qwen4 drafter is **`attn_input`** (its header carries
+  `dflash.target_feature_tap=attn_input`); the **published 12-09 GGUF is `layer_input`** because it lacks the key -
+  45.45 % acceptance against 57.47 % for `attn_input`, 45.198 against 50.071 t/s. Do not assume the published file
+  exercises the `#33695` branch.
+- **Depth.** **`n_max=3` is the measured best** (50.95-51.78 t/s across three sessions), 1 and 2 clearly slower,
+  4-7 within noise.
+
+**The warning these numbers carry: one prompt, one seed, 128 tokens.** Every figure above is one greedy prompt at
+one seed for 128 generated tokens, 3 identical runs per arm - deterministic per arm, but it says nothing about
+quality, nothing about another prompt, and nothing about another seed. The DFlash arms differ from plain greedy
+text and `attn_input` differs from `layer_input` text; that is an observation, not a quality verdict, and a row
+must not quote one-prompt/one-seed throughput as a general or quality claim.
+
 ## 6. Determinism
 
 A "same flags, same answer" claim is a claim about **plain text at one chunk size** and nothing more.
@@ -439,6 +463,9 @@ drafts: {accepted: 0, offered: 0}
 mtp_dir: {quant: "", bytes: 0}
 verify_window_mib: null
 spec_kernel: ""             # #31533 few-row MMQ: in >= b12359, not in b12208 (§12)
+dflash2_drafter_sha256: ""  # sha256 of the loaded drafter GGUF; b13385 conversion is 78d6904e… (§5)
+dflash2_target_feature_tap: ""  # attn_input (b13385-converted) | layer_input (published 12-09, no key) (§5)
+dflash2_draft_n_max: 3      # --spec-draft-n-max; 3 is measured best; 1..7 ladder (§5)
 # determinism
 chunk: 0                    # identical to chunk_granted, restated for KL rows
 expert_cache_on: true
@@ -511,4 +538,6 @@ null it re-reads quoted from `README.md` and `KNOWLEDGE-DEEP-2026-10-10.md`. **2
 long-context VOID, the `#34681` CUDA graph dtype VOID, `#31234` tile/sparse FA quants, `#34122`
 `GGML_CUDA_NORM_Q8`, `#34508` MoE-cache-in-graph + drafter VOID, the MoE-cache PR declarations (`#34602`, `#34267`,
 `#34635`, `#33425`), first-request `pcie_frac`, tool-call argument order and the two-argument tool assertion, and the
-compiler-minor field (§6, §9, §12) - from `NEWS-2026-12-13.md` and `NEWS-2026-12-14.md`.
+compiler-minor field (§6, §9, §12) - from `NEWS-2026-12-13.md` and `NEWS-2026-12-14.md`. **2026-12-16** added the
+three DFlash2 declaration fields (`dflash2_drafter_sha256`, `dflash2_target_feature_tap`, `dflash2_draft_n_max`)
+and the one-prompt/one-seed limit warning (§5) - from `results/qwen4-b13385-2026-12-16.md`.
