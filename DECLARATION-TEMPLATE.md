@@ -64,6 +64,26 @@ Recorded, both re-verified on disk 2026-11-09 (sizes match `staged.json` byte fo
 | Strata (q2_0) | `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF` @ `ed59f92082b1e93c0e96d60a8b11aab089b52f09` | Q2_0 shard 1 37,623,740,192 `69820c02…`; shard 2 28,800,138,432 `316b46f3…`; mmproj BF16 907,543,008 `b1a82259…` |
 
 | `pack_header_read` | **New 2026-11-17.** Read the **file list and one GGUF header** (quant types, `expert_count`, whether `n_ple` exists) before anything is downloaded. The most-downloaded pack of our own reference family (**1.99 M**) is a **ternary `TQ2_0`/`TQ1_0`** set, licence `other`, whose **`-noPLE`** variants are **37 GB against 91** - the `--ple` question of 2026-11-10 answered by shipping the table separately (news 11-17, section 11). A size or a download count is not a quant declaration. | the HF file listing plus one header read; **no weight download** |
+| `hadamard_folded_pack` | **New 2026-12-15.** The only public Hadamard-folded Qwen4-Exp GGUF found and loaded on llama.cpp **`b13333`**: **`jan1k/Qwen4-35B-A3B-Genesis-Hadamard-NVFP4-GGUF`**, file `Qwen4-35B-A3B-Genesis-Hadamard-NVFP4.gguf`, **43,106,810,016 B (40.14 GiB)**. The loader line reads `load_tensors_hadamard: loaded 120 Hadamard-folded weight(s) (0 inverse-lookup) using 2 rotation(s) and 4 sign vector(s)`; metadata gives `prism.hadamard.block_size = 16` (block size 16), `prism.hadamard.version = 1`, `transform = normalized-sylvester-walsh-hadamard`, `axis = input-last-dimension`, `sign_mode = explicit`, `weight_names arr[str,120]`, `sign_widths = [512, 2048]`, arch `qwen4exp`, 40 blocks, 256 experts / 8 used. The **120 folded MoE expert weights** are `blk.N.ffn_{gate,up,down}_exps.weight`. Tested **2026-12-15** on `b13333`: exit 0, answer `Paris`, **pp512 559.48 ± 68.12 t/s / tg128 36.45 ± 0.07 t/s** (one observation, internal `-r 3`). | HF listing + GGUF header + the loader log line; `--version` build id. **A declaration names the exact file sha256 below - the repo name alone is not the pack.** |
+| `hadamard_folded_pack_sha256` | **New 2026-12-15.** The tested pack's sha256 is **`10914727f24d9b658950e751eb4d094cf3e729f64f39521c47d0103c193fa980`** (matches the HF LFS oid; 43,106,810,016 B). The exact `#34647` "V6-Clean 2.5 bpw H512" pack named in the PR was not publicly locatable (HF search and the PR reviewer both found no public file), so this is the public folded pack that was tested, not the PR's own file. | `sha256sum` of the loaded GGUF; HF LFS oid |
+| `hadamard_folded_pack_limits` | **New 2026-12-15.** What the load does **not** establish. This pack folds **120 MoE expert weights** (`ffn_{gate,up,down}_exps.weight`) and does **not** fold `attn_qkv_gate.weight`, so `#34647`'s second hunk (accepting `attn_qkv_gate` as a foldable kind) was **NOT exercised**; only its first hunk (accepting `LLM_ARCH_QWEN4EXP` in `load_hparams_hadamard`) ran. **Numerical equivalence is untested** - the PR author also calls it smoke-only - so a load is not proof of parity and a rate row cannot quote this pack as a validated model. | the pack's `weight_names` list against the `#34647` diff; `llama-perplexity --kl-divergence-base` (unrun here) |
+
+**2026-12-15 - the tested Hadamard-folded Qwen4-Exp pack, and the two things it does not prove
+(`results/qwen4-b13333-2026-12-15.md`).** `#34647` (merged 01:05:34Z, first tag `b13327`) enables
+Hadamard-folded Qwen4-Exp weights, and `b13333` carries it. The public pack tested was
+`jan1k/Qwen4-35B-A3B-Genesis-Hadamard-NVFP4-GGUF` at sha256
+`10914727f24d9b658950e751eb4d094cf3e729f64f39521c47d0103c193fa980`: **40.14 GiB**, arch `qwen4exp`,
+**120 folded MoE expert weights**, **2 rotations and 4 sign vectors**, **block size 16**, and the
+loader logged `load_tensors_hadamard: loaded 120 Hadamard-folded weight(s) (0 inverse-lookup) using 2
+rotation(s) and 4 sign vector(s)`. On `b13333` it answered `Paris` (exit 0) and benchmarked
+pp512 559.48 ± 68.12 t/s / tg128 36.45 ± 0.07 t/s (one observation, internal `-r 3`). Two limits
+bind any row: **`attn_qkv_gate` folding was NOT exercised** (the pack does not fold
+`attn_qkv_gate.weight`, so only the hunk that accepts `LLM_ARCH_QWEN4EXP` ran), and **numerical
+equivalence is untested** (smoke-only per the PR author; no KL or task comparison was run). A load
+is evidence that the folded weights parse and answer, not that the pack is numerically equivalent to
+the unfolded model or that both `#34647` hunks work. The pack was deleted after the test, so a
+re-test is one `hf download`.
+
 
 ## 3. Memory contract
 
@@ -427,6 +447,9 @@ pack_files: []              # name, bytes, sha256
 pack_tensor_types: ""       # expert down projection type, from one header read
 sidecars: []                # mmproj / mtp / dflash: name, bytes, quant
 pack_calibration_text: ""   # UNVERIFIED when the publisher declares none (both our packs)
+hadamard_folded_pack: ""    # tested 2026-12-15: jan1k/Qwen4-35B-A3B-Genesis-Hadamard-NVFP4-GGUF, 40.14 GiB, b13333 (§2)
+hadamard_folded_pack_sha256: ""   # 10914727f24d9b658950e751eb4d094cf3e729f64f39521c47d0103c193fa980 (§2)
+hadamard_folded_pack_limits: ""   # 120 folded weights, block size 16, 2 rotations / 4 sign vectors; attn_qkv_gate NOT exercised; numerical equivalence untested (§2)
 # host before the load
 host: {free_physical_gib: 0, free_commit_gib: 0, pagefile_mib: 0, commit_limit_gib: 0,
        free_vram_mib: 0, wsl: stopped, comfy: idle, prior_workload: ""}
@@ -540,4 +563,6 @@ long-context VOID, the `#34681` CUDA graph dtype VOID, `#31234` tile/sparse FA q
 `#34635`, `#33425`), first-request `pcie_frac`, tool-call argument order and the two-argument tool assertion, and the
 compiler-minor field (§6, §9, §12) - from `NEWS-2026-12-13.md` and `NEWS-2026-12-14.md`. **2026-12-16** added the
 three DFlash2 declaration fields (`dflash2_drafter_sha256`, `dflash2_target_feature_tap`, `dflash2_draft_n_max`)
-and the one-prompt/one-seed limit warning (§5) - from `results/qwen4-b13385-2026-12-16.md`.
+and the one-prompt/one-seed limit warning (§5) - from `results/qwen4-b13385-2026-12-16.md`. **2026-12-15**
+added the three `hadamard_folded_pack*` fields and their limits (§2, §11) - from
+`results/qwen4-b13333-2026-12-15.md`.
