@@ -1,0 +1,12 @@
+# The two-argument tool-call assertion covers booleans, response_format, escaping, stray closing tags and text-plus-call - the-two-argument-tool-call-assertion-covers-the-parser-cases
+
+Task: the-two-argument-tool-call-assertion-covers-the-parser-cases
+Started: 2026-12-17 00:16
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
