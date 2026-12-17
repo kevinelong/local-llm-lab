@@ -798,6 +798,41 @@ the 2026-10-15 overnight report is also at [`instruments/overnight-20261011/REPO
 The two `RECENT-WORK-*.html` reports and the September 23 completion report have no mirror in this repo -
 they exist only in the working tree.
 
+**2026-12-17 &middot; [Daily news scan: llama.cpp tags b13406-b13418 and merges `--moe-cache-fit` (#34318) untagged; #34957 fixes a 35 % qwen3.6-MoE E-core slowdown in b13410, #34973 changes host-lookup MoE-cache numerics in b13412, #32159 is tagged from b13406; Ollama promotes v0.40.23 to stable by rename; Strata files 87 items with a Windows 0.1.79/0.1.83 crash and slowdown reports; NVIDIA publishes a 46.9 GB NVFP4 Qwen4-35B-A3B](NEWS-2026-12-17.md)**
+Window **2026-12-16T21:20Z -> 2026-12-17T14:30Z (~17.2 h)** on **36.49 GiB free physical** and **23.91 GiB commit**,
+card 1 %, Ollama pid 58384, WSL Stopped. **llama.cpp: newest tag `b13418`** (tree 10:32:46Z, published 14:19:32Z,
+`#31751`; `v1.2.0` unchanged), 12 tags in window, `master` 17 commits ahead (`385bfa385`). **`#32159` is tagged from
+`b13406`**; **VOID band `b13406..b13409`** for qwen3.6-MoE + Vulkan on E-core Intel (`#34579` thread sync; fixed by
+`#34957` in **`b13410`**); **`#34973` in `b13412`** restores host-lookup MoE-cache Gate/Up/Swiglu fusion and changes
+numerics; **untagged `#34318` `--moe-cache-fit`** (auto cache args; on RTX 5090 + Core Ultra 9 285K auto is 91-99 %
+of manual at 12-16 GiB, 77-82 % at 8 GiB), `#34964` (unified KV k-pool reserve 4x), `#29144` (LoRA expert-count OOB),
+`#34980`, `#34995`; open PRs `#35010` (`--fit` over-counts Qwen4 lazy table by 10.7 GiB), `#34963` (zero padded K/V
+rows in FA), `#35007` (prefetch +23 % prompt M4). **Ollama: `v0.40.23` promoted to STABLE by rename** (`created_at`
+12-16T20:31Z > `published_at` 12-14T20:48Z; b13269; Nemotron 3.5 Decision 8B 7.2 GB, Clef 2 35 GB Apple-only,
+d3.1-nano; PR `#20602` would bump to b13396), `#20601` 12 GB+32 GB Qwen4 GPF, `#19767` still re-reads from token 0
+on b13269, `#20619`/`#20621` Pascal sm_61. **Strata: `v0.2.33` unchanged, 0 commits, 87 items created** -
+`#10046` RTX 4090 Windows 0.1.79/0.1.83 `0xc0000005` crash at first generation (11 WER; 0.1.77 clean), `#10068` RTX
+5080 7-24 % slower, `#10080` RX 7900 XT main engine 158.3 -> 46.4 t/s, `#10066` Q4S Windows working set 17.27 GiB,
+`#10084` conversation-cache budget counts `--ple-gguf` PLE (62.7 GiB OOM kill), `#10041` single-slot evicts cached
+conversation, `#10094` 3080 Ti 12 GB external row (156.7 chat / 214.8 code MTP / 1,797 prefill). **ComfyUI: v0.49.0
+newest, v0.49.1/.2 404**; open `#18531` Qwen4 TextGenerateV2 12 GB GPU slab cache (3060 12 GB decode 12.8 -> 59.5
+t/s, 128/128 exact), `#18546` native MTP/DFlash2/suffix spec decode, `#18538` `/free`+gc (RAM 42 -> 17.5 GB),
+`#18540` Qwen-Image 2.1 RDNA3 Conv3d segfault. **Colibri: v2.4.0, 0 commits.** **HF: `nvidia/Qwen4-35B-A3B-NVFP4`
+46.88 GB (vLLM/SGLang Blackwell, BF16 KV, no MTP)**, Xylolabs GSQ-RCO Qwen4 with KLD table (IQ3_S 0.1462 vs ISTA
+0.1236; IQ2_S 0.2510 vs 0.2618), `eaddario/Inkling-2-Mini-DKL` (Q3_K 11.42 GB KLD 0.042, Q4_K 14.68 GB 0.0136;
+Q2_K broken), `perplexity-ai/hydra-1-flash` (321B MoE, not fit), `omko-ai` Inkling +32 B per quant. **arXiv
+advanced to Thu 17 Dec**: cs.CL 54/57/55 (166), cs.LG 124/133/137 (394); read AutoRAN 2612.26803, DualPath
+2612.26669, Calibration Forward 2612.26804, CaRE 2612.26958, Critical MoE Experts 2612.27085, QuantLB 2612.25099,
+Truth mu 2612.25460. **YT**: 7 in-window uploads captioned (RepoChad NVFP4 Qwen4 and V4.1-Flash ladder, Tensor
+Garage Ollama 88 builds behind b13357, Unbiased Bob V4.1-Flash API-vs-local, Locally cost catalog, Matthew Berman
+1214, Cosmo-Edge Ideogram 4.6 ComfyUI 387 renders). **RD**: 100 posts (~15.2 h) - `1yml20b` 5090 Qwen4 four-way
+(Base Q8 49/49, UD-Q4_K_XL 47/49, Swift, ThinkingCap), `1yms6u0` NVFP4 agent seams, removed MI25/Caldera/omlx
+threads. **HN**: 782 stories, 13 on-axis, none measured ("Running Qwen2.5 3B at 200 tokens/sec on an RTX 5070"
+unread). Shortlist: edit llama.cpp gate to `b13418` + bands/untagged; **gated download at `b13418`, or wait for the
+first tag after 13:39Z 12-17 carrying `#34318` (`--moe-cache-fit`) + `#34964`**; edit Strata/Ollama/ComfyUI
+declarations; local no-download MTP placement pair behind them. Gates at end: **36.48 GiB free**, commit free
+**23.74 GiB**, GPU 2,366 MiB at 11 %, WSL Stopped.
+
 **2026-11-16 &middot; [Coverage probe v3: the refusal axis saturates at 30/30, and the instrument found two errors of its own](COVERAGE-2026-11-16.md)**
 
 A measured result rather than a scan: the Track B instrument's thirty-item set, run on four arms. Coverage
