@@ -5,8 +5,31 @@ Started: 2026-12-17 00:16
 
 ## What this turn changed
 
+- Added tools/tool_call_assertion.py: offline, fixture-driven assertion for a declared two-property
+  tool set_guard(enabled: boolean, expr: string). Parses non-streaming JSON and SSE tool calls,
+  asserts both arguments arrive with declared types and expected values in both transports, checks
+  HTML-escape residue, stray closing tags, tools+response_format refusals, and text-plus-call.
+  --selftest covers two_property_tool_json, two_property_tool_stream, boolean_round_trip,
+  response_format_refusal, html_escaping, stray_closing_parameter, text_plus_call with passing JSON
+  and SSE fixtures and malformed controls that must fail. Also supports --json/--sse file capture
+  inspection and a --endpoint live check.
+- tools/gate-tool-call-assertion.py left unchanged; it already required the selftest exit and case names.
+- Added docs/evidence/the-two-argument-tool-call-assertion-covers-the-parser-cases.md with outputs.
+
 ## What was measured
+
+- python tools/tool_call_assertion.py --selftest -> exit 0: 7 cases, 16 good JSON/SSE fixtures,
+  18 malformed controls refused.
+- python tools/gate-tool-call-assertion.py -> exit 0: gate: OK, 7 cases covered.
+- CLI capture path: good JSON capture exit 0; capture with "enabled": "true" exit 1 naming the
+  boolean-as-string type failure.
+- python tools/check-docs.py --root . -> exit 0 (282 markdown files, 18 rows).
 
 ## Not done, and why
 
+- No live model or engine was started; this task asked for an offline parser-facing selftest.
+
 ## What is now fragile
+
+- The tool asserts the fixed two-property declaration set_guard(enabled, expr); a new tool shape needs
+  its declared properties updated (TOOL_DECL / DECLARED).
