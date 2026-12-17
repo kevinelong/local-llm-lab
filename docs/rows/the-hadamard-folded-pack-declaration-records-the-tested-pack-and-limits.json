@@ -1,0 +1,11 @@
+{
+  "id": "the-hadamard-folded-pack-declaration-records-the-tested-pack-and-limits",
+  "title": "The declaration template records the tested Hadamard-folded Qwen4-Exp pack and its limits",
+  "acceptance": "python tools/gate-hadamard-declaration.py must exit 0: DECLARATION-TEMPLATE.md defines hadamard_folded_pack, hadamard_folded_pack_sha256 and hadamard_folded_pack_limits, names jan1k/Qwen4-35B-A3B-Genesis-Hadamard-NVFP4-GGUF (40.14 GiB, sha256 10914727f24d9b658950e751eb4d094cf3e729f64f39521c47d0103c193fa980, b13333), states 120 folded MoE expert weights with 2 rotations and 4 sign vectors and block size 16, and warns that attn_qkv_gate folding was NOT exercised and numerical equivalence is untested; the declaration carries the 2026-12-15 date",
+  "note": "From the 2026-12-15 b13333 folded-pack test (results/qwen4-b13333-2026-12-15.md): the exact #34647 V6-Clean pack was not publicly locatable; the public jan1k pack loaded with load_tensors_hadamard 120 weights, answered Paris and benchmarked pp512 559.48 +-68.12 / tg128 36.45 +-0.07. Record those facts and the two untested caveats in DECLARATION-TEMPLATE.md so the next reader does not quote the load as proof of the attn_qkv_gate hunk or numerical parity. Gate checks the declaration text, not a model load.",
+  "files": ["DECLARATION-TEMPLATE.md", "tools/gate-hadamard-declaration.py"],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager"
+}
