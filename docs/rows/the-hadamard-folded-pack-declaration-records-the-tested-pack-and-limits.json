@@ -7,5 +7,7 @@
   "kind": "none",
   "size": "small",
   "budget": 20,
-  "origin": "manager"
+  "origin": "manager",
+  "status": "pending",
+  "position": 21
 }
