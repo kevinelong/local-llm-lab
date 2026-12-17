@@ -1,0 +1,13 @@
+{
+  "id": "the-two-argument-tool-call-assertion-covers-the-parser-cases",
+  "title": "The two-argument tool-call assertion covers booleans, response_format, escaping, stray closing tags and text-plus-call",
+  "acceptance": "python tools/gate-tool-call-assertion.py must exit 0: tools/tool_call_assertion.py --selftest exits 0 and names passing cases two_property_tool_json, two_property_tool_stream, boolean_round_trip, response_format_refusal, html_escaping, stray_closing_parameter and text_plus_call; each case asserts both declared arguments arrive with their types in JSON and SSE, and a malformed control fails",
+  "note": "Owed since 2026-12-13/14 and repeatedly re-queued in AGENTS.md: tool_call_two_arguments (DECLARATION-TEMPLATE.md §6) says a tool-call row must declare a two-property tool and assert both arguments arrive with their types in JSON and streaming, and the owed extension adds the parser cases llama.cpp/Ollama/Strata shipped fixes for: boolean True/true round-trip (Ollama #20513/#20477 class), tools + response_format constraining the whole reply (#20531/#20533), HTML escaping of < and & in JSON arguments (#20473/#20477/#20478), stray </parameter>, and text + tool call in one reply. Implement an offline, fixture-driven Python assertion with --selftest that exercises the parser-facing shapes without loading a model; malformed controls must fail the selftest.",
+  "files": ["tools/tool_call_assertion.py", "tools/gate-tool-call-assertion.py"],
+  "kind": "feature",
+  "size": "medium",
+  "budget": 40,
+  "origin": "manager",
+  "status": "pending",
+  "position": 19
+}

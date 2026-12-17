@@ -1,0 +1,13 @@
+{
+  "id": "the-dflash2-drafter-declaration-names-its-tap-and-draft-depth",
+  "title": "The declaration template names the Qwen4 DFlash2 drafter's tap, draft depth and GGUF hash",
+  "acceptance": "python tools/gate-dflash2-declaration.py must exit 0: DECLARATION-TEMPLATE.md defines dflash2_drafter_sha256, dflash2_target_feature_tap and dflash2_draft_n_max, stating that the b13385-converted Qwen4 drafter is attn_input, that the published 12-09 GGUF is layer_input, and that n_max=3 is the measured best; the template warning names the one-prompt/one-seed limit",
+  "note": "The b13385 attn_input measurement (2026-12-16, results/qwen4-b13385-2026-12-16.md) produced new declaration facts the template does not yet carry: the converted drafter sha256 78d6904e28d12fa7ffe98903615c22e4bfc6edd4e33507de6a5d06566929e29b, dflash.target_feature_tap=attn_input, the published 12-09 GGUF having no tap key (layer_input, 45.45 % vs 57.47 %), and the 1..7 n_max ladder where n_max=3 is best (50.95-51.78 t/s; 1/2 clearly slower; 4-7 within session noise). Add the three fields and a dated row/paragraph to DECLARATION-TEMPLATE.md with the single-prompt/seed limitation stated; this is declaration/reporting, not a new benchmark.",
+  "files": ["DECLARATION-TEMPLATE.md", "tools/gate-dflash2-declaration.py"],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 20
+}
