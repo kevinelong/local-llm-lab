@@ -1,0 +1,12 @@
+# The declaration template names the Qwen4 DFlash2 drafter's tap, draft depth and GGUF hash - the-dflash2-drafter-declaration-names-its-tap-and-draft-depth
+
+Task: the-dflash2-drafter-declaration-names-its-tap-and-draft-depth
+Started: 2026-12-16 23:58
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
