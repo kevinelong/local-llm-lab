@@ -798,6 +798,8 @@ the 2026-10-15 overnight report is also at [`instruments/overnight-20261011/REPO
 The two `RECENT-WORK-*.html` reports and the September 23 completion report have no mirror in this repo -
 they exist only in the working tree.
 
+**2026-12-18 &middot; [Daily news scan: llama.cpp tags b13435-b13465 with `--moe-cache-fit` in b13435 and #34863/#31512 untagged on master; Strata ships 0.2.34 / Control+engines 0.1.84 retiring strata-q4-lite on AMD and adding opt-in STRATA_REPEATABLE; Ollama v0.40.24 bumps to b13448; ComfyUI v0.49.2 is tag-only with a silent img2img denoise report; nvidia Qwen4-NVFP4 moves revision; HF SmolSwarm 9B trains a 4-agent shared-board team](NEWS-2026-12-18.md)**
+
 **2026-12-17 &middot; [Daily news scan: llama.cpp tags b13406-b13418 and merges `--moe-cache-fit` (#34318) untagged; #34957 fixes a 35 % qwen3.6-MoE E-core slowdown in b13410, #34973 changes host-lookup MoE-cache numerics in b13412, #32159 is tagged from b13406; Ollama promotes v0.40.23 to stable by rename; Strata files 87 items with a Windows 0.1.79/0.1.83 crash and slowdown reports; NVIDIA publishes a 46.9 GB NVFP4 Qwen4-35B-A3B](NEWS-2026-12-17.md)**
 Window **2026-12-16T21:20Z -> 2026-12-17T14:30Z (~17.2 h)** on **36.49 GiB free physical** and **23.91 GiB commit**,
 card 1 %, Ollama pid 58384, WSL Stopped. **llama.cpp: newest tag `b13418`** (tree 10:32:46Z, published 14:19:32Z,
