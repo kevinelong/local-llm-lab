@@ -1,0 +1,13 @@
+{
+  "id": "the-b13418-build-is-benchmarked-on-the-qwen-pack",
+  "title": "The latest llama.cpp tag b13418 is benchmarked on the staged Qwen pack against b13385 and the numbers are recorded",
+  "acceptance": "python tools/gate-b13418-results.py must exit 0: results/b13418/repack-pair.json records llama-bench runs for build b13418 and build b13385 after staging, names the model file and sha256, the command line, and at least pp512 and tg128 means from 3 repetitions, and docs/evidence/b13418-results.md states the measured numbers and the build hashes; python tools/gate.py --quick must exit 0",
+  "note": "Rule: test the latest build rather than the backlog. b13418 was staged with checksum-verified Windows CUDA assets in the previous row (tools/gate-b13418-stage.py exits 0). Run the same repack pair the b13333 row used (llama-bench -p 512 -n 128 -r 3 with and without --no-repack, CUDA RTX 5070, using the staged b13418 binary), compare against b13385, record every command line, exit code, mean and standard deviation, and write the evidence note. One inference workload at a time; check free RAM gates before loading. Do not run two models at once.",
+  "files": ["tools/gate-b13418-results.py", "results/b13418/repack-pair.json", "docs/evidence/b13418-results.md", "CONTINUE-HERE.md"],
+  "kind": "none",
+  "size": "small",
+  "budget": 25,
+  "origin": "manager",
+  "status": "pending",
+  "position": 23
+}
