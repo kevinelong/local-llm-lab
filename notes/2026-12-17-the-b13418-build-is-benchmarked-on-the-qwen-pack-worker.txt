@@ -1,0 +1,12 @@
+# The latest llama.cpp tag b13418 is benchmarked on the staged Qwen pack against b13385 and the numbers are recorded - the-b13418-build-is-benchmarked-on-the-qwen-pack
+
+Task: the-b13418-build-is-benchmarked-on-the-qwen-pack
+Started: 2026-12-17 23:19
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
