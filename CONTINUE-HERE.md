@@ -1,3 +1,25 @@
+## 2026-12-17 b13418 (latest tag) benchmarked against b13385
+
+- **b13418 (`b06819177`, published 2026-12-17T14:19:32Z) vs b13385 (`451ada150`)**, same session,
+  same repack pair (`llama-bench -p 512 -n 128 -r 3`, `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048
+  -ub 512`, Qwen4-35B-A3B Q4_K_M pack `D:/models/Qwen4-35B-A3B-Q4_K_M/`, sha256
+  `3541f3a4...`/`5adee87d...`/`70d8ede7...`):
+  - b13418 default: pp512 **460.53 ± 58.58**, tg128 **48.79 ± 0.43** (exit 0).
+  - b13418 `--repack 0`: pp512 **454.34 ± 65.86**, tg128 **48.38 ± 0.19** (exit 0).
+  - b13385 default: pp512 **454.97 ± 60.64**, tg128 **48.75 ± 0.53** (exit 0).
+  - b13385 `--repack 0`: pp512 **449.72 ± 59.56**, tg128 **48.64 ± 0.41** (exit 0).
+- **Reading**: b13418 vs b13385 is **flat within noise** (+1.2 % pp512, +0.08 % tg128, both
+  inside the repetition std); the repack arm is flat on the CUDA placement too (-1.3 % / -0.8 %
+  on b13418, -1.2 % / -0.2 % on b13385). Cross-session drift is larger than the build difference:
+  b13385 read 438.52 / 45.72 in the 2026-12-16 session vs 454.97 / 48.75 today (+3.8 % / +6.6 %).
+  `llama-bench` in b13418 has no `--no-repack` flag, only `--repack <0|1>`. No quality/identity
+  claim in this row.
+- Evidence: `docs/evidence/b13418-results.md`, raw JSON `results/b13418/repack-pair.json`,
+  task note `docs/evidence/the-b13418-build-is-benchmarked-on-the-qwen-pack.md`; gates
+  `python tools/gate-b13418-results.py` and `python tools/gate.py --quick` exit 0.
+- Artifacts: `results/b13418/*`; raw per-arm `.out` logs left outside the repo at
+  `C:/Users/kevin/tmp/b13418-bench/`.
+
 ## 2026-12-16 b13385 (latest tag) test results
 
 - Staged and verified **b13385** (`451ada150`, published 2026-12-16T18:50:05Z, Clang 22.1.8, `1.2.0-dev`;

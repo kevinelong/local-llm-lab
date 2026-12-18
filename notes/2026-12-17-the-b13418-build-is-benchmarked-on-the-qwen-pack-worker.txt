@@ -5,8 +5,39 @@ Started: 2026-12-17 23:19
 
 ## What this turn changed
 
+- Wrote `results/b13418/repack-pair.json` (4 llama-bench runs: b13418 and b13385, default repack
+  and `--repack 0`, commands, exit codes, means/std, repetitions, model shard sha256s, build
+  hashes, gates).
+- Wrote `docs/evidence/b13418-results.md` (measured numbers, build hashes, command lines, reading).
+- Prepended the 2026-12-17 b13418 section to `CONTINUE-HERE.md`.
+- Wrote the task proof note `docs/evidence/the-b13418-build-is-benchmarked-on-the-qwen-pack.md`.
+- `tools/gate-b13418-results.py` unchanged (already carries the acceptance checks).
+
 ## What was measured
+
+- Same-session pair on `D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf`
+  (30.63 GiB, sha256 `3541f3a4...`), flags `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512
+  -n 128 -r 3`, CUDA RTX 5070:
+  - b13418 default 460.53 ± 58.58 pp512 / 48.79 ± 0.43 tg128, exit 0.
+  - b13418 `--repack 0` 454.34 ± 65.86 / 48.38 ± 0.19, exit 0.
+  - b13385 default 454.97 ± 60.64 / 48.75 ± 0.53, exit 0.
+  - b13385 `--repack 0` 449.72 ± 59.56 / 48.64 ± 0.41, exit 0.
+- b13418 vs b13385: +1.2 % pp512, +0.08 % tg128, flat within the repetition std. Repack arm flat
+  on the CUDA placement (-1.3 % / -0.8 %). Cross-session drift larger (b13385 yesterday 438.52 /
+  45.72 vs 454.97 / 48.75 today).
+- Gates before each arm: free physical 33.48-33.75 GiB (floor 9), commit free 19.74-19.84 GiB
+  (floor 8); `ollama ps` empty, no llama-server/Strata resident; one inference workload at a time.
 
 ## Not done, and why
 
+- `--no-repack` does not exist in b13418's `llama-bench` (help lists `--repack <0|1>` only), so the
+  off arm is `--repack 0`, matching the b13333 row.
+- No quality/KLD re-run: this row is the throughput repack pair; b13333's pure-CPU KLD stands.
+- Raw `.out` logs kept outside declared files at `C:/Users/kevin/tmp/b13418-bench/`.
+
 ## What is now fragile
+
+- `-r 3` per arm, one session, one prompt shape: pp512 std ±58-66 (~13 %) cannot resolve changes
+  under ~10 %; only same-session comparisons are valid.
+- b13418's release asset hashes come from `ai_bench/staged-llamacpp-b13418/STAGE.json`; a re-stage
+  would need those hashes re-verified.
