@@ -55,6 +55,17 @@ The 2026-12-17 repoll returned **387** Watch Later videos, **76** of them new si
     generator; Dust 9B 3D; local vector art/logo generators; voice control of a PC.
 13. **Security, DRM and provenance** - HDCP DRM key leak found by an AI agent; malware in
     uncensored model packs; HF model provenance before running; uncensored model risks.
+14. **Agent harness architecture** - coding-agent harnesses and adapters, skill packs, hooks,
+    permission/approval models, headless and JSON modes, planner/reviewer/implementer loops,
+    tool-use and context policies, evaluation harnesses, MCP alternatives, agent benchmarks
+    (Vals, ProgramBench, SWE-bench variants) and cost-per-task.
+15. **Multi-agent / swarm architecture (priority)** - swarm speed and quality studies (Vals
+    Swarm Speed, Vibe Code Bench), parallel candidates vs best-of-n selection (OpenCollab),
+    delegation vs one worker (Samway, Geng & Neubig), coordination and handoff failures
+    (SWE-Team-Bench, AsynCodeBench), role separation (planner/scout/reviewer/implementer),
+    orchestration frameworks (OpenAI Symphony, LangGraph, Microsoft Agent Framework, OpenAI
+    Agents SDK, GitHub Agentic Workflows, DeepSeek Harness subagents, Claude Code teams),
+    token/cost per verified outcome and when a second agent earns its keep.
 
 ## Channels to check every run
 
