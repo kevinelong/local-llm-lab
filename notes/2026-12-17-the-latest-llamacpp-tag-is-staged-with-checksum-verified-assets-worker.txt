@@ -5,8 +5,27 @@ Started: 2026-12-17 15:59
 
 ## What this turn changed
 
+Staged llama.cpp tag b13418 under C:/Users/kevin/ai_bench/staged-llamacpp-b13418:
+- release-b13418.json (tag b13418, commit b06819177df7a0d97d7dbe69a9247c018278393d, published 2026-12-17T14:19:32Z)
+- llama-b13418-bin-win-cuda-13.5-x64.zip (230,060,563 B) sha256 e330e083e2f7087127257dc9e7a96d48accf331c27af24b76f718dd00381817c = release digest
+- cudart-llama-bin-win-cuda-13.5-x64.zip (426,314,199 B) sha256 c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba = release digest
+- bin/ extracted flat from both zips (56 files), incl. bin/llama-cli.exe and bin/llama-bench.exe
+- STAGE.json with the required fields (tag_name, target_commitish, assets digest/local_sha256/match, version_output, version_reading)
+Added docs/evidence/the-latest-llamacpp-tag-is-staged-with-checksum-verified-assets.md.
+tools/gate-b13418-stage.py already had the acceptance checks from the seed commit and was not edited.
+
 ## What was measured
+
+- Disk before staging: C: 213.88 GiB free, D: 112.06 GiB free; downloads 0.61 GiB plus 56 extracted files.
+- The directory already held the complete cudart zip and a truncated llama zip (192,409,600 B, sha256 dbb0d00c...) on open; removed and re-downloaded the llama zip fresh (4.2 s).
+- bin/llama-cli.exe --version: "version: 1.2.0-dev (build 13418, commit b06819177) / built with Clang 22.1.8 for Windows x86_64"
+- python tools/gate-b13418-stage.py -> "gate-b13418-stage: OK - b13418 staged, both assets checksum-verified, build 13418 runs", exit 0.
 
 ## Not done, and why
 
+No benchmark or model load. Row note says no benchmark runs in this row; none was attempted.
+
 ## What is now fragile
+
+- staged-llamacpp-b13418 sits on C:, not D: (per the row's acceptance path); it is ~1.3 GB once extracted. C: was 213.88 GiB free at staging.
+- The presence of a partial llama zip at turn open suggests another process or a pre-turn fetch touched the directory; the fresh download is verified, so only the truncated pre-state is lost.
