@@ -1,0 +1,112 @@
+{
+  "task": "the-b13418-build-is-benchmarked-on-the-qwen-pack",
+  "date": "2026-12-17",
+  "model": {
+    "file": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "pack": "ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M (3 shards, 30.63 GiB)",
+    "shards": [
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "bytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "bytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "bytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ]
+  },
+  "builds": {
+    "b13418": {
+      "version": "1.2.0-dev (build 13418, commit b06819177)",
+      "commit": "b06819177df7a0d97d7dbe69a9247c018278393d",
+      "published_at": "2026-12-17T14:19:32Z",
+      "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13418/bin/llama-bench.exe",
+      "release_asset": "llama-b13418-bin-win-cuda-13.5-x64.zip",
+      "release_asset_sha256": "e330e083e2f7087127257dc9e7a96d48accf331c27af24b76f718dd00381817c"
+    },
+    "b13385": {
+      "version": "1.2.0-dev (build 13385, commit 451ada150)",
+      "commit": "451ada150871b11dc8efd4c0111421797f6323ea",
+      "published_at": "2026-12-16T18:50:05Z",
+      "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13385/bin/llama-bench.exe",
+      "release_asset": "llama-b13385-bin-win-cuda-13.5-x64.zip",
+      "release_asset_sha256": "07ac73971ebe64a455cc4448b61ff6a323b79a61e80ed50e13fae8e7986a7980"
+    }
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070, 12199 MiB, compute capability 12.0",
+    "cpu": "Intel Core Ultra 9 285 (24 logical, Arrow Lake 8P+16E)",
+    "os": "Windows 10.0.26300",
+    "flags": "-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+    "gates": "free physical 33.48-33.75 GiB (floor 9), commit free 19.74-19.84 GiB (floor 8); Ollama idle (ollama ps empty), no llama-server or Strata process, one inference workload at a time",
+    "repack_flag_note": "llama-bench in b13418 has no --no-repack flag (only --repack <0|1>, default 1); the off arm is --repack 0, matching the b13333 pair."
+  },
+  "runs": [
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13418/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 460.53,
+      "pp512_std": 58.58,
+      "tg128_mean": 48.79,
+      "tg128_std": 0.43
+    },
+    {
+      "build": "b13418",
+      "arm": "--repack 0",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13418/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 454.34,
+      "pp512_std": 65.86,
+      "tg128_mean": 48.38,
+      "tg128_std": 0.19
+    },
+    {
+      "build": "b13385",
+      "arm": "default (repack on)",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13385/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 454.97,
+      "pp512_std": 60.64,
+      "tg128_mean": 48.75,
+      "tg128_std": 0.53
+    },
+    {
+      "build": "b13385",
+      "arm": "--repack 0",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13385/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 449.72,
+      "pp512_std": 59.56,
+      "tg128_mean": 48.64,
+      "tg128_std": 0.41
+    }
+  ],
+  "summary": {
+    "b13418_default_vs_b13385_default": {
+      "pp512_ratio": 1.0122,
+      "tg128_ratio": 1.0008
+    },
+    "b13418_repack0_vs_default": {
+      "pp512_ratio": 0.9866,
+      "tg128_ratio": 0.9916
+    },
+    "b13385_repack0_vs_default": {
+      "pp512_ratio": 0.9885,
+      "tg128_ratio": 0.9977
+    },
+    "reading": "Same-session comparison: b13418 default pp512 460.53 vs b13385 default 454.97 (+1.2 %, inside the +-59-61 std), tg128 48.79 vs 48.75 (+0.08 %, inside the 0.43-0.53 std). Flat within noise. Prior b13385 session (2026-12-16) read 438.52/45.72, so cross-session drift (~6.6 % decode) exceeds the build difference."
+  }
+}
