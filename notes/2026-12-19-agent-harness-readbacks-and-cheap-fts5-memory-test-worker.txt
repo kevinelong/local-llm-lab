@@ -1,0 +1,12 @@
+# Agent/harness readbacks are recorded and one cheap FTS5-tool memory test runs on the staged q2_0 pack - agent-harness-readbacks-and-cheap-fts5-memory-test
+
+Task: agent-harness-readbacks-and-cheap-fts5-memory-test
+Started: 2026-12-19 14:38
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
