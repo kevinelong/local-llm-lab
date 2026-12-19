@@ -5,6 +5,52 @@
   as owed and do not displace the latest item from the shortlist or the day's test. If a queue has a
   backlog and a fresh change, the fresh change runs first. Record this in scan shortlists and handoffs.
 
+- **2026-12-19, scheduled scan (~21.8 h): llama.cpp tags 19 builds b13467-b13508 (`b13507` newest release object
+  12-19T12:03:49Z, 36 assets 5,884,993,806 B; `b13508` tag-only `1467ed50f` release 404; `b13487` first tag carrying
+  `#34863` split-mode tensor buffers, `#31512` CUDA TQ1_0/TQ2_0, `#34577` moe-cache in-graph lookup, `#33562` unified
+  KV pause/recompute; `b13489` = `#35153` Glimmer 1.5 vision/video; `b13502` = `#34768` CUDA MXFP4 few-row MMQ;
+  `master` 9 ahead with `#34276` router context_length and `#26460` KV cache re-created when FA disabled untagged;
+  44 PRs merged, v1.2.0 unchanged; open `#35042` trap still unfixed, `#35172`/`#35183`/`#35189` are MoE-cache/fit
+  PRs for our Windows path, `#35115` VOID `-ncmoe>0` build 13468, `#35137` ROCm `#34202` -42% decode, `#35179` IQ
+  zero-bias); Meta ships **Muse Glimmer 1.5 30B dense** Apache-2.0 12-18 (AA Index 31 <40B top, DeepSWE 74.1, 1M ctx
+  needs 4-bit KV; llama.cpp `#35153` b13489, `#35170`/`#35195` master-only; Ollama rc0 adds it); **Mistral 5 Nano /
+  NemoChonk Nano 95B-A7B Preview**: Unsloth GGUF lastModified 12-19T11:15Z (UD-IQ2_XXS 26,760,020,512 B, UD-Q2_K_XL
+  38.33 GB, MTP 3.53 GB; 95B/7B active, 1M ctx, ~58 GiB MXFP4), **chonk.cpp v1.1.0 12-19T01:20Z / v1.2.0 12-19T07:07Z**
+  (MIT, pinned llama.cpp `80ca635e`; 3090 108.2 tok/s; 12 GB 3060 18.3 tok/s at 8K, 64 GB+ host RAM; Qwen4-35B-A3B
+  RTX A4000 16 GB 115.9/131.9 vs fitted stock 111.5/125.4, 6/6 exact tokens); **Ollama `v0.40.25-rc0`** published
+  12-19T09:09:59Z (created 07:55:59Z; llama.cpp **b13494**, muse-glimmer-1.5, MLX NemoChonk/next-block draft, headless
+  signin; stable still v0.40.24; `#20671` Windows CWE-428 unquoted autostart, `#20666` uninstaller hang, `#20669`
+  qwen3.8:27b-mlx 24 GB regression; open tool-call PRs `#20672`/`#20673`/`#20685`/`#20686`); **Strata no release, 0
+  main commits, 97 items created** (`#10276` `--deterministic` forces `--pcie-frac 1`, 37% decode cost 74 vs 117 tok/s
+  on 5060 Ti 16 GB with byte-identical answers; `#10249` boolean tool args re-render `true` -> turn-2 cached_tokens 0;
+  `#10221` unlocked PLE cold prefill 47.7% iowait; `#10219` Qwen4 tool-call repeats model-side second confirmation;
+  `#10254`/`#10267` 0.1.84 hip-rx9070 asset SHA mismatch; `#10244` `--dump-logits` 0-byte file on 0.1.83/0.1.84;
+  `#10259` NemoChonk 256K decode 15.5->11.9; `#10248` retracted; `#10279` HTTP 200 one-token reply on batch+elastic
+  KV; `#10274` `launch` auto-updates engines; `#10233` RX 9070 XT 325 t/s / HumanEval+ 90.85% on ISTA GSQ-RCO
+  IQ3_XXS); **ComfyUI no release** (`#18569` v0.49.3 backport closed and release 404; `#18562` still open; `#18571`
+  ROCm open files; `#18581` tiled VAE memory PR; `#18579` MixedPrecisionOps); HF core packs unchanged, **`Xylolabs/
+  clef-2-Strata` moved `a33c35aa29`** (accuracy curves/README 12-19T02:28Z), `AtomicChat` unverified HTTP 000; Qwen4
+  created page 100/100 in-window; **arXiv did NOT advance** (Fri 18 Dec, 89/157); **Reddit no in-window posts**
+  (Arctic Shift max 12-17T18:07Z, Redlib JS challenge, reddit 403); **agent/swarm**: Capy Swarms (104,397 sessions,
+  117.9B tokens, 96.95% cache hit, 990 verified vulns, 94.6% confirm), Paradigm Swarm Scaling Laws (relays > solos and
+  swarms, 128 agents, >$75k), Vals AI (-0.3 to +7.3 pts, 1/4 significant, 1.8-5.1x cost), Agensh 1.5 (16x6h vs 1x96h,
+  75.7%/$2,140), Epoch (swarm 25% vs long 21%), Anthropic multi-agent governance (Dec 9), omher 348 runs (lean 5-tool
+  surface).**
+  `NEWS-2026-12-19.md`, written against `NEWS-2026-12-18.md` (closed read ~14:40Z 12-18); window
+  **2026-12-18T14:35Z -> 2026-12-19T12:25Z (~21.8 h)**, read 12:14Z -> ~12:25Z. Reading only - no engine started, no
+  inference, no benchmark, `ai_bench` untouched; WSL Ubuntu Stopped at end (verified). Gates at end: physical
+  **34.42 GiB of 63.46**, commit free **29.08 GiB of 71.96**, GPU **2,369 of 12,227 MiB at 7 %**, driver 617.24;
+  listeners: 11434 pid 58384 (Ollama), nothing on 8006/8080/30450. Lab state carried: engine 0.1.66, own pack `q2_0`
+  (`qwen4exp`), staged `unsloth` UD-IQ2_XXS + mmproj-F16; last measurement b13418 flat vs b13385 (`996abf3`).
+  Shortlist (latest first): (1) edit llama.cpp gate to `b13507`/`b13508`; (2) gated download + **Muse Glimmer 1.5 30B**
+  dense test on b13507; (3) gated chonk.cpp v1.2.0 / NemoChonk 95B-A7B pair (Qwen4 A4000 fitted-stock comparison,
+  6/6 exact tokens; Unsloth UD-IQ2_XXS 26.76 GB); (4) Strata 0.2.34 declaration edits with the new readbacks; (5)
+  Ollama v0.40.25-rc0 declaration + CWE-428; (6) ComfyUI `#18562` + `#18581` when 8006 returns; (7) agent/swarm +
+  harness readbacks and one cheap relay-vs-solo/lean-tool test. **Gated on Kevin:** llama.cpp b13507 download, Muse
+  Glimmer 1.5 (~17-20 GB), chonk.cpp + NemoChonk 26.76 GB, Strata 0.2.34 bump, ComfyUI image pair, plus unchanged
+  earlier gates. Method: `gh api -X GET search/issues` needed for `-f` fields; HF API HTTP 000 retries unverified;
+  Arctic Shift cap/lag; per-video yt-dlp upload_date needed; PowerShell `$`-stripping once (single quotes fixed).
+
 - **2026-12-18, scheduled scan (~24.1 h): llama.cpp tags b13435-b13465 (`b13465` is tag-only, release object 404, commit
   `42d85ab2d` 12-18T12:33Z; newest release object `b13435` 12-17T19:03Z, 37 assets) carry `--moe-cache-fit` (`#34318`)
   plus `#29144`/`#34964`/`#34980`/`#34995`; 30 commits in b13435..b13465 and `master` ahead 7 with `#34863` (do not

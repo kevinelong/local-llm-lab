@@ -798,6 +798,8 @@ the 2026-10-15 overnight report is also at [`instruments/overnight-20261011/REPO
 The two `RECENT-WORK-*.html` reports and the September 23 completion report have no mirror in this repo -
 they exist only in the working tree.
 
+**2026-12-19 &middot; [Daily news scan: llama.cpp tags 19 builds to b13507/b13508, tagging #34863/#31512 in b13487 and #34768 in b13502 with #34276/#26460 untagged; Meta ships Muse Glimmer 1.5 30B dense; Mistral 5 Nano / NemoChonk 95B-A7B gets Unsloth GGUFs and chonk.cpp v1.2.0; Ollama v0.40.25-rc0 bumps to b13494; Strata 0.2.34 files 97 items including a 37% --deterministic decode cost and a boolean tool-arg reuse break; Capy Swarms, Paradigm relays and Agensh/Epoch swarm studies surface](NEWS-2026-12-19.md)**
+
 **2026-12-18 &middot; [Daily news scan: llama.cpp tags b13435-b13465 with `--moe-cache-fit` in b13435 and #34863/#31512 untagged on master; Strata ships 0.2.34 / Control+engines 0.1.84 retiring strata-q4-lite on AMD and adding opt-in STRATA_REPEATABLE; Ollama v0.40.24 bumps to b13448; ComfyUI v0.49.2 is tag-only with a silent img2img denoise report; nvidia Qwen4-NVFP4 moves revision; HF SmolSwarm 9B trains a 4-agent shared-board team](NEWS-2026-12-18.md)**
 
 **2026-12-17 &middot; [Daily news scan: llama.cpp tags b13406-b13418 and merges `--moe-cache-fit` (#34318) untagged; #34957 fixes a 35 % qwen3.6-MoE E-core slowdown in b13410, #34973 changes host-lookup MoE-cache numerics in b13412, #32159 is tagged from b13406; Ollama promotes v0.40.23 to stable by rename; Strata files 87 items with a Windows 0.1.79/0.1.83 crash and slowdown reports; NVIDIA publishes a 46.9 GB NVFP4 Qwen4-35B-A3B](NEWS-2026-12-17.md)**
