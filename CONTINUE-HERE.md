@@ -1,3 +1,36 @@
+## 2026-12-19 Muse Glimmer 1.5 30B UD-Q4_K_XL tested on llama.cpp b13515 with --fit placement and RAM recorded
+
+- **Task `muse-glimmer-1-5-30b-is-tested-on-llama-cpp` done and measured.** Downloaded
+  `unsloth/Muse-Glimmer-1.5-30B-GGUF` rev `2f2d818a542e31d00203291df69713c8fbbf11bf`
+  `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` (15,686,273,120 B / 14.61 GiB; sha256
+  `638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa` matches HF LFS oid) to
+  `D:/models/muse-glimmer-1.5-30b/` after recording **D: 52,552,105,984 B (48.94 GiB) free** and
+  C: 235,730,636,800 B; D: after download 36,865,830,912 B (34.33 GiB). GGUF: arch `muse-glimmer`,
+  dense 30B (`n_expert=0`, 52 blocks, 6656 embd, 32 heads / 2 KV, SWA 2048).
+  - **Engine llama.cpp b13515** (`build b13515-3e3b48794`, commit `3e3b487943`, Windows CUDA 13.5,
+    staged at `C:/Users/kevin/ai_bench/staged-llamacpp-b13515`; `b13516` tag-only). Command:
+    `llama-server.exe -m ... -c 8192 --fit on --reasoning-effort low -np 1 -lv 4` (one inference
+    workload at a time; Ollama idle, WSL stopped).
+  - **--fit placement**: `set ngl_per_device[0].n_layer=35` (fit took 2.27 s; target margin 1024 MiB
+    not met, reduced 4,595 MiB): **CUDA0 35/53 layers** (34 repeating + output, model buffer
+    9,551.12 MiB; CUDA0 9,923 MiB used / 1,111 MiB free), **18 repeating layers CPU_Mapped**
+    (3,318.39 + 4x259.70 + 1,038.79 = 5,394.68 MiB); CUDA0 KV 134.5 MiB, CPU KV 67 MiB, compute
+    CUDA0 210.92 MiB + CUDA_Host 75.53 MiB.
+  - **RAM**: before load free physical 36,848,218,112 B (34.32 GiB) / commit 31,269,003,264 B
+    (29.12 GiB); after load idle 22,249,787,392 B (20.72 GiB) / 20,538,638,336 B (19.13 GiB); min
+    during throughput probe (56 samples) 20.97 GiB physical / 19.01 GiB commit, GPU used peak
+    11,181 MiB; min during battery (186 samples) 17.54 GiB commit, GPU used peak 11,244 MiB, min
+    free 700 MiB. After stop: 37.39 GiB physical / 31.35 GiB commit, GPU 1,148 MiB.
+  - **Throughput probe** (`benchmarks/speed-probe-2026-11-22.py`, 400 tokens x 3, prompt 176):
+    **10.4 / 10.2 / 10.2 tok/s, median 10.2 tok/s** (engine log ~10.0 tok/s per 611-token decode).
+  - **30/30 battery** (`benchmarks/quality-pass-2026-11-22.py`, runs 3, max_tokens 640, temp 0,
+    seed 0, reasoning effort `low`): **30/30 = 100 %**, all 30 rows `finish=stop`, wall 411.7 s,
+    longest row 61.59 s.
+  - Evidence `docs/evidence/muse-glimmer-1-5-30b-is-tested-on-llama-cpp.md`, result
+    `results/muse-glimmer-1-5-30b-2026-12-19.json`, gate `tools/gate-muse-glimmer-test.py`
+    (strengthened: 30/30 battery, fit placement, sha256, evidence phrases; exit 0), `python
+    tools/check-docs.py --root .` exit 0. Raw logs at `C:/Users/kevin/ai_bench/muse-glimmer-20261219/`.
+
 ## 2026-12-19 NemoChonk Nano 95B-A7B Preview (Compact) measured once on Strata 0.2.35
 
 - **Task `nemochonk-nano-95b-a7b-preview-is-tested` done and measured.** Downloaded the Compact
