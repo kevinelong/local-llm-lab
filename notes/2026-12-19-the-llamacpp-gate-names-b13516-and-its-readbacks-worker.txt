@@ -1,0 +1,12 @@
+# The llama.cpp build gate names b13516/b13515 and the open readbacks from the 12-19 scan - the-llamacpp-gate-names-b13516-and-its-readbacks
+
+Task: the-llamacpp-gate-names-b13516-and-its-readbacks
+Started: 2026-12-19 07:41
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
