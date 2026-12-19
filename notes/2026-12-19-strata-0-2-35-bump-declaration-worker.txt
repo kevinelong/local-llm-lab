@@ -5,8 +5,38 @@ Started: 2026-12-19 07:44
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md section 1b: added the **2026-12-19 v0.2.35** declaration at the top of the
+  dated list (published 13:57:21Z, 39 assets, 6,864,437,397 B; app 0.2.35, Control 0.1.85, new
+  `strata-nemochonk` 0.1.85; NVIDIA Qwen4 main engine stays 0.1.84, q4-lite Windows stays 0.1.84,
+  inkling2/hy4/ling32 stay 0.1.83; feed sequence 160 generated at 13:39:46Z; v0.2.34 superseded).
+  Recorded the fix list #10194/#10186/#10210/#10174/#10203/#10195/#10225/#10226/#10201, NemoChonk
+  sizes and the unmeasured-card caveat, and readbacks #10307/#8076/#10281/#10275/#10319/#10318/
+  #10317/#10186/#10287. Bump stays gated on Kevin.
+- Section 6 gained `strata_engine_selection` (#10307, #10186) and `strata_windows_zero_copy_experts`
+  (#8076).
+- Section 11 copy-paste block gained `strata_release: "0.2.35"` and updated the app/Control comment.
+- Section 12 gained the 0.2.35 engine-version boundary row (Qwen4 stays 0.1.84, NOT 0.1.85) and
+  readback rows for #10307, #8076, #10275, #10281.
+- Provenance paragraph records the 2026-12-19b addition and that no run was taken.
+- docs/evidence/strata-0-2-35-bump-declaration.md records the change and both checks.
+
 ## What was measured
+
+- Base before edits: `python tools/gate-strata-0-2-35.py` exit 1 naming all missing tokens;
+  `python tools/check-docs.py --root .` exit 0 (294 markdown, 28 rows).
+- After the last edit: gate exit 0 ("gate: OK - Strata 0.2.35 release declaration and readbacks are
+  present"); check-docs exit 0 (295 markdown, 28 rows, "check-docs: ok").
+- No engine started, no download, no benchmark; source is NEWS-2026-12-19b.md section 3 only.
 
 ## Not done, and why
 
+No download or engine start: this row is a declaration edit and its note says edit only; the bump
+from 0.2.35 stays gated on Kevin.
+
 ## What is now fragile
+
+- The 0.2.35 component matrix is split (Control 0.1.85, nemochonk 0.1.85, Qwen4 Windows 0.1.84,
+  q4-lite Windows 0.1.84, inkling2/hy4/ling32 0.1.83); a later release may move them differently, so
+  re-read the feed per component rather than assuming one version.
+- #10307 and #8076 are open fixes, not shipped; a Windows arm relying on zero-copy in-place experts
+  or per-index CUDA engine selection must read the state back.
