@@ -64,6 +64,33 @@ prompts earlier (AMD, not ours); `#20690` server record rewrote Llama 3 metadata
 README/docs. **No bump to an rc and no run**: none of these changes our recorded rows; the existing
 two-argument tool-call assertion is the instrument when a stable lands.
 
+### 1d. Dated ComfyUI release declarations
+
+**2026-12-19 - no release; `v0.49.3` is tag-only (release 404).** Newest published release remains
+**`v0.49.0`** (12-15T01:20:26Z); tags `v0.49.1` (`0df3a9ad36`), `v0.49.2` (`7eab59be24`) and
+**`v0.49.3` (`a75193d3fb`)** all answer **404** on the releases endpoint, so all three are
+tag-only, and the `v0.49.3` backport PR `#18569` closed 12-18T18:33Z. **0 commits in the 12-19
+window** (second scan, 12:25Z-14:30Z), **6 items created**:
+- **`#18584` PR** `Compute the Qwen3.5 vision patch embed as a linear layer` (fixes `#18540`): the
+  patch embed is a `Conv3d` with kernel=stride applied to single patches (exactly a linear layer);
+  with cudnn disabled (which `model_management` does on every AMD card newer than RDNA2) ATen's
+  native path **segfaults on ROCm 7.2 from 96 patches** and is slow elsewhere - the Qwen-Image 2.1
+  RDNA3 Conv3d segfault family carried on 12-17. Needs a build containing the PR; AMD path, not ours.
+- **`#18583` PR** `fix(minimax): unwrap single-element list latent in MiniMaxH3ImageModel.forward`
+  (fixes `#18495`; single-element list latent `x.device` AttributeError).
+- **`#18562`** (img2img `denoise < 1.0` silently returns the input image on GPU, v0.49.2) **still
+  open**, 1 comment, updated 12-18T13:57Z - the same image pair (`denoise 0.65 GPU vs CPU + prompt
+  ablation`) stays gated on port 8006.
+- Also created: `#18582` queue taking long (no detail), `#18581` PR vectorize tile feathering + lower
+  peak memory in tiled VAE decoding (RTX 5090), `#18580` Kandinsky ImageSR 2.0 Flash + original 4B
+  update, `#18579` PR MixedPrecisionOps torch.compile `torch.Size` assertion.
+- **Adjacent `Comfy-Org/comfy-aimdo`**: no commits; **`#157` PR** (12:27Z) raise soft `RLIMIT_NOFILE`
+  to hard once at startup (ROCm) + consume sticky HIP last error + sync before VRAM teardown (fixes
+  `#156`); author ran syntax-only checks, no GPU (ROCm, not our CUDA box).
+**No bump and no run**: 8006 is down; the `#18562` pair (~15 min) stays gated on the server, and
+`#18584` needs a build containing the PR. Every line is from `NEWS-2026-12-19b.md` §5 and
+`NEWS-2026-12-19.md` §4.
+
 ## 2. Pack identity
 
 | Field | Why it exists | Readback |
@@ -324,6 +351,11 @@ win. | `-lv 4` slots line; companion `llama-cli` `hit rate = N %`; `CACHE-CEILIN
 | `comfyui_v0490_tag_only` | **New 2026-12-14 (second scan).** ComfyUI `v0.49.0` is a **tag with a 404 release** (`81ede5430`, 22:59Z; release list still `v0.48.0`); a tag is not a release; no 0.49.0 row exists. | release page state + tag sha |
 | `comfyui_hooked_conditioning_dynamic_vram` | **New 2026-12-14 (second scan).** `#18447`: hooked conditioning fails under dynamic VRAM with a **bf16 checkpoint run in fp16** (`mat1 and mat2 must have the same dtype, but got Half and BFloat16`); renders with `--disable-dynamic-vram`; dummy zero-weight rank-1 LoRA repro; fix PR `#18448` open. Declare dynamic VRAM setting and checkpoint dtype; a row with `--disable-dynamic-vram` is a different path. | args + dtype + `--disable-dynamic-vram` control |
 | `comfyui_sparse_attention_turing` | **New 2026-12-14 (second scan).** `#18460` no bf16 cast for sparse attention on **Turing**; open `#18458` top_p mask slice change; `#18455` MiniMax H3 artifacts traced to `5fd7777a7`; `#17861` resident quantized weights GEMM AMD only ("no observable speedup on NVIDIA"); `#18459` Krea 2 KV-cache/training regressions merged. Image batch-1/4 pair stays gated on **8006**. | GPU arch + flags + 8006 state |
+| `comfyui_v0493_tag_only` | **New 2026-12-19.** ComfyUI **`v0.49.3`** (`a75193d3fb`) is a **tag with a 404 release**; `v0.49.1` (`0df3a9ad36`) and `v0.49.2` (`7eab59be24`) are also 404, newest published is still `v0.49.0`; backport PR `#18569` closed 12-18T18:33Z. A tag is not a release; a row names the **published** version, not the newest tag. | release page state + tag sha |
+| `comfyui_qwen35_vision_patch_embed_conv3d` | **New 2026-12-19.** `#18584` PR `Compute the Qwen3.5 vision patch embed as a linear layer` (fixes `#18540`): the patch embed is a `Conv3d` with kernel=stride on single patches, exactly a linear layer; with cudnn disabled (every AMD card newer than RDNA2) ATen's native path **segfaults on ROCm 7.2 from 96 patches**. Needs a build containing the PR; AMD path, not our CUDA box. Qwen3.5 vision rows on AMD declare the build. | ComfyUI build/tag + GPU arch + cudnn state |
+| `comfyui_minimax3_list_latent` | **New 2026-12-19.** `#18583` PR `unwrap single-element list latent in MiniMaxH3ImageModel.forward` (fixes `#18495`; list latent `x.device` AttributeError). MiniMax H3 rows on a build without the PR fail on a single-element list latent. | ComfyUI build/tag + latent list shape |
+| `comfyui_img2img_denoise_silent` | **New 2026-12-19.** `#18562` (open, 1 comment, updated 12-18T13:57Z): img2img `denoise < 1.0` on GPU silently returns (approx.) the input image with no error (reproduced on flux1-dev-fp8/bf16, with/without `--disable-dynamic-vram`; works at denoise 1.0 on GPU and 0.65 on CPU). A GPU img2img row at `denoise < 1.0` is VOID until fixed; the pair (denoise 0.65 GPU vs CPU + prompt ablation) is gated on **8006**. | issue state + denoise + GPU/CPU + prompt ablation |
+| `comfyui_aimdo_rocm_open_file_limit` | **New 2026-12-19 (adjacent `Comfy-Org/comfy-aimdo`).** `#157` PR (12:27Z) raises soft `RLIMIT_NOFILE` to hard once at startup (ROCm), consumes the sticky HIP last error, and syncs before VRAM teardown (fixes `#156`); author ran syntax-only checks, no GPU. ROCm only, not our CUDA box; aimdo version/state stays a ComfyUI row's declaration. | aimdo PR state + aimdo version + OS |
 
 ## 7. Sampler and client
 
@@ -472,6 +504,7 @@ strata_app_version: ""      # 0.2.35: app and Control move without the engine; q
 strata_control_version: ""
 strata_route: ""            # main engine | q4-lite (0.2.30 changed a 12 GB NVIDIA card's default)
 ollama_release: "v0.40.25-rc0"  # 2026-12-19: prerelease; stable v0.40.24; llama.cpp b13494; installed pin 0.40.6 (§1c)
+comfyui_release: "v0.49.0"     # 2026-12-19: newest published; v0.49.1/.2/.3 tag-only, release 404; #18562 open (§1d)
 # pack
 pack_repo: ""
 pack_revision: ""
@@ -574,6 +607,10 @@ the release name.
 | **Strata batched greedy on sm_89 below CUDA 13.2 (§6)** | **VOID on sm_89, CUDA < 13.2** | `#9828`: request A fourth token 1196 vs 1073 sharing a decode step (two-row Q8 hyper-connection read, two sm_89 GPUs); `1066512be` locks ssp order only CUDA >= 13.2; our sm_120/CUDA 13.5 untested. | GPU arch + CUDA version + batching |
 | **ComfyUI v0.49.0 as a release (§6)** | **not a release** | `v0.49.0` tag has a 404 release (`81ede5430`); release list still v0.48.0; a tag is not a release. | release page state |
 | **ComfyUI hooked conditioning + dynamic VRAM + bf16 checkpoint in fp16 (§6)** | **VOID path until `#18448`** | `#18447`: `mat1 and mat2 must have the same dtype, but got Half and BFloat16`; renders with `--disable-dynamic-vram`; dummy zero-weight rank-1 LoRA repro. | args + dtype + dynamic VRAM flag |
+| **ComfyUI `v0.49.3` as a release (§6)** | **not a release (404)** | `v0.49.3` tag `a75193d3fb` answers **404** as a release; `v0.49.1`/`v0.49.2` also 404; newest published still `v0.49.0`; backport PR `#18569` closed 12-18T18:33Z. | release page state + tag sha |
+| **ComfyUI img2img `denoise < 1.0` on GPU (§6)** | **VOID path until `#18562`** | `#18562` (open, updated 12-18T13:57Z): img2img `denoise < 1.0` on GPU silently returns (approx.) the input image, prompt has no visible effect; works at denoise 1.0 GPU and 0.65 CPU; reproduced with and without `--disable-dynamic-vram`. | issue state + denoise + GPU/CPU + prompt ablation |
+| **ComfyUI Qwen3.5 vision patch embed Conv3d on AMD (§6)** | **needs build with `#18584`; AMD path** | `#18584` PR (fixes `#18540`): `Conv3d` kernel=stride on single patches -> linear layer; cudnn disabled (AMD newer than RDNA2) makes ATen's native path segfault on ROCm 7.2 from 96 patches; not our CUDA box. | ComfyUI build/tag + GPU arch + cudnn state |
+| **ComfyUI MiniMax H3 single-element list latent (§6)** | **needs build with `#18583`** | `#18583` PR (fixes `#18495`): unwrap single-element list latent in `MiniMaxH3ImageModel.forward` (`x.device` AttributeError). | ComfyUI build/tag + latent list shape |
 | **`#34744` `--override-kv` array keys** | **not fixed (closed unmerged)** | Array keys parsed, exit 0, silently did nothing (`llama_model_kv_override` has no array encoding; array readers bypass overrides); scalar overrides still apply. | issue state + value readback |
 | **`#34276` router `/v1/models` context_length** | **first tag `b13515`** (`3e3b487943`, release object 2026-12-19T14:25:25Z) | Router reported `n_ctx_train` instead of the allocated `--ctx-size` for `context_length` (closes `#34258`); a server row reads `/v1/models` against its `--ctx-size`. | `/v1/models` `context_length` + `--ctx-size` |
 | **`#26460` KV cache re-created when FA resolves disabled** | **first tag `b13516` (tag-only)**, commit `8f3abefc73`, release 404 | Re-creates the KV cache when flash attention resolves to disabled (performance and layout bug); `master` is 2 ahead of `b13515` / 1 ahead of `b13516` with `#35218`. | build id + `-fa` setting + compare `b13515...<tag>` |
@@ -622,3 +659,8 @@ published 12-19T09:09:59Z with llama.cpp `b13494`, stable `v0.40.24`, and readba
 `#20685`/`#20686`, `#20691`, `#20690`, `#20688`, `#20671`, `#20666`, `#20669`), the `#20685`/`#20686`
 tool-argument note (§6) and the `ollama_release` copy-paste line (§11) - from `NEWS-2026-12-19.md` and
 `NEWS-2026-12-19b.md`; no run was taken for this edit.
+**2026-12-19 (ComfyUI)** added the ComfyUI release declaration (§1d: no release, `v0.49.3` tag-only
+with release 404, `#18562` still open, `#18584` `Conv3d`->linear patch embed, `#18583` MiniMax3
+single-element list latent, aimdo `#157` ROCm open-file limit), the five `comfyui_*` readback rows
+and boundary rows (§6, §12) and the `comfyui_release` copy-paste line (§11) - from
+`NEWS-2026-12-19.md` §4 and `NEWS-2026-12-19b.md` §5; no run was taken for this edit.

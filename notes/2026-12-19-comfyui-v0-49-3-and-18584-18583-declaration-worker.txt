@@ -5,8 +5,25 @@ Started: 2026-12-19 08:44
 
 ## What this turn changed
 
+DECLARATION-TEMPLATE.md: new section 1d (dated ComfyUI release declarations: no release,
+v0.49.3 tag a75193d3fb release 404, v0.49.1/.2 also 404, newest published v0.49.0, #18569 backport
+closed 12-18T18:33Z, #18584 Conv3d->linear patch embed PR with ROCm 7.2 96-patch segfault, #18583
+MiniMax3 single-element list latent PR, #18562 still open, aimdo #157 ROCm open-file limit);
+five readback rows in section 6; four boundary rows in section 12; comfyui_release line in
+section 11; provenance paragraph. Evidence in
+docs/evidence/comfyui-v0-49-3-and-18584-18583-declaration.md.
+
 ## What was measured
+
+python tools/gate-comfyui-1219.py: exit 1 at base (missing v0.49.3, #18562, #18584, #18583),
+exit 0 after the edit. python tools/check-docs.py --root .: exit 0 after the edit.
 
 ## Not done, and why
 
+No image model run, no download, no issue/PR re-read; 8006 is down and this row is an edit only.
+The #18562 image pair stays gated on 8006.
+
 ## What is now fragile
+
+The v0.49.3 / 404 and open-state facts are quoted from the 12-19 scans and will age; a future
+release or issue close makes the dated section stale, though it is dated evidence.
