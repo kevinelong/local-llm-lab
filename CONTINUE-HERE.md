@@ -1,3 +1,39 @@
+## 2026-12-19 NemoChonk Nano 95B-A7B Preview (Compact) measured once on Strata 0.2.35
+
+- **Task `nemochonk-nano-95b-a7b-preview-is-tested` done and measured.** Downloaded the Compact
+  pack `strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata` rev `179144617d86d5c0580faeff2a267a61358ce809`
+  (38,153,666,560 B / 35.53 GiB, sha256 `27d47907...60812`) to `D:/models/strata-nemochonk/` after
+  recording D: free disk 117,533,126,656 B (109.46 GiB; 52,552,105,984 B left after all downloads).
+  Staged `strata-nemochonk` 0.1.85 (build `3be015c49a0c+cuda13.0-win-x86_64`, tarball sha256
+  `b7ddc9cf...a31a`) from Strata v0.2.35 and control 0.1.85; staged llama.cpp b13515
+  (`3e3b48794`, b13516 is tag-only) and `unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF`
+  `UD-IQ2_XXS` (26,760,020,512 B, rev `230bd63684ec...`, sha256 `72a642e0...5839`).
+  - **Strata run** (`strata-nemochonk.exe --serve --model ...Compact.strata --ctx 8192`, standard-v1
+    `performance-prompt-4k-r1` rendered `reasoning_effort=high` = **2,999 prompt tokens** under
+    Tekken v15, greedy, max 512): READY 49.98 s; prompt **418.62 tok/s** (7,164 ms); decode
+    **48.99 tok/s** (512 tokens / 10,450.84 ms, `finish=length`, expert hits 75,594/153,530);
+    VRAM peak **12,401,508,352 B (11.55 GiB)**; engine plan pinned **29.02 GiB RAM** (working set
+    30.12 GiB, private 41.46 GiB) with only 1,397/14,336 slabs (9.7 %) in VRAM; CPU experts timed
+    off (386 us vs 259 us copy); prefill uploaded 22.09 GiB of slabs at 3.06 GiB/s.
+  - **Gates**: admission passed before each load (Strata 33.83 GiB phys / 28.31 GiB commit;
+    llama.cpp 35.12 / 29.25). During the Strata run free physical fell to **2.12 GiB** and free
+    commit to **1.12 GiB**; Windows grew the commit limit 77.26 -> 92.37 GB (+15.11 GB pagefile).
+    Recorded as the Compact limit on this 64 GiB box. llama.cpp run: phys min 11.67 GiB, commit
+    min 1.41 GiB, VRAM 5.38 GiB, WS 23.12 GiB.
+  - **llama.cpp b13515** raw completion (`llama-completion.exe -no-cnv ... --cpu-moe -t 16 -b 512
+    -ub 512 --load-mode none`, no `-ot`): prompt **2,999 tokens at 853.51 tok/s** (identical 2,999
+    ids to Strata), EOS at **497 generated / 39.20 tok/s**, load 38.94 s. An earlier `llama-cli`
+    conversation-mode run evaluated 3,002 tokens (37.6 tok/s) and is not used for parity.
+  - **Token parity**: prompt ids identical 2,999/2,999; greedy output identical for the first
+    **31 tokens**, then diverges at index 31 (llama ` alpha` vs Strata ` "`) - different packs
+    (Compact 2.92 bpw experts / 6.19 bpw embedding vs UD-IQ2_XXS 2.06 bpw). Compact limits from
+    the card: KLD 0.0418 / top-1 94.58 % vs Ultra 0.0097/98.25 %, min 10 GB VRAM + 32 GB RAM,
+    no Windows 12 GB vendor row.
+  - Evidence `docs/evidence/nemochonk-nano-95b-a7b-preview-is-tested.md`, result
+    `results/nemochonk-nano-2026-12-19.json`, gate `tools/gate-nemochonk-test.py` (exit 0),
+    `python tools/check-docs.py --root .` exit 0. Raw logs at
+    `C:/Users/kevin/ai_bench/staged-strata-0.2.35/`.
+
 ## 2026-12-19 scan process revision + Watch Later auth
 
 - **Source priority (implemented in `tools/scan-topics.md` and the `tools/daily-news-scan.cmd`
