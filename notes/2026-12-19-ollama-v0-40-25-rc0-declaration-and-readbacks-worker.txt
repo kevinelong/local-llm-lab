@@ -10,3 +10,6 @@ Started: 2026-12-19 08:29
 ## Not done, and why
 
 ## What is now fragile
+- DECLARATION-TEMPLATE.md: added section 1c (Ollama dated release declarations: v0.40.25-rc0 published 12-19T09:09:59Z, llama.cpp b13494 / 22089e2be1, stable v0.40.24 unchanged, 12-19 readbacks #20689, #20685/#20686, #20691, #20690, #20688, #20671, #20666, #20669). Added #20685/#20686 to the section 6 tool_call_two_arguments row; added ollama_release to the section 11 copy-paste block; provenance paragraph updated.
+- Evidence: docs/evidence/ollama-v0-40-25-rc0-declaration-and-readbacks.md. Edit only - no download, install, engine start or benchmark.
+- Checks after last edit: python tools/gate-ollama-rc0.py -> gate: OK (exit 0); python tools/check-docs.py --root . -> ok (exit 0, 296 markdown files, 28 rows). Base before edit: gate exited 1 listing all six missing tokens.

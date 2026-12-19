@@ -38,6 +38,32 @@ incident behind it gets dropped. `[INFERENCE]` marks a claim this lab has not me
 
 **2026-12-13 - v0.2.30 (route change on 12 GB NVIDIA).** Published 12-12T19:29:07Z, **31 assets / 7,793,497,547 B**; feed **sequence 155** @ 16:10:29Z (3 h 19 min before the page); app **0.2.30**, **Control 0.1.79**, **`q4-lite` 0.1.79** (Windows CUDA 13 756,392,366 B, build `bda530469671+cuda13.0`, sm_75/86/89/120/compute_120, min driver 580.65), main `strata` engine still **0.1.73** (URL still `v0.2.25`), `inkling2`/`ling32` 0.1.73, `hy4` 0.1.67, Mac `q4-lite` 0.1.77, Intel 0.1.74. Qwen4 v3 files exist (Compact 15.3 GB, Balanced 24.9 GB) and because v3 no longer fits 12 GB, Strata now starts it on the **main engine** instead of `q4-lite`; vendor's own RTX 5070 12 GB row: decode **0.82x** at very short context, **1.06x** at 1K, **1.33x** at 4K, **1.05x** at 16K, prompt **2.0-2.2x** faster, **~18 % slower than v2 at ~100 tokens**. Engine 0.1.79 ships a real identity claim: *"golden outputs and greedy token ids were identical, speed within x0.992-x1.013"*, RTX 5070 included; v3's bytes were already on the Hub (vendor rev `7075570aad` unchanged), so the release adds an update path, not weights; `STRATA_QWEN4_ON_MAIN=0` forces `q4-lite`.
 
+### 1c. Dated Ollama release declarations
+
+**2026-12-19 - `v0.40.25-rc0` (prerelease; stable remains `v0.40.24`).** Published **12-19T09:09:59Z**,
+created 07:55:59Z, `prerelease: true`; **6 commits**: `#20649` MLX NemoChonk quantized trunk import,
+`#20680` `muse-glimmer-1.5`, **`#20676` llama.cpp bump to `b13494`** (`22089e2be1`, commit
+12-18T22:21:43Z), `#20590` MLX draft next block behind a lone verification, `#20661` tokenize control
+tokens written as text, `#20662` skip browser signin on headless Linux. `b13494` carries `#34863`,
+`#31512`, `#34577`, `#33562`, `#35153`; it is **8 behind `#34768`** (first tag `b13502`) and predates
+`#35021`/`#34276`/`#26460`. **Stable `v0.40.24` unchanged; 0 commits in the 12-19b window.** Installed
+pin stays **0.40.6** (last recorded, not re-read by this edit). The first scan's readbacks for the
+same rc: `#20671` Windows CWE-428 unquoted autostart path (triggers only when the profile path contains
+a space, which `C:\Users\kevin` does not - record the registry value), `#20666` uninstaller hang,
+`#20669` qwen3.8:27b-mlx 24 GB regression, open PRs `#20664` non-finite floats, `#20672`/`#20673`
+tool-call collation/thinking. **Readbacks created 10:00-14:30Z (9 items, no run taken):** `#20689` PR
+`fs/gguf: read 32-bit lengths and dimensions in GGUF v1` (v1 stores string/array lengths and tensor
+dims as 32-bit, the parser read them as uint64 so a v1 file failed, and the old v1 test wrote 64-bit
+values and encoded the same mistake - a pack-integrity readback); `#20685` + `#20686` PRs
+`tools: decode / parse tool arguments containing raw control characters` (literal newlines/tabs
+inside JSON strings dropped the call; `#20686` partially addresses `#20266` - same class as the
+two-argument tool-call assertion we already carry in §6); `#20691` open `gemma4:31b: llama-server
+segfaults (signal 139) on Radeon 890M (gfx1150, ROCm)`, 3 of ~10 prompts within 20 min, two image
+prompts earlier (AMD, not ours); `#20690` server record rewrote Llama 3 metadata layer on create;
+`#20688` server describe resolved manifest-list child in `/api/tags`; `#20687`, `#20684`, `#20683`
+README/docs. **No bump to an rc and no run**: none of these changes our recorded rows; the existing
+two-argument tool-call assertion is the instrument when a stable lands.
+
 ## 2. Pack identity
 
 | Field | Why it exists | Readback |
@@ -277,7 +303,7 @@ win. | `-lv 4` slots line; companion `llama-cli` `hit rate = N %`; `CACHE-CEILIN
 | `strata_first_request_pcie_frac` | **New 2026-12-13.** A first-request rate after start measures **`pcie_frac` convergence**, not steady state: `#9655` - first request 638 tokens, **0 of 638 read in 85,726 ms**, STOP before layer 2; next read 37,223 tokens at 1,493 tok/s; five cold starts of one 645-token prompt **751 / 64 / 53 / 42 / 31 tok/s** (TTFT 0.9-20.7 s), each printing `PCIe share: start 0.20 from 16 pool workers` then measuring **0.80**. `--pcie-frac 0.80` gave 180/192 then was withdrawn with more samples; steady state is free (187K prompt **2,251-2,273 prefill**, <1 % spread). `STRATA_PF_STEP_SYNC=1` prints only above **250 ms per step** (a quiet log is not a dead switch); `#9676` `/metrics` now follows the calibrated value. Declare request order and whether `/metrics` read start or settled `pcie_frac`. | first-vs-later request rate; `/metrics` `pcie_frac`; `STRATA_PF_STEP_SYNC` |
 | `strata_reused_arg_order` | **New 2026-12-13.** `#9566`: with two parallel tool calls the next request gets **`cached_tokens: 0`** although the echo is unchanged (one call reuses **3,217/4,074**); a token replay killed the dropped-separator theory and `STRATA_DEBUG=1` showed the gap empty in **7 of 7** replies while caching stayed 0. Mechanism: the model writes parameters in its own order and the server returns them in schema order, so re-rendered history does not continue the resident stream and the engine cannot rewind recurrent state. Fix `#8563` restores generated order: **193/222 -> 222/222** and **193/250 -> 250/250**, stream and non-stream. Third mechanism for `reused = 0` after `#8562` and `#8617`. | per-request `reused = N`; argument order in the echoed call |
 | `strata_dflash_drafter` | **New 2026-12-14.** `#9773`: Control 0.1.78/0.1.79 **silently starts `.strata` tiers with MTP** when `dflash2` is asked - the `engine_form()` probe markers are absent from `strata-q4-lite.exe` while `--features` prints `dflash2=1`. Read the drafter from the **engine line**, not from `--features`. | engine line's drafter; `--features`; tier name |
-| `tool_call_two_arguments` | **New 2026-12-13/14.** A multi-parameter tool call is the least reliable path across three engines: llama.cpp `#34529` returns **`arguments: {}`** as soon as a tool declares a **second** property (b13146/b13042, macOS/Metal, two conversions, stock template); Strata `#9566` breaks reuse on two args; Ollama `#20444` corrupts UTF-8 in tool arguments (plus `#20452` big integers, `#20454` tool-name corruption; `#20473/#20477/#20478` Go templates HTML-escape JSON, `<` -> `\u003c`); basalt `#2560` drops the `{"type":"function"}` wrapper. **A tool-call row must declare a two-property tool and assert both arguments arrive with their types**, in JSON and streaming. Our batteries are code repair, where a dropped second argument reads as "forgot and recovered". | tool schema with two properties; parsed arguments of both JSON and SSE calls |
+| `tool_call_two_arguments` | **New 2026-12-13/14.** A multi-parameter tool call is the least reliable path across three engines: llama.cpp `#34529` returns **`arguments: {}`** as soon as a tool declares a **second** property (b13146/b13042, macOS/Metal, two conversions, stock template); Strata `#9566` breaks reuse on two args; Ollama `#20444` corrupts UTF-8 in tool arguments (plus `#20452` big integers, `#20454` tool-name corruption; `#20473/#20477/#20478` Go templates HTML-escape JSON, `<` -> `\u003c`; and `#20685`/`#20686` - literal newlines/tabs inside JSON string arguments dropped the call, `#20686` partially addressing `#20266`); basalt `#2560` drops the `{"type":"function"}` wrapper. **A tool-call row must declare a two-property tool and assert both arguments arrive with their types**, in JSON and streaming. Our batteries are code repair, where a dropped second argument reads as "forgot and recovered". | tool schema with two properties; parsed arguments of both JSON and SSE calls |
 | `moe_cache_group_budget` | **New 2026-12-14.** `#34602` gives a dropped layout group's budget to the others: Inkling-2-Mini IQ3_S at 350 MiB read **6 of 8 groups dropped, 154 of 350 MiB lost -> 4 dropped, 10.19 -> 11.03 t/s** (2 starts each). A row names the per-group drop count and the byte budget, not only the MiB requested. | engine cache line: groups/drops/bytes; two starts |
 | `moe_cache_cpu_share_in_graph` | **New 2026-12-14.** `#34267` computes the CPU share **in graph** (the rest of `#32076`; ub 1-8). A row running the CPU share on a build inside that merge must name the build and ubatch. | build id + `--ub` + CPU share value |
 | `moe_cache_non_host_buffer` | **New 2026-12-14.** `#34635` reads experts from a non-host CPU buffer and requires **`-ub <= 32`**. Declare `-ub` for any non-host CPU buffer arm. | build id + `-ub` + buffer placement |
@@ -445,6 +471,7 @@ strata_release: "0.2.35"    # 2026-12-19: app 0.2.35, Control 0.1.85, new strata
 strata_app_version: ""      # 0.2.35: app and Control move without the engine; q4-lite/inkling2/hy4/ling32 versions differ (§1b)
 strata_control_version: ""
 strata_route: ""            # main engine | q4-lite (0.2.30 changed a 12 GB NVIDIA card's default)
+ollama_release: "v0.40.25-rc0"  # 2026-12-19: prerelease; stable v0.40.24; llama.cpp b13494; installed pin 0.40.6 (§1c)
 # pack
 pack_repo: ""
 pack_revision: ""
@@ -590,3 +617,8 @@ at 13:39:46Z, fixes #10194/#10186/#10210/#10174/#10203/#10195/#10225/#10226/#102
 `strata_engine_selection` and `strata_windows_zero_copy_experts` fields (§6), the `strata_release`
 copy-paste line (§11), and the readback boundary rows `#10307`/`#8076`/`#10275`/`#10281` and the
 0.2.35 engine-version split (§12) - from `NEWS-2026-12-19b.md`; no run was taken for this edit.
+**2026-12-19 (Ollama)** added the Ollama release declaration (§1c: `v0.40.25-rc0` prerelease
+published 12-19T09:09:59Z with llama.cpp `b13494`, stable `v0.40.24`, and readbacks `#20689`,
+`#20685`/`#20686`, `#20691`, `#20690`, `#20688`, `#20671`, `#20666`, `#20669`), the `#20685`/`#20686`
+tool-argument note (§6) and the `ollama_release` copy-paste line (§11) - from `NEWS-2026-12-19.md` and
+`NEWS-2026-12-19b.md`; no run was taken for this edit.
