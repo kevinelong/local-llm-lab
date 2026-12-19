@@ -1,0 +1,12 @@
+# The ComfyUI declaration records the v0.49.3 404 and the #18584/#18583 readbacks - comfyui-v0-49-3-and-18584-18583-declaration
+
+Task: comfyui-v0-49-3-and-18584-18583-declaration
+Started: 2026-12-19 08:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
