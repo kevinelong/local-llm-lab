@@ -1,0 +1,12 @@
+# The Ollama declaration records v0.40.25-rc0, stable v0.40.24 and the 12-19 readbacks - ollama-v0-40-25-rc0-declaration-and-readbacks
+
+Task: ollama-v0-40-25-rc0-declaration-and-readbacks
+Started: 2026-12-19 08:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
