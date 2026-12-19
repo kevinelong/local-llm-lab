@@ -1,0 +1,12 @@
+# The Strata declaration records release 0.2.35, its new NemoChonk engine and the 12-19 fixes - strata-0-2-35-bump-declaration
+
+Task: strata-0-2-35-bump-declaration
+Started: 2026-12-19 07:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
