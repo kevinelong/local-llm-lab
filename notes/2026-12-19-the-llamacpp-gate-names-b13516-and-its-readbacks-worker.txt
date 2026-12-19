@@ -5,8 +5,37 @@ Started: 2026-12-19 07:41
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md section 1 `llama_cpp_version`: build gate moved to `b13516` / `b13515`
+  (b13515 newest release object 2026-12-19T14:25:25Z, 36 assets, 5,885,081,238 B, commit `3e3b487943`,
+  #34276; b13516 tag-only commit `8f3abefc73`, release 404, #26460; master `075e6c75d9` ahead 2 with
+  #35218; v1.2.0 unchanged), while the older >= b12383 boundary for `-nkvo` + `--moe-cache-mib`
+  (#31775) stays in force below it.
+- Section 6 gained `llama_cpp_build_gate_1219` with the tag/release arithmetic and the open readbacks
+  from NEWS-2026-12-19b.md: #35211, #35154, #35226, #35206, #35215, #35219/#35145, #35056.
+- Section 12 gained boundary rows for #34276 (first tag b13515), #26460 (first tag b13516, tag-only)
+  and #35218 (master only, ahead 2 of b13515).
+- Section 11 copy-paste block gained `llama_cpp_gate: "b13516/b13515"`; provenance paragraph records
+  the 2026-12-19 addition and that no run was taken.
+- tools/gate-llamacpp-b13516.py now also requires #35145, #34276, #26460, "ahead 2", "release object"
+  and "master".
+- docs/evidence/the-llamacpp-gate-names-b13516-and-its-readbacks.md records the change and both checks.
+
 ## What was measured
+
+- Base (before edits): `python tools/gate-llamacpp-b13516.py` -> exit 1, missing b13516, b13515,
+  14:25:25Z, 8f3abefc73, #35218, #35211, #35154, #35226, #35206, #35215, #35219, #35056.
+- After the last edit: gate -> "gate: OK - llama.cpp gate names b13516/b13515 and the required
+  readbacks", exit 0; `python tools/check-docs.py --root .` -> 294 markdown files, 28 rows,
+  "check-docs: ok", exit 0.
+- No engine started, no download, no benchmark; source is NEWS-2026-12-19b.md section 2 only.
 
 ## Not done, and why
 
+No build download or test: this row is a declaration edit and its note says no run. The gated b13516
+download and starts remain with the shortlist items that own them.
+
 ## What is now fragile
+
+- b13516 is tag-only (release 404), so a later scan must re-check whether a release object appears;
+  b13515's published_at is the releases-API ordering key and is not the commit time.
+- The open readbacks are dated 2026-12-19; #35154, #35226, #35206 may merge and become tagged later.

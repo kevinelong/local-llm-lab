@@ -24,7 +24,11 @@ required = [
     "#35206",
     "#35215",
     "#35219",
+    "#35145",
     "#35056",
+    "#34276",
+    "#26460",
+    "ahead 2",
 ]
 missing = [x for x in required if x not in text]
 if missing:
@@ -32,6 +36,12 @@ if missing:
     sys.exit(1)
 if "tag-only" not in text.lower() and "tag only" not in text.lower():
     print("gate: FAIL - does not state that b13516 is tag-only")
+    sys.exit(1)
+if "release object" not in text.lower():
+    print("gate: FAIL - does not state that b13515 is the newest release object")
+    sys.exit(1)
+if "master" not in text.lower():
+    print("gate: FAIL - does not state the master ahead count")
     sys.exit(1)
 print("gate: OK - llama.cpp gate names b13516/b13515 and the required readbacks")
 sys.exit(0)
