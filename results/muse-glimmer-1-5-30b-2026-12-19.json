@@ -1,0 +1,173 @@
+{
+  "row": "muse-glimmer-1-5-30b-is-tested-on-llama-cpp",
+  "date": "2026-12-19",
+  "pack_repo": "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+  "pack_revision": "2f2d818a542e31d00203291df69713c8fbbf11bf",
+  "pack_last_modified": "2026-12-19T09:15:33.000Z",
+  "quant": "UD-Q4_K_XL",
+  "model_file": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+  "model_path": "D:/models/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
+  "download_bytes": 15686273120,
+  "sha256": "638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa",
+  "sha256_matches_hf_lfs_oid": true,
+  "architecture": {
+    "general_architecture": "muse-glimmer",
+    "block_count": 52,
+    "embedding_length": 6656,
+    "feed_forward_length": 19968,
+    "head_count": 32,
+    "head_count_kv": 2,
+    "context_length_train": 1048576,
+    "sliding_window": 2048,
+    "expert_count": 0,
+    "dense": true,
+    "file_type": "Q4_K - Small (UD-Q4_K_XL)",
+    "size_class": "dense 30B"
+  },
+  "engine": "llama.cpp b13515 (build b13515-3e3b48794, commit 3e3b487943, Windows CUDA 13.5 x64, staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13515)",
+  "engine_build_info": "b13515-3e3b48794",
+  "engine_commit": "3e3b487943",
+  "engine_staged_dir": "C:/Users/kevin/ai_bench/staged-llamacpp-b13515",
+  "notes_on_engine_gate": "b13516 is tag-only (release 404); b13515 is the newest release object and carries Muse Glimmer support (b13489..b13516 band). --list-devices named CUDA0 RTX 5070 (sm_120, 12199 MiB reported, 11035 MiB free at start).",
+  "command": "llama-server.exe -m D:/models/muse-glimmer-1.5-30b/Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf --host 127.0.0.1 --port 8080 -c 8192 --fit on --reasoning-effort low -np 1 -lv 4",
+  "flags": {
+    "fit": "on",
+    "context": 8192,
+    "reasoning_effort": "low",
+    "parallel_slots": 1,
+    "kv_cache_type": "default (f16)",
+    "reasoning_preserve": "default true (server warning noted)"
+  },
+  "fit_placement": "CUDA0 (RTX 5070): 35/53 layers (34 repeating layers + output), CUDA0 model buffer 9,551.12 MiB; 18 repeating layers CPU_Mapped, model buffers 3,318.39 + 4 x 259.70 + 1,038.79 = 5,394.68 MiB; CUDA0 KV 134.5 MiB (72 + 62.5), CPU KV 67.0 MiB (32 + 35); compute CUDA0 210.92 MiB + CUDA_Host 75.53 MiB; fit log: set ngl_per_device[0].n_layer=35, 'CUDA0: 35 layers, 9923 MiB used, 1111 MiB free', fit took 2.27 s, target margin 1024 MiB (cannot meet margin: reduced device memory by 4,595 MiB).",
+  "fit_placement_detail": {
+    "layers_total": 53,
+    "layers_on_gpu": 35,
+    "repeating_layers_on_gpu": 34,
+    "output_layer_on_gpu": true,
+    "layers_on_cpu": 18,
+    "cuda0_model_buffer_mib": 9551.12,
+    "cpu_mapped_model_buffers_mib": [3318.39, 259.7, 259.7, 259.7, 259.7, 1038.79],
+    "cpu_mapped_model_total_mib": 5394.68,
+    "cuda0_kv_mib": 134.5,
+    "cpu_kv_mib": 67.0,
+    "cuda0_compute_mib": 210.92,
+    "cuda_host_compute_mib": 75.53,
+    "fit_target_mib": 1024,
+    "fit_reduction_mib": 4595,
+    "log_line": "common_params_fit_impl:   - CUDA0 (NVIDIA GeForce RTX 5070): 35 layers,   9923 MiB used,   1111 MiB free"
+  },
+  "free_ram_bytes": 22249787392,
+  "ram": {
+    "before_load": {
+      "phys_free_bytes": 36848218112,
+      "phys_free_gib": 34.32,
+      "commit_free_bytes": 31269003264,
+      "commit_limit_bytes": 77261959168
+    },
+    "after_load_idle": {
+      "phys_free_bytes": 22249787392,
+      "phys_free_gib": 20.72,
+      "commit_free_bytes": 20538638336,
+      "commit_free_gib": 19.13,
+      "gpu_used_mib": 11093,
+      "gpu_free_mib": 851
+    },
+    "speed_probe_samples": {
+      "samples": 56,
+      "min_phys_free_bytes": 22513770496,
+      "min_phys_free_gib": 20.97,
+      "min_commit_free_bytes": 20408758272,
+      "min_commit_free_gib": 19.01,
+      "max_gpu_used_mib": 11181,
+      "min_gpu_free_mib": 763
+    },
+    "battery_samples": {
+      "samples": 186,
+      "min_phys_free_bytes": 30428651520,
+      "min_phys_free_gib": 28.34,
+      "min_commit_free_bytes": 18832527360,
+      "min_commit_free_gib": 17.54,
+      "max_gpu_used_mib": 11244,
+      "min_gpu_free_mib": 700
+    },
+    "after_stop": {
+      "phys_free_bytes": 37386760192,
+      "commit_free_bytes": 31353884672,
+      "gpu_used_mib": 1148,
+      "gpu_free_mib": 10796
+    }
+  },
+  "disk": {
+    "d_free_before_bytes": 52552105984,
+    "d_free_before_gib": 48.94,
+    "c_free_before_bytes": 235730636800,
+    "c_free_before_gib": 219.54,
+    "d_free_after_bytes": 36865830912,
+    "d_free_after_gib": 34.33,
+    "weights_location": "D:/models/muse-glimmer-1.5-30b"
+  },
+  "tok_s": 10.2,
+  "tok_s_runs": [10.4, 10.2, 10.2],
+  "throughput_probe": {
+    "script": "benchmarks/speed-probe-2026-11-22.py",
+    "kind": "uniform throughput probe (one prompt, 400 generated tokens, temp 0, warmup 16)",
+    "runs": 3,
+    "max_tokens": 400,
+    "prompt_tokens": 176,
+    "per_run": [
+      {"tokens": 400, "seconds": 38.4, "tok_s": 10.4},
+      {"tokens": 400, "seconds": 39.3, "tok_s": 10.2},
+      {"tokens": 400, "seconds": 39.3, "tok_s": 10.2}
+    ],
+    "median_tok_s": 10.2
+  },
+  "battery": {
+    "script": "benchmarks/quality-pass-2026-11-22.py",
+    "runs_per_task": 3,
+    "max_tokens": 640,
+    "temperature": 0.0,
+    "seed": 0,
+    "passed": 30,
+    "possible": 30,
+    "rate": 1.0,
+    "per_task": {
+      "bat_ball": [1, 1, 1],
+      "planets": [1, 1, 1],
+      "extract_count": [1, 1, 1],
+      "json_shape": [1, 1, 1],
+      "exactly_five_words": [1, 1, 1],
+      "code_is_prime": [1, 1, 1],
+      "needle": [1, 1, 1],
+      "count_letters": [1, 1, 1],
+      "no_invention": [1, 1, 1],
+      "summary_20": [1, 1, 1]
+    },
+    "finish_reasons": {"stop": 30},
+    "wall_seconds": 411.7,
+    "max_row_seconds": 61.59
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "listener_8080_after": false,
+    "gpu_used_after_mib": 1148,
+    "wsl_stopped": true,
+    "ollama_listener_11434": "idle, no model loaded (pid 58384)"
+  },
+  "raw_evidence": {
+    "dir": "C:/Users/kevin/ai_bench/muse-glimmer-20261219",
+    "files": [
+      "gates-before.txt",
+      "sha256.txt",
+      "llama-server.jsonl",
+      "speed-probe.txt",
+      "samples-speed.txt",
+      "quality-out.json",
+      "battery.out.txt",
+      "battery.summary.txt",
+      "samples-battery.txt",
+      "ram-after-load.txt",
+      "README-Muse-Glimmer.md",
+      "chat_template.jinja"
+    ]
+  }
+}

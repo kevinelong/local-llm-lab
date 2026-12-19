@@ -1,12 +1,35 @@
-# Muse Glimmer 1.5 30B is tested on llama.cpp with its quant, fit placement and RAM recorded - muse-glimmer-1-5-30b-is-tested-on-llama-cpp
+# Muse Glimmer 1.5 30B UD-Q4_K_XL tested on llama.cpp b13515, 30/30 battery - muse-glimmer-1-5-30b-is-tested-on-llama-cpp
 
 Task: muse-glimmer-1-5-30b-is-tested-on-llama-cpp
 Started: 2026-12-19 10:14
 
 ## What this turn changed
 
+- Wrote results/muse-glimmer-1-5-30b-2026-12-19.json, docs/evidence/muse-glimmer-1-5-30b-is-tested-on-llama-cpp.md,
+  strengthened tools/gate-muse-glimmer-test.py and added a CONTINUE-HERE.md section.
+
 ## What was measured
+
+- Free disk before download: D: 52,552,105,984 B (48.94 GiB), C: 235,730,636,800 B; D: after
+  download 36,865,830,912 B (34.33 GiB). Downloaded
+  unsloth/Muse-Glimmer-1.5-30B-GGUF rev 2f2d818a542e31d00203291df69713c8fbbf11bf
+  UD-Q4_K_XL 15,686,273,120 B to D:/models/muse-glimmer-1.5-30b/, sha256
+  638bff03d01a73b9a6efb869f8044e629f42664e947d1fc41956cdc192d584fa (matches HF LFS oid).
+- Engine llama.cpp b13515 (build b13515-3e3b48794, commit 3e3b487943, Windows CUDA 13.5) with
+  --fit on, -c 8192, --reasoning-effort low, -np 1. Fit: CUDA0 35/53 layers (model 9,551.12 MiB),
+  18 repeating layers CPU_Mapped (5,394.68 MiB), CUDA0 KV 134.5 MiB, CPU KV 67 MiB.
+- RAM: before load 34.32 GiB phys / 29.12 GiB commit; after load 20.72 / 19.13 GiB; probe min
+  20.97 / 19.01 GiB; battery min commit 17.54 GiB; GPU used peak 11,244 MiB, min free 700 MiB.
+- Throughput probe (speed-probe-2026-11-22.py, 400 tokens x3): 10.4 / 10.2 / 10.2 tok/s, median 10.2.
+- 30/30 battery (quality-pass-2026-11-22.py, runs 3, max_tokens 640, temp 0): 30/30, all finish=stop,
+  wall 411.7 s, longest row 61.59 s.
 
 ## Not done, and why
 
+- Vision projector (3.85 GB) and dflash drafter (1.88 GB) not downloaded: optional, not in the row.
+- No 4-bit SWA KV (open PR #35154) and -rea off not used (#35211); declared --reasoning-effort low.
+
 ## What is now fragile
+
+- D: has 34.33 GiB free after the 14.61 GiB model; further 30B-scale packs need space.
+- One llama-server must not run concurrently with another load; batch 1, context 8192 only.
