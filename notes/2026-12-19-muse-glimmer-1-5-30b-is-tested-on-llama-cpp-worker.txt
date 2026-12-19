@@ -1,0 +1,12 @@
+# Muse Glimmer 1.5 30B is tested on llama.cpp with its quant, fit placement and RAM recorded - muse-glimmer-1-5-30b-is-tested-on-llama-cpp
+
+Task: muse-glimmer-1-5-30b-is-tested-on-llama-cpp
+Started: 2026-12-19 10:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
