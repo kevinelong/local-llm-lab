@@ -1,3 +1,21 @@
+## 2026-12-19 scan process revision + Watch Later auth
+
+- **Source priority (implemented in `tools/scan-topics.md` and the `tools/daily-news-scan.cmd`
+  prompt):** Tier 1 primary GitHub refs/tags/compare + created-in-window issue/PR search,
+  Strata feed, HF API; Tier 2 priority YouTube channels swept directly for newest uploads
+  (Sam Witteveen, Luke's Dev Lab, RepoChad, Tensor Garage, No place like localhost, Bruno Vega,
+  Red Stapler, Unbiased Bob, Locally, Execute Automation, plus Kai/Fahd Mirza when on a local
+  model); Tier 3 Reddit Arctic Shift; Tier 4 arXiv; Tier 5 Hacker News. Prefer `en-orig`
+  captions (`en` repeatedly 429s). Every NEWS file ends with a `Source yield ledger` table
+  (`source | item | first seen | tested/queued?`).
+- **Watch Later auth still needs a human sign-in:** at 2026-12-19T04:40 local the Playwright
+  profile reports not signed in and the exported cookie jar is refused; marker
+  `%LOCALAPPDATA%\omp\watch-later\COOKIES-EXPIRED.txt` restored. Re-auth:
+  `python C:\Users\kevin\harness-lab\tools\watch-later-harvest\browser.py --login --wait 900`
+  (visible window, sign in with 2FA; success removes the marker). Fixed in harness-lab:
+  successful browser/yt-dlp list clears a stale marker; scheduled wrapper logs `--check-session`
+  and the re-auth command; selftest covers marker clearing.
+
 ## 2026-12-17 b13418 (latest tag) benchmarked against b13385
 
 - **b13418 (`b06819177`, published 2026-12-17T14:19:32Z) vs b13385 (`451ada150`)**, same session,

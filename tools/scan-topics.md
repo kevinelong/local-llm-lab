@@ -5,6 +5,39 @@ Sweep these topics and channels **every run** in addition to the platform rules 
 with their source class as usual, label [YT] items second-hand with channel/upload date, and keep
 the same shortlist rule (name the local test that would settle a [YT]/[RD]/[HN] item).
 
+## Source priority (2026-12-19, from the 12-03..12-19 scans)
+
+Check in this order every run, and spend the time-box on the earliest tier that still has room:
+
+1. **Primary, first-party (highest yield, always first):** GitHub refs/tags/compare and
+   created-in-window issue/PR search (`gh api`), the Strata release feed, and Hugging Face API
+   (model revisions, new repos, safetensors/GGUF metadata). Most items that turned into tests
+   appeared here first and are the most accurate (e.g. tag-only `b13465`, `#35042`, HF
+   `SmolSwarm` / `pi-adapted`).
+2. **Priority YouTube channels, swept directly** (newest uploads per channel, not only generic
+   queries): Sam Witteveen, Luke's Dev Lab, RepoChad, Tensor Garage, No place like localhost,
+   Bruno Vega, Red Stapler, Unbiased Bob, Locally, Execute Automation, plus Kai/Fahd Mirza
+   when they cover a local model. Best for runnable recipes, configs, quant comparisons and
+   newly surfaced third-party work. Rank by whether the video names a build/config and gives a
+   measured table, **not** by views.
+3. **Reddit via Arctic Shift:** earliest user symptoms, leaks and agent quirks; use as leads,
+   never as facts (100-post cap, scores unusable).
+4. **arXiv:** architecture/method ideas (e.g. SinkLoop, Prefix-Cache Thrashing); often
+   low-actionability, so late.
+5. **Hacker News:** lowest signal for local-LLM; only for architecture/cache/agent posts.
+
+Captions: prefer `en-orig` first; `en` has repeatedly returned HTTP 429 (20+ occurrences).
+
+### Yield ledger (required at the end of every NEWS file)
+
+Add a short table, one row per source that produced an item worth checking:
+
+| source | item | first seen | tested/queued? |
+|---|---|---|---|
+
+This is how channels and feeds get promoted or demoted every few weeks: a source that keeps
+producing rows/tests moves up; one that only repeats GitHub moves down.
+
 ## Topics
 
 1. **Qwen 4 / 35B-A3B variants and packs** - 35B-A3B releases and revisions, 41 GB-lighter or

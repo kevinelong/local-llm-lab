@@ -5,6 +5,19 @@
   as owed and do not displace the latest item from the shortlist or the day's test. If a queue has a
   backlog and a fresh change, the fresh change runs first. Record this in scan shortlists and handoffs.
 
+- **2026-12-19, scan process revision (Kevin): source priority first, then yield ledger.** Every
+  scan checks in order: Tier 1 primary GitHub refs/tags/compare + created-in-window issue/PR
+  search, Strata feed, Hugging Face API; Tier 2 priority YouTube channels swept directly for
+  newest uploads (Sam Witteveen, Luke's Dev Lab, RepoChad, Tensor Garage, No place like
+  localhost, Bruno Vega, Red Stapler, Unbiased Bob, Locally, Execute Automation, plus Kai/Fahd
+  Mirza when on a local model); Tier 3 Reddit Arctic Shift; Tier 4 arXiv; Tier 5 Hacker News.
+  Prefer `en-orig` captions (`en` repeatedly 429s). End every NEWS file with a `Source yield
+  ledger` table (`source | item | first seen | tested/queued?`) so sources are promoted or
+  demoted by what they actually produced. Implemented in `tools/scan-topics.md` and the
+  `tools/daily-news-scan.cmd` prompt. Watch Later auth: the browser profile and cookies both
+  expired 12-19; `--check-session` must precede a harvest and a successful lister clears the
+  marker.
+
 - **2026-12-19, scheduled scan (~21.8 h): llama.cpp tags 19 builds b13467-b13508 (`b13507` newest release object
   12-19T12:03:49Z, 36 assets 5,884,993,806 B; `b13508` tag-only `1467ed50f` release 404; `b13487` first tag carrying
   `#34863` split-mode tensor buffers, `#31512` CUDA TQ1_0/TQ2_0, `#34577` moe-cache in-graph lookup, `#33562` unified
