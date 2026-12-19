@@ -1,0 +1,18 @@
+{
+  "id": "agent-harness-readbacks-and-cheap-fts5-memory-test",
+  "title": "Agent/harness readbacks are recorded and one cheap FTS5-tool memory test runs on the staged q2_0 pack",
+  "acceptance": "python tools/gate-agent-harness-1219.py must exit 0: docs/evidence/agent-harness-readbacks-and-cheap-fts5-memory-test.md records TinkerBench, Vals IBM Bob, CommunityKV and Next Olmo readbacks; results/fts5-memory-test-2026-12-19.json records one FTS5-tool memory test on the staged q2_0 pack with at least two tool surfaces, the 30/30 battery, clean_finish and tokens per task; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 7. Record TinkerBench (20 fine-tuning tasks; GPT-6.3 Astra 31.4 top, Opus 5.5 26.9, DeepSeek V4.1 Flash 11.1, Inkling 2 Small 11.0; best agents improve tasks 30% at 1% inference cost), Vals IBM Bob (5/22 vs Opus 5.5 18/22; ~6 pt sampling error), CommunityKV (LongBench v2 31.1 vs 31.4; 1.55-1.71x; 82% -> 15% graph overhead) and Next Olmo (72.6B/4.1B active hybrid). Local test: one FTS5-tool memory row on our staged q2_0 pack for the LongMemEval-v2 claim, single tool vs current tool surface on the same 30/30 battery plus clean_finish/tokens per task; one run, no download, one inference workload at a time. CommunityKV is a method with no engine implementation, so readback only.",
+  "files": [
+    "docs/evidence/agent-harness-readbacks-and-cheap-fts5-memory-test.md",
+    "results/fts5-memory-test-2026-12-19.json",
+    "tools/gate-agent-harness-1219.py",
+    "CONTINUE-HERE.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 60,
+  "origin": "manager",
+  "status": "pending",
+  "position": 28
+}

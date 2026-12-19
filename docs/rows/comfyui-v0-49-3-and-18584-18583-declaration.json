@@ -1,0 +1,17 @@
+{
+  "id": "comfyui-v0-49-3-and-18584-18583-declaration",
+  "title": "The ComfyUI declaration records the v0.49.3 404 and the #18584/#18583 readbacks",
+  "acceptance": "python tools/gate-comfyui-1219.py must exit 0: DECLARATION-TEMPLATE.md records that ComfyUI v0.49.3 is still a 404 release, #18562 remains open, and the #18584 and #18583 readbacks; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 6, edit only; the image pair remains gated on 8006 returning. Record that v0.49.3 is tag-only / release 404, #18562 still open, #18584 (Qwen3.5 vision patch embed Conv3d -> linear; ATen path segfaults on ROCm 7.2 from 96 patches when cudnn disabled on AMD) and #18583 (MiniMax3 list latent), plus the existing #18562 pair and aimdo #157 ROCm open-file limit. Do not run an image model in this row.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-comfyui-1219.py",
+    "docs/evidence/comfyui-v0-49-3-and-18584-18583-declaration.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 15,
+  "origin": "manager",
+  "status": "pending",
+  "position": 27
+}

@@ -1,0 +1,18 @@
+{
+  "id": "muse-glimmer-1-5-30b-is-tested-on-llama-cpp",
+  "title": "Muse Glimmer 1.5 30B is tested on llama.cpp with its quant, fit placement and RAM recorded",
+  "acceptance": "python tools/gate-muse-glimmer-test.py must exit 0: results/muse-glimmer-1-5-30b-2026-12-19.json records pack repo/revision, quant, download_bytes, sha256, engine, --fit placement, free RAM, tok/s and the 30/30 battery; docs/evidence/muse-glimmer-1-5-30b-is-tested-on-llama-cpp.md states free disk, one-inference rule and 30/30 result; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 4. Gated download/test: Unsloth Muse-Glimmer-1.5-30B-GGUF revision 2f2d818a54, UD-Q4_K_XL 15.69 GB (QAT-converted, 99.90% weights exact) or UD-IQ2_XXS 10.74 GB; optional dflash drafter 1.88 GB and mmproj 3.85 GB are separate. llama.cpp support b13489 through b13516 (#35154 SWA KV open, #35211 -rea off ignored, #35215 Metal only). Dense 30B host-RAM class is expected ~4-5 tok/s; instrument with a uniform throughput probe and the 30/30 battery, recording --fit placement and free RAM, and keep weights on D: under the one-inference rule. Check free disk before download. If the pack/engine is unavailable, record the named blocker rather than an invented number.",
+  "files": [
+    "results/muse-glimmer-1-5-30b-2026-12-19.json",
+    "docs/evidence/muse-glimmer-1-5-30b-is-tested-on-llama-cpp.md",
+    "tools/gate-muse-glimmer-test.py",
+    "CONTINUE-HERE.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 120,
+  "origin": "manager",
+  "status": "pending",
+  "position": 25
+}

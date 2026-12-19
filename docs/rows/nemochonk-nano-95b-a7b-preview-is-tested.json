@@ -1,0 +1,18 @@
+{
+  "id": "nemochonk-nano-95b-a7b-preview-is-tested",
+  "title": "NemoChonk Nano 95B-A7B Preview (Compact) is loaded and measured once, with disk and RAM gates recorded",
+  "acceptance": "python tools/gate-nemochonk-test.py must exit 0: results/nemochonk-nano-2026-12-19.json records the pack repo/revision, size and sha256, free disk bytes before download, engine and command, one 4K-prompt run's prompt tokens, tok/s, VRAM and RAM, and token parity; docs/evidence/nemochonk-nano-95b-a7b-preview-is-tested.md states the free-disk check, one-inference rule and Compact limits; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 3. Gated download/test: compact pack strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata revision 179144617d is 38,153,666,560 B = 35.53 GiB (Ultra 47.22 GiB marginal). Use Strata 0.2.35 / strata-nemochonk 0.1.85 (or llama.cpp b13435+/b13516/chonk.cpp v1.2.0), verify D: free space (109.46 GiB free at scan), keep weights on D:, one inference workload at a time. Instrument: one 4K prompt, read VRAM/RAM/tok/s and token parity against llama.cpp b13516 --cpu-moe --load-mode none (no -ot per #35042). If no engine/pack is available, record the named blocker in the evidence note; do not invent a measurement.",
+  "files": [
+    "results/nemochonk-nano-2026-12-19.json",
+    "docs/evidence/nemochonk-nano-95b-a7b-preview-is-tested.md",
+    "tools/gate-nemochonk-test.py",
+    "CONTINUE-HERE.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 90,
+  "origin": "manager",
+  "status": "pending",
+  "position": 24
+}

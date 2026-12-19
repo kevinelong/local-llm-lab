@@ -1,0 +1,17 @@
+{
+  "id": "strata-0-2-35-bump-declaration",
+  "title": "The Strata declaration records release 0.2.35, its new NemoChonk engine and the 12-19 fixes",
+  "acceptance": "python tools/gate-strata-0-2-35.py must exit 0: DECLARATION-TEMPLATE.md declares Strata 0.2.35 (app 0.2.35, Control 0.1.85, strata-nemochonk 0.1.85), the NVIDIA Qwen4 engine staying 0.1.84, q4-lite Windows 0.1.84, inkling2/hy4/ling32 0.1.83, feed sequence 160 generated at 13:39:46Z, fixes #10194/#10186/#10210/#10174/#10203/#10195/#10225/#10226/#10201, and readbacks #10307/#8076; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 2, edit only; the bump itself stays gated and no install is performed. Record v0.2.35 published 13:57:21Z, 39 assets, 6,864,437,397 B: app 0.2.35, Control 0.1.85, new strata-nemochonk 0.1.85 (NVIDIA Qwen4 engine stays 0.1.84, cuda13 532,961,619 B sha 17ad9e29bb36; q4-lite Windows stays 0.1.84; inkling2/hy4/ling32 0.1.83), feed seq 160 gen 13:39:46Z (18 min before page). Add fix list and readbacks: #10307 CUDA engine by GPU index, #10281 Muse Glimmer refused as Unknown (not ours), #10275 sm_70 V100 fatal (not ours), #10319 short-first admission retry, #10318 GUI xhigh unreachable, #10317 ModelScope hash loop on 0.2.31, #10186 Control 0.1.83 vs engine 0.1.84 selection, #8076 Windows zero-copy GGUF-in-place experts PR, #10287 third-party AMD fork (not ours).",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-strata-0-2-35.py",
+    "docs/evidence/strata-0-2-35-bump-declaration.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 23
+}

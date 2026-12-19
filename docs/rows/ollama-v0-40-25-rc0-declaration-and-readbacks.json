@@ -1,0 +1,17 @@
+{
+  "id": "ollama-v0-40-25-rc0-declaration-and-readbacks",
+  "title": "The Ollama declaration records v0.40.25-rc0, stable v0.40.24 and the 12-19 readbacks",
+  "acceptance": "python tools/gate-ollama-rc0.py must exit 0: DECLARATION-TEMPLATE.md names Ollama v0.40.25-rc0 with llama.cpp b13494, stable v0.40.24, and readbacks #20689, #20685, #20686 and #20691; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 5, edit only. Ollama rc0 is unchanged (published 12-19T09:09:59Z, created 07:55:59Z, llama.cpp b13494, muse-glimmer-1.5, MLX NemoChonk/next-block draft, headless signin) while stable is v0.40.24 with 0 commits. Record readbacks #20689 PR GGUF v1 32-bit lengths/dimensions (test encoded the same bug), #20685/#20686 raw control characters in tool arguments (partially addresses #20266), #20691 gemma4:31b gfx1150 ROCm segfault (not ours). The existing two-argument tool-call assertion is the instrument when a stable lands; no bump and no run in this row.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-ollama-rc0.py",
+    "docs/evidence/ollama-v0-40-25-rc0-declaration-and-readbacks.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 15,
+  "origin": "manager",
+  "status": "pending",
+  "position": 26
+}

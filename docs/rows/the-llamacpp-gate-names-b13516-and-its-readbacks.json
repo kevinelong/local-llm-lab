@@ -1,0 +1,17 @@
+{
+  "id": "the-llamacpp-gate-names-b13516-and-its-readbacks",
+  "title": "The llama.cpp build gate names b13516/b13515 and the open readbacks from the 12-19 scan",
+  "acceptance": "python tools/gate-llamacpp-b13516.py must exit 0: DECLARATION-TEMPLATE.md names llama.cpp gate b13516/b13515, records b13515's release object at 14:25:25Z, b13516 as tag-only commit 8f3abefc73, master ahead 2 with #35218, and the readbacks #35211, #35154, #35226, #35206, #35215, #35219/#35145 and #35056; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-19b shortlist item 1, edit only, no run. Update the llama.cpp gate/declaration from the stale build to the newest tags: b13515 is the newest release object (14:25:25Z, 36 assets, 5,885,081,238 B, #34276 router context_length); b13516 is tag-only (commit 8f3abefc73, #26460 KV cache re-created when FA disabled); master is 2 ahead of b13515 / 1 ahead of b13516 with #35218. Add readbacks #35211 (Muse Glimmer reasoning with -rea off), #35154 (Glimmer SWA KV PR), #35226 (DFlash draft device check), #35206 (NemoChonk recurrent rollback PR), #35215 (Metal 90K decode ret=-3 + MTP hang), #35219/#35145 (Vulkan wrong results/device loss), #35056 (Windows CUDA 12.4 b13435 no-GPU). Use dated wording and do not claim a test.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-llamacpp-b13516.py",
+    "docs/evidence/the-llamacpp-gate-names-b13516-and-its-readbacks.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 22
+}
