@@ -18,6 +18,47 @@
   expired 12-19; `--check-session` must precede a harvest and a successful lister clears the
   marker.
 
+- **2026-12-19, second scan (~2.1 h delta, 12:25Z-14:30Z): Strata ships 0.2.35 with a native
+  NemoChonk 95B-A7B engine (`strata-nemochonk` 0.1.85; app 0.2.35; Control 0.1.85; feed seq 160 gen
+  13:39:46Z, page 13:57:21Z; NVIDIA Qwen4 engine stays 0.1.84, `q4-lite` Windows 0.1.84,
+  `inkling2`/`hy4`/`ling32` 0.1.83; Windows cuda13 nemochonk 505,039,471 B build
+  `3be015c49a0c+cuda13.0-win-x86_64`; NemoChonk Compact 35.53 GiB / Ultra 47.22 GiB, top-1 93.01%
+  vs 97.42% on 5090; fixes #10194/#10186/#10210/#10174/#10203/#10195/#10225/#10226/#10201; #10281
+  Muse Glimmer refused as Unknown; #8076 Windows zero-copy GGUF-in-place experts; #10307 CUDA
+  engine by GPU index; #10287 third-party AMD fork 51.6 tok/s); llama.cpp tags `b13508`-`b13515`
+  releases (b13508 release object now 12:23:45Z, correcting the previous file's 404; newest release
+  b13515 14:25:25Z, 36 assets, 5,885,081,238 B = `#34276`) plus `b13516` tag-only (commit
+  `8f3abefc73` = `#26460`, release 404); master 2 ahead of b13515 with `#35218`; `v1.2.0`
+  unchanged; new open PRs #35226 (DFlash draft device check, 17.02->64.31 t/s aggregate), #35154
+  (Glimmer SWA KV cache types), #35206 (NemoChonk recurrent rollback); issues #35211 (Glimmer
+  thinks with `-rea off`), #35215 (Metal NemoChonk 90K decode ret=-3 + MTP hang), #35219/#35145
+  Vulkan, #35056 Windows CUDA 12.4 b13435 no-GPU; Unsloth Muse Glimmer 1.5 GGUFs
+  `unsloth/Muse-Glimmer-1.5-30B-GGUF` `2f2d818a54` (26 files, 134k dl; UD-Q4_K_XL 15.69 GB
+  QAT-converted 99.90% weights vs 96.59% Meta, UD-IQ2_XXS 10.74 GB, dflash 1.88 GB, mmproj
+  3.85 GB); NemoChonk Strata pack `strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata`
+  `179144617d` (Compact 38,153,666,560 B / Ultra 50,699,124,736 B / DMTP5 1,075,544,064 B /
+  Vision 1,742,110,720 B); HF `harness-hub/Qwen4-35B-A3B-pi-adapted` `3982205860`->`a611deb0aa`
+  README-only; 34 Muse-Glimmer-1.5 and 25/100 Qwen4-35B-A3B repos created in window; Ollama no
+  release/0 commits/9 items (#20689 GGUF v1 32-bit lengths, #20685/#20686 raw control char tool
+  args, #20691 gemma4:31b gfx1150 segfault); ComfyUI no release/0 commits (#18584 Qwen3.5 vision
+  Conv3d->linear ROCm, #18583 MiniMax3 list latent; v0.49.3 tag-only); Colibri v2.4.0 (#3495
+  Metal draft verify differs from plain decode); arXiv frozen (Fri 18 Dec, 89/157); Reddit Arctic
+  Shift max 12-17T18:07Z (0 in-window); YouTube 7 in-window en-orig sets (Execute Automation
+  tebgSeWx3-g Glimmer Q4 ~60 t/s, Pi 3 runs Qwen3.8-27B 2/3; Unbiased Bob sn8c6FFbUPQ 3h21m;
+  Code Bear 6jLF1IM0VAo 2x3090 Qwen 2m46s vs Glimmer 6m13s; Rithesh S6Rnyu6vrwg 11/11 vs 6/11
+  MacBook Air 3-bit 9-17 t/s; plus HfWHJv8xnRo, SmhtMmfbPXs 195/290 t/s 5090, j0Ly_qhzllw); HN
+  81 stories (JetBrains Junie 12 GB Qwen4 4,410/167 t/s 500K ctx vendor claim 14 pts; TinkerBench
+  20 tasks GPT-6.3 Astra 31.4; Vals IBM Bob 5/22 vs Opus 5.5 18/22; CommunityKV 31.1 vs 31.4
+  LongBench v2, 71% throughput; Next Olmo 72.6B/4.1B TPU v4; Raschka roundup). Gates end: physical
+  33.35 GiB, commit free 27.87 GiB, GPU 2,318 MiB at 0%, C: 222.50 / D: 109.46 GiB free, WSL
+  Stopped. **Shortlist:** (1) edit llama.cpp gate to b13516/b13515 + readbacks; (2) Strata 0.2.35
+  declaration edit; (3) gated NemoChonk Compact 35.53 GiB via Strata 0.2.35; (4) gated Muse
+  Glimmer 1.5 10.74-15.69 GB on llama.cpp; (5) Ollama declaration edit; (6) ComfyUI #18562 +
+  #18584/#18583; (7) harness readbacks + FTS5 memory row. **Gated on Kevin:** llama.cpp
+  b13516/b13515, NemoChonk 35.5 GiB, Muse Glimmer 10.7-15.7 GB, Strata 0.2.35 bump, ComfyUI
+  pair, plus unchanged earlier gates. Writing only; nothing run, `ai_bench` untouched.
+  `NEWS-2026-12-19b.md`.
+
 - **2026-12-19, scheduled scan (~21.8 h): llama.cpp tags 19 builds b13467-b13508 (`b13507` newest release object
   12-19T12:03:49Z, 36 assets 5,884,993,806 B; `b13508` tag-only `1467ed50f` release 404; `b13487` first tag carrying
   `#34863` split-mode tensor buffers, `#31512` CUDA TQ1_0/TQ2_0, `#34577` moe-cache in-graph lookup, `#33562` unified
