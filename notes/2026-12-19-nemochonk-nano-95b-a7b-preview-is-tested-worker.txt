@@ -5,8 +5,41 @@ Started: 2026-12-19 09:14
 
 ## What this turn changed
 
+- Downloaded and verified the Compact pack (35.53 GiB, sha256 27d47907...60812) to
+  D:/models/strata-nemochonk/, the Unsloth UD-IQ2_XXS GGUF (26.76 GB, sha256 72a642e0...5839) to
+  D:/models/nemochonk-gguf/, Strata control 0.1.85 + strata-nemochonk 0.1.85 (v0.2.35) and
+  llama.cpp b13515 under C:/Users/kevin/ai_bench/.
+- Wrote results/nemochonk-nano-2026-12-19.json, docs/evidence/nemochonk-nano-95b-a7b-preview-is-tested.md,
+  strengthened tools/gate-nemochonk-test.py and added a CONTINUE-HERE.md section.
+
 ## What was measured
+
+- Strata 0.2.35 / strata-nemochonk 0.1.85 on Compact, standard-v1 4K prompt rendered under Tekken
+  v15 = 2,999 prompt tokens: READY 49.98 s, prompt 418.62 tok/s, decode 48.99 tok/s (512 tokens,
+  finish=length), VRAM peak 12,401,508,352 B (11.55 GiB), pinned RAM 29.02 GiB (WS 30.12 GiB,
+  private 41.46 GiB); 1,397/14,336 expert slabs in VRAM, CPU experts off, prefill uploaded
+  22.09 GiB of slabs at 3.06 GiB/s.
+- Gates: D: free 117,533,126,656 B before download -> 52,552,105,984 B after; admission passed
+  (33.83 GiB phys / 28.31 GiB commit). During the Strata run free physical hit 2.12 GiB and free
+  commit 1.12 GiB; Windows grew the commit limit 77.26 -> 92.37 GB (+15.11 GB pagefile).
+- llama.cpp b13515 raw completion (-no-cnv, --cpu-moe, --load-mode none, no -ot, -t 16, -b 512,
+  -ub 512): 2,999 prompt tokens at 853.51 tok/s, EOS at 497 generated / 39.20 tok/s, load 38.94 s,
+  VRAM 5.38 GiB, WS 23.12 GiB, phys free min 11.67 GiB, commit free min 1.41 GiB.
+- Token parity: prompt ids identical 2,999/2,999; greedy outputs identical for 31 tokens then
+  diverge (llama 30390 ' alpha' vs Strata 1418 ' "'); different quantisations (Compact 2.92 bpw
+  experts vs UD-IQ2_XXS 2.06 bpw).
 
 ## Not done, and why
 
+- No DMTP5 drafter and no Vision shard: optional, not in the row's instrument; engine ran mtp=0.
+- b13516 is tag-only (release 404), so llama.cpp arm used b13515 (newest release object; differs
+  only by #26460).
+- Only one prompt (standard-v1 4K request) per the row; no quality/30-30 run.
+
 ## What is now fragile
+
+- The Strata Compact default plan pins 29.02 GiB RAM on this 64 GiB box, leaving ~2 GiB free
+  physical and ~1 GiB free commit during a request (the pagefile grew by 15.11 GB). Any concurrent
+  large process or a second model would be unsafe while it runs.
+- Third-party engine download gates remain: the Strata 0.2.35 bump is still the separate row's
+  call; llama.cpp b13515 and the 60 GiB of new weights sit in C:/Users/kevin/ai_bench and D:/models.
