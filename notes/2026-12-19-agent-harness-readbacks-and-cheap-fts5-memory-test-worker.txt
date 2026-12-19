@@ -5,8 +5,46 @@ Started: 2026-12-19 14:38
 
 ## What this turn changed
 
+- Recorded the four agent/harness readbacks (TinkerBench, Vals IBM Bob, CommunityKV, Next Olmo) plus
+  the title-only LongMemEval-v2 FTS5 claim in docs/evidence/agent-harness-readbacks-and-cheap-fts5-memory-test.md.
+- Ran one FTS5-tool memory test on the staged Inkling-2-Mini UD-IQ2_XXS pack via llama.cpp b13515:
+  single FTS5 tool (359-char tool definition, real SQLite FTS5) vs the current 11-tool surface
+  (2,437-char definition) on the same 30/30 battery; wrote results/fts5-memory-test-2026-12-19.json.
+- Corrected the row wording in docs/rows/agent-harness-readbacks-and-cheap-fts5-memory-test.json:
+  the staged q2_0 Strata pack was deleted 2026-12-07 (instruments/deleted-staging-20261207/DELETED.md),
+  so the remaining staged Inkling pack was used; no download made.
+- Added a CONTINUE-HERE.md entry. Gate script tools/gate-agent-harness-1219.py unchanged (already
+  enforced the two files).
+
 ## What was measured
+
+- Both surfaces scored 30/30 on benchmarks/quality-pass-2026-11-22.py (10 tasks x 3 runs, temp 0,
+  seed 0, max_tokens 2048), clean_finish 30/30 both, finish=stop 30/30 both, 0 errors.
+- Prompt tokens/task 289.9 (single FTS5) vs 1,277.1 (current 11-tool): +987.2 (4.4x), the 11-tool
+  declaration adding 893 prompt tokens to every single-round request.
+- Completion tokens/task 249.2 vs 273.4 (+24.2); per-task swings in both directions from changed
+  reasoning length, not tool execution. Total tokens/task 539.1 vs 1,550.5 (2.88x).
+- Tool calls: 3 per surface, only on no_invention 3/3 (fts5_memory search -> empty matches;
+  web_search -> declared refusal). All runs declined correctly and finished stop.
+- Engine: llama.cpp build 13515 (3e3b48794), 49/49 layers CUDA0, 8192 ctx, ready 5.58 s, session wall
+  197.3 s; gates before 33.29 GiB phys / 28.57 GiB commit / GPU 1,128 MiB used; after cleanup
+  33.25 / 28.46 / GPU 1,129 MiB, port 8080 free, no llama-server, Ubuntu Stopped.
+- Raw evidence: C:/Users/kevin/ai_bench/agent-harness-readbacks-20261219/ (runner
+  fts5_surface_test.py, fts5-test-raw.json, llama-server.jsonl, gates files, probe).
 
 ## Not done, and why
 
+- Did NOT test LongMemEval-v2: no corpus/labels here; the FTS5 claim's page is JS-rendered and the
+  body was unread (title-only). The 30/30 battery is a cheap 10-task probe, not a memory benchmark.
+- Did NOT run the staged q2_0 Strata pack: it was deleted 2026-12-07 and the row forbids download.
+- Did NOT run a reduced 5-tool (omher) surface: the row asked for single tool vs current tool surface;
+  that pair was run.
+
 ## What is now fragile
+
+- q2_0 pack references in older notes are stale (deleted 2026-12-07); recent scans' "carried lab
+  state" still repeats "own pack q2_0" - the item no longer exists on disk.
+- The 30/30 battery is saturated for Inkling (30/30 also in 2026-11-22), so it cannot resolve a quality
+  difference between tool surfaces; it only measured token/surface cost and clean_finish.
+- llama.cpp b13515 returns reasoning_content for this template (b12611 recorded reasoning_chars 0);
+  completion tokens are not comparable across those builds.
