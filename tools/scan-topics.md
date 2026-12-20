@@ -20,13 +20,36 @@ Check in this order every run, and spend the time-box on the earliest tier that 
    when they cover a local model. Best for runnable recipes, configs, quant comparisons and
    newly surfaced third-party work. Rank by whether the video names a build/config and gives a
    measured table, **not** by views.
-3. **Reddit via Arctic Shift:** earliest user symptoms, leaks and agent quirks; use as leads,
+3. **Google Photos phone screenshots** (Collections -> Screenshots & recordings; durable queue
+   `C:\Users\kevin\harness-lab\photos-posts\`): what Kevin screenshotted from posts/videos, often
+   before it reaches Reddit/HN. Tag [GP]; triage through its sidecar (`NNN.md`), never leave a
+   capture untranscribed.
+4. **Reddit via Arctic Shift:** earliest user symptoms, leaks and agent quirks; use as leads,
    never as facts (100-post cap, scores unusable).
-4. **arXiv:** architecture/method ideas (e.g. SinkLoop, Prefix-Cache Thrashing); often
+5. **arXiv:** architecture/method ideas (e.g. SinkLoop, Prefix-Cache Thrashing); often
    low-actionability, so late.
-5. **Hacker News:** lowest signal for local-LLM; only for architecture/cache/agent posts.
+6. **Hacker News:** lowest signal for local-LLM; only for architecture/cache/agent posts.
 
 Captions: prefer `en-orig` first; `en` has repeatedly returned HTTP 429 (20+ occurrences).
+
+### Google Photos screenshots (phone screenshots, checked every run - Kevin 2026-12-20)
+
+Kevin screenshots AI/LLM posts, demos and videos on his phone; Google Photos' automatic album
+**Collections -> Screenshots & recordings** holds them. The durable triage queue is in
+`C:\Users\kevin\harness-lab\photos-posts\` (`raw/NNN.jpg` + `raw/manifest.json` capture labels,
+`NNN.md` sidecars, `TLDR.md`, `SKIPPED.md`). The 2026-11-12 pull covered Oct 4 - Nov 11 (85 items,
+001-085, newest first) and `013`-`085` are still untriaged.
+
+Every scan must check this source:
+- Read `photos-posts/TLDR.md` and any `NNN.md` for what triage already captured; check for new
+  notes since the last scan.
+- Pull or skim screenshots newer than the last manifest label from Google Photos
+  (`photos.google.com`, Collections -> Screenshots & recordings) through the signed-in Chrome
+  browser relay, and look at any untriaged `raw/NNN.jpg` with an LLM/AI angle.
+- Tag each item **[GP]** with its capture timestamp and what the screenshot actually claims
+  (transcribe the text; no guessing).
+- If Google Photos cannot be reached or is not signed in, say so explicitly under Method faults
+  - a silent skip is a missing source.
 
 ### Yield ledger (required at the end of every NEWS file)
 

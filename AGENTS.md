@@ -1,5 +1,13 @@
 # Local AI lab working instructions
 
+- **2026-12-20, Google Photos screenshots are a checked source (Kevin).** Every daily scan checks
+  Kevin's phone screenshots in Google Photos (Collections -> Screenshots & recordings, via the
+  signed-in Chrome browser relay) and the durable triage queue at
+  `C:\Users\kevin\harness-lab\photos-posts\` (last pull 2026-11-12: 85 items, `013`-`085` still
+  untriaged). Tag items `[GP]` with capture timestamp and the transcribed claim; if Google Photos
+  is unreachable, say so under Method faults. Implemented in `tools/scan-topics.md` and the
+  `tools/daily-news-scan.cmd` prompt; harness-lab's `daily-harness-scan.cmd` checks it too.
+
 - **2026-12-15, working rule (Kevin): when we get behind, test the LATEST, not the backlog.** Always
   pick the newest tag/build/model/release as the test target; older unexecuted backlog items stay listed
   as owed and do not displace the latest item from the shortlist or the day's test. If a queue has a
