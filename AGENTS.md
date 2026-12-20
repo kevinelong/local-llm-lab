@@ -8,6 +8,40 @@
   is unreachable, say so under Method faults. Implemented in `tools/scan-topics.md` and the
   `tools/daily-news-scan.cmd` prompt; harness-lab's `daily-harness-scan.cmd` checks it too.
 
+- **2026-12-20, daily scan (20.8 h): llama.cpp publishes 26 releases b13516-b13541 plus tag-only b13542,
+  carrying CUDA on-load q2_k->q8_0 (#35103, lossy) and Q3_K->Q8_0 (#35144), Inkling indexed-bias Q grouping
+  (#33995, +24.4% pp2048@32k), the exact-GELU fix (#35117, numerics), pooling_type validation (#35171),
+  TEKKEN/GPT4O case-split fix (#35163, 267->0), NemoChonk rollback (#35206), inkling2 SWA copy removal
+  (#35177), mtmd embeddings (#35055), DFlash draft-device check (#35226, 17->64 t/s); Ollama promotes
+  v0.40.25 to stable by renaming rc0 (b13494, muse-glimmer-1.5) with 0 commits and #20704 no-fsync
+  0-byte blob bug; Strata 0.2.35 unchanged with 128 new NemoChonk issues - #10407 sampling bug PR
+  (1 MiB D2H + 262K CPU sort per sampled token; +38%/+60-111%), #10420/#10338/#10330/#10329/#10435
+  Windows 8-12 GB planner/pinned-RAM failures, #10362 0.2.35 drops Qwen4 MTP on R9700, #10361 spec off
+  on 16 GB, #10386/#10409 image re-read, #10413-15 Muse Glimmer opt-in CUDA PR stack; ComfyUI no
+  release (v0.49.3 404) with #18596 P-H3-Image W4A8 ignores prompts since v0.48.0, #18589 Glimmer text
+  encoder PR, #18587 VAE OOM tile fallback; HF ggml-org publishes NVIDIA-Nemotron-3.5-Decision-8B-GGUF
+  (Q4_K_M 5.77 GB), ggml-org DeepSeek-1214 re-upload 650.7 GB, Unsloth Muse Glimmer README move, 85
+  NemoChonk repos (unsloth 1.597 M dl), AETHOS-Shogun-20B 16.05 GiB Q6_K, Gauss8D repo, OAra-Instinct
+  1.7B; arXiv frozen (Fri 18 Dec, 89+157); Reddit Arctic Shift max 12-17T18:07Z (0 in-window); 16
+  in-window YouTube caps (RepoChad Mistral 5 Nano 12 GB = RTX 5070 33-37 t/s, ~780 prefill at 100k,
+  `--load-mode none`; Code Bear NVIDIA NVFP4 vLLM `--enforce-eager` 18.6 -> 193 t/s; Sam Witteveen
+  Glimmer; WorldofAI 3060 12 GB Glimmer 2-bit 22 t/s; Bart 16 GB Mac Mini golden-four); HN 741 stories
+  (compute.cheap DeepSeek-1214 432 pts, Google SpannerCG 105 pts, Glimmer template writes date at
+  midnight - `current_date` pins, llama.cpp b13449 reused 26,141 vs 0 on date/effort change, `--swa-full`
+  +0.7s/9.93->6.09s, Arc B70 510 GB DeepSeek 11 t/s, OAra-Instinct, Jev UI 0 false alarms/19-22 bugs);
+  Google Photos unreachable (relay `No current window`), queue unchanged (85 items). Gates end:
+  physical 34.39 GiB, commit 25.20 GiB, GPU 1,050 MiB at 11%, WSL Stopped, C: 239.75 / D: 32.72 GiB
+  free (D: fell 76.5 GiB since 12-19b, cause not read). **Shortlist:** (1) llama.cpp gate edit to
+  b13542/b13541 + readbacks (#35260 Glimmer DFlash acceptance past 2K, #35241/#35290 quantized-KV NaN,
+  #35232 wide sparse FA sm_86, #35250/#35283 parser, #35248/#35285 closed unmerged, #35291, #35280
+  QSA realloc with --n-cpu-moe, #35257); (2) Ollama v0.40.25 stable declaration; (3) Strata 0.2.35
+  readback edit; (4) gated NemoChonk (ggml-org MXFP4 49.7 GiB - C: only, D: too tight; or Compact
+  35.53 GiB); (5) gated Muse Glimmer 1.5 with pinned `current_date`/effort; (6) ComfyUI image edit +
+  gated pair; (7) agent/harness readbacks + one no-download typed-vs-open decision-question test. **Gated on
+  Kevin:** llama.cpp b13542/b13541, NemoChonk, Muse Glimmer, Nemotron Decision 8B 5.77 GB, OAra-Instinct
+  1.7 GB, Strata 0.2.35 bump, ComfyUI pair, plus unchanged earlier gates. Writing only; nothing run,
+  `ai_bench` untouched. `NEWS-2026-12-20.md`.
+
 - **2026-12-15, working rule (Kevin): when we get behind, test the LATEST, not the backlog.** Always
   pick the newest tag/build/model/release as the test target; older unexecuted backlog items stay listed
   as owed and do not displace the latest item from the shortlist or the day's test. If a queue has a
