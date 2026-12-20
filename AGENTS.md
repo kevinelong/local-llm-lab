@@ -8,6 +8,73 @@
   is unreachable, say so under Method faults. Implemented in `tools/scan-topics.md` and the
   `tools/daily-news-scan.cmd` prompt; harness-lab's `daily-harness-scan.cmd` checks it too.
 
+- **2026-12-20b, second scan (3.2 h delta, 11:19Z-14:30Z): llama.cpp release objects land for
+  b13542-b13548 (`b13548` == master `18e1bd7e51`, 14:22:49Z, 36 assets, 5,891,848,024 B); in-window
+  CUDA commits are `#34667` `__launch_bounds__` on `rms_norm_f32` (b13547, sm_50 launch failure only)
+  and `#35243` MMQ re-quant IQ2_XS->q8_0 on load (b13548, lossy: KLD 0.576342 -> 0.578906, same-top-p
+  68.027 -> 68.015%; RTX 3090 pp2048 B=256 3102.48 -> 3659.38 +17.95%, B=512 +9.60%; round error cut
+  to 0.576953 with whole-number scaling). Open series `#35307` does IQ2_S/IQ2_M (KLD 0.344695 ->
+  0.345235, B=256 +14.71%); `#35301` adds MoE-cache warmup at load (default on,
+  `LLAMA_MOE_CACHE_WARMUP=0`, fixes #35207; Strix Halo 128 GiB DeepSeek V4 Flash `--cpu-moe
+  --moe-cache-mib 90112` first prompt 2048 tok 46.93 s / 43.64 t/s warmup off); `#35306` adds opt-in
+  Tier-2 host-RAM cache `LLAMA_MOE_RAM_CACHE_MIB`; `#35305` prices page-based KV SSD wear (~35 yrs at
+  10 conv/day; cites open `#34174` `LLAMA_KV_MMAP_DIR`); `#35302` enables reasoning budget for Muse
+  Spark/Glimmer and its comment reports an uncaught `std::runtime_error` (`Unexpected empty grammar
+  stack ... <|eom|>`) with tools + `parallel_tool_calls: true` even at budget -1. 7 items created;
+  `v1.2.0` unchanged. **Strata 0.2.35 holds** (0 commits, feed seq 160 gen 12-19T13:39:46Z; 39
+  assets), **32 items created**: `#10473` heap-select top_k (full 262,144-logit sort 17.5-19.2 ms
+  per verify position; sampled top_k decode ~24-28 vs greedy ~40-44 tok/s on the same box),
+  `#10469` NCX_SAMPLE_GPU (1 MiB logits row copy 2.5 ms/token), `#10476` async H2D race with
+  `--dmtp5` (VOID on warm requests), `#10480` hardcoded 4096 prefill clamp ignoring `--tmax`,
+  `#10481` Spec2 Pass 2 before cost model, `#10467` NemoChonk agent-session reuse 27.6% (12,579
+  tokens re-read), `#10459` Q4_0 DFlash-2 selector -4.2 pp acceptance/-7.0% decode vs BF16 selector
+  for 174 MiB (+8.2% rel acceptance; BF16 54.03/57.42% vs 51.64/51.36%), `#10453` run Qwen4 GGUF as
+  downloaded 18 GB -> 74 MB extra disk (opt-in `tools/qwen4_direct.py`), `#10475` 3090+3060 config =
+  3 t/s vs 80 t/s without the 3060, `#10463` Strix Halo 509-token continuation offset (391
+  requests), `#10471` container memory guard fadvise(DONTNEED)s a cached pack (13 min vs 25 s),
+  `#10460` Muse-Glimmer unified CUDA branch (5080 pp32K 3085.88; q4_0 256K in 15.20 GiB; greedy-only
+  DFlash-2; dual-GPU prefill still 4.9-8.0% behind llama.cpp -sm layer), `#10474` HX370 32 GB iGPU
+  256K Strata vs Loom (prefill 556.7 vs 398.1, decode 26.2 vs 11.5; MTP on/off 24.27 -> 29.5
+  +21.5% with greedy SHA identical; `prefill auto:32768` slower and borrows 8.76 GiB; Q8/Q6_PACKED
+  off frees 1078.2 MiB for +1.1%). **Ollama** v0.40.25 unchanged, 0 commits, 5 PRs: `#20711`
+  Anthropic converter drops `is_error` (tool_result looks like a successful zero), `#20710` image
+  error ends the session, `#20709` upload retry, `#20708` corrupt-manifest cleanup can delete another
+  model's shared blob (refs #20704), `#20707` wintray. **ComfyUI** 0 commits/0 items; v0.49.0 newest,
+  v0.49.3 404. **Colibri** PR `#3504` adds NemoChonk-Nano-95B (CPU/CUDA/HIP/Metal, vision, serve;
+  `c/nemochonk.c`, 40 blocks, 512 experts top 10, MTP, DSA indexer past 2048 keys). **HF**:
+  `Xylolabs/clef-2-Strata` `64842ed3e2` -> `1d2f45e145` (12:15:25Z charts + MANIFEST; weights not
+  re-read), `Xylolabs/NemoChonk-Flash-422B-A24B-Preview-GSQ-RCO-GGUF` BENCHMARKS.md KL table (IQ2_XXS
+  0.2927/84.39% vs std 0.6924/70.43%; IQ2_XS 0.2689/85.08% vs 0.4746/75.97%; IQ3_XXS 0.1549/89.13%
+  vs std 0.1260/88.16% - GSQ-RCO advantage reverses at IQ3_XXS; all >= 120 GB, out of reach), 20+
+  NemoChonk-Flash derivs, 12 Qwen4, 12 Glimmer, 9 DeepSeek-1214, 2 SmolSwarm Heretic, 6 Inkling new
+  repos; tracked packs unchanged. **Adjacent**: maya `#1957` nemochonk SMT default (`logical - 2` on
+  <=8 cores) 11.8 vs 28.3 tok/s at 8 threads (2.4x), `#1955` sm_61 gibberish on 3x P40 TP=3, `#1960`
+  systemd KillMode defeats QUIT slot save; basalt `#3638` (skip overwritten DFlash-2 taps on
+  non-final prefill chunks, +4.3-4.5% 128K, 0-ULP), `#3644` split-mode drafter tree verify; exllamav3
+  `#818` Muse Glimmer vision fp16 overflow (199k into fp16 -> inf/NaN in ln_post, finite again at
+  perception_emb_norm, misreads text); ik_llama `#3245`. **YouTube** 3 in-window captioned (en-orig):
+  Agent Workflow Lab WTWLo2Uqcws (NemoChonk on 1x4090+RAM: Strata Compact 102.7/106.1 vs Maya 101.45
+  at 4 GPUs; role-play medians; **vision OOM + image placeholder/token mismatch, health says images
+  supported**), Running Local QgU-sv-ASV0 (Glimmer vs Qwen: AA 31 vs 24, 74.5k vs 279k output
+  tokens/task, llama.cpp vision merged 12-18, Ollama merged 12-19, Muse inference drafters off by
+  default, 36K prompt crash on a 5090 + prefix cache fails at 2-4 sessions), Shaown Ships 9GLiCfOX4m8
+  (4 Three.js tests: Qwen4 4/4 first prompt; Glimmer 164,877 tokens, 6/8 wonders black first try,
+  198,857 after rescue). **HN** 120 stories: Prune 0.1.1 multi-agent ablation (50976785: 7 team
+  audits on gpt-4o-mini, $0.35 total; CrewAI coding crew 0.953 -> 0.986 after cutting planner/
+  tester/critic -84% cost; game builder -74%; LangGraph supervisor 0.750 -> 1.000 cutting math
+  expert; OpenAI Agents SDK reviewer "never ran"), OWRL 0.1 licence draft (50976291), Eggshell
+  (50976506), 8hats checkup (unread). **arXiv** frozen (Friday 18 Dec; 89 + 157). **Reddit** 0
+  in-window (Arctic Shift max 12-17T18:07Z). **Google Photos** unreachable (relay [] / CDP /json
+  failed); queue 85 items unchanged. Gates end: physical 35.20 GiB, commit free 27.61 GiB, GPU 1,024
+  MiB at 3%, C: 239.89 / D: 31.69 GiB free, WSL Stopped. **Shortlist:** (1) edit llama.cpp gate to
+  `b13548` + #35243/#34667/#35307/#35301/#35306/#35302 readbacks; (2) Strata 0.2.35 readback edit
+  (#10473 sort, #10480 clamp, #10459 selector, #10476 dmtp5 race, #10467 reuse); (3) gated
+  NemoChonk Compact 35.53 GiB (C: only); (4) gated Muse Glimmer 1.5 with drafter-off check, 36K
+  crash readback, exllamav3 #818 overflow; (5) Ollama v0.40.25 declaration edit + #20711/#20708;
+  (6) ComfyUI image pair (8006 down); (7) agent/harness readbacks + Prune as role-ablation readback +
+  one typed-vs-open decision-question test. Owed and gated lists in the file.
+  `NEWS-2026-12-20b.md`.
+
 - **2026-12-20, daily scan (20.8 h): llama.cpp publishes 26 releases b13516-b13541 plus tag-only b13542,
   carrying CUDA on-load q2_k->q8_0 (#35103, lossy) and Q3_K->Q8_0 (#35144), Inkling indexed-bias Q grouping
   (#33995, +24.4% pp2048@32k), the exact-GELU fix (#35117, numerics), pooling_type validation (#35171),
