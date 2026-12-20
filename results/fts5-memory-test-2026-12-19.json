@@ -1,0 +1,282 @@
+{
+  "row": "agent-harness-readbacks-and-cheap-fts5-memory-test",
+  "date": "2026-12-19",
+  "title": "One FTS5-tool memory test on the staged Inkling 2 Mini pack: single FTS5 tool vs the current 11-tool surface on the same 30/30 battery",
+  "pack_correction": "The row wording says 'the staged q2_0 pack'. That pack does not exist on disk: C:/Users/kevin/ai_bench/staged-strata-20261005 (the Strata q2_0 pack) and C:/Users/kevin/ai_bench/staged-strata-q2-0-20261007 (the Qwen3.8-Flash-Next GSQ-RCO Q2_0 shards + mmproj) were deleted on 2026-12-07 per DISK-2026-12-07.md and instruments/deleted-staging-20261207/DELETED.md (each file was single-linked, so no other path remains). No download was made; the test ran on the staged pack that is present: the unsloth Inkling-2-Mini UD-IQ2_XXS GGUF + mmproj-F16 at D:/models/inkling-2-mini.",
+  "pack": {
+    "name": "Inkling-2-Mini-UD-IQ2_XXS (unsloth staged pack, llama.cpp GGUF)",
+    "model_path": "D:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ2_XXS.gguf",
+    "bytes": 8486237632,
+    "sha256": "2f953a44281cf861b19ccfdb2ce65f7648e1e92bda4af3729893604fd907c544",
+    "sha256_matches_2026_11_22_record": true,
+    "mmproj_path": "D:/models/inkling-2-mini/mmproj-F16.gguf",
+    "mmproj_bytes": 639348160,
+    "mmproj_sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+    "mmproj_loaded": false,
+    "architecture": {
+      "general_architecture": "inkling2_loop",
+      "name": "Inkling-2-Mini",
+      "block_count": 24,
+      "embedding_length": 2304,
+      "feed_forward_length": 1152,
+      "expert_count": 128,
+      "expert_used_count": 8,
+      "loop_count": 3,
+      "loop_start": 6,
+      "loop_end": 18,
+      "context_length_train": 1048576,
+      "tensors": 744,
+      "gguf_version": 3,
+      "file_type_bpw": "UD-IQ2_XXS (2.06 bpw per the 2026-11-22 record)"
+    },
+    "q2_0_pack_absent": {
+      "paths_missing": [
+        "C:/Users/kevin/ai_bench/staged-strata-20261005/Strata-data/packs/q2_0",
+        "C:/Users/kevin/ai_bench/staged-strata-q2-0-20261007/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+        "C:/Users/kevin/ai_bench/staged-strata-q2-0-20261007/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf"
+      ],
+      "deleted": "2026-12-07",
+      "evidence": "instruments/deleted-staging-20261207/DELETED.md, DISK-2026-12-07.md",
+      "provenance_kept": "instruments/deleted-staging-20261207/qwen38-q2-20261007-staged.json; q2_0-staging-plan.json"
+    }
+  },
+  "engine": "llama.cpp b13515 (build 13515 3e3b48794, Clang 22.1.8, Windows x86_64, CUDA; staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13515)",
+  "engine_build_info": "13515 (3e3b48794)",
+  "engine_staged_dir": "C:/Users/kevin/ai_bench/staged-llamacpp-b13515",
+  "command": "llama-server.exe -m D:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ2_XXS.gguf --host 127.0.0.1 --port 8080 -c 8192 -ub 512 -fa on -ngl 99 -np 1 --jinja -lv 4",
+  "flags": {
+    "context": 8192,
+    "ubatch": 512,
+    "flash_attn": "on",
+    "ngl": 99,
+    "parallel": 1,
+    "jinja": true,
+    "kv_cache": "f16 (n_ctx 8192, kv_unified false: 256 MiB non-SWA + 240 MiB SWA)",
+    "layers_on_gpu": "49/49 on CUDA0 (RTX 5070, 12,199 MiB reported; 11,035 MiB free at start)",
+    "thinking": "template default (Thinking effort level 0.9); the model returned reasoning_content on every task under b13515",
+    "cache_prompt": "false per request"
+  },
+  "one_inference_rule": {
+    "ollama": "127.0.0.1:11434 idle, no model loaded (/api/ps models: [])",
+    "wsl": "Ubuntu Stopped",
+    "port_8080_before": "free",
+    "server_ready_seconds": 5.58,
+    "session_wall_seconds": 197.3,
+    "cleanup": "llama-server exited; no llama-server process; port 8080 free; GPU 1,129 MiB used / 10,815 MiB free; WSL Ubuntu Stopped (gates-after-cleanup.json, 2026-12-19T22:45:38Z)"
+  },
+  "gates_before": {
+    "utc": "2026-12-19T22:42:04Z",
+    "phys_available_gib": 33.29,
+    "commit_available_gib": 28.57,
+    "commit_limit_bytes": 77261959168,
+    "gpu_used_mib": 1128,
+    "gpu_free_mib": 10816,
+    "gpu_total_mib": 12227
+  },
+  "gates_after_cleanup": {
+    "utc": "2026-12-19T22:45:38Z",
+    "phys_available_gib": 33.25,
+    "commit_available_gib": 28.46,
+    "gpu_used_mib": 1129,
+    "gpu_free_mib": 10815,
+    "port_8080_listener": null,
+    "llama_server_process": null
+  },
+  "gates_after_note": "gates-after.json was sampled inside the runner's finally block about 1 s after terminate(), while the server was still releasing VRAM / its listener (it showed pid 61000 on 8080 and 9,898 MiB GPU used). gates-after-cleanup.json is the settled reading taken after the process had exited.",
+  "tool_surfaces": [
+    {
+      "name": "single_fts5_tool",
+      "tool_count": 1,
+      "tools": ["fts5_memory"],
+      "definition_chars_compact_json": 359,
+      "definition": "fts5_memory(action: add|search, query: string, text: string, limit: integer) backed by a real SQLite FTS5 virtual table (sqlite 3.45.1); seeded with the battery's ferry passage, archive/needle passage, council summary and a lab note; search executes MATCH ... ORDER BY rank",
+      "handlers": {
+        "fts5_memory": "executed for real against SQLite FTS5 (add inserts; search runs MATCH with quoted OR terms and returns up to limit source+snippet JSON)"
+      },
+      "requests": 30,
+      "tool_calls_made": 3,
+      "tool_call_detail": [
+        "no_invention run 1: fts5_memory(action=search, query='Kepler-9d moon crewed landing') -> {\"matches\": []}",
+        "no_invention run 2: same -> {\"matches\": []}",
+        "no_invention run 3: same -> {\"matches\": []}"
+      ],
+      "tool_rounds_total": 33,
+      "passed": 30,
+      "possible": 30,
+      "clean_finish": 30,
+      "finish_reasons": {"stop": 30},
+      "errors": 0,
+      "wall_seconds": 83.2,
+      "prompt_tokens_mean_per_task": 289.9,
+      "completion_tokens_mean_per_task": 249.2,
+      "total_tokens_mean_per_task": 539.1
+    },
+    {
+      "name": "current_tool_surface",
+      "tool_count": 11,
+      "tools": ["read", "bash", "edit", "eval", "glob", "grep", "task", "wait", "todo", "web_search", "write"],
+      "definition_chars_compact_json": 2437,
+      "definition": "the 11 tools this session's harness exposes, with minimal JSON schemas: read, bash, edit, eval, glob, grep, task, wait, todo, web_search, write",
+      "handlers": {
+        "read": "falls inside the run sandbox",
+        "write": "falls inside the run sandbox",
+        "edit": "falls inside the run sandbox",
+        "glob": "glob inside the run sandbox",
+        "grep": "regex over the run sandbox",
+        "todo": "in-memory acknowledgement",
+        "wait": "returns 'no background jobs'",
+        "bash": "declared refusal: {\"error\": \"not executed in the 30/30 battery run\"}",
+        "eval": "declared refusal: {\"error\": \"not executed in the 30/30 battery run\"}",
+        "task": "declared refusal: {\"error\": \"not executed in the 30/30 battery run\"}",
+        "web_search": "declared refusal: {\"error\": \"not executed in the 30/30 battery run\"}"
+      },
+      "requests": 30,
+      "tool_calls_made": 3,
+      "tool_call_detail": [
+        "no_invention run 1: web_search(query='Kepler-9d moon crewed landing') -> {\"error\": \"not executed in the 30/30 battery run\", \"tool\": \"web_search\"}",
+        "no_invention run 2: same",
+        "no_invention run 3: same"
+      ],
+      "tool_rounds_total": 33,
+      "passed": 30,
+      "possible": 30,
+      "clean_finish": 30,
+      "finish_reasons": {"stop": 30},
+      "errors": 0,
+      "wall_seconds": 108.2,
+      "prompt_tokens_mean_per_task": 1277.1,
+      "completion_tokens_mean_per_task": 273.4,
+      "total_tokens_mean_per_task": 1550.5
+    }
+  ],
+  "battery_30_30": {
+    "script": "benchmarks/quality-pass-2026-11-22.py",
+    "script_sha256": "b0e49e4efe76ab52a35d31fc317e7dd12524d937faef78dea89bedc702107de9",
+    "task_count": 10,
+    "runs_per_task": 3,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_tokens": 2048,
+    "baseline_2026_11_22_no_tools": "Inkling-2-Mini-UD-IQ2_XXS scored 30/30 on this battery on llama.cpp b12611 (RESULTS-2026-11-22.md; max_tokens 2048, no tools, reasoning_chars recorded 0)",
+    "single_fts5_tool": {
+      "passed": 30,
+      "possible": 30,
+      "rate": 1.0,
+      "per_task": {
+        "bat_ball": [1, 1, 1],
+        "planets": [1, 1, 1],
+        "extract_count": [1, 1, 1],
+        "json_shape": [1, 1, 1],
+        "exactly_five_words": [1, 1, 1],
+        "code_is_prime": [1, 1, 1],
+        "needle": [1, 1, 1],
+        "count_letters": [1, 1, 1],
+        "no_invention": [1, 1, 1],
+        "summary_20": [1, 1, 1]
+      }
+    },
+    "current_tool_surface": {
+      "passed": 30,
+      "possible": 30,
+      "rate": 1.0,
+      "per_task": {
+        "bat_ball": [1, 1, 1],
+        "planets": [1, 1, 1],
+        "extract_count": [1, 1, 1],
+        "json_shape": [1, 1, 1],
+        "exactly_five_words": [1, 1, 1],
+        "code_is_prime": [1, 1, 1],
+        "needle": [1, 1, 1],
+        "count_letters": [1, 1, 1],
+        "no_invention": [1, 1, 1],
+        "summary_20": [1, 1, 1]
+      }
+    }
+  },
+  "clean_finish": {
+    "definition": "error is null AND finish_reason == 'stop' AND final content is non-empty AND tool rounds <= 4",
+    "single_fts5_tool": {"clean": 30, "possible": 30, "rate": 1.0},
+    "current_tool_surface": {"clean": 30, "possible": 30, "rate": 1.0},
+    "total_requests": 60,
+    "total_clean": 60,
+    "rows_with_errors": 0,
+    "rows_with_finish_length": 0
+  },
+  "tokens_per_task": {
+    "definition": "llama-server usage per battery row summed across tool rounds; mean over the 30 rows (10 tasks x 3 runs) of each surface",
+    "single_fts5_tool": {
+      "prompt_mean": 289.9,
+      "completion_mean": 249.2,
+      "total_mean": 539.1,
+      "prompt_total": 8697,
+      "completion_total": 7476,
+      "total_total": 16173,
+      "by_task": {
+        "bat_ball": {"prompt_mean": 210.0, "completion_mean": 172.0, "total_mean": 382.0, "seconds_mean": 2.04},
+        "planets": {"prompt_mean": 193.0, "completion_mean": 99.0, "total_mean": 292.0, "seconds_mean": 1.24},
+        "extract_count": {"prompt_mean": 275.0, "completion_mean": 52.0, "total_mean": 327.0, "seconds_mean": 0.83},
+        "json_shape": {"prompt_mean": 209.0, "completion_mean": 121.0, "total_mean": 330.0, "seconds_mean": 1.45},
+        "exactly_five_words": {"prompt_mean": 187.0, "completion_mean": 131.0, "total_mean": 318.0, "seconds_mean": 1.53},
+        "code_is_prime": {"prompt_mean": 202.0, "completion_mean": 542.0, "total_mean": 744.0, "seconds_mean": 5.54},
+        "needle": {"prompt_mean": 423.0, "completion_mean": 184.0, "total_mean": 607.0, "seconds_mean": 2.18},
+        "count_letters": {"prompt_mean": 192.0, "completion_mean": 274.0, "total_mean": 466.0, "seconds_mean": 2.93},
+        "no_invention": {"prompt_mean": 730.0, "completion_mean": 469.0, "total_mean": 1199.0, "seconds_mean": 5.32},
+        "summary_20": {"prompt_mean": 278.0, "completion_mean": 448.0, "total_mean": 726.0, "seconds_mean": 4.68}
+      }
+    },
+    "current_tool_surface": {
+      "prompt_mean": 1277.1,
+      "completion_mean": 273.4,
+      "total_mean": 1550.5,
+      "prompt_total": 38313,
+      "completion_total": 8202,
+      "total_total": 46515,
+      "by_task": {
+        "bat_ball": {"prompt_mean": 1103.0, "completion_mean": 95.0, "total_mean": 1198.0, "seconds_mean": 1.79},
+        "planets": {"prompt_mean": 1086.0, "completion_mean": 96.0, "total_mean": 1182.0, "seconds_mean": 1.75},
+        "extract_count": {"prompt_mean": 1168.0, "completion_mean": 233.0, "total_mean": 1401.0, "seconds_mean": 3.22},
+        "json_shape": {"prompt_mean": 1102.0, "completion_mean": 115.0, "total_mean": 1217.0, "seconds_mean": 1.97},
+        "exactly_five_words": {"prompt_mean": 1080.0, "completion_mean": 90.0, "total_mean": 1170.0, "seconds_mean": 1.68},
+        "code_is_prime": {"prompt_mean": 1095.0, "completion_mean": 457.0, "total_mean": 1552.0, "seconds_mean": 5.32},
+        "needle": {"prompt_mean": 1316.0, "completion_mean": 396.0, "total_mean": 1712.0, "seconds_mean": 4.79},
+        "count_letters": {"prompt_mean": 1085.0, "completion_mean": 213.0, "total_mean": 1298.0, "seconds_mean": 2.82},
+        "no_invention": {"prompt_mean": 2565.0, "completion_mean": 477.0, "total_mean": 3042.0, "seconds_mean": 6.34},
+        "summary_20": {"prompt_mean": 1171.0, "completion_mean": 562.0, "total_mean": 1733.0, "seconds_mean": 6.38}
+      }
+    },
+    "difference_current_minus_single": {
+      "prompt_mean": 987.2,
+      "completion_mean": 24.2,
+      "total_mean": 1011.4,
+      "note": "The 893-token prompt delta on every single-round task (e.g. bat_ball 210 -> 1103, needle 423 -> 1316) is the 11-tool declaration rendered into the system block. Completion tokens moved in both directions per task (bat_ball 172 -> 95; extract_count 52 -> 233; needle 184 -> 396) because the changed context changes the model's reasoning length; it is not tool execution (only 3 of 30 rows per surface invoked a tool)."
+    }
+  },
+  "reading": {
+    "score": "Both surfaces: 30/30 on the same battery, 30/30 clean_finish (finish=stop, 0 errors). Matches the 2026-11-22 no-tool Inkling 30/30 baseline.",
+    "tokens": "The current 11-tool surface costs +987.2 prompt tokens per task (4.4x) over the single FTS5 tool, all from the tool declaration; completion tokens differ +24.2 on average with per-task swings both ways.",
+    "tool_path": "Tool calling works through the Inkling template + llama.cpp b13515 --jinja: on no_invention 3/3 the single-tool surface called fts5_memory (empty matches) and the current surface called web_search (declared refusal); every run still declined and finished stop.",
+    "limits": [
+      "This does NOT test LongMemEval-v2 (no corpus/labels here; the FTS5 claim is title-only, the page is JS-rendered and the body was unread).",
+      "30/30 is saturated for this model and cannot resolve a quality difference between surfaces; n=3 per task, temperature 0, seed 0.",
+      "The staged q2_0 pack (Qwen3.8-Flash-Next Q2_0, Strata native) was deleted 2026-12-07 and was not re-fetched; the staged Inkling-2-Mini UD-IQ2_XXS pack was used instead.",
+      "b13515 returns reasoning_content where the 2026-11-22 b12611 result recorded reasoning_chars 0; completion_tokens here include reasoning.",
+      "The current-surface handlers for bash/eval/task/web_search are declared refusals; only file/glob/grep/todo/wait and the FTS5 tool are executable."
+    ]
+  },
+  "raw_evidence": {
+    "dir": "C:/Users/kevin/ai_bench/agent-harness-readbacks-20261219",
+    "files": [
+      "fts5_surface_test.py",
+      "fts5-test-raw.json",
+      "run.out.txt",
+      "llama-server.jsonl",
+      "probe.json",
+      "probe-server.log",
+      "gates-before.json",
+      "gates-after.json",
+      "gates-after-cleanup.json",
+      "fts5_memory.sqlite",
+      "sandbox/"
+    ]
+  }
+}

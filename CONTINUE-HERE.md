@@ -1,3 +1,37 @@
+## 2026-12-19 Agent/harness readbacks + one cheap FTS5-tool memory test on the staged Inkling 2 Mini pack
+
+- **Task `agent-harness-readbacks-and-cheap-fts5-memory-test` done and measured.**
+  Readbacks recorded in `docs/evidence/agent-harness-readbacks-and-cheap-fts5-memory-test.md`:
+  **TinkerBench** (20 fine-tuning tasks; GPT-6.3 Astra 31.4 top, Opus 5.5 26.9, DeepSeek V4.1 Flash
+  11.1, Inkling 2 Small 11.0; best agents improve tasks 30% at 1% inference cost), **Vals IBM Bob**
+  (5/22 vs Opus 5.5 18/22; ~6 pt sampling error; harness as much as model), **CommunityKV**
+  (LongBench v2 31.1 vs 31.4; 1.55-1.71x; graph overhead 82% -> ~15%; method, readback only) and
+  **Next Olmo** (72.6B/4.1B active hybrid MoE; TPU-trained, not runnable locally); plus the title-only
+  LongMemEval-v2 FTS5 claim (page JS-rendered, body unread).
+  - **Pack substitution recorded:** the staged q2_0 Strata pack (`staged-strata-20261005` packs/q2_0 and
+    `staged-strata-q2-0-20261007`) was deleted 2026-12-07 (`instruments/deleted-staging-20261207/DELETED.md`,
+    one hardlink each), so the test ran on the remaining staged pack `Inkling-2-Mini-UD-IQ2_XXS.gguf`
+    (8,486,237,632 B, sha256 `2f953a44...d907c544`) + mmproj-F16 at `D:/models/inkling-2-mini`; no
+    download.
+  - **Engine llama.cpp b13515** (`build 13515 (3e3b48794)`, staged at `staged-llamacpp-b13515`):
+    `llama-server.exe -m ... -c 8192 -ub 512 -fa on -ngl 99 -np 1 --jinja -lv 4`; 49/49 layers on
+    CUDA0; ready 5.58 s; gates before 33.29 GiB phys / 28.57 GiB commit / GPU 1,128 MiB; after cleanup
+    33.25 / 28.46 / GPU 1,129 MiB, port 8080 free, no llama-server, WSL stopped; one workload.
+  - **Test** (`benchmarks/quality-pass-2026-11-22.py`, 10 tasks x 3 runs, temp 0, seed 0, max_tokens
+    2048, one server session, 60 requests): `single_fts5_tool` (one `fts5_memory` tool backed by a real
+    SQLite FTS5 index, 359-char definition) vs `current_tool_surface` (the 11 harness tools, 2,437-char
+    definition). **Both 30/30, clean_finish 30/30, finish=stop 30/30, 0 errors.** Prompt tokens/task
+    **289.9 vs 1,277.1** (+987.2, 4.4x; the 11-tool declaration adds 893 prompt tokens to every
+    single-round request); completion tokens/task **249.2 vs 273.4** (+24.2, swings both ways per task
+    from reasoning length); total tokens/task **539.1 vs 1,550.5** (2.88x). Tool calls: 3 per surface
+    on `no_invention` only (FTS5 search -> empty matches; web_search -> declared refusal); every run
+    still declined correctly. The FTS5 claim is NOT tested (no LongMemEval-v2 corpus); 30/30 is
+    saturated for this pack and matches the 2026-11-22 no-tool baseline (b12611, reasoning_chars 0 under
+    that build vs reasoning_content counted under b13515).
+  - Result `results/fts5-memory-test-2026-12-19.json`; gate `python tools/gate-agent-harness-1219.py`
+    exit 0, `python tools/check-docs.py --root .` exit 0; raw at
+    `C:/Users/kevin/ai_bench/agent-harness-readbacks-20261219/`.
+
 ## 2026-12-19 Muse Glimmer 1.5 30B UD-Q4_K_XL tested on llama.cpp b13515 with --fit placement and RAM recorded
 
 - **Task `muse-glimmer-1-5-30b-is-tested-on-llama-cpp` done and measured.** Downloaded
