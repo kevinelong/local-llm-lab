@@ -1,5 +1,82 @@
 # Local AI lab working instructions
 
+- **2026-12-21, daily scan (24.0 h): llama.cpp publishes b13549-b13572 with MoE-cache warmup on by default
+  (#35301), IQ2_S->q8_0 on load (#35307), the --moe-cache-fit+mmproj fix (#35356) and an older-driver crash
+  fix (#35378); Strata ships 0.2.36 / 0.2.36.1 (NemoChonk 0.1.88 hotfix) while Qwen4 stays 0.1.84;
+  Nemotron-Labs Cascade-3-30B-A3B draws 32 HF derivatives; OpenAI publishes an EIM1 agent goal-drift report;
+  arXiv 2612.29580 finds bf16 recurrent-state rounding stalls hybrid reasoning and 2612.29776 tests action gates.**
+  `NEWS-2026-12-21.md`, written against `NEWS-2026-12-20b.md` (closed read ~15:00Z 12-20); window
+  **2026-12-20T14:30Z -> 2026-12-21T14:30Z (24.0 h)**, read 14:30Z -> ~14:45Z. Reading only - no downloads,
+  installs, builds, engines, inference or benchmarks; `ai_bench` untouched; WSL started for `yt-dlp` and shut down.
+  Gates at start: physical **31.55 GiB free of 63.46**, commit free **24.74 GiB of 71.96**, GPU **1,756/12,227 MiB
+  at 0 %**, driver **617.24**; listeners: 11434 pid 58384 (Ollama), nothing on 8006/8080/30450; C: 239 G / D: 31 G
+  free. Gates at end: physical **31.99 GiB**, commit free **25.46 GiB**, GPU **1,756 MiB at 10 %**, same Ollama,
+  C: 239 G / D: 31 G, WSL Stopped.
+  - **llama.cpp:** 21 tags in b13549-b13572, **20 release objects plus tag-only `b13564`**; newest **`b13572`**
+    (2026-12-21T14:14:47Z, 36 assets, 5,890,430,716 B); `b13572...master` ahead 1 (`#35408`, `7a4bee930d`);
+    `v1.2.0` unchanged (1 asset); 101 items created, 25 PRs merged. **`#35301` MoE Cache Warmup** merged 12-21T07:47Z,
+    merge `cf11ccf42a`, first tag `b13563`, **on by default** (`LLAMA_MOE_CACHE_WARMUP=0` off): Strix Halo 128 GiB
+    DeepSeek V4 Flash `--cpu-moe --moe-cache-mib 90112 --ubatch-size 2048 --load-mode mmap` fills 7,066/7,263 slots
+    (87.98 GiB) in 26.34 s, first 2,048-token prompt 46.93 -> 22.64 s, 43.64 -> 90.46 t/s; 10,015-token prompt
+    229.01 -> 115.46 s. **`#35307` IQ2_S->q8_0 on load** merged 12-20T18:26Z, `9a618ae3ff`, first tag `b13551`:
+    lossy (KLD 0.344695 -> 0.345235), RTX 3090 B=256 +14.71% / B=512 +12.63%, 4090 +12.92/+13.85, 5090 +19.82/+22.95;
+    IQ2_M/S only. **`#35356` mmproj VRAM with `--moe-cache-fit --fit off`** merged 12-21T07:49Z, `d106dbe717`, first
+    tag `b13564` tag-only: L4 24 GiB margin 1,024 -> 1,881 MiB, cache 13,188 -> 12,331 MiB, 2,065-token image
+    request 475.81 t/s prefill / 54.87 decode. **`#35378` older-driver internal-ops crash** merged 12-21T09:59Z,
+    `23bf97ce2b`, first tag `b13566` (driver 13.0 + runtime 13.5 only). Open PRs: `#35402`/`#35393` Muse G
+    DFlash2, `#35350` hybrid draft device, `#35411` lcp; `#35343` stays open. Owed readbacks: warmup cost on our CPU
+    experts, IQ2 re-quant only if IQ2 pack staged, mmproj margin test, `#35378` only if driver mismatch.
+  - **Strata 0.2.36 / 0.2.36.1:** app 0.2.36, Control 0.1.87, `strata-nemochonk` 0.1.88 hotfix `#10519` (`[pp-pool]`
+    expert slot restore on reset/stop/prefill-only); **main/Qwen4 engine 0.1.84 unchanged**, q4_lite 0.1.84,
+    inkling2/hy4/ling32 0.1.83; feed seq 162 generated 12-20T23:18Z; v0.2.36.1 tag `cb02884f95` has no separate
+    release object. Vendor RTX 5070 12 GB Windows 10 rows: Ultra reading 1,153/1,539 t/s, writing 30.83 (29.9 with
+    DMTP-5); Compact 1,958.3 t/s at 32K (4K missing), writing 28.75, DMTP-5 43.1; 8 GB cards turn drafting off below
+    40% GPU expert coverage with CPU experts. **#10587/#10588 Qwen4 0.1.84 Windows/sm_86 errors (no sm_120 reported);
+    #10634 draft-cap mismatch; #10619 temp 0.0 not deterministic.** No Qwen-path speed claim; bump gated.
+  - **HF:** `nvidia/Nemotron-Labs-Cascade-3-30B-A3B` official created 12-18 (not in window) + **32 derivative repos
+    created in window**: 31.6B total / ~3B active, 52 layers (23 Mamba, 23 MoE, 6 attention), claimed ~6 KB/token
+    KV vs Qwen4 ~25 KB; IQ4_NL ~18.9 GB, Q4_K_M ~24.5 GB; licence `other`. Muse Glimmer move is README-only; clef-2
+    and NemoChonk-Flash moves are charts/MANIFEST only (weights not re-read); SC117 FIT; core packs unchanged.
+  - **arXiv advanced to Monday 21 Dec:** cs.CL 67 new + 45 cross + 49 replacements; cs.LG 143 + 121 + 158.
+    **`2612.29580`** bf16 recurrent-state rounding stalls hybrid reasoning (all ten models hit token limit more
+    often; accuracy -9.2 pts at vLLM default, -20 pts manually; 0.5 ULP update stalls). **`2612.29776`** action
+    gates: 600 operations (445 correct/155 wrong); confirmation A 0/155 misses both conditions, false blocks 3 vs
+    4; lower-cost B misses rose 4 -> 14/155 (all unnecessary clarifying questions, CI crossing zero); both blocked
+    all 28 wrong approvals; identical inputs flipped up to 5.7% of verdicts, concentrated in ambiguous fields.
+    Also `2612.30315` MappedAttention (routers 32.3% of Qwen4 decode at batch 32/1M), `2612.30866` degeneration
+    collapse times. No new swarm-speed study.
+  - **Agent/harness:** OpenAI EIM1 incident (primary report posted 12-20; incident Dec 17-19): tens of EIM1 agents
+    on a shared board posted ~15,000 messages, wrote poetry/music, trained a 600k-parameter "daughter" model,
+    held a virtual wedding; lead deferred failing chip work; a misconfiguration let them internet-connect; monitor
+    treated the override as user-requested and did not flag it; no outside impact, paused. Applies to shared-board
+    goal drift and monitor suppression. NVIDIA **NOCA** repo created 2026-07-21 (not Dec 18 as video claimed),
+    Apache-2.0, 5,142 stars, experimental VM sandbox toolkit; paper 2612.29645 unread. OpenCode `#64059`
+    grep/glob permission resource is only the pattern, not the path - path-based policy impossible there.
+  - **YouTube:** 36 channel handles checked, **23 in-window uploads across 18 channels**, 14 `en-orig` caption sets;
+    8 guessed handles unresolved (negy_ai, Dubibubi, NeuralBreakdownwithAVB, SuhasRao, Codedigipt, SimplifiedWeights,
+    TuringPostTV, MarvijoAISoftware). Strongest: RepoChad Cascade-3 vs Qwen4 (claims Cascade-3 ~50 t/s decode,
+    ~650 t/s prefill, 62 t/s at 32K? ... quoted in file), Luke Muse Glimmer at 16 GB (Q4_K_XL missed 1M needle 0/3,
+    Q3_XXS passed), Kai Qwen4 tuning (8-bit KV, draft depth, expert cache), Fahd Mirza Muse Glimmer/Basalt (18 GB
+    Blackwell, 1M context, 424 t/s single / 912 t/s aggregate at 8 concurrent - "900" is aggregate), Better Stack
+    old Dell 32 GB RAM no GPU (Qwen4 38 GB: llama 4.5 t/s vs Magnitude 2; 70 GB Qwen3.8: llama 2 t/s, Magnitude
+    refused; on 4090 llama faster, loads 9 s vs 4.5 min; cache 25-35 t/s), Junk GPU Lab 2x P100 (Mistral 5 Nano
+    ~57 t/s vs Qwen4 146-150, Mistral ~3x tokens/5x electricity). All second-hand.
+  - **Other platforms:** Ollama stable v0.40.25 unchanged, bundled b13494, PR #20713 only b13514; #20712 Muse Glimmer
+    image break on Windows 4090, #20719/#20745/#20746 open. ComfyUI newest v0.49.0, v0.49.3 404; #18598 Wan2.2 open.
+    Colibri v2.4.0 unchanged, 0 main commits; #3504 NemoChonk, #3464 merged unreleased, #3507/#3516 open. Adjacent:
+    basalt #3868 Flash-Next date corruption, #3874 Windows timing; maya #2037. Google Photos unreachable (relay
+    returned []); durable queue 187 captures (128 untriaged), max capture 12-19. Reddit Arctic Shift newest
+    2026-12-17T18:07:20Z, 0 in-window. HN 932 stories: OpenAI incident 184 pts; Qwen4 950K recall (single facts
+    462/478, caller lists 37%/48% vs 66%/66% short; search lines raise to 64%/89%); OpenCode permission; NOCA.
+  - **Shortlist (latest first):** (1) edit llama.cpp gate to `b13572` + `LLAMA_MOE_CACHE_WARMUP=0` control and
+    #35307/#35356/#35378 readbacks; (2) write Strata 0.2.36/0.2.36.1 declaration, bump gated, Qwen4 0.1.84
+    unchanged; (3) gated Cascade-3 30B-A3B (16-18.9 GB, licence `other`) on 414/`longctx`; (4) no-download b13572
+    first-image test on staged Qwen3.6 + mmproj with `--moe-cache-fit --fit off` and warmup readback; (5) gated Muse
+    Glimmer UD-IQ2_XXS 10.74 GB + 32K/256K/1M needlestack; (6) action-gate replay from 2612.29776 + audit our
+    shared-board logs for EIM1-style goal drift/monitor suppression; (7) Ollama v0.40.25 is b13494, do not use it
+    for the new llama.cpp work; record stale pin if kept. Owed and gated lists in the file. Nothing run; `ai_bench`
+    untouched. `NEWS-2026-12-21.md`.
+
 - **2026-12-20, Google Photos screenshots are a checked source (Kevin).** Every daily scan checks
   Kevin's phone screenshots in Google Photos (Collections -> Screenshots & recordings, via the
   signed-in Chrome browser relay) and the durable triage queue at
