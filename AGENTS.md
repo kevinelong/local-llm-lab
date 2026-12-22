@@ -1,4 +1,50 @@
 # Local AI lab working instructions
+- **2026-12-22, daily scan (24.0 h): llama.cpp publishes 22 releases b13574-b13604 with `--kv-offload-dir`
+  for sparse-attention K/V (#34174, first tag b13580), `--cpu-moe` split-copy imatrix fix (#34482, b13586)
+  and CUDA ssm_conv_state tiling (#34386, b13602), while 19 commits after b13604's tree (09:11Z 12-22) are
+  untagged (#35189 `--moe-cache-fit`/DFlash draft contexts, #34787 CUDA BF16 GDN decode, #35486, #35463
+  OpenCL qwen4exp sparse FA, #35492); newest b13604 12-22T11:45Z, master ahead 19, v1.2.0 unchanged
+  (12-16), 50 PRs merged / 115 items created (29 issues); Strata ships v0.2.37 (12-21T18:16Z, app 0.2.37,
+  Control 0.1.89, Qwen4 q4_lite 0.1.89, 340 PRs/178 contributors, vendor RTX 5070 12 GB Windows WDDM
+  Compact-v3 CLI prefill 223.4->1,431.2 / decode 47.2->111.5, `--serve` 106.3/145.2) AND v0.2.38
+  (12-22T08:24Z, Control 0.1.90, `strata-glimmer` 0.1.90, feed seq 164 gen 07:49Z, Muse-Glimmer 1.5 30B
+  out-of-box) while regressions break out: #10853 RX 9070 XT Windows 0.1.89 hard freezes (Kernel-Power 41)
+  and #10781 R9700 Windows crashes, #10833 reserve 16384 not held after first request (5090 D; 0.1.81
+  holds), #10810 auto cache 2401->0 slots under another process, #10821 Qwen4 0.1.89 Metal MTP answers
+  only 4-6/10 (contradicts 100% bit-exact claim), #10851 glimmer 0.1.90 concurrent requests mix responses
+  across clients, #10891 HIP double expert read; PRs #10863/#10864/#10870 session ladder for agent fleets
+  (restore 200,013 tokens in 4.8 s) and #10884 DFlash2 image-key acceptance 54.22->73%; Ollama no release
+  (v0.40.25, 7 commits, 48 items; #20755 Windows 0xc0000409 shared-object regression from 0.40.21,
+  #20761 Muse Glimmer crash on 3080 Ti Laptop); ComfyUI no release (10 commits, 17 items; #18632 Windows
+  WDDM 3072 MiB pin soft budget PR, #18638 GlobalMemoryStatusEx (500-node graph 39.9/41.8 s in psutil),
+  #18636 --cuda-blocking-sync, #18621 network-exposed ComfyUI mining incident with 5 custom nodes);
+  Colibri no release/v2.4.0, 0 commits, #3521 Inkling CUDA +1 MB/token host leak; HF ISTA `38e9fe264223` ->
+  `5b8788d17dd2` and AtomicChat `91379ee79ca1` -> `a359e56acbb2` README-only, unsloth Qwen4 `3260a77d6f04`
+  and other tracked packs unchanged, Qwen4/Muse-Glimmer created 100-cap, Cascade-3 27 new, new Qwen-SVG 1
+  (jubofeng 1 file); arXiv Tue 22 Dec advances to 146 new cs.CL (419 entries) / 322 new cs.LG (950),
+  2612.33353 LoopLattice (Ouro-1.4B; overlapping stages -14% vs four-block), 2612.32638 surrogate
+  non-prefix KV, 2612.31670 StaVER, 2612.32635 MoE verify expert-activation footprint; YouTube RepoChad
+  7JEMyWzNm6M (12-22T12:00Z, 12 GB Glimmer recipe: Magnitude IQ3XXS 11.3 GB, draft off on 12 GB, reason
+  medium; Beetlejuice Linux-only) and Better Stack 6qOvjcLRq38 (2,000 AI sessions editor, 86,999 watchers
+  in node_modules delay window 14 s) plus Execute Automation mqZiwTv2wts (LFM3 1.7B 1,400-1,500 tok/s M5
+  Max custom engine, capability caveat); HN 1,214 stories: "Claude sabotaged latest Strata release?" 406p
+  (tweet Dec 19, maintainer claim unverified), LLMs Do Lossy Lookups 10p, A Language Model Built by Hand
+  42p, KernelForge 2p, Anthropic admin bloat Forbes 403 blocked, Local LLMs #2; Google Photos relay
+  reachable this run, album matches manifest 188-201, no capture newer, queue 201 (116 untriaged); Reddit
+  Arctic Shift newest 2026-12-17T18:07Z (0 in-window). Gates at first read: physical 26.63 GiB free / 63.46,
+  commit 20.53 / 71.96, GPU 1,771/12,227 at 4%, driver 617.24; Ollama 11434 pid 58384; C: 236 G / D: 31 G
+  free; WSL Running. End (after `wsl --shutdown`, Ubuntu Stopped): physical 29.50, commit 23.35, GPU 1,766
+  at 0%, D: 31 G. Reading only; no engine/inference/download/build; `ai_bench` untouched. **Shortlist:**
+  (1) edit llama.cpp gate to b13604 + b13580/b13586/b13602 bands + 19 untagged + VOID rules #35474/#35476/
+  #35459/#35509; (2) write Strata 0.2.37/0.2.38 declaration/readbacks (reserve, auto-cache grant, MTP
+  identity, glimmer isolation) and do NOT bump without controls; (3) gated Qwen4 0.1.89 RTX 5070 12 GB
+  WDDM row (reserve/cache/MTP/414/longctx); (4) no-download log readback for Strata installed state /
+  `0 slots` / reserve lines; (5) image-track protocol edit from ComfyUI #18632/#18638/#18636/#18621; (6)
+  read 2612.32635 + 2612.33353 + 2612.32638; (7) gated Muse-Glimmer/Cascade-3/Mistral 5 Nano model rows.
+  **Gated on Kevin:** llama.cpp download >= b13604 (wait for #35189 tag for `--moe-cache-fit`), Strata
+  0.2.38 bump, Qwen4 pack, Muse Glimmer 1.5, Cascade-3, Mistral 5 Nano, ComfyUI pair (8006 down), plus
+  unchanged NemoChonk/Qwen4/DeepSeek/SOLOS/SQ-10/SQ-15/display-to-iGPU/cable-storage/Colibri/NOCA/
+  September 29 candidate tests. `NEWS-2026-12-22.md`.
 
 - **2026-12-21, daily scan (24.0 h): llama.cpp publishes b13549-b13572 with MoE-cache warmup on by default
   (#35301), IQ2_S->q8_0 on load (#35307), the --moe-cache-fit+mmproj fix (#35356) and an older-driver crash
