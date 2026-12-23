@@ -1,4 +1,40 @@
 # Local AI lab working instructions
+- **2026-12-23, daily scan (24.0 h): llama.cpp ships 27 releases b13605-b13660 plus tag-only b13661 carrying
+  CUDA group MMVQ (#34307, b13633: Inkling-2-Mini tg128 +5.6% on 5090), Inkling OUT_PROD depth mix (#35255,
+  b13638: CUDA tg +1.7/pp +2.9%), Vulkan FP8 KV FA (#35377, b13636), sm_120 batched-GEMM alignment fixes
+  (#35567 b13647, #35572 b13648) and imatrix guard (#35666 b13654); tag b13661 = #35545 CUDA split CUMSUM rows
+  (release 404), master 532f04bf (#35468 argsort) untagged, v1.2.0 unchanged; 130 items created (45 issues/85
+  PRs), 40 merged; new sm_120 risks #35599 (CUDA 13.5 FA crash at head_dim=256 ctx=57344, also the Ollama
+  #20755 call site), #35562 (CUDA FA half-precision accumulator loses longctx recall at -ub 512 vs 64), #35653
+  (Glimmer dflash2 Vulkan changes greedy), #35576, #35573, #35662, Vulkan-only #35582/#35661/#35688; Strata ships
+  v0.2.39 (2026-12-23T01:05Z, 68 assets, app 0.2.39, Control 0.1.91, engines 0.1.91 for general/glimmer/dsv41/
+  nemochonk, q4_lite 0.1.89 unchanged, native DSV1214 12/16 GB up to 256K, RTX 3060 12 GB 24.3-31.7 tok/s) and
+  v0.2.40 (02:47Z, 20 assets, Control 0.1.92 hotfix, engines 0.1.91 unchanged, DSV1214 5-shard catalog, feed seq
+  166 gen 02:42:34Z) while regressions hit: #11117 hybrid P+E L3_PF static slices 2.65x collapse (our 8P+16E +
+  12 GB + <50% coverage shape), #11103 link>=cpu disables hybrid miss pool, #11131 Qwen3.8-Flash-Next auto pcie
+  share -6% vs --pcie-frac 0, #11170 fresh Windows v0.2.40 q4_lite SHA mismatch, #11149 reply-token reuse, #11116
+  377K stall, #11186/#10851 glimmer concurrency BYIELD + reused 0, 0.1.89 #10833/#10821/#10853/#10781 still open;
+  Ollama no release (v0.40.25), **#20443 native agent runtime merged** (ollama run -x, permissions, --x-auto-verify,
+  skills, ACP #20815), #20818 cache-ram 8 GiB default + #20832 closed unmerged, #20844 draft_num_predict; ComfyUI
+  tags v0.50.0 (release 404) with Muse-Glimmer native support #18589 merged, #18648 reserve-vram 40% floor bug,
+  #18650/#18651 open; Colibri v2.4.0 0 commits, #3543 RAM expert cache 9.4->20.4 on 12 GB, #3544 Inkling
+  thinking_budget refused; NVIDIA publishes **Dory2.0-4B** (nvidia GGUF created 12-22T16:14Z, looped GDP, 256K,
+  OpenMDW-1.1, 3037 dl) with no llama.cpp (PR #32766 open) or Strata (#11173) support yet; HF tracked packs flat,
+  100-cap Qwen4/Muse; arXiv Wed 23 Dec 72 new cs.CL (193 total) / 129 new cs.LG (455 total): 2612.36359 measure
+  noise floor first (480 runs, 16/18 agent loops keep after one run), 2612.35772 2DSD looped SD, 2612.36074
+  BridgeChain KV, 2612.37744 Nested-MoE, 2612.36154 LEAH; YouTube RepoChad Dory2.0, No place like localhost
+  Glimmer, Caliper Harness, Sam Witteveen Rattle; HN 1,258 stories (DeepSeek harness 71p, Inferrax 33p,
+  bv-qwen4); Reddit Arctic Shift stalled at 12-17; Google Photos no capture past manifest 201 (queue 201, 104
+  untriaged). Gates start 28.61/21.86 GiB, GPU 1823; end 28.55/21.61, GPU 1796, WSL Stopped, C: 239G / D: 31G.
+  **Shortlist:** (1) edit llama.cpp gate to b13660 (+ b13661 tag-only, VOID rules #35599/#35562/#35653/#35576/
+  #35573/#35662); (2) write Strata 0.2.39/0.2.40 declaration with L3_PF/pcie_frac/SHA/reserve/MTP readbacks, no
+  bump without controls; (3) normal-session log readback for static slices/pcie_frac/cache grants/installed
+  versions; (4) read 2612.36359/2612.35772/2612.36074/2612.37744; (5) gated Qwen4 0.1.89 WDDM row; (6) ComfyUI
+  v0.50.0-tag + #18648 protocol update when 8006 up; (7) gated Dory2.0 (watch), Glimmer, Cascade-3, Mistral 5
+  Nano. **Gated on Kevin:** llama.cpp >= b13660, Strata 0.2.40 bump, Qwen4 pack, Glimmer/Cascade-3/Mistral 5 Nano,
+  ComfyUI pair (8006 down), plus unchanged NemoChonk/Qwen4/DeepSeek/SOLOS/SQ-10/SQ-15/display-to-iGPU/cable/
+  storage/Colibri/NOCA/September 29 candidate tests. `NEWS-2026-12-23.md`.
+
 - **2026-12-22, daily scan (24.0 h): llama.cpp publishes 22 releases b13574-b13604 with `--kv-offload-dir`
   for sparse-attention K/V (#34174, first tag b13580), `--cpu-moe` split-copy imatrix fix (#34482, b13586)
   and CUDA ssm_conv_state tiling (#34386, b13602), while 19 commits after b13604's tree (09:11Z 12-22) are
