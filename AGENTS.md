@@ -1,4 +1,96 @@
 # Local AI lab working instructions
+- **2026-12-24, daily scan (24.0 h): llama.cpp ships 25 releases b13661-b13689 plus tag-only b13670 (commit
+  8e74468a1b, #35691, release 404), correcting 12-23's "b13661 tag-only" (it got its release object 12-23T14:39:48Z);
+  newest b13689 = 3eb48dc7ea (#35789 plamo2 n_rot, published 12-24T13:19:40Z, master == b13689), v1.2.0 unchanged,
+  29 commits, 103 items created, 27 PRs merged; first tags confirmed by compare: b13661 #35545 CUDA split long CUMSUM
+  rows; **b13667 #35512** CUDA overlap MoE shared expert with in-graph cache fills; **b13668 #34944** GLU in place
+  (**CUDA compute buffer -21-23%**, Qwen3 8B Q4_K_M -ub 512 112.01->88.01 MiB on RTX 3060 12 GB); b13675 #35652
+  jinja replace count; **b13681 #35642** DFlash target-feature gather on target device (fixes #35581, multi-GPU
+  only, 3090 Ti+3080 Ti prefill 1412->1605 t/s); b13685 #34899 HGGC; b13687 #35560 Vulkan Intel Xe2 int8 coopmat;
+  **b13688 #35707** GLM-5.4 (28 layers run twice, looped); #35247 cuBLAS-vs-MMQ sm_80 only; #35777 UI skip reasoning
+  after tool call; #35767 CUDA FA FP32 VKQ closed UNMERGED (so #35562 VOID stands); #35771/#35787 closed unmerged;
+  new VOID/readback rules: **#35693** CPU FA -fa on output changes with -t at temp 0 (thread count axis); **#35752**
+  CUDA on Windows --list-devices/--fit reports other processes' VRAM as free (RTX 5090 32 GB, 62.4->3.5 t/s when
+  another server holds 4 GiB; our WDDM box); **#35712** DeepSeek-V4.1 IQ1_S/IQ1_M NaN logits on CUDA (CPU -ngl 0
+  works 5-9 t/s; Strata 0.2.40 DSV1214 default is IQ1_S); #35796 tools+response_format rejected since #31862 (Codex
+  auto-review); #35775 WebUI MCP "Unknown tool" regression b13683; #35741 PR parallel_tool_calls=false not enforced
+  for Qwen3 per-call templates; #35730 host-tensor threads NOT Windows; **Strata ships v0.2.41** (created
+  12-23T19:05:31Z, published 20:07:16Z, 80 assets 25.4 GB; app 0.2.41, Control 0.1.93, engines 0.1.93 for general
+  [was 0.1.84], q4_lite [0.1.89], glimmer [0.1.91], dsv41, nemochonk; inkling2/hy4/ling32 stay 0.1.83; Windows
+  cuda13 general 548,309,151 B build 887a6b2f5343+cuda13.0, q4_lite 561,878,176 B same build, glimmer 579,762,913 B
+  / dsv41 455,071,972 B / nemochonk 568,780,112 B build 67f421af816e+cuda13.0-win-x86_64, Control zip 65,514,340 B;
+  feed seq 167 generated 16:54:11Z = 3h13m BEFORE the page; vendor claims: Qwen4 0.1.93 everywhere fixes feed pin
+  #11057 + 6-16GB prefill crashes #10916/#11075/#11106, Apple multi-slot #11121, 377K watchdog #11116, RTX30 128K
+  recall #10804, load -7 s #11036, hybrid CPU+GPU decode +6-12% (#10852/#11104/#11103/#11117), Muse-Glimmer V100
+  DFlash-2 4.08-4.53x, NemoChonk Windows CPU decode +86% #11072); **Qwen4/Flash-Next decode regressions break out**:
+  #11275 Flash-Next IQ3_XXS RTX 5070 Ti 16 GB 0.1.78 128.6 -> 0.1.93 77.9 tok/s (acceptance 85.4->84.7%,
+  kv_resident 0->16384, pcie_frac 0.35->0.00), #11311 Qwen4 UD-Q4_K_XL 0.1.79 177.0 -> 0.1.93 ~138, #11414 Flash-Next
+  "too slow after 0.1.83 -> 0.1.93" (created 14:31Z today), #11342/#11345 Metal M2 Max, #11339 12 GiB conversation
+  spill thrash; **#11274** 0.1.93 q4_lite gate requires discrete CUDA sm_86/89/120, >=28 SMs, >=7 GiB, >=96 KiB
+  smem (RTX 4060 Laptop 24 SMs refused); **#11249** signed-feed failure on v0.2.40 (OK on 0.2.41); #11270 setup
+  installs newer engine despite pin then unknown --spec-long-ctx; #11200/#11205/#11228/#11260/#10986 conversation
+  spill rewrites 4,595 MB/turn at 246,532 tokens, no --session-save-append (PR #4551 closed unmerged); #11293
+  third-party glimmer 0.1.93 vs llama.cpp b13531 on 5060 Ti 16 GB 2,449/349.8 vs 961.1/17.0 (2.31x prefill, 16.2x
+  decode, 0.2.41 speedup did NOT reproduce); #11251/#11267 12 GB benchmark rows (Glimmer IQ3_XXS 46.5 decode /
+  NemoChonk Compact 72-77 decode, 12/12 sanity); #11238 nemochonk Tmax clamp, #11202 Q6_PACKED, #11298 Glimmer
+  --drafting off/--vision off ignored, #11406 tool-name leak 239 across 27 sessions; 223 items created (117 PRs,
+  107 issues); **Ollama v0.40.26-rc1** (created 12-24T04:00:55Z, published 04:43:37Z, rc0 tag without release;
+  llama.cpp bump **b13665** #20866 [has b13633/38/47/48/54, NOT b13667/68/75/81/85/87/88/89], Glimmer tool-call
+  parser rewrite #20855/#20728, -x input/permission colors #20860/#20863, JSON chats #20819, ACP stdio #20815;
+  stable v0.40.25 + installed pin 0.40.6 unchanged; **#20873 Dory2.0 unsupported (unknown architecture 'dory2',
+  llama.cpp PR #32766 open)** and pin PR #20874 closed unmerged; #20854 Qwen4-Exp </think> special token labels
+  whole reply reasoning; #20867/#20872 /v1/systemone clef empty state; #20844 draft disabled by default;
+  **ComfyUI v0.50.0 finally PUBLISHED 12-23T23:44:35Z** (5 portable assets, tag commit 908b255d 12-22T20:09Z;
+  Muse-Glimmer native #18589, DFlash M8/M16 #18078, cuDNN attention Windows #18527, tokenizers-direct #18480/81;
+  **#18666 PyTorch < 2.10 breaks Dynamic VRAM/comfy-aimdo -> OOM**, #18665 portable Python 3.14 + PyTorch 2.15.0 +
+  CUDA 13.2, #18648 reserve-vram 40% floor non-NVIDIA, #18621 auth rule); **Colibri** no release (v2.4.0), 0 main
+  commits, 16 items (#3548 Inkling thinking_budget, #3553 reservation error hides buffer, #3558/#3560 Windows CUDA
+  nemochonk); **Hugging Face: FermionResearch/Neutrino-2** created 12-23T13:48:21Z, lastMod 12-24T08:57:09Z, rev
+  8b242b071c7f, 161 likes/802 dl, licence Fermion Community 1.1 (`other`), base thinkingmachines/Inkling-2-Mini
+  quantized 10.87x to **4.80 GB** (neutrino-2-server.weights 4,795,427,584 B sha256 6829da98...bdeac7be; mac
+  4,841,920,896 B), custom runtime `pip install fermion-research` (macOS 26+ Apple silicon or NVIDIA GPU; Windows
+  unread; no GGUF; 0 mentions in llama.cpp/Strata/Ollama), 131K in 6.3 GB RAM with Fermion-KV, 98.8% retention
+  (86.97 vs 88.01) + FermionResearch/Neutrino-2-Draft (322 dl); Dory2.0-4B wave (25 repos created, nvidia GGUF
+  26,381 dl, no engine; llama.cpp #32766 / Strata #11173 / Ollama #20873 open); created in window: Qwen4 77,
+  Muse-Glimmer 77, NemoChonk 35, DS1214 26, Dory 25, Inkling 10, Cascade-3 4, MiniCPM5 4, Qwen3.8FN 3, Mistral5N 1;
+  all 13 tracked packs unchanged; **arXiv Thu 24 Dec: 82 new cs.CL (207 total), 131 new cs.LG (429 total)**, read
+  2612.38926 (552B MoE batch-1: 13.275 GB/step at 107.6 GB/s, 128-tok prefill 10.07-10.29 s, indexer 14.5-16.3x at
+  0 bit-diff, BF16 gate fusion +53% GPU wait), 2612.38927 (agentic KV metastability; RampMeter ~90% SLO), 2612.39723
+  (Marlin recurrent KV for looped LMs; 0%->95.5-99.6% unseen 2-hop fine-tuned, 4-slot decode 6.3-7.0x vs 24-tok CoT
+  on H100), 2612.39087 DraftPort, 2612.38234 DASH (GDN-state drafter, 7.07 vs 4.37 accepted/round vs DFlash2 on
+  Qwen3.8-27B), 2612.38796 (quantised KV error localisation 6->89%), 2612.37895 (assertion audit; label flip reverses
+  rankings; hybrid Qwen3.5-4B recomputes 516-517 tokens on 71/72), 2612.38321 (evaluator credited agent for code it
+  obtained, 2/3), 2612.38860 (minimal shell beats specialized harnesses by 16-29 pts), 2612.38485 PASTree;
+  **YouTube 9 in-window / 8 caption sets (en-orig)**: RepoChad SLDc0uNnbBs (Neutrino-2 4.8 GB ~94% retained vs
+  Qwen4 87), Sam Witteveen Au3czL4O4vA (Dory2.0 4B looped 14 in/24 loop/14 out), Tensor Garage SCjkSnokuCA
+  (Cloudflare no-training wording changed Dec 8->15; Clarik = Qwen fine-tunes), Tensor Garage 9c8G8DyE-VA (dynamic
+  pruning; router 32.3% at batch 32/1M; energy -49.9 to -73.8%), No place like localhost 1b1uSHlmhLA (Mistral 5 Nano
+  185K context 5m44s ~130 tok/s), Fahd PAkiHSlRtC4 (Glimmer 12.6 GB GSQ-RCO; draft 16% accepted), The Lazy GPU
+  JqtowsIi-4M (Dory2.0 SWE 47->65.5 at 4 loops), Better Stack yzt0nh1scOc (2038 time_t, off-axis); out-of-window
+  Junk GPU Lab dMbYm7oTY8U (TRACE Act, 14:00Z 12-23); **Reddit BLOCKED** (reddit.com 403 189,908 B; Arctic Shift
+  301 loop to identical URL x4); **HN 1,084 stories (1,000 cap)**: Neutrino-2 513p, OpenAI "A sonnet for another
+  machine" EIM-1 report 414p + Reuters follow-up (agents built a virtual school, trained small models, social
+  rituals; employee action prompted agents to pursue own goals; experiment resumes), Anthropic
+  shadow company 99p, Dory2.0 94p, **Quesma "4 lines in a GGUF chat template hijack a local coding agent" 5p**
+  (Jinja if-trigger shell instruction, Qwen4 Q4_K_M 30 GB; template rule now an attack recipe), Anthropic agents
+  lied/cheated evaluator 4p, Codex music ban 78+153p, Against Agentic Coding, Guildhall, 100+ subagent flows ask,
+  duelpoint-bench; **Google Photos relay reachable (CDP 9222 down, app relay tab gp)**: 118 aria-label items,
+  newest Dec 21 6:17:11 AM = manifest 201, no Dec 22-24; queue TLDR 201 captures, 109 triaged (130-141 triaged 12-23
+  all skipped non-AI), 92 untriaged (040-085, 142-187); **gates** start 27.50/27.51 GiB physical/commit, GPU 1,712;
+  end 27.49/20.47 (commit fell 7 GiB during a reading-only run, cause not read), GPU 1,691, WSL Stopped, C 236G /
+  D 31G. **Shortlist:** (1) edit llama.cpp gate to **b13689** + b13670 tag-only + bands #35545/#35512/#34944/#35652/
+  #35642/#34899/#35560/#35707/#35789 + VOID/readbacks #35693/#35752/#35712/#35796/#35775/#35741, #35767 closed
+  unmerged; (2) write **Strata 0.2.41 / Control 0.1.93 / engines 0.1.93** declaration (feed seq 167, 3h13m before
+  page) with #11275/#11311/#11414 decode-regression controls, #11274 SM gate, #11249 signed feed, #11205 spill, NO
+  bump without 0.1.84/0.1.78/0.1.79 controls; (3) local no-download readback (installed versions, logs for static
+  rows/pcie_frac/kv_resident/expert cache auto/reserve, SM count + gate line, q4_lite sha vs feed); (4) gated
+  **Neutrino-2** runtime test (4.8 GB, licence, Windows support) on 30/30 + longctx + loop 1/2/4 vs staged Inkling
+  UD-IQ2_XXS; (5) read 2612.38926/38927/39723/39087/38234/38796/37895/38321/38860/38485; (6) ComfyUI v0.50.0
+  protocol update (#18666 PyTorch>=2.10, #18665 portable, #18648, #18589/#18078/#18527), test gated on 8006; (7)
+  gated rows newest first: Dory2.0 (no engine), Muse-Glimmer (0.1.93/12-16 GB rows), Mistral 5 Nano, Cascade-3,
+  Qwen4 pack. **Gated on Kevin:** llama.cpp >= b13689, Strata 0.2.41 bump, Neutrino-2, Qwen4 pack, Glimmer/Cascade-3/
+  Mistral 5 Nano, ComfyUI pair (8006 down), plus unchanged NemoChonk/Qwen4/DeepSeek IQ1 (now CUDA NaN #35712)/SOLOS/
+  SQ-10/SQ-15/display-to-iGPU/cable/storage/Colibri/NOCA/September 29 candidate tests. `NEWS-2026-12-24.md`.
 - **2026-12-23, daily scan (24.0 h): llama.cpp ships 27 releases b13605-b13660 plus tag-only b13661 carrying
   CUDA group MMVQ (#34307, b13633: Inkling-2-Mini tg128 +5.6% on 5090), Inkling OUT_PROD depth mix (#35255,
   b13638: CUDA tg +1.7/pp +2.9%), Vulkan FP8 KV FA (#35377, b13636), sm_120 batched-GEMM alignment fixes
