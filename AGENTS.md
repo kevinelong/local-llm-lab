@@ -1,4 +1,51 @@
 # Local AI lab working instructions
+- **2026-12-26, daily scan (24.0 h): llama.cpp tags b13711-b13721 (b13721 == master 9835ebd03c, #35073 SYCL XMX ESIMD;
+  11 commits / 11 merged PRs all SYCL/OpenCL/Vulkan/gemma4, v1.2.0 unchanged, 82 items created (59 PR); release map
+  irregular: 7 release objects b13712/13/14/16/17/18/21 with **b13716 0 assets**, 4 tag-only b13711/15/19/20); open PRs on
+  our paths: **#35890** AVX2 q4_K_8x4/q8_K_4x4 repack (dispatch gated !avx_vnni -> NOT our Arrow Lake), **#35949** pre-AVX2
+  Q2_0 dot (9.43->61.2 pp512 / 4.55->10.7 tg128 on Xeon E5-2630 v1), **#35961** --moe-cache-fit early give-up (separate from
+  still-open #35042), **#35882** fail-loud MoE cache (no cacheable layers), **#35898** prompt-cache save on slot switch,
+  **#35887** named tool_choice in every parser, **#35910/#35909** anthropic stream duplicate block index, **#35903** schema
+  node cap (fixes #35874), **#35930** build_rope_shift re-applies attn_factor on KV shifts (Ollama #19457 twin -> context-shift
+  VOID), **#35925** CUDA mixed K/V FA tile (FA_QUANTS pairs), **#35929** DFly2 HY4, **#35918** DFlash2 selector, **#35879**
+  get_reuse SWA prompts < n_swa cached_tokens 456, **#35923** Intel Tiger Lake Vulkan coopmat 19x slow/device-lost; Strata ships
+  **v0.2.43** (15:39:04Z, 33 assets, Control+hy4 0.1.95, native Hy4.1-Flash engine, RTX 5070 12 GB 444/9.9 4K, DFly2.1 14.7)
+  and **v0.2.44** (19:16:59Z, 33 assets, Control+nemochonk 0.1.96, T=1.0 DMTP-5 default, RTX 5070 chat +5.4% 14/14, RTX 4060
+  8 GB prefill +60.1%), feed **seq 170** gen 12-25T18:04:46Z; **main engine + dsv41 + glimmer stay 0.1.94**, inkling2/ling32
+  0.1.83, q4_lite 0.1.79, hy4 0.1.95, nemochonk 0.1.96 (our q2_0 pack gets NO engine change); 207 items: **#11726** Windows
+  build 26300 + RTX 5060 Ti 16 GB sm_120 0.1.94 exits code 1 right after the GPU line (Gyro-M TQ2_0 92 GB; also 0.1.73), **#11745**
+  0.1.95+ kills Nvidia driver on Turing sm_75, **#11712** RDNA3 sampled drafting default not reproduced (draft_n 0; NCX_SPEC_SAMPLED=1
+  +18-32%), **#11701** RX 9070 XT 0.1.94->0.1.96 32K prompt 2.4-2.6x, **#11643** Windows mapped pack pages counted as used RAM
+  (tier 0 GiB), **#11819/#11820** WDDM --peer-pool 7.94->41.55, **#11718** launch --ple-gguf shard 00001 vs 00002 (Qwen3.8FN split),
+  **#11725/#11810** DSV4.1 low effort 90k thinking + prefix reuse 0, **#11636** pp_max 8192 PR, **#11631** inkling2 tree spec PR,
+  **#11739** Neutrino-2 FV51 PR, **#11714/#11813** NemoChonk prefill 134 t/s / resume slow; Ollama no release (v0.40.26);
+  **#20886 ollama ps undercount MERGED 12-26T01:57Z post-release** (no released build carries it), #20918/#20917/#20588 merged;
+  **#20922** Inkling-2-Mini stop-list PR fixes #20908, #20927 unified KV per-slot, #20932 thinking tags #20854, #20933 Glimmer
+  JSON Pointer, **#20912** hf.co pull fails after main blob when repo has mmproj; 24 items; ComfyUI v0.50.0 unchanged, 1 commit
+  RAVU #18674, **#18685** Qwen Image 2.1 dynamic prefix-cache K/V mismatch + fix PR #18686, #18682 Krea 2 4096-token cliff, 9
+  items; Colibri v2.4.0, 0 commits, 9 items (#3602 stale expert slot, #3607 Qwen4 same-seed divergence); HF moved:
+  **FermionResearch/Neutrino-2 -> 527bb71910ee** (card: 6 GB NVIDIA 0.3.38, Windows pip-only 0.3.39, template tool_call_id fix;
+  8,989 dl), **paulccg/Neutrino-2-GGUF -> 9e3823348611** (scripts; Q5_0 sha256 0b1dd567...6ff88 unchanged), Xylolabs -> f841627dfd06
+  (card/chart), **NEW shurenberg23/Neutrino-2-GGUF e46a18d06103** (packed 5.23 GB + draft 245 MB, 2,482 dl); 14 tracked unchanged;
+  created Qwen4 **100 (cap)**, Muse 50, NemoChonk 32, Inkling 15, Dory2 9, Cascade-3 8, Mistral5N 3, Neutrino-2 2; Dory2 still no
+  engine (#32766/#11173 open), Neutrino-2 stock-GGUF only; **arXiv frozen Fri 25 Dec** (cs.CL 208 / cs.LG 368), read 2612.40477
+  KVSteer, 2612.40731 Sparse Attention heads, 2612.40458 Rivus; YouTube in-window: RepoChad Kqv6H-eLk90 Qwen4-27B (12-26),
+  Tensor Garage 9CTpN58K9DE Kwen fixed-state KV (12-26), Fahd Mirza 8eU321Hfzqs Qwen4 OpenCode adapter (12-26), Tech With Tim
+  kb2Z0mZryNI (12-25), Lazy GPU tD3oJbZWmME (12-25), captions en-orig read, 8 handles unresolved; **HN 750**: Bash only tool
+  107p, leo-public 2x M5 Ultra DSV4.1 1M prefill 2,999 tok/s 40p, SonicBoom 38p, 6.16 GB 27B ternary 11p, **Itsy vs Pi** (pi 87%
+  vs itsy 69%, 3-6x tokens), **skills.sh ~10,000 malicious skills infostealer**, Lobe Market (deterministic gates/fork), software-factory
+  (gate caught added skipped test), Gigbot, Can-I-Run-This-LLM, chatporteur, SlabLLM URL 404; Google Photos relay reachable, 127
+  labels newest Dec 21 6:17:11 AM = 201, no new, TLDR 12-25 08:18 PST 133 triaged/68 untriaged; Reddit blocked (403 1,522 B;
+  Arctic 301 loop); gates start 23.73/16.64 GiB, GPU 1,808; end 22.94/15.73, GPU 1,788, WSL Stopped, C 232G / D 30.6G.
+  **Shortlist:** (1) edit llama.cpp gate to **b13721** + tag/release map + open-PR watch (no build justified: all 11 merges
+  non-CUDA/CPU); (2) write **Strata 0.2.43/0.2.44 declaration** (feed seq 170; main engine unchanged 0.1.94 -> no bump for
+  q2_0; VOID #11726/#11745/#11643/#11712/#11718); (3) Ollama declaration edit (#20886 post-release, #20922 open Inkling,
+  #20912); (4) gated **Neutrino-2 GGUF test** (paulccg 9e3823348611 Q5_0 18.65 GB + shurenberg23 packed 5.23 GB, read header
+  first; stock llama.cpp only); (5) gated one build b13721 + start only for still-owed #35518 (b13698); (6) gated 8006 ComfyUI
+  #18685/#18686; (7) agent/harness follow-ups (Itsy vs Pi A/B, software-factory lowered-bar gate check, skills provenance audit).
+  **Gated on Kevin:** llama.cpp b13721 build, Strata 0.2.44 bump, Neutrino-2 GGUF/licence, ComfyUI 8006, plus unchanged NemoChonk/
+  Qwen4/DeepSeek IQ1 CUDA NaN #35712/SOLOS/SQ-10/SQ-15/display-to-iGPU/cable/storage/Colibri/NOCA/September 29 candidate tests.
+  `NEWS-2026-12-26.md`.
 - **2026-12-25, daily scan (24.0 h): llama.cpp ships 20 releases b13691-b13710 plus tag-only b13690 (commit
   7c3a2127f6, #35727 WebGPU in-place split GLU, release 404); newest **b13710** = 5090ef2882 (#32269 OpenCL
   CONV_3D GMEM, published 12-25T05:44:15Z, master == b13710), v1.2.0 unchanged, 21 commits, **21 PRs merged**,
