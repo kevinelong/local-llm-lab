@@ -1,4 +1,77 @@
 # Local AI lab working instructions
+- **2026-12-27, daily scan (24.0 h): llama.cpp tags b13722-b13732 (11 tags; b13732 == tag-only #36014 commit c75707e2f5 13:40:23Z,
+  newest release b13731 12:22:19Z commit 3c13a6e309 #35989; b13730 + b13732 tag-only, b13722-29 + b13731 released 36 assets;
+  master fd36a77cf9 = #32458, 3 ahead of b13732; v1.2.0 unchanged; 14 commits, 14 merges, 80 items created): **#35961** --moe-cache-fit
+  early give-up first tag **b13725** (#35042 still open); **#35989** multi-seq Qwen4 prefill +78% first tag **b13731** (-np 1 not
+  affected); **#36014** skinny CUDA matmul Qwen4 decode +2.3% Blackwell first tag **b13732 (tag-only)**; **#33975** opt-in BF16
+  activations (`--act-type bf16`) untagged on master (default F32; excludes MoE cache, tensor split, LoRA; KLD 0.021 Qwen4
+  UD-Q4_K_M -> identity VOID; follow-up auto); **#32458** sampling fast path untagged (no output change, tiny CPU only); open
+  PRs/issues: **#36012** fix for still-open **#35930** KV-shift attn_factor; **#36051** Muse Glimmer 1.5 DFlash2 CUDA IMA
+  74K-190K prompts Windows b13714/b13723, 0/40 drafter off, spans b13565-b13723 -> VOID class; **#36028** router memory includes
+  draft (Qwen4 35B + MTP 19,861 -> 20,615); **#35981** preserve recurrent prompts across alternating sessions 49.9 s -> 418 ms;
+  **#36024** bound drafts by decode batch; **#36007** Mistral/NemoChonk `[ARGS]` literal parses as token 32 unless
+  --no-parse-special; **#35964** CPU quant formats Q3_8/Q3_16/Q2_8/Q2_16; **#36016**/#35995 CUDA fusions; **#35879** closed dup of
+  open **#35292**; **#35898** OpenCode 2-slot 170K test revisit 66 s -> 1.0-1.3 s; **#35042** and **#32766** (Dory2) open;
+  #35890/#35949 open (not our CPU). **Strata no release** (v0.2.44 unchanged, 0 main commits, feed seq 170, main engine 0.1.94;
+  127 created, 159 older updated): **#11935 + Draft PR #11959** `--vram-reserve-mib` exceeded by up to 6.3 GiB on 0.1.96
+  Qwen3.8-Flash-Next RTX 5090 (W8A8 3 GiB + MXFP8 3 GiB + FP16 KV blocks check fixed 3 GiB start; `--prefill 512 --kv off` 0.265
+  GiB, both on 6.3 GiB; #10833 q4-lite W8A8) -> read free VRAM after first request; **#11906** RTX 5070 12 GB q4_lite 0.1.94
+  80-114 -> 20-26 tok/s after update, rollback 0.1.79 restores (9.8 GiB start, 1791 slots) vs **#11784** 16 GB retest no
+  reproducible regression (-2.9% variance) and **#11886** 24 GB survey -7.1%/-10.8% (MTP 89.8 vs DFlash2 62-67) -> 12 GB q4_lite
+  control arm; **#11933** Windows 0.1.94 Qwen3.8-Flash-Next DFlash2 deferred-span crash with conversation cache 512K
+  (`STRATA_SOLO_DF2_DEFER=0`, PR #11940); **#11872** q4_lite prefill 4096-8192 crashes 220-248K RTX 4090, 2048 passes; **#11902**
+  Glimmer KV q8_0 >1 chunk fails sm_86, silent int8->auto replacement; **#11882** NemoChonk dual P40 P2P runaway + image reorder
+  + no prefix reuse with images (PR #11919 STRATA_PEER_NO_P2P); **#11944** STRATA_SPIN_MAX; **#11900** subagent max_queue;
+  **#11891** MCP tool result missing name/tool_call_id; **#11904** `reasoning_close_retry` 20/20 empty replies Q4_K_S (Qwen4
+  90-94, NemoChonk 46, Muse 23 tok/s); **#11924** ModelScope ignored for DSV4.1 GSQ; **#11732** launcher force-downloaded hy4
+  0.1.67 -> 0.1.95; **#11726/#11745/#11173/#11739** open; **Ollama v0.40.26 unchanged** (~13 commits incl. Nemotron Cascade 3,
+  -x permissions; 32 items): **#20966** open fixes stale freed-VRAM evicting keep_alive -1 (3/3 on 0.40.26, 3/3 fixed, RTX 1070
+  8 GB + 5070 Ti Laptop), **#20938/#18810** glm-ocr loop/500 regression on 0.40.26 Windows, **#20950** docs default context
+  262144 >=47 GiB / 32768 >=23 GiB / 4096 else, #20960 thinking budgets PR; **ComfyUI v0.50.0 unchanged** (1 commit lanczos;
+  14 created): **#18695** Windows RTX 5060 Ti 16 GB 0.43.2 host RAM 32 -> 128 GB regresses LTX-Video 2.5 (2nd sampler offload
+  10.2 GB, ~390 s/it, VAE OOM 6.13 GB; malicious reply), **#18698** gfx1150 strided K/V contiguous PR (Flux 1.3-2.1x, Wan
+  1.3-5.8x, bitwise identical, 5/14 slower), **#18697** Kandinsky S2V; **Colibri v2.4.0 unchanged / 0 commits** but dev security
+  cluster **#3614-3617** gateway forwards unauthenticated /v1 with own key, no Host/Origin checks, /tmp update race (fix PRs
+  #3625/#3627 open), #3618 stops other request, #3619 600 s timeout; adjacent: unslothai/llama.cpp #1006 `LLAMA_MOE_EXPERTS_AT`
+  + `LLAMA_KV_LEND` / #1045 `LLAMA_MOE_BORROW_VISITS` / #1033; Avalon #225; basalt #4979; seppia #643; tela #574; llmfit #1511;
+  **HF**: Neutrino-2 card `527bb71910ee` -> `1c3d929300a9` (card-only, claims AMD/Intel Vulkan + CPU backends in
+  fermion-research 0.3.41, weights same, dl 8,989 -> 12,050), ISTA DSV4.1 `5c1f0ffd567c` -> `5e042f7dedce` (12-27T10:07Z "GSQ-RCO
+  GGUF release", 29 files, sizes not compared), AngelSlim Hy4.1 `a5fecdf3d220` adds mmproj-hy4.1-flash-bf16.gguf 1,044,397,440 B
+  (weights same), Serveurperso Hy4.1 `f5e9853bb545`; paulccg Neutrino-2 dl 3,028 -> 7,372 / shurenberg23 2,482 -> 7,794; created
+  Qwen4 89 (cap), Muse 57, NemoChonk 30, Hy4.1 18, Inkling 11, Dory2 11, Cascade3 6, Mistral5N 5, Neutrino2 4; tracked unchanged
+  (unsloth Qwen4 3260a77d6f04 dl 46.49M, strata-engine Qwen4 7075570aadec, ISTA Qwen4 5b8788d17dd2, AtomicChat d6be179a3b6b,
+  unsloth Inkling 8078d149286e, strata-engine Inkling 5623ceb47d7a, ggml-org 3.6 52f9f9b8052f / 3.8 77ee938bb701, unsloth 3.8
+  f5d175de2cf7, Muse 3fd47b689ebd/916bf4e6737f, RadixArk 162f0a55c9d0, nvidia Dory a08b6fd522cf, NemoChonk d0bfcb0caf0f, ISTA
+  1214 02631ea947c2, Fermion Draft 3fe722ca90d1, Xylolabs f841627dfd06, strata-engine Hy4.1 6b6d5cd2c495); **arXiv frozen** Fri
+  25 Dec (cs.CL 208: 79+51+78; cs.LG 365: 97+80+188; API newest 12-24T18:59Z), read 2612.40066 MARS, 2612.40980 SURCO, 2612.41432
+  Looped WSP, 2612.40324 SIEVE; **YouTube captions read (20 handles newest, 16 empty)**: RepoChad `iLF52ulOmJk` 12-27 697 s Muse
+  Glimmer per-VRAM guide (8 GB Arochi ~27 tok/s; 12 GB draft off/MTP DFlash off, 3080 Ti 45 -> 17 forced, 3060 Beetlejuice
+  11 -> 53, 16 GB Strata 5060 Ti 34 -> 58, 24 GB 3090 46 -> 113 -> 192, 32 GB 4090 52 -> 137, 5090 91 -> 210, Basalt 292; iGPU
+  monitor +1 GB, quiet->perf +28%), AgentModeHq `agefregbEbE` 658 s Shifter-780M pure-Vulkan 780M (19.5K 24.66 s/917 t/s vs
+  llama.cpp 64.38 s/321 = 2.86x prefill, decode +9-51%, no Windows), Tensor Garage `0KeqdAUXSw0` 739 s 256 GB lease vs 3090
+  (Inferax 12/16/19 GB caps 25.5/52.8/23.19 GB peak; 3090 Qwen4 35B 8K UD-Q4_K_M + 11.52 GB ngram RAM 126.6/4,014), Better Stack
+  `tPjhp8pnf08` 620 s Cohere Transcribe 2 Nano 568 MB (120 s audio 0.95 vs 3 s, <1% silence hallucination, no diarization,
+  llama.cpp loses word timestamps), Fahd Mirza `h22OjEWN-oo` 492 s Apple FLiTo 1-step 3D Gaussian splats; **HN 682 stories**:
+  Epoch AI open laptop models ~11.2 months behind frontier (Muse Glimmer 156.3 vs GPT-5.2 Pro 157.2, Inkling 2 Mini 151.0 vs
+  GPT-5 Pro 151.5, 1100p), HOpt "Same Work 5x the Cost" 11 harness prompt-cache issues (5 bugs 6 missed opts; cuts 5.8-80.3%;
+  multi-agent researchers/selector/executors/host verify/reviewer/blind retest; Claude Code patch 303 tests lost recall),
+  TRACE Act bill (130p, NOT law, Dec 9 Gottheimer/Moolenaar, derivatives via fine-tune/distill/merge/quant, fines), EIM1 "bologna"
+  Futurism follow-up 262p, zLLM 27p (SSD compressed doc memory 15-21x claim; Qwen2.5-1.5B dense 3-bit QAT 49.31 vs Q4_K_M 39.49
+  i5-13420H, README claims), titles unread (Qwen3-32B buffer overflow 182p, New Model Decay 40p, Superintelligence-1 240p, MCP
+  stateless, FitCheck, Stoker, MCP supply chain, agent wallets, Mistral opt-out, Intel D270 82p); **Google Photos relay
+  reachable**: newest Dec 21 6:17:11 AM = manifest 201, no Dec 22-27; queue 201 captures, 145 done (38 sidecars + 107 skipped),
+  56 untriaged (040-085, 178-187); TLDR 166-177 triaged 12-26; **Reddit blocked** (reddit 403 1,522 B; Arctic Shift 301 then 500;
+  pullpush empty); **gates** start 25.20/50.17 GiB phys/commit, GPU 1,711; end 25.36/50.12, GPU 1,688 at 0%, WSL Stopped, C 235.7 G
+  / D 30.6 G, Ollama 11434 pid 58384. **Shortlist:** (1) edit llama.cpp gate to **b13732** + tag/release map + VOID/declaration
+  (#35961 b13725, #35989 b13731, #36014 b13732, #33975/#32458 untagged, #36012, #36051, #36028, #35981, #36007, #35964, #35879);
+  (2) write Strata 0.2.44/0.1.94 reserve + 12 GB q4_lite VOID declaration (#11935/#11959, #11906 vs #11784/#11886, #11933, #11872,
+  #11902, #11882, #11904, #11944, #11891, #11924); (3) Ollama declaration edit (#20966, #20938, #20950, #20960); (4) gated
+  Neutrino-2 GGUF test (paulccg Q5_0 18.65 GB dl 7,372 + shurenberg23 packed 5.23 GB dl 7,794, stock llama.cpp only; Vulkan/CPU
+  card claim); (5) gated build b13732 + start only for owed #35518; (6) image re-baseline on v0.50.0 with RAM covariate (#18695),
+  gated 8006; (7) agent/harness: per-turn cached tokens probe, host swapped-label gate check, TRACE Act provenance note.
+  **Gated on Kevin:** llama.cpp b13732 build, Strata main-engine bump, Neutrino-2, ComfyUI 8006, plus unchanged NemoChonk/Qwen4/
+  DeepSeek IQ1 CUDA NaN #35712/SOLOS/SQ-10/SQ-15/display-to-iGPU/cable/storage/Colibri/NOCA/September 29 candidate tests.
+  `NEWS-2026-12-27.md`.
 - **2026-12-26, daily scan (24.0 h): llama.cpp tags b13711-b13721 (b13721 == master 9835ebd03c, #35073 SYCL XMX ESIMD;
   11 commits / 11 merged PRs all SYCL/OpenCL/Vulkan/gemma4, v1.2.0 unchanged, 82 items created (59 PR); release map
   irregular: 7 release objects b13712/13/14/16/17/18/21 with **b13716 0 assets**, 4 tag-only b13711/15/19/20); open PRs on
