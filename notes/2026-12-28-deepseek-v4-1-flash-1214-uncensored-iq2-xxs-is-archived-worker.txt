@@ -1,0 +1,12 @@
+# DeepSeek V4.1 Flash 1214 Uncensored IQ2_XXS (198.85 GiB, 10 shards) is archived to D: with per-file sha256 verification and a manifest; not loaded or run - deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived
+
+Task: deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived
+Started: 2026-12-28 11:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
