@@ -5,8 +5,35 @@ Started: 2026-12-28 14:44
 
 ## What this turn changed
 
+- Staged ~/ai_bench/staged-llamacpp-b13762: release-b13762.json, both Windows CUDA 13.5 x64 zips,
+  bin/ extracted flat (56 files), version.txt, STAGE.json (same shape as b13759).
+- Wrote docs/evidence/the-latest-llamacpp-tag-b13762-is-staged-with-checksum-verified-assets.md.
+- tools/gate-b13762-stage.py was already on the branch base (commit b3b9fa0) and is unmodified.
+
 ## What was measured
+
+- Claim-time GitHub re-check at 22:45Z: b13773 (22:36:04Z, 13 assets) is newer than b13762
+  (21:49:10Z, 36 assets) but has no Windows CUDA x64 llama build asset (only cudart win zips), so
+  b13762 stays the latest stageable Windows CUDA tag. b13760 is a 0-asset tag object.
+- llama-b13762-bin-win-cuda-13.5-x64.zip 230,808,991 B sha256
+  bfe7038508203c453f15a1e7b6f75c8c05102462f057679a28d20818f948f406 == GitHub digest.
+- cudart-llama-bin-win-cuda-13.5-x64.zip 426,314,199 B sha256
+  c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba == GitHub digest (unchanged).
+- bin/llama-cli.exe --version: "version: 1.2.0-dev (build 13762, commit 5b90097e9), built with
+  Clang 22.1.8 for Windows x86_64".
+- python tools/gate-b13762-stage.py -> "OK - b13762 staged, both assets checksum-verified, build
+  13762 runs", exit 0.
+- Disk: C: 115 GiB free at claim, 114 GiB after staging.
 
 ## Not done, and why
 
+- No benchmark, model load or build (row is staging only).
+- scripts/plan-status.ps1 is absent from the worktree, from C:/Users/kevin/local-llm-lab/scripts/
+  (only register-harvest-task.ps1) and from harness-lab/tools, so the record line sits in this
+  note and the evidence file; plan-state.db untouched.
+
 ## What is now fragile
+
+- b13762's asset count was still growing during the 12-28 read (30 -> 36); a b13773 Windows CUDA
+  x64 llama zip may appear later, in which case the next staging row targets b13773.
+- The gate hard-codes b13762's tag, commit and digests; re-targeting edits that row's own file.
