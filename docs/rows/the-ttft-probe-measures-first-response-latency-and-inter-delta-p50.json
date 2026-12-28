@@ -1,0 +1,17 @@
+{
+  "id": "the-ttft-probe-measures-first-response-latency-and-inter-delta-p50",
+  "title": "A client-side probe records request-to-first-token time and inter-token latency p50 from SSE chunk arrival times",
+  "acceptance": "python tools/gate-ttft-probe.py must exit 0: tools/ttft-latency-probe.py --selftest exits 0 and prints ttft_ms, itl_p50_ms and tokens, the tool's --replay <capture> mode reads a JSONL SSE capture (lines of {\"t_ms\": int, \"event\": \"request\"|\"delta\"|\"done\", optional \"text\"}) and emits JSON with ttft_ms, itl_p50_ms and tokens, the gate's own synthetic capture (request 0 ms, five deltas at 120..160 ms step 10) replays to ttft_ms 120, itl_p50_ms 10 and tokens 5 within 1 ms, and docs/evidence/the-ttft-probe-measures-first-response-latency-and-inter-delta-p50.md names the three fields and either the run/build that produced a live measurement or blocked with what was tried; python tools/check-docs.py --root . must exit 0",
+  "note": "source: docs/evidence/expert-cache-hit-and-ttft.md (2026-12-28, row expert-cache-hit-and-ttft-readback) and docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md item 8. Our staged llama.cpp b13418/b13515 exposes only means (timings.prompt_ms, slot print_timing prompt eval, predicted_per_token_ms), no TTFT and no latency percentiles; the evidence note records that a p50 would need a new run capturing SSE chunk arrival times. Add tools/ttft-latency-probe.py: a replay parser plus --selftest over a synthetic capture, and optionally one live probe against an already-held pack (one inference workload at a time, memory gates unchanged, no download while D: is near 31 GiB free) recording results/ttft-probe-2026-12-28.json; if no live run fits, record blocked in the evidence naming what was tried. Pure software selftest needs no engine.",
+  "files": [
+    "tools/gate-ttft-probe.py",
+    "tools/ttft-latency-probe.py",
+    "docs/evidence/the-ttft-probe-measures-first-response-latency-and-inter-delta-p50.md"
+  ],
+  "kind": "feature",
+  "size": "medium",
+  "budget": 45,
+  "origin": "manager",
+  "status": "pending",
+  "position": 29
+}
