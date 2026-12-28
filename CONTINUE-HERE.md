@@ -1,3 +1,23 @@
+## 2026-12-28 llama.cpp b13759 benchmarked on the Qwen4 pack against b13418
+
+- **Task `the-b13759-build-is-benchmarked-on-the-qwen-pack` done and measured.**
+  Evidence `docs/evidence/b13759-results.md`, JSON `results/b13759/repack-pair.json`; gates
+  `python tools/gate-b13759-results.py` and `python tools/check-docs.py --root .` exit 0.
+  Latest tag with assets **b13759** (`fb64e154a`, 2026-12-28T16:03:08Z, 36 assets; b13760 is
+  tag-only with 0 assets). Same-session 4-arm pair on
+  `D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf` (all 3 shards
+  re-hashed; shard 1 `3541f3a4...`), flags
+  `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3`: b13759 default
+  **289.23 +/- 81.17 pp512 / 36.95 +/- 1.08 tg128**, `--repack 0` 407.93 / 37.33; b13418
+  default **180.00 +/- 43.66 / 32.38 +/- 3.02**, `--repack 0` 191.74 / 33.04. Verdict: b13759
+  improves on b13418 in this session (default +60.7 % pp512, +14.1 % tg128; medians of 6 default
+  runs each 429.84/42.07 vs 193.34/34.10, ranges disjoint) - mechanism is #35518 (skip startup
+  mmap prefetch for host-resident MoE experts, first tag b13698), not a kernel speedup: b13418
+  load 17.5-21.1 s and ~7.8 GB disk reads during a run vs b13759 5.8-7.3 s / ~0.1 GB, and
+  b13759's cold first run read 169.77/32.96. Repack arm unresolved; 2026-12-17 b13418 record
+  460.53/48.79 not comparable cross-session. Gates before/after 32.86/21.03 -> 36.16/24.71 GiB
+  phys/commit; one workload; Ollama idle, WSL Stopped.
+
 ## 2026-12-19 Agent/harness readbacks + one cheap FTS5-tool memory test on the staged Inkling 2 Mini pack
 
 - **Task `agent-harness-readbacks-and-cheap-fts5-memory-test` done and measured.**

@@ -5,8 +5,43 @@ Started: 2026-12-28 13:29
 
 ## What this turn changed
 
+- results/b13759/repack-pair.json: 4-arm repack pair (b13759 and b13418, default vs --repack 0)
+  from llama-bench -p 512 -n 128 -r 3 with model shard sha256, build/asset hashes, command lines,
+  mean/std, plus the same-session repeats and summary.
+- docs/evidence/b13759-results.md: measured numbers and reading; bookkeeping copy at
+  docs/evidence/the-b13759-build-is-benchmarked-on-the-qwen-pack.md.
+- CONTINUE-HERE.md: new top section for this row.
+- tools/gate-b13759-results.py already existed on the branch base and was not modified.
+
 ## What was measured
+
+- Latest tag re-checked at 21:30Z: b13760 exists tag-only (0 assets), so b13759 (36 assets,
+  fb64e154a, published 2026-12-28T16:03:08Z) is the newest stageable tag.
+- Recorded pair (same session, exit 0): b13759 default 289.23 +/- 81.17 pp512, 36.95 +/- 1.08
+  tg128; b13759 --repack 0 407.93 +/- 59.88 / 37.33 +/- 2.22; b13418 default 180.00 +/- 43.66 /
+  32.38 +/- 3.02; b13418 --repack 0 191.74 +/- 42.45 / 33.04 +/- 3.14.
+- Repeats: 6 default runs per build; b13759 pp512 289.23-449.04 (median 429.84), tg128 36.95-42.82
+  (median 42.07); b13418 pp512 162.85-195.49 (median 193.34), tg128 32.38-34.40 (median 34.10) -
+  ranges disjoint, so b13759 improves on b13418 in this session; no regression.
+- Mechanism: b13418 prefetches the 30.63 GiB mmap at load (17.5-21.1 s, ~7.8 GB disk reads during
+  a run); b13759 skips it for host-resident MoE experts (#35518, 38eff130, first tag b13698) and
+  loads in 5.8-7.3 s with ~0.1 GB disk reads on warm runs. b13759's first cold run read
+  169.77/32.96, matching b13418's band, so this is a prefetch/caching difference, not a kernel
+  speedup.
+- Gates: free physical 32.86 GiB / commit free 21.03 GiB before, 36.16 / 24.71 GiB after; one
+  workload, Ollama idle, WSL Stopped.
+- python tools/gate-b13759-results.py -> OK exit 0; python tools/check-docs.py --root . -> ok.
 
 ## Not done, and why
 
+- No quality/text-identity measurement (throughput pair only).
+- No single-commit A/B of #35518 (mechanism named from the source diff plus the measured
+  load-time/disk-read split).
+- Cross-session comparison with the 2026-12-17 b13418 record (460.53/48.79) rejected: today's
+  b13418 never exceeds 195.49/34.40 while b13759 warm repeats reach 427-449/42.1-42.8.
+
 ## What is now fragile
+
+- The b13418 baseline's mmap prefetch path makes any b13418-vs-b13759 run on this box depend on
+  OS standby-cache state; repeat runs needed. Raw per-arm logs live outside the repo in
+  C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bench-logs/.

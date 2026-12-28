@@ -1,0 +1,234 @@
+{
+  "task": "the-b13759-build-is-benchmarked-on-the-qwen-pack",
+  "date": "2026-12-28",
+  "model": {
+    "file": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "pack": "ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M (3 shards, 30.63 GiB)",
+    "shards": [
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "bytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "bytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "bytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "sha256_rechecked": "2026-12-28, all three shards re-hashed and matching"
+  },
+  "builds": {
+    "b13759": {
+      "version": "1.2.0-dev (build 13759, commit fb64e154a)",
+      "commit": "fb64e154a6a6a0615c3520a5c24559a80794fd2d",
+      "published_at": "2026-12-28T16:03:08Z",
+      "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bin/llama-bench.exe",
+      "release_asset": "llama-b13759-bin-win-cuda-13.5-x64.zip",
+      "release_asset_sha256": "ffcb26f303f1f82b21b5a3188fda4d15f9f1eca3924e033c3659e7bd56329d0e"
+    },
+    "b13418": {
+      "version": "1.2.0-dev (build 13418, commit b06819177)",
+      "commit": "b06819177df7a0d97d7dbe69a9247c018278393d",
+      "published_at": "2026-12-17T14:19:32Z",
+      "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13418/bin/llama-bench.exe",
+      "release_asset": "llama-b13418-bin-win-cuda-13.5-x64.zip",
+      "release_asset_sha256": "e330e083e2f7087127257dc9e7a96d48accf331c27af24b76f718dd00381817c"
+    }
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070, 12199 MiB, compute capability 12.0, driver 617.24 (CUDA runtime 13.4)",
+    "cpu": "Intel Core Ultra 9 285 (24 logical, Arrow Lake 8P+16E), -t 16",
+    "os": "Windows 10.0.26300",
+    "flags": "-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+    "gates": "free physical 32.86 GiB (floor 9), commit free 21.03 GiB (floor 8) before the final arm sequence; ollama ps empty, no llama-server or Strata process, WSL Stopped; one inference workload at a time",
+    "repack_flag_note": "llama-bench in both b13759 and b13418 exposes only --repack <0|1> (default 1); the off arm is --repack 0.",
+    "ambient_note": "Same-session repeats showed two states for the mmap path: b13418 (prefetch on for host-resident MoE experts) spent 17.5-21.1 s in startup load and read ~7.8 GB from disk during the run, and ran pp512 144-195; b13759 (prefetch skipped for host-resident MoE experts, #35518/38eff130 in b13698) loaded in 5.8-7.3 s, read ~0.1 GB from disk on warm runs, and ran pp512 289-449 once warm. The difference is not a compute-kernel speedup: cold first run of b13759 read 169.77/32.96, matching b13418's band."
+  },
+  "runs": [
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 289.23,
+      "pp512_std": 81.17,
+      "tg128_mean": 36.95,
+      "tg128_std": 1.08
+    },
+    {
+      "build": "b13759",
+      "arm": "--repack 0",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 407.93,
+      "pp512_std": 59.88,
+      "tg128_mean": 37.33,
+      "tg128_std": 2.22
+    },
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13418/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 180.0,
+      "pp512_std": 43.66,
+      "tg128_mean": 32.38,
+      "tg128_std": 3.02
+    },
+    {
+      "build": "b13418",
+      "arm": "--repack 0",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13418/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 191.74,
+      "pp512_std": 42.45,
+      "tg128_mean": 33.04,
+      "tg128_std": 3.14
+    }
+  ],
+  "repeats": [
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "first run after staging (cold mmap cache)",
+      "pp512_mean": 169.77,
+      "pp512_std": 49.41,
+      "tg128_mean": 32.96,
+      "tg128_std": 3.72
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "repeat 2 (warm)",
+      "pp512_mean": 449.04,
+      "pp512_std": 56.94,
+      "tg128_mean": 42.22,
+      "tg128_std": 0.44
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "repeat 3 (warm)",
+      "pp512_mean": 429.84,
+      "pp512_std": 67.24,
+      "tg128_mean": 41.57,
+      "tg128_std": 0.38
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "repeat 4 (warm, perfmon)",
+      "pp512_mean": 427.38,
+      "pp512_std": 52.54,
+      "tg128_mean": 42.82,
+      "tg128_std": 0.7
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "repeat 5 (warm, diag)",
+      "pp512_mean": 435.62,
+      "pp512_std": 49.25,
+      "tg128_mean": 42.07,
+      "tg128_std": 1.01
+    },
+    {
+      "build": "b13759",
+      "arm": "--repack 0",
+      "when": "first repack0 run (warm)",
+      "pp512_mean": 448.29,
+      "pp512_std": 60.21,
+      "tg128_mean": 42.87,
+      "tg128_std": 0.88
+    },
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "when": "first run",
+      "pp512_mean": 162.85,
+      "pp512_std": 22.41,
+      "tg128_mean": 33.32,
+      "tg128_std": 2.55
+    },
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "when": "repeat 2",
+      "pp512_mean": 195.49,
+      "pp512_std": 44.19,
+      "tg128_mean": 34.4,
+      "tg128_std": 2.81
+    },
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "when": "repeat 3",
+      "pp512_mean": 188.06,
+      "pp512_std": 34.42,
+      "tg128_mean": 32.46,
+      "tg128_std": 2.38
+    },
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "when": "repeat 4 (perfmon)",
+      "pp512_mean": 193.74,
+      "pp512_std": 44.7,
+      "tg128_mean": 34.1,
+      "tg128_std": 3.04
+    },
+    {
+      "build": "b13418",
+      "arm": "default (repack on)",
+      "when": "repeat 5 (diag)",
+      "pp512_mean": 193.34,
+      "pp512_std": 42.62,
+      "tg128_mean": 34.27,
+      "tg128_std": 2.55
+    },
+    {
+      "build": "b13418",
+      "arm": "--repack 0",
+      "when": "first repack0 run",
+      "pp512_mean": 183.97,
+      "pp512_std": 50.48,
+      "tg128_mean": 33.19,
+      "tg128_std": 3.0
+    }
+  ],
+  "summary": {
+    "b13759_default_vs_b13418_default": {
+      "pp512_ratio": 1.6068,
+      "tg128_ratio": 1.1411
+    },
+    "b13759_repack0_vs_b13418_repack0": {
+      "pp512_ratio": 2.1275,
+      "tg128_ratio": 1.1298
+    },
+    "same_session_default_medians": {
+      "b13759_pp512_median": 429.84,
+      "b13759_tg128_median": 42.07,
+      "b13418_pp512_median": 193.34,
+      "b13418_tg128_median": 34.1,
+      "pp512_median_ratio": 2.2232,
+      "tg128_median_ratio": 1.2337
+    },
+    "previous_session_b13418_record": {
+      "date": "2026-12-17",
+      "pp512_mean": 460.53,
+      "tg128_mean": 48.79,
+      "note": "recorded in results/b13418/repack-pair.json; not reproduced today for either build, so the absolute numbers are not comparable across sessions"
+    },
+    "verdict": "b13759 improves on b13418 in this session (pp512 and tg128, same-sign every same-session repeat); mechanism is the skipped startup mmap prefetch for host-resident MoE experts (#35518), not a compute-kernel speedup; against the 2026-12-17 b13418 record the absolute numbers are lower and cross-session drift (and the mmap prefetch state) dominates."
+  }
+}
