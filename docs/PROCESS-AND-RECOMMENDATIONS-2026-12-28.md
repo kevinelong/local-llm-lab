@@ -98,6 +98,38 @@ The laptop is an 8 GB VRAM RTX (class confirmed by Kevin 2026-12-28). No first-p
 measurement exists on it yet; the numbers below are third-party rigs of the same shape and
 have not been repeated here.
 
+### Try in this order (updated 2026-12-29 from the 12-28/29 research)
+
+1. **Qwen4-35B-A3B UD-IQ2_XXS / IQ3, MoE experts on CPU** (or Strata 0.1.75.1 + Control
+   0.1.75.2). Best measured 8 GB numbers: RTX 5060 Laptop 8 GB + 14 GiB RAM, b12973, 32K
+   q8_0 KV: `-ngl 99 -ot "\.ffn_.*_exps\.=CPU"` **37.23 tok/s**; hybrid 13/41 MoE layers on
+   GPU **43.84 tok/s**; naive `-ngl 10` only 13.01. RTX 4070 Laptop 8 GB + 31.2 GiB RAM,
+   UD-IQ4_XS, Strata 0.1.75.1+Control 0.1.75.2: **64.0 tok/s @ 8-20K, 66.2 @ 20-40K**.
+   **RAM cliff:** 8 GB + 32 GB RAM ≈ 120 tok/s vs 8 GB + 16 GB ≈ 20 tok/s (Bruno Vega).
+   Uncensored 4-bit variant on 8 GB + 32 GB RAM: ~51 tok/s Strata vs 30 llama.cpp, 4-bit
+   24.7 GB = ~3 GB card + RAM, 11.5 GB lookup table on SSD; refusals 2/208 vs base 206/208
+   (YouTube uploaders, self-reported).
+2. **NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44** — vendor row on **RTX 4060
+   8 GB**: **44.4 tok/s decode, 1,102.8 tok/s prefill**, +60 % prefill / +15 % decode vs
+   0.2.42, 14/14 exact. Needs 32 GB RAM; DMTP-5 default drafting is gated on >= 11.5 GiB
+   VRAM, so drafting is likely off on an 8 GB card.
+3. **Cascade-3 30B-A3B IQ4_NL (~18.9 GB) on RTX 4060 8 GB**: 37-41 tok/s (Qwen4 lean with
+   DFlash2 48-58). **Muse Glimmer 1.5 30B 8GB-GGUF** on RTX 3070 8 GB + 32 GB RAM: ~27 tok/s
+   with an inside-layer expert split (default spec path crashes; Linux recommended).
+   **Mistral 5 Nano 95B-A7B 2-bit (28.9 GB)**: Strata 0.2.41 reported ~3.3x faster on 8 GB
+   VRAM (T4 15 GB + 12.7 GB RAM numbers, not an 8 GB row).
+
+- **8 GB traps from the latest scans:** Strata **0.1.94** `#12118` on Windows with
+  Qwen3.8-Flash-Next — auto KV-spill pins 3.09 GiB host RAM, arena 3.72 GiB short, prefill
+  **841 -> 55-68**, decode **43.6 -> 2.9-12 tok/s**; control is
+  `STRATA_KV_AUTO_RESIDENT=0`. `#12052` `CpuMoeMissPool` latches `pcie_frac 1.00` on 2x
+  RTX 3060 Ti 8 GB (52-54 vs 25-29 tok/s). `#12095`: CUDA/HIP multi-column IQ4_XS is no
+  longer bitwise equal to single-column (since 0.2.37, ~39 % outputs differ, near-tie flips
+  with drafting) — don't compare cross-quant bitwise. llama.cpp `#36110` CPU-MoE F32 ADD
+  fusion (+1-3 % tg128 on Qwen3.6-35B-A3B) is merged but not in a tag as of b13762; `#35518`
+  (first tag b13698) skipped startup mmap prefetch for host-resident MoE experts and gave
+  +60 % pp512 on the 12 GB box — use a recent build (`b13759` is the newest tag with assets).
+
 - **Default interactive model:** 4-bit 7-9B dense fully on GPU (~5-6 GiB), q8_0 KV, context
   8-16K. This is the safe default; anything bigger is a measured decision.
 - **Qwen4-35B-A3B (MoE) on 8 GB: put experts on CPU, not naive layer offload.** Third-party

@@ -1,3 +1,9 @@
+> **Laptop (8 GB VRAM RTX) — what to try:** `docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md`
+> § Recommendations - laptop (8 GB VRAM RTX), "Try in this order (updated 2026-12-29)".
+> Top pick: Qwen4-35B-A3B UD-IQ2_XXS/IQ3 with MoE experts on CPU (`-ot "\.ffn_.*_exps\.=CPU"`),
+> then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
+> record the laptop's own GPU/RAM first.
+
 ## 2026-12-28 llama.cpp b13759 benchmarked on the Qwen4 pack against b13418
 
 - **Task `the-b13759-build-is-benchmarked-on-the-qwen-pack` done and measured.**
