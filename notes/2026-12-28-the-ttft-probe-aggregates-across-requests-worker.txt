@@ -10,3 +10,29 @@ Started: 2026-12-28 11:15
 ## Not done, and why
 
 ## What is now fragile
+- tools/ttft-latency-probe.py: added `--aggregate FILE ...` (nargs +) with load_run()/aggregate_files();
+  sniffs result JSON (ttft_ms/itl_p50_ms/tokens) vs JSONL capture (replayed through summarize_events);
+  prints run_count, runs [{ttft_ms, itl_p50_ms, tokens, source}], ttft_ms_mean/p50/min/max,
+  itl_p50_ms_min/max/p50; missing/unparseable file exits 2 naming the file; --selftest extended with
+  aggregate assertions (3 captures 100/200/300 step 10; 4 result JSONs 100..400, itl 9..12; missing path).
+- docs/evidence/the-ttft-probe-aggregates-across-requests.md: contract table, checks, and the saved
+  2026-12-28 captures' aggregate.
+
+Measured (after last edit):
+- python tools/gate-ttft-aggregate.py -> exit 0 ("gate: OK - ttft-latency-probe --aggregate reports
+  ttft/itl aggregates across runs").
+- python tools/gate-ttft-probe.py -> exit 0 (earlier row's gate still passes).
+- python tools/check-docs.py --root . -> exit 0 ("check-docs: ok", 321 md files, 36 rows).
+- python tools/ttft-latency-probe.py --selftest -> exit 0, unchanged summary line
+  ttft_ms 120.0 / itl_p50_ms 10.0 / tokens 5.
+- Saved captures aggregate (capture-q1..q3.jsonl): run_count 3, ttft_ms [520, 80, 91],
+  ttft_ms_mean 230.33333333333334, ttft_ms_p50 91.0, ttft_ms_min 80.0, ttft_ms_max 520.0,
+  itl_p50_ms_min/max/p50 9.0. Same values from result-q1..q3.json.
+- Missing file: --aggregate on absent-q9.jsonl -> exit 2, stderr names absent-q9.jsonl.
+
+Not done, and why: no model/server run was needed (row says none required); only the saved captures
+and synthetic gate inputs were aggregated. itl_p50_ms_p50 is the median of per-request medians,
+not a pooled gap median - stated in the evidence Limitations.
+
+What is now fragile: nothing new; the aggregate depends on result JSON carrying numeric
+ttft_ms/itl_p50_ms/tokens and on capture JSONL keeping the t_ms/event contract.
