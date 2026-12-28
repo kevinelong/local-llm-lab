@@ -30,6 +30,40 @@ Check in this order every run, and spend the time-box on the earliest tier that 
    low-actionability, so late.
 6. **Hacker News:** lowest signal for local-LLM; only for architecture/cache/agent posts.
 
+### Tier 0 - breaking-news endpoints (2026-12-28; things change fast, check these FIRST every run)
+
+These are machine-readable, first-party or near-real-time, and each was tested from this box on
+2026-12-28. Poll them before any tier above; the llama.cpp tag list is the one that has moved
+fastest (b13755 at the 06:30 scan -> b13759 at 16:03Z the same day).
+
+1. **llama.cpp GitHub releases + commits (minute-level, authoritative).**
+   - `gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name,.target_commitish,.published_at'`
+   - `curl -s https://github.com/ggml-org/llama.cpp/releases.atom` (HTTP 200 verified; Atom feed, newest first)
+   - `https://github.com/ggml-org/llama.cpp/commits/master.atom`
+   - `gh api "search/issues?q=repo:ggml-org/llama.cpp+created:>YYYY-MM-DD"` (HTTP 200) for new issues/PRs.
+   **Every scan states the newest llama.cpp tag + published_at it saw.** If the newest tag is
+   newer than the tag a pending/shortlisted row names, re-target the row to the new tag (latest
+   wins) and say so in the shortlist.
+2. **Hugging Face new models (first-party, real-time).**
+   - `curl -s "https://huggingface.co/api/models?sort=createdAt&direction=-1&limit=50"` (HTTP 200
+     verified) - newest repos; filter for GGUF/quant/convert uploads and `ggml-org`/`unsloth`/
+     `bartowski`/`mradermacher` style publishers; also `...?author=ggml-org` for conversions.
+   - HF blog RSS: `https://huggingface.co/blog/feed.xml`.
+3. **YouTube channel upload feeds (immediate upload notice, before Watch Later).**
+   - `https://www.youtube.com/feeds/videos.xml?channel_id=<UC...>` per priority channel (the
+     channel id is on the channel page source). The feed lists the newest ~15 uploads with
+     timestamps; check it before sweeping the channel page.
+4. **Reddit r/LocalLLaMA new (real-time; Arctic Shift is delayed).**
+   - `https://www.reddit.com/r/LocalLLaMA/new.json?limit=25` needs a browser-like UA; plain
+     curl from this box returned **403** (2026-12-28). Try `old.reddit.com/r/LocalLLaMA/new/.json`
+     with a UA, or keep Arctic Shift as the fallback; record which worked under Method faults.
+5. **Strata release feed (existing)** - `https://strataforge.dev/releases` / feed endpoint
+   already used; check it every run.
+
+Rule: at every claim (not only at scan time) the worker re-checks item 1 for a newer tag/build
+or item 2 for a newer model/revision than the row names; if a newer one exists it re-targets the
+row to the latest and records the decision (latest wins, backlog stays under owed).
+
 Captions: prefer `en-orig` first; `en` has repeatedly returned HTTP 429 (20+ occurrences).
 
 ### Google Photos screenshots (phone screenshots, checked every run - Kevin 2026-12-20)

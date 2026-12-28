@@ -1,0 +1,21 @@
+{
+  "id": "the-b13759-build-is-benchmarked-on-the-qwen-pack",
+  "title": "The latest llama.cpp tag b13759 is benchmarked on the staged Qwen pack against b13418 and the numbers are recorded",
+  "acceptance": "python tools/gate-b13759-results.py must exit 0: results/b13759/repack-pair.json records llama-bench runs for build b13759 and build b13418 after staging, names the model file and sha256, the command line, and at least pp512 and tg128 means from 3 repetitions, and docs/evidence/b13759-results.md states the measured numbers and whether b13759 improves on or regresses from b13418; python tools/check-docs.py --root . must exit 0",
+  "note": "Rule: test the latest build rather than the backlog. b13759 (2026-12-28T16:03:08Z) is newer than the last measured build b13418 (results/b13418/, evidence b13418-results.md: default 460.53 pp512 / 48.79 tg128, --repack 0 454.34 / 48.38; baseline b13385 454.97 / 48.75 / 48.64). After the staging row passes, run the same repack pair (default repack vs --repack 0) on the same pack and flags: llama-bench -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 (add --repack 0 for the off arm). Before running, re-check the latest tag: if a newer release than b13759 exists, stage and measure that instead and say so in the evidence. One inference workload at a time; gates >=9 GiB free physical and >=8 GiB commit headroom; no model resident while benchmarking.",
+  "files": [
+    "tools/gate-b13759-results.py",
+    "results/b13759/repack-pair.json",
+    "docs/evidence/b13759-results.md",
+    "CONTINUE-HERE.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 25,
+  "origin": "manager",
+  "status": "pending",
+  "position": 2,
+  "depends_on": [
+    "the-latest-llamacpp-tag-b13759-is-staged-with-checksum-verified-assets"
+  ]
+}

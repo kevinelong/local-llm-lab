@@ -13451,3 +13451,23 @@ sweep, batched - not a claim of a longer read). This **is** the
   "Go/weiqi proverb retrieval with neural verification" when the repository is the **Rust Go player engine**
   (README and Cargo.toml are authoritative) - read the README before writing a preamble.
 - Preserve existing work.
+
+### 2026-12-28 evening: latest tag b13759, ladder dropped, breaking-news tier 0
+
+- **Latest llama.cpp tag at 17:00Z: b13759** (commit fb64e154a6, published 2026-12-28T16:03:08Z,
+  36 assets, #35585 `llama serve` without a model as the service), newer than b13755 (06:30
+  scan) and b13418 (last measured). The b13418 stage/benchmark rows and the b13516 gate row were
+  already **done** (evidence in results/b13418 and DECLARATION-TEMPLATE); new rows replace them:
+  **the-latest-llamacpp-tag-b13759-is-staged...** (position 1), **the-b13759-build-is-benchmarked-on-the-qwen-pack**
+  (2, depends_on staging, baseline b13418) and **the-llamacpp-gate-names-b13759-and-its-readbacks**
+  (3).
+- **Qwen3.8-Flash-Next quant ladder dropped** from the priority list: it had already completed
+  2026-12-28 08:54 as UNVERIFIED (no pack on disk; D: failed the free-space check for every
+  tier). The row and its evidence stay as the record; it is not re-queued.
+- **Breaking-news tier 0** added to `tools/scan-topics.md` and the scan prompt: llama.cpp
+  `releases/latest` + `releases.atom` (200) + `commits/master.atom` + created-window search,
+  Hugging Face `models?sort=createdAt` (200), YouTube channel upload feeds, Reddit new (403 from
+  plain curl; try a UA or Arctic Shift). Every scan states the newest llama.cpp tag and
+  published_at; a worker re-checks at claim time and re-targets if newer (latest wins).
+- **Rule:** at each claim, re-check the latest tag/model and re-rank the pending rows; things
+  move in hours (b13755 06:30 -> b13759 16:03Z).

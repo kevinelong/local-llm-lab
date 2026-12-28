@@ -1,0 +1,17 @@
+{
+  "id": "the-llamacpp-gate-names-b13759-and-its-readbacks",
+  "title": "The llama.cpp build gate names the latest tag b13759 and the open readbacks from the 12-28 scan",
+  "acceptance": "python tools/gate-llamacpp-b13759.py must exit 0: DECLARATION-TEMPLATE.md names llama.cpp tag b13759 (commit fb64e154a6, published 16:03:08Z, 36 assets, #35585 llama serve without a model as the service), states that b13755/b13750 are tag-only or absent and the master ahead count, and records the readbacks #36124/#36127, #36076, #36108, #35898, #36083, #35361, #33975, #32458; python tools/check-docs.py --root . must exit 0",
+  "note": "Edit only, no run. 2026-12-28 re-check of NEWS-2026-12-28.md section 1 and the GitHub releases API: newest release b13759 (16:03:08Z, commit fb64e154a6, 36 assets, #35585 service mode), older b13758 (15:04:56Z) and b13755 (14:35:56Z, tag-only per the morning scan); scan facts to carry: #33975 BF16 activations tagged at b13733, #32458 sampling fast path at b13735, #35898 prompt-cache save at b13744, #36083 scheduler reservation after vision at b13745, #35361 Inkling BF16 fusions at b13743, K-quant encoder fp16 underflow #36124 + fix PR #36127, --swa-full + RAM prompt cache output change #36076, prefix-share deadlock #36108. Refresh every number against the live API at claim time; if a newer tag than b13759 exists name that instead.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-llamacpp-b13759.py",
+    "docs/evidence/the-llamacpp-gate-names-b13759-and-its-readbacks.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 3
+}
