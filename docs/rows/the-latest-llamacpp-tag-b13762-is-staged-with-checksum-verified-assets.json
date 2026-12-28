@@ -1,0 +1,15 @@
+{
+  "id": "the-latest-llamacpp-tag-b13762-is-staged-with-checksum-verified-assets",
+  "title": "The latest llama.cpp tag b13762 is staged under ai_bench with checksum-verified Windows CUDA assets",
+  "acceptance": "python tools/gate-b13762-stage.py must exit 0: C:/Users/kevin/ai_bench/staged-llamacpp-b13762/STAGE.json names tag b13762 and commit 5b90097e94a23f164010a16d061eb2eb60646785, records llama-b13762-bin-win-cuda-13.5-x64.zip sha256 bfe7038508203c453f15a1e7b6f75c8c05102462f057679a28d20818f948f406 and cudart-llama-bin-win-cuda-13.5-x64.zip sha256 c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba with matching local files, and bin/llama-cli.exe --version reports build 13762",
+  "note": "Rule: test the latest build, not the backlog, and re-check the newest release at claim time. 2026-12-28 22:20Z re-check of the GitHub API: newest release tag b13762 published 2026-12-28T21:49:10Z, target_commitish 5b90097e94a23f164010a16d061eb2eb60646785, 36 assets (#35686 MiniCPM-o 5.5); b13760 is a 0-asset tag object and b13759 (16:03:08Z, 36 assets) is the previously staged tag. Download the two Windows CUDA 13.5 x64 assets (llama zip 230,808,991 B, cudart zip 426,314,199 B - cudart digest unchanged from b13759) into C:/Users/kevin/ai_bench/staged-llamacpp-b13762, record GitHub digests and local sha256 in STAGE.json (same shape as staged-llamacpp-b13759/STAGE.json), extract bin/, verify --version reports build 13762. Keep staging on C: (115.06 GiB free at 14:15; D: 37.56 GiB free, the archive download's remainder).",
+  "files": [
+    "tools/gate-b13762-stage.py"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 36
+}
