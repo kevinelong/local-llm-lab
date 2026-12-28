@@ -5,8 +5,26 @@ Started: 2026-12-28 13:14
 
 ## What this turn changed
 
+Staged llama.cpp b13759 under C:/Users/kevin/ai_bench/staged-llamacpp-b13759: downloaded
+release-b13759.json plus the two Windows CUDA 13.5 x64 zips (llama 230,176,538 B, cudart
+426,314,199 B), sha256-checked both against GitHub digests, extracted into bin/ (56 files),
+wrote STAGE.json (same shape as staged-llamacpp-b13418). tools/gate-b13759-stage.py already
+existed on the base and was not modified. Added docs/evidence/the-latest-llamacpp-tag-b13759-is-staged-with-checksum-verified-assets.md.
+
 ## What was measured
+
+- GitHub API: tag b13759, target_commitish fb64e154a6a6a0615c3520a5c24559a80794fd2d,
+  published 2026-12-28T16:03:08Z, 36 assets.
+- local sha256 llama zip = ffcb26f3...629d0e (match); cudart zip = c2bf4cc2...e9cba (match,
+  same as b13418).
+- bin/llama-cli.exe --version: "version: 1.2.0-dev (build 13759, commit fb64e154a)".
+- python tools/gate-b13759-stage.py -> OK, exit 0.
 
 ## Not done, and why
 
+No benchmark or model load (staging row only); follow-on rows handle measurement and the gate
+declaration.
+
 ## What is now fragile
+
+C: has 119 GB free after the 650 MB stage; staged-llamacpp-b13418 left intact as baseline.
