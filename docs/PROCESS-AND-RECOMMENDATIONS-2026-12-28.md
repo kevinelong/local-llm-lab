@@ -98,6 +98,9 @@ The laptop is an 8 GB VRAM RTX (class confirmed by Kevin 2026-12-28). No first-p
 measurement exists on it yet; the numbers below are third-party rigs of the same shape and
 have not been repeated here.
 
+**Laptop commands + JSON to send back: `docs/LAPTOP-8GB-BENCH-KIT.md`.** Quality is scored on the
+desktop (same weights, temp 0, seed 0, same scorer); the laptop reports performance and placement.
+
 ### Try in this order (updated 2026-12-29 from the 12-28/29 research)
 
 1. **Qwen4-35B-A3B UD-IQ2_XXS / IQ3, MoE experts on CPU** (or Strata 0.1.75.1 + Control
