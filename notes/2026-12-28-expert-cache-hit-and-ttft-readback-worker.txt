@@ -1,0 +1,12 @@
+# TTFT, inter-token latency p50 and expert cache hit rate are recorded from our own local-serving runs (or named as not exposed) - expert-cache-hit-and-ttft-readback
+
+Task: expert-cache-hit-and-ttft-readback
+Started: 2026-12-28 08:39
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
