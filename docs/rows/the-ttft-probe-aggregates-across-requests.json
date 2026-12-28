@@ -1,0 +1,17 @@
+{
+  "id": "the-ttft-probe-aggregates-across-requests",
+  "title": "The TTFT probe aggregates ttft_ms and itl_p50_ms across requests (mean, p50, min, max) from captures or result JSON files",
+  "acceptance": "python tools/gate-ttft-aggregate.py must exit 0: tools/ttft-latency-probe.py carries --aggregate <file> [<file> ...]; each file is a JSONL capture (replayed with the tool's own summarize_events) or a result JSON with ttft_ms/itl_p50_ms/tokens; --aggregate prints one JSON object with run_count, runs (per-run ttft_ms, itl_p50_ms, tokens, source), ttft_ms_mean, ttft_ms_p50 (even count -> mean of the two middle values), ttft_ms_min, ttft_ms_max, itl_p50_ms_min, itl_p50_ms_max and itl_p50_ms_p50; the gate's three captures (ttft 100/200/300 ms, 10 ms gaps) aggregate to run_count 3, mean 200.0, p50 200.0, min 100.0, max 300.0, itl_p50_ms_p50 10.0, four result files (ttft 100/200/300/400, itl 9/10/11/12) aggregate to p50 250.0 and itl_p50_ms_p50 10.5 (range 9.0..12.0), a missing file exits non-zero naming the file, and --selftest still exits 0; docs/evidence/the-ttft-probe-aggregates-across-requests.md names ttft_ms_p50, ttft_ms_mean, itl_p50_ms_p50 and run_count and either records the aggregate of the saved 2026-12-28 captures (C:/Users/kevin/ai_bench/ttft-probe-20261228/capture-q1..q3.jsonl) or states blocked with what was tried; python tools/check-docs.py --root . must exit 0",
+  "note": "source: docs/evidence/the-ttft-probe-measures-first-response-latency-and-inter-delta-p50.md (2026-12-28, landed 891b20d) - its Limitations section records that itl_p50_ms is a per-request median over 61 inter-delta gaps and the tool does not aggregate across requests; the three live runs recorded ttft_ms 520/80/91 and itl_p50_ms 9 ms each. Add cross-request aggregation to tools/ttft-latency-probe.py: --aggregate <file> [<file> ...] accepting JSONL captures (replayed through summarize_events) and result JSON files, printing run_count, the per-run list, ttft_ms mean/p50/min/max and itl_p50_ms min/max/p50; no model run or download is required - the row is verified by the gate's synthetic captures plus the saved 2026-12-28 captures on disk, and the evidence records that aggregate. Do not change the existing --replay/--live/selftest contract; --selftest must keep exiting 0.",
+  "files": [
+    "tools/gate-ttft-aggregate.py",
+    "tools/ttft-latency-probe.py",
+    "docs/evidence/the-ttft-probe-aggregates-across-requests.md"
+  ],
+  "kind": "feature",
+  "size": "small",
+  "budget": 30,
+  "origin": "manager",
+  "status": "pending",
+  "position": 36
+}
