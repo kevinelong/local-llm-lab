@@ -1,0 +1,120 @@
+{
+ "task": "deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived",
+ "date": "2026-12-28",
+ "pack_repo": "Xylolabs/DeepSeek-V4.1-Flash-1214-Uncensored-GGUF",
+ "pack_revision": "4fa29e0843aaafb08144969725ea8f04a37cfa67",
+ "pack_revision_last_modified": "2026-12-28T14:57:18Z",
+ "quant": "IQ2_XXS",
+ "shard_count": 10,
+ "files": [
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00001-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00001-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00001-of-00010.gguf",
+   "size_bytes": 5779328,
+   "sha256": "15d0a139805fd2281fefbf3e34e609faeff9b71a628a010b458325a803fca146",
+   "sha256_local": "15d0a139805fd2281fefbf3e34e609faeff9b71a628a010b458325a803fca146",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00002-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00002-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00002-of-00010.gguf",
+   "size_bytes": 20398429344,
+   "sha256": "1b72f7531a0524a06ddafb5798aefb301f0b70a2282f75ccf1c52f84529b46f5",
+   "sha256_local": "1b72f7531a0524a06ddafb5798aefb301f0b70a2282f75ccf1c52f84529b46f5",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00003-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00003-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00003-of-00010.gguf",
+   "size_bytes": 18262928512,
+   "sha256": "db0fef180f127370612f29dc73eaad9b7dc12b8c83bebeb8fae459e072632e12",
+   "sha256_local": "db0fef180f127370612f29dc73eaad9b7dc12b8c83bebeb8fae459e072632e12",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00004-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00004-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00004-of-00010.gguf",
+   "size_bytes": 18241495296,
+   "sha256": "9393beb5105abd627168d0e85671edda0b805c2093e44881854beada4136ba93",
+   "sha256_local": "9393beb5105abd627168d0e85671edda0b805c2093e44881854beada4136ba93",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00005-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00005-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00005-of-00010.gguf",
+   "size_bytes": 18257685664,
+   "sha256": "6f4514af8c89a19ee213e502b0c1e9e1be4777f80fe069c4367f311b36bcc1f9",
+   "sha256_local": "6f4514af8c89a19ee213e502b0c1e9e1be4777f80fe069c4367f311b36bcc1f9",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00006-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00006-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00006-of-00010.gguf",
+   "size_bytes": 18252308896,
+   "sha256": "b7c88536471c8a1d0e0c3053786d48907d398783b75c4ae04fc3c4cdfa3982d4",
+   "sha256_local": "b7c88536471c8a1d0e0c3053786d48907d398783b75c4ae04fc3c4cdfa3982d4",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00007-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00007-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00007-of-00010.gguf",
+   "size_bytes": 18252308896,
+   "sha256": "23169f331d2b2996a24cc06295a4394e97a4f195556a444bc919ed84ccc5d3e3",
+   "sha256_local": "23169f331d2b2996a24cc06295a4394e97a4f195556a444bc919ed84ccc5d3e3",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00008-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00008-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00008-of-00010.gguf",
+   "size_bytes": 18263122464,
+   "sha256": "ab351946e38b37b3aace53d1ecf267aea8ccc2cb99ad4da91f47d00596b64e74",
+   "sha256_local": "ab351946e38b37b3aace53d1ecf267aea8ccc2cb99ad4da91f47d00596b64e74",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00009-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00009-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00009-of-00010.gguf",
+   "size_bytes": 19064137280,
+   "sha256": "4b9419e096a080c8450ae2db6842c8f982ebea9cdbfd4eac96821d19822264c5",
+   "sha256_local": "4b9419e096a080c8450ae2db6842c8f982ebea9cdbfd4eac96821d19822264c5",
+   "sha256_verified": true
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00010-of-00010.gguf",
+   "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00010-of-00010.gguf",
+   "local_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/IQ2_XXS/DeepSeek-V4.1-Flash-1214-Uncensored-IQ2_XXS-00010-of-00010.gguf",
+   "size_bytes": 64513919616,
+   "sha256": "0d2bf604eadcc4de52b4a740605fc7de0ad83f3db87165dbb3af94c19405e21a",
+   "sha256_local": "0d2bf604eadcc4de52b4a740605fc7de0ad83f3db87165dbb3af94c19405e21a",
+   "sha256_verified": true
+  }
+ ],
+ "total_bytes": 213512115296,
+ "total_gib": 198.849,
+ "free_disk_bytes_before": 253840322560,
+ "free_disk_before_gib": 236.407,
+ "free_disk_before_utc": "2026-12-28T20:02:48Z",
+ "free_disk_bytes_after": 40328163328,
+ "free_disk_after_gib": 37.559,
+ "free_disk_after_utc": "2026-12-28T20:44:24Z",
+ "disk_total_bytes": 1024073920512,
+ "download_target_drive": "D:",
+ "destination": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs",
+ "manifest_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/manifest.json",
+ "sha256sums_path": "D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs/SHA256SUMS.txt",
+ "sha256_verified": true,
+ "sha256_source": "HF LFS oids from /api/models/Xylolabs/DeepSeek-V4.1-Flash-1214-Uncensored-GGUF/tree/main?recursive=true&revision=4fa29e0843aaafb08144969725ea8f04a37cfa67, compared with local sha256sum",
+ "download_method": "HF_HUB_ENABLE_HF_TRANSFER=1 hf download (revision-pinned)",
+ "run": false,
+ "loaded": false,
+ "benchmarked": false
+}
