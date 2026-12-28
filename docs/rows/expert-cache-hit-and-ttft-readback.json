@@ -1,0 +1,16 @@
+{
+  "id": "expert-cache-hit-and-ttft-readback",
+  "title": "TTFT, inter-token latency p50 and expert cache hit rate are recorded from our own local-serving runs (or named as not exposed)",
+  "acceptance": "python tools/gate-ttft-cache-hit-readback.py must exit 0: docs/evidence/expert-cache-hit-and-ttft.md covers TTFT, inter-token latency p50 and expert cache hit, records a number from a named existing log/result file under ai_bench or local-llm-lab results, and states which of the three the build does not expose when absent; python tools/check-docs.py --root . must exit 0",
+  "note": "sources: photos-posts/052.md (dashboard: decode 45.4 t/s, prefill 933 t/s, per-request VRAM hit rate, context fill 24%) and photos-posts/053.md (expert cache hit 0.891/0.837/0.841, TTFT 1.27-33.45 s, inter-token p50 7.5 ms; reply 'its the time to first token'). Read-only row: inspect existing staged llama-server / b13418 / dflash run logs and result files for TTFT, p50 and expert-cache-hit equivalents; if absent, check llama-server --metrics and Strata logs and record explicitly that this build does not expose them (with the flag/log checked). No new inference.",
+  "files": [
+    "tools/gate-ttft-cache-hit-readback.py",
+    "docs/evidence/expert-cache-hit-and-ttft.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "market",
+  "status": "pending",
+  "position": 25
+}

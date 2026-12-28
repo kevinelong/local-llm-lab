@@ -1,0 +1,17 @@
+{
+  "id": "qwen3-8-flash-next-quant-ladder-q2-q3-q4",
+  "title": "Qwen3.8-Flash-Next Q2/Q3/Q4 quant ladder is measured on one fixed battery (checks the Q3 ~99% of Q4 comment claim)",
+  "acceptance": "python tools/gate-quant-ladder-1228.py must exit 0: results/qwen3.8-quant-ladder-2026-12-28.json names the pack/model, has arms q3 and q4 (and q2 when the pack is available) each with n >= 3 and numeric score, and a verdict string that judges the claim 'Q3 works at around 99% of the bench quality of Q4'; python tools/check-docs.py --root . must exit 0",
+  "note": "source: photos-posts/044.md (TikTok comments under 'Strata Qwen3.8 Flash Next': luke.tarr 'Q2 lobotomize lol', jackshiels1 'Q3 works at around 99% of the bench quality of Q4', unitone_music 'nvfp4 is solid'). Test the claim with one fixed deterministic 30-task battery, n >= 3 per arm, same context and harness, on whichever Qwen3.8-Flash-Next packs are present or staged (Q2, Q3, Q4). Record the scores, whether Q4->Q3 falls within ~1% and whether Q2 collapses. If a tier's pack is not present, download after the free-space check (D: models) is allowed; if the pack cannot be fetched, record that arm as blocked with what was tried. The trybreakpoint token/router diagram in the same screenshot is a watch item only. No engine changes, one inference workload at a time, gates unchanged.",
+  "files": [
+    "tools/gate-quant-ladder-1228.py",
+    "results/qwen3.8-quant-ladder-2026-12-28.json",
+    "docs/evidence/qwen3-8-flash-next-quant-ladder-q2-q3-q4.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 90,
+  "origin": "market",
+  "status": "pending",
+  "position": 23
+}

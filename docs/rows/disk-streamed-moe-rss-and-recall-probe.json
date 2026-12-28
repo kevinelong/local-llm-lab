@@ -1,0 +1,17 @@
+{
+  "id": "disk-streamed-moe-rss-and-recall-probe",
+  "title": "One Qwen MoE pack is measured for mmap vs --no-mmap peak RSS, disk read and decode, plus a 32K needle recall probe",
+  "acceptance": "python tools/gate-moe-rss-recall-1228.py must exit 0: results/moe-rss-recall-2026-12-28.json names pack, build and flags, has arms mmap and no_mmap each with numeric peak_rss_mib, bytes_read, tok_per_s and needle_recall_32k, and python tools/check-docs.py --root . must exit 0",
+  "note": "source: photos-posts/057.md (Instagram reel rupanayism: 'run an 80B model in 4.3 GB of RAM' - expert weights stream off disk, Qwen3-Next-80B 4-bit 4.3 GB RAM + 42 GB disk, 35B on iPhone 17 ~1 tok/s, only ~3B params fire per token 'writes big, recalls small'). Use one 35B-A3B Q4_K pack already held (Qwen4-35B-A3B or equivalent; do not download unless needed and free-space checked on D:), one run with mmap and one with --no-mmap: record peak RSS, bytes read, decode tok/s, and a 32K+ needle-in-haystack recall probe. One inference workload at a time, gates unchanged; if the pack is not present record blocked with what was tried.",
+  "files": [
+    "tools/gate-moe-rss-recall-1228.py",
+    "results/moe-rss-recall-2026-12-28.json",
+    "docs/evidence/disk-streamed-moe-rss-and-recall-probe.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 90,
+  "origin": "market",
+  "status": "pending",
+  "position": 26
+}

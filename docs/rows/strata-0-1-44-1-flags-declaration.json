@@ -1,0 +1,16 @@
+{
+  "id": "strata-0-1-44-1-flags-declaration",
+  "title": "Strata 0.1.44.1 benchmark flags from photos-posts/053 are checked against our declared args and recorded",
+  "acceptance": "python tools/gate-strata-01441-flags.py must exit 0: docs/evidence/strata-0-1-44-1-flags.md names each of --spec, --spec-min-p, --adapt-every, --adapt-sweep, --adapt-decay, --ctx-cache-auto, --prefill-auto, --kv-resident, --vram-reserve-mib, --aux-cpus and STRATA_ADAPT_OVERLAP, states for each whether it is in our declared Strata invocation (with the file path) or not, cites source 053, and records the platform (sm_120 / 16 GB RTX 5080); python tools/check-docs.py --root . must exit 0",
+  "note": "source: photos-posts/053.md (ponkcoding X post: Strata 0.1.44.1 on one RTX 5080, Qwen3.8-Flash-Next-IQ3_S, decode 124.8/134.6/128.7 tok/s, prefill 3,324/3,860/3,832 at 4K/32K/128K prompts, TTFT 1.27/8.52/33.45 s, expert cache hit 0.891/0.837/0.841, MTP drafts accepted 73/84/84%; settings list --ctx-cache-auto --prefill-auto --spec 4 --spec-min-p 0.5 --max-context 131072 --kv-int8 --kv-resident 20480 --vram-reserve-mib 1024 --aux-cpus auto --adapt-every 1 --adapt-sweep 160 --adapt-decay 0.97 env STRATA_ADAPT_OVERLAP=1). Edit-only row: read our declared Strata args/evidence and record which of those flags are declared, which are not, and the evidence path. No inference, no engine change.",
+  "files": [
+    "tools/gate-strata-01441-flags.py",
+    "docs/evidence/strata-0-1-44-1-flags.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "market",
+  "status": "pending",
+  "position": 24
+}
