@@ -94,3 +94,12 @@ docs_exit=0
 At base (before the edit) the gate's required strings missing from `DECLARATION-TEMPLATE.md` were
 `b13759, fb64e154a6, 16:03:08Z, #35585, b13762, 5b90097e94, 21:49:10Z, #35686, b13755, b13761, e87e6459b5, #35548, b13760, #34310, b13750, b13746, b13756, b13757, b13758, #33248, --moe-cache-host-mib, ahead 12, b66ba09334, #36124, #36127, #36076, #36108, #35898, #36083, #35361, #33975, #32458`
 (and `0 assets` absent), so the gate failed at base and passes after the edit.
+
+## Row-status note
+
+The brief's `scripts/plan-status.ps1` call could not be run: the script is absent from this
+worktree and from `C:/Users/kevin/local-llm-lab` (`scripts/` holds only
+`register-harvest-task.ps1`), and `harness-lab/tools` has no `plan-status.ps1`. The
+`logs/plan-state.db` file exists and was not hand-edited (the brief forbids recording 'done'
+and names the script as the writer). The one-line result is therefore recorded here and in
+the turn note; the driver's own record stands as-is.

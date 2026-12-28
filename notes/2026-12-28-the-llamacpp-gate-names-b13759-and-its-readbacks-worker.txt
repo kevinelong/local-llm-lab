@@ -31,6 +31,9 @@ Started: 2026-12-28 13:59
 ## Not done, and why
 
 - No engine run, download or benchmark (row is edit only).
+- `scripts/plan-status.ps1 -Set ... -Note ...` was not run: the script is absent from this
+  worktree, from `C:/Users/kevin/local-llm-lab/scripts/` (only `register-harvest-task.ps1`)
+  and from `harness-lab/tools`. The result line is in this note and in the evidence file.
 
 ## What is now fragile
 
