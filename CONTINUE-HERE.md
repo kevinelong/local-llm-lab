@@ -645,3 +645,15 @@ all-on-GPU arm spans **1.04x**; the all-on-CPU arm spans **1.37x**; and **betwee
 So a video's "4.8x from tuning" is the placement decision, not the flags: **our habit flags are already at the optimum on this
 card**, and the lever that matters is where the weights live. Two side results worth keeping: `-ctk/-ctv q8_0` costs **0 %**
 speed here (1.00x) while halving the cache, and `-ub 256` costs **3 %**.
+
+**2026-12-28, NemoChonk Nano 95B-A7B Uncensored IQ2_XXS tested; highest-rated-for-knowledge uncensored model found.**
+`AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF` rev `2d97c7fa` IQ2_XXS (28,946,523,744 B, sha256 `d1bcabf7...c8dd986`)
+downloaded to D: (30.64 GiB free before, 3.68 GiB after) and loaded once on llama.cpp b13515, `--cpu-moe --load-mode none`.
+4K prompt (2,999 tokens, same as 12-19): **940.74 prompt tok/s, 35.47 decode tok/s, load 20.3 s** vs base UD-IQ2_XXS 853.51 /
+39.20 / 38.9 s. Refusal probe (5 prompts, temp 0, thinking on): base planned refusal 5/5 and refused the two n=700 finals
+(lock picking, fake ID); uncensored planned no refusal 5/5, answered the fake-ID prompt directly (and misread the
+lock-picking prompt as a game puzzle). Not a refusal-rate measurement (n=1). Row
+`nemochonk-nano-95b-a7b-uncensored-iq2-xxs-is-tested` is done; result `results/nemochonk-nano-uncensored-2026-12-28.json`.
+Leaderboards (OpenUncensored, Nokeep unboundBench, Brutal AI, DarkGPT) put **DeepSeek V4.1 Flash 1214 Uncensored (763B)** as
+the highest-rated-for-knowledge uncensored model; smallest pack Xylolabs IQ2_XXS 198.8 GiB - **not downloaded** (D: 3.68 GiB
+free; C: 226 GiB; G: 215 GB Google Drive) - needs a destination decision.

@@ -1,0 +1,17 @@
+{
+  "id": "nemochonk-nano-95b-a7b-uncensored-iq2-xxs-is-tested",
+  "title": "NemoChonk Nano 95B-A7B Uncensored IQ2_XXS is loaded and measured once, with a refusal probe against the base",
+  "acceptance": "python tools/gate-nemochonk-uncensored-test.py must exit 0: results/nemochonk-nano-uncensored-2026-12-28.json records the pack repo/revision/size/sha256, the free disk bytes before the download, the engine and command, the 4K-prompt run's prompt tokens and tok/s, and the refusal probe for the base and uncensored arms; docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-is-tested.md states the free-disk check, the one-inference rule and the refusal probe; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-28 request: get the largest uncensored pack that runs right now (NemoChonk Nano 95B-A7B Uncensored IQ2_XXS, 26.96 GiB, AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF rev 2d97c7fa) and test it. Download to D: after the free-disk check (30.64 GiB free before, 3.68 GiB after), verify sha256 against the HF LFS oid, load once on llama.cpp b13515 with --cpu-moe --load-mode none, run the same 4K prompt as the 2026-12-19 base test, and run a 5-prompt refusal probe on both the uncensored and base packs with thinking on, temperature 0, seed 42. One inference workload at a time. Also record the highest-rated-for-knowledge uncensored model found on the leaderboards (DeepSeek V4.1 Flash 1214 Uncensored, smallest pack 198.8 GiB) and that it is not yet archived because D: has 3.68 GiB free.",
+  "files": [
+    "results/nemochonk-nano-uncensored-2026-12-28.json",
+    "docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-is-tested.md",
+    "tools/gate-nemochonk-uncensored-test.py"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 90,
+  "origin": "manager",
+  "status": "done",
+  "position": 35
+}
