@@ -1,0 +1,12 @@
+# The TTFT probe aggregates ttft_ms and itl_p50_ms across requests (mean, p50, min, max) from captures or result JSON files - the-ttft-probe-aggregates-across-requests
+
+Task: the-ttft-probe-aggregates-across-requests
+Started: 2026-12-28 11:15
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
