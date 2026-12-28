@@ -538,14 +538,14 @@ Both need the memory gates (>= 9 GiB free physical, >= 8 GiB commit) and an idle
 ## Archived 2026-12-04: two packs kept for hardware we do not have
 
 Rule applied: downloads need no permission; the drive and free space are named; provenance is recorded in **this** file, since
-`D:/models/archive/ARCHIVE.md` lives outside any repository and a record that is not in git cannot be re-fetched.
+`C:/Users/kevin/models-archive/ARCHIVE.md` (moved from `D:/models/archive` on 2026-12-28, Plan 1 disk cleanup) lives outside any repository and a record that is not in git cannot be re-fetched.
 
 Measured before starting: **D: 954 GB total, 246 GB free**. These take ~124 GB, leaving ~122 GB.
 
 | local | source @ revision | size | sha256 | status |
 |---|---|---|---|---|
-| `D:/models/archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf` | `ggml-org/gpt-oss-120b-GGUF` @ `f59990363fbbb67f01bce03e5e7bf0929e3e320b` (its `.src_sha` pins the upstream `openai/gpt-oss-120b` @ `b5c939de8f754692c1647ca79fbf85e8c1e70f8a`) | 63,387,346,208 B | `582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d` **verified** | kept and tryable: 117B MoE, 5.1B active, Apache-2.0 |
-| `D:/models/archive/Qwen3-Coder-30B-A3B-Instruct-bf16/` | `Qwen/Qwen3-Coder-30B-A3B-Instruct` @ `b2cff646eb4bb1d68355c01b18ae02e7cf42d120` | 61,079,826,794 B, 28 files | **16/16 shards sha256-verified**; 12 non-LFS files recorded as plain; arithmetic PASS in `check-packs.ps1` | the BF16 master of the coding chain we run at IQ4_XS |
+| `C:/Users/kevin/models-archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf` | `ggml-org/gpt-oss-120b-GGUF` @ `f59990363fbbb67f01bce03e5e7bf0929e3e320b` (its `.src_sha` pins the upstream `openai/gpt-oss-120b` @ `b5c939de8f754692c1647ca79fbf85e8c1e70f8a`) | 63,387,346,208 B | `582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d` **verified** | kept and tryable: 117B MoE, 5.1B active, Apache-2.0 |
+| `C:/Users/kevin/models-archive/Qwen3-Coder-30B-A3B-Instruct-bf16/` | `Qwen/Qwen3-Coder-30B-A3B-Instruct` @ `b2cff646eb4bb1d68355c01b18ae02e7cf42d120` | 61,079,826,794 B, 28 files | **16/16 shards sha256-verified**; 12 non-LFS files recorded as plain; arithmetic PASS in `check-packs.ps1` | the BF16 master of the coding chain we run at IQ4_XS |
 
 Not taken: `Qwen3-235B-A22B` 470 GB (no plausible card here), `Llama-4-Scout` 217 GB and gated=manual ("other" licence),
 `FLUX.1-dev` 58 GB under a non-commercial licence we do not need (FLUX.2 klein and FLUX 3 are held), and the
@@ -561,9 +561,11 @@ The archive trial, run because "we expect they will not load" was the assumption
 
 ```
 C:/Users/kevin/ai_bench/a3b-offload-20261007-v1/runtime/llama-cli.exe \
-  -m D:/models/archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf \
+  -m C:/Users/kevin/models-archive/gpt-oss-120b-gguf/gpt-oss-120b-MXFP4.gguf \
   -t 16 -c 4096 -n 64 -ngl 0 --temp 0 -p "Reply with one short sentence about the sea."
 ```
+
+**2026-12-28 — Plan 1 disk ops (D: 3.7 -> 237 GiB free; C: 237 -> 121 GiB free):** moved `D:/models/archive` (115.9 GiB, 34 files, robocopy /MOVE, 0 failed) to `C:/Users/kevin/models-archive`; deleted the duplicate `D:/models/qwen3-coder-30b/abliterated-iq4xs.gguf` (15.2 GiB; sha256 `dfa0d825…` identical to the kept Ollama blob), unreferenced Ollama orphan blob `sha256-318d14f8…` (15.9 GiB; 0 manifest refs), `D:/models/strata-nemochonk/NemoChonk-Nano-95B-A7B-Compact.strata` (35.5 GiB; re-convertible from the kept base gguf), and the contents of `D:/build/iimage-target` (51 GiB; junction kept, rebuilds in ~2 min). D: now fits the 198.8 GiB DeepSeek V4.1 Flash 1214 uncensored archive if queued (237 GiB free, ~38 GiB to spare).
 
 | | |
 |---|---|
