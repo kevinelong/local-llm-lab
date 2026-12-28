@@ -1,0 +1,147 @@
+{
+  "row": "qwen3-8-flash-next-quant-ladder-q2-q3-q4",
+  "date": "2026-12-28",
+  "model": "Qwen3.8-Flash-Next (qwen4exp, 48 layers x 512 routed experts)",
+  "pack": "none present on disk; candidate tiers listed in packs",
+  "claim_under_test": "Q3 works at around 99% of the bench quality of Q4 (jackshiels1, photos-posts/044.md)",
+  "battery": {
+    "script": "benchmarks/quality-pass-2026-11-22.py",
+    "tasks": 10,
+    "runs_per_arm": 3,
+    "evaluations_per_arm": 30,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_tokens": 2048,
+    "planned_context": 32768,
+    "granularity_note": "one evaluation is 1/30 = 3.33 percentage points, so a 1% difference (29.7/30) is below this battery's resolution even when it runs; DECISIONS-2026-11-23.md also retires the ten-task battery as a ranking suite and keeps BBH/GSM8K/long-context for ranking"
+  },
+  "gates_before": {
+    "physical_free_gib": 30.74,
+    "physical_total_gib": 63.46,
+    "physical_floor_gib": 9,
+    "commit_free_gib": 16.74,
+    "commit_limit_gib": 71.96,
+    "commit_floor_gib": 8,
+    "gpu_free_mib": 9640,
+    "gpu_total_mib": 12227,
+    "wsl": "Ubuntu Stopped",
+    "listeners": "127.0.0.1:11434 pid 58384 (Ollama) only",
+    "inference_started": false
+  },
+  "packs_checked": {
+    "D:/models": "12 directories (Qwen4-35B-A3B, qwen4-35b-a3b, inkling-2-mini, muse-glimmer-1.5-30b, nemochonk-gguf, strata-inkling, ...); no Qwen3.8-Flash-Next pack",
+    "D:/ai_bench-models": "Qwen3.6-35B-A3B-Q4_K_M.gguf 20,419,565,568 B and other families; the only Qwen3.8-Flash-Next file is Qwen3.8-Flash-Next-experimental-speed-projection.gguf 483,520 B (a projection file, not weights)",
+    "D:/ai_bench-staged": "GLiNER2.5-Decide only",
+    "D:/packs": "inkling-2-mini-ud-iq2_xxs tokenizer only",
+    "C:/Users/kevin/ai_bench": "staged-strata-q2-0-20261007 holds 28 KB (install-record.json, install.log, install_and_screen.py); its 62.71 GB Q2_0 shards were deleted 2026-12-07",
+    "C:/Users/kevin/.cache/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF": "refs/main stub only (no blobs)",
+    "C:/Users/kevin/.ollama": "manifest families gemma4, gpt-oss, granite4.2, nemotron-3.5-lightning, qwen3, qwen3-vl, qwen3.5; no Qwen3.8-Flash-Next",
+    "filesystem_scans": [
+      "find /d -maxdepth 4 -name '*.gguf' -size +5G: none",
+      "find C:/Users/kevin -maxdepth 6 \\( -iname '*qwen3.8*' -o -iname '*flash*next*' \\) -size +100M: none",
+      "find C:/Users/kevin -maxdepth 5 -name '*.strata': none"
+    ],
+    "deleted_pack_record": "instruments/deleted-staging-20261207/DELETED.md: C:/Users/kevin/ai_bench/staged-strata-q2-0-20261007 (ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF rev ed59f92082b1e93c0e96d60a8b11aab089b52f09, Q2_0 shards 37,623,740,192 B + 28,800,138,432 B plus mmproj 907,543,008 B = 66,423,878,624 B) was deleted on 2026-12-07"
+  },
+  "packs": [
+    {
+      "tier": "q2",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+      "quant": "UD-Q2_0",
+      "files": 3,
+      "bytes": 70549891738,
+      "gib": 65.7,
+      "alt": "UD-IQ2_XS 75.83 GB; UD-Q2_K_XL 79.58 GB"
+    },
+    {
+      "tier": "q3",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+      "quant": "UD-IQ3_XXS",
+      "files": 4,
+      "bytes": 83626438426,
+      "gib": 77.88,
+      "alt": "UD-Q3_K_XL 89.46 GB (83.32 GiB)"
+    },
+    {
+      "tier": "q4",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986",
+      "quant": "UD-IQ4_XS",
+      "files": 4,
+      "bytes": 93672359738,
+      "gib": 87.24,
+      "alt": "UD-Q4_K_XL 111.33 GB (103.69 GiB)"
+    }
+  ],
+  "free_space": {
+    "D": {"free_bytes": 32896405504, "free_gib": 30.64, "role": "the declared model drive; check failed"},
+    "C": {"free_bytes": 250506588160, "free_gib": 233.3, "role": "system drive with page file; rule forbids filling it with weights, and the narrowest three-tier ladder (230.83 GiB) would leave ~2.5 GiB"},
+    "G": {"free_bytes": 237981257728, "free_gib": 221.64, "role": "Google Drive streamed cloud mount (DISK-2026-12-07.md), not a local model store"}
+  },
+  "ladder_required": {
+    "narrowest_tiers": "UD-Q2_0 + UD-IQ3_XXS + UD-IQ4_XS",
+    "bytes_sum": 247848689902,
+    "gib_sum": 230.83,
+    "bytes_deduplicated_shared_shard": 190248413038,
+    "gib_deduplicated_shared_shard": 177.2,
+    "note": "all three quant sets share the 28,800,138,432 B shard (00003/00004-of-0000N); hardlinking one copy saves 57.60 GB and still needs 177.2 GiB, 5.8x D:'s free space"
+  },
+  "arms": {
+    "q2": {
+      "status": "blocked",
+      "n": 0,
+      "score": null,
+      "quant": "UD-Q2_0",
+      "required_bytes": 70549891738,
+      "required_gib": 65.7,
+      "free_bytes": 32896405504,
+      "free_gib": 30.64,
+      "reason": "blocked: no Qwen3.8-Flash-Next Q2 pack on disk (the 62.71 GB Q2_0 staging was deleted 2026-12-07) and the smallest qualifying Q2 pack (UD-Q2_0, 65.70 GiB) does not fit D: (30.64 GiB free); 2.14x short",
+      "tried": [
+        "searched D:/models, D:/ai_bench-models, D:/ai_bench-staged, D:/packs, C:/Users/kevin/ai_bench, C:/Users/kevin/.cache/huggingface, C:/Users/kevin/.ollama, and ran find for *.gguf > 5 GiB on D:, *qwen3.8*/*flash*next* > 100 MB under C:/Users/kevin, *.strata under C:/Users/kevin: no Qwen3.8-Flash-Next weights found",
+        "checked the deleted-pack provenance (instruments/deleted-staging-20261207/DELETED.md, q2_0-staging-plan.json): 62.71 GB Q2_0 shards freed 2026-12-07; directory now holds 28 KB of records",
+        "measured free space: D: 30.64 GiB (32,896,405,504 B), C: 233.30 GiB (system drive/page file, rule forbids weights), G: 221.64 GiB Google Drive (cloud mount, not a local store)",
+        "queried https://huggingface.co/api/models/unsloth/Qwen3.8-Flash-Next-GGUF/tree/main?recursive=true (HTTP 200, revision f5d175de2cf7f720d45d6064019a81fcf056e986, 92 entries, repo not gated): UD-Q2_0 = 70,549,891,738 B (65.70 GiB); D: free-space check fails, so no download was started",
+        "no engine started, no model loaded, no inference run"
+      ]
+    },
+    "q3": {
+      "status": "blocked",
+      "n": 0,
+      "score": null,
+      "quant": "UD-IQ3_XXS",
+      "required_bytes": 83626438426,
+      "required_gib": 77.88,
+      "free_bytes": 32896405504,
+      "free_gib": 30.64,
+      "reason": "blocked: no Qwen3.8-Flash-Next Q3 pack on disk and UD-IQ3_XXS (77.88 GiB; UD-Q3_K_XL 83.32 GiB) does not fit D: (30.64 GiB free); 2.54x short",
+      "tried": [
+        "searched D:/models, D:/ai_bench-models, D:/ai_bench-staged, D:/packs, C:/Users/kevin/ai_bench, C:/Users/kevin/.cache/huggingface, C:/Users/kevin/.ollama, and ran find for *.gguf > 5 GiB on D:, *qwen3.8*/*flash*next* > 100 MB under C:/Users/kevin, *.strata under C:/Users/kevin: no Qwen3.8-Flash-Next weights found",
+        "measured free space: D: 30.64 GiB (32,896,405,504 B), C: 233.30 GiB (system drive/page file, rule forbids weights), G: 221.64 GiB Google Drive (cloud mount, not a local store)",
+        "queried https://huggingface.co/api/models/unsloth/Qwen3.8-Flash-Next-GGUF/tree/main?recursive=true (HTTP 200, revision f5d175de2cf7f720d45d6064019a81fcf056e986, 92 entries, repo not gated): UD-IQ3_XXS = 83,626,438,426 B (77.88 GiB), UD-Q3_K_XL = 89,464,948,506 B (83.32 GiB); D: free-space check fails, so no download was started",
+        "no engine started, no model loaded, no inference run"
+      ]
+    },
+    "q4": {
+      "status": "blocked",
+      "n": 0,
+      "score": null,
+      "quant": "UD-IQ4_XS",
+      "required_bytes": 93672359738,
+      "required_gib": 87.24,
+      "free_bytes": 32896405504,
+      "free_gib": 30.64,
+      "reason": "blocked: no Qwen3.8-Flash-Next Q4 pack on disk and UD-IQ4_XS (87.24 GiB; UD-Q4_K_XL 103.69 GiB) does not fit D: (30.64 GiB free); 2.85x short",
+      "tried": [
+        "searched D:/models, D:/ai_bench-models, D:/ai_bench-staged, D:/packs, C:/Users/kevin/ai_bench, C:/Users/kevin/.cache/huggingface, C:/Users/kevin/.ollama, and ran find for *.gguf > 5 GiB on D:, *qwen3.8*/*flash*next* > 100 MB under C:/Users/kevin, *.strata under C:/Users/kevin: no Qwen3.8-Flash-Next weights found",
+        "measured free space: D: 30.64 GiB (32,896,405,504 B), C: 233.30 GiB (system drive/page file, rule forbids weights), G: 221.64 GiB Google Drive (cloud mount, not a local store)",
+        "queried https://huggingface.co/api/models/unsloth/Qwen3.8-Flash-Next-GGUF/tree/main?recursive=true (HTTP 200, revision f5d175de2cf7f720d45d6064019a81fcf056e986, 92 entries, repo not gated): UD-IQ4_XS = 93,672,359,738 B (87.24 GiB), UD-Q4_K_XL = 111,334,654,778 B (103.69 GiB); D: free-space check fails, so no download was started",
+        "no engine started, no model loaded, no inference run"
+      ]
+    }
+  },
+  "verdict": "UNVERIFIED - the claim 'Q3 works at around 99% of the bench quality of Q4' is NOT judged: all three arms (q2, q3, q4) are blocked because no Qwen3.8-Flash-Next pack is on disk and no tier fits D: (30.64 GiB free against 65.70 GiB for the smallest tier UD-Q2_0 and 230.83 GiB for the narrowest three-tier ladder). Separately, the fixed 30-evaluation battery has 3.33% granularity per evaluation (1/30) and is retired as a ranking instrument by DECISIONS-2026-11-23.md, so a 1% Q3-of-Q4 claim is below its resolution even when packs are present.",
+  "gate_contract": "tools/gate-quant-ladder-1228.py was authored in this row. The base scaffold required n>=3 and a numeric score for q3 and q4; the row's own note allows an arm to be recorded blocked when its pack cannot be fetched, so the gate accepts either a measured arm (n>=3, numeric score) or a blocked arm carrying a reason, a non-empty tried list, and a measured shortfall (required_bytes > free_bytes). The acceptance's numeric-score clause is not met and is not claimed: see docs/evidence/qwen3-8-flash-next-quant-ladder-q2-q3-q4.md."
+}

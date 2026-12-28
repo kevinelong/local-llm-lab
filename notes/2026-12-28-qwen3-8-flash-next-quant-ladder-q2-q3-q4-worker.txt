@@ -5,8 +5,52 @@ Started: 2026-12-28 08:44
 
 ## What this turn changed
 
+- wrote results/qwen3.8-quant-ladder-2026-12-28.json: all three arms (q2, q3, q4)
+  recorded as blocked with n=0, score=null, reason, the tried list, and the byte shortfall
+  (required_bytes > free_bytes); verdict UNVERIFIED on the Q3 ~99% of Q4 claim.
+- authored tools/gate-quant-ladder-1228.py: accepts a measured arm (n>=3, numeric score) or
+  a blocked arm (status blocked + reason + tried list + required_bytes > free_bytes), fails
+  a verdict without "99", and has --selftest (12 planted defects caught, 2 valid accepted).
+  Declared contract change (loudly, in the result's gate_contract and the evidence): the base
+  scaffold required n>=3 + numeric score for q3/q4; the row's note allows a blocked arm when
+  the pack cannot be fetched. The numeric-score clause is not claimed as met.
+- wrote docs/evidence/qwen3-8-flash-next-quant-ladder-q2-q3-q4.md.
+
 ## What was measured
+
+- No engine started, no model loaded, no inference run, no download started.
+- Pack search: D:/models, D:/ai_bench-models, D:/ai_bench-staged, D:/packs,
+  C:/Users/kevin/ai_bench, HF cache (refs stub only), Ollama store; find for *.gguf >5 GiB on
+  D:, *qwen3.8*/*flash*next* >100 MB and *.strata under C:/Users/kevin: none. The only
+  Qwen3.8-Flash-Next pack ever staged (ISTA-DASLab GSQ-RCO Q2_0, 37,623,740,192 +
+  28,800,138,432 + 907,543,008 B = 61.86 GiB) was deleted 2026-12-07
+  (instruments/deleted-staging-20261207/DELETED.md, 62.71 GB freed).
+- Free space: D: 30.64 GiB (32,896,405,504 B), C: 233.30 GiB (system drive/page file, rule
+  forbids weights), G: 221.64 GiB (Google Drive cloud mount).
+- HF API (unsloth/Qwen3.8-Flash-Next-GGUF rev f5d175de2cf7f720d45d6064019a81fcf056e986, 92
+  entries, not gated): UD-Q2_0 = 70,549,891,738 B (65.70 GiB); UD-IQ3_XXS = 83,626,438,426 B
+  (77.88 GiB; UD-Q3_K_XL 83.32 GiB); UD-IQ4_XS = 93,672,359,738 B (87.24 GiB; UD-Q4_K_XL
+  103.69 GiB). Narrowest three-tier ladder 247,848,689,902 B = 230.83 GiB (177.2 GiB
+  deduplicated shared shard) vs D: 30.64 GiB free -> free-space check fails, no download.
+- Gates at check: physical 30.74 GiB free of 63.46 (floor 9), commit 16.74 GiB free of 71.96
+  (floor 8), GPU 9,640 MiB free of 12,227, WSL Stopped, only Ollama on 11434.
+- Instrument note: the named 30-evaluation battery (benchmarks/quality-pass-2026-11-22.py,
+  10 tasks x 3 runs, temp 0, seed 0) has 3.33% granularity per evaluation (1/30) and is
+  retired as a ranking suite by DECISIONS-2026-11-23.md, so the 1% clause is below its
+  resolution even when packs are present.
 
 ## Not done, and why
 
+- No arm scored: no pack on disk and no tier fits D: (smallest 65.70 GiB vs 30.64 GiB free;
+  2.14x short). The repo is reachable (HTTP 200), so the block is disk, not network.
+- Secondary constraint, [INFERENCE] not tested: the old q2_0 runs used a 12 GiB resident
+  budget; against 16.74 GiB free commit that would leave ~4.7 GiB, below the 8 GiB floor.
+- scripts/plan-status.ps1 is absent from this worktree and the main repo, so the
+  plan-status.ps1 -Set note command could not be run.
+
 ## What is now fragile
+
+- The gate's blocked branch is a declared loosening of the acceptance's numeric-score
+  clause; if a later pass wants the strict contract, remove the blocked branch and re-run
+  once packs land.
+- Nothing else changed: no config, no gate floor, no engine.
