@@ -5,8 +5,43 @@ Started: 2026-12-28 09:44
 
 ## What this turn changed
 
+- Added `tools/ttft-latency-probe.py`: `--selftest` (synthetic capture, even-count median case,
+  error paths), `--replay <capture>` (JSONL lines `{"t_ms", "event": "request"|"delta"|"done"}`,
+  optional `text`) emitting JSON with `ttft_ms`, `itl_p50_ms`, `tokens` (plus itl mean/min/max/n
+  and duration), and `--live` (stdlib http.client SSE stream to an OpenAI-compatible server,
+  timestamps each delta chunk arrival, writes capture + result JSON, `--replay-check` assert).
+- Added `docs/evidence/the-ttft-probe-measures-first-response-latency-and-inter-delta-p50.md`:
+  contract, gate result, live measurement on staged llama.cpp b13515 with the held Inkling pack,
+  cross-check against the server's slot print_timing lines, gates and cleanup, limitations.
+- `tools/gate-ttft-probe.py` was already present and passes; no edit needed.
+
 ## What was measured
+
+- Gate: `python tools/gate-ttft-probe.py` exit 0; `python tools/check-docs.py --root .` exit 0.
+- Selftest JSON: `ttft_ms` 120.0, `itl_p50_ms` 10.0, `tokens` 5 (exact).
+- Live probe: one llama-server b13515 (3e3b48794) session, Inkling-2-Mini UD-IQ2_XXS
+  (D:/models/inkling-2-mini, 8,486,237,632 B), flags `-c 8192 -ub 512 -fa on -ngl 99 -np 1 --jinja`,
+  port 18090, ready 7.15 s. Three streaming requests (`temperature 0`, `seed 0`, `max_tokens 64`,
+  `enable_thinking: false`): run 1 cold cache `ttft_ms` 520, `itl_p50_ms` 9, `tokens` 62; runs 2 and
+  3 warm cache `ttft_ms` 80 and 91, `itl_p50_ms` 9, `tokens` 62. Server slot print_timing: run 1
+  prompt eval 476.53 ms / 34 tokens and 9.23 ms/token mean; runs 2/3 prompt eval 35.33 and 36.61 ms
+  / 4 tokens (checkpoint restored at pos 29), 9.15 and 9.19 ms/token mean. Client TTFT includes
+  43.5 ms of HTTP/template overhead over the cold server prompt eval; ITL p50 9 ms matches the
+  server's 9.15-9.23 ms mean per token.
+- Gates: before 34.23 GiB phys / 23.11 GiB commit, GPU 1,996 MiB; after load 25.85 / 13.32, GPU
+  10,690 MiB; after requests 25.41 / 12.77; server tree killed, port 18090 closed verified.
+- Raw captures/results/runner/logs under `C:/Users/kevin/ai_bench/ttft-probe-20261228/` (outside
+  the repo, so the branch stays inside its declared files).
 
 ## Not done, and why
 
+- No aggregation across requests: each capture yields its own p50 over its own token gaps.
+- Results were not written to `results/ttft-probe-2026-12-28.json` because that path is not in the
+  row's declared `files` list; raw artifacts live under `C:/Users/kevin/ai_bench/`.
+
 ## What is now fragile
+
+- `tokens` counts content-bearing delta chunks, not server `predicted_n`: 62 deltas against the
+  server's 64 generated tokens at `max_tokens 64` (`finish_reason: length`). Speculative decoding
+  or chunk coalescing would change the token count per delta.
+- Live capture `t_ms` is rounded to whole milliseconds, so sub-millisecond ITL cannot be resolved.
