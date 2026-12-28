@@ -5,8 +5,43 @@ Started: 2026-12-28 10:29
 
 ## What this turn changed
 
+- tools/moe-cache-hit.py (new, stdlib only): --parse <log> parses the llama.cpp clean-exit
+  `llama_moe_cache: ubatch <= 8: hits/misses/(N on the CPU)/hit rate/uploaded` line and the
+  `large batches: N experts copied from the cache, M MiB` line into one JSON object
+  (hits, misses, cpu_misses, hit_rate_pct, hit_rate_check_pct, uploaded_mib,
+  large_batch_experts, large_batch_mib, line numbers, source). Accepts timestamped and bare
+  prefixes, last counter pair wins. A log with no ubatch line exits 2 and names the missing
+  `llama_moe_cache` line; a log with that line but no large-batches line is refused by name
+  too. --selftest builds a synthetic clean-exit log, checks all fields, bare-prefix equality,
+  hit_rate arithmetic and both refusals.
+- docs/evidence/the-moe-cache-hit-line-is-parsed-from-a-clean-exit.md (new): fields table,
+  the measured lines quoted, the observed outputs against the recorded log, gate results.
+- tools/gate-moe-cache-hit.py was already committed at base; not changed.
+
 ## What was measured
+
+- python tools/moe-cache-hit.py --selftest -> exit 0, JSON hits 31053, misses 10868,
+  hit_rate_pct 74.08, uploaded_mib 18339.75, large_batch_experts 56277, large_batch_mib
+  31655.81.
+- python tools/moe-cache-hit.py --parse C:/Users/kevin/ai_bench/cache-ladder-20261115/logs/hits-4096.log
+  -> exit 0, identical values at ubatch_line 410 / large_batch_line 411; 100*31053/41921 =
+  74.075 vs printed 74.08 (0.005 pt apart).
+- absent log (model-load + slot print_timing only) -> exit 2, stderr names the missing
+  `llama_moe_cache: ubatch <= 8:` line.
+- python tools/gate-moe-cache-hit.py -> exit 0.
+- python tools/check-docs.py --root . -> exit 0 (320 markdown files, 35 rows).
 
 ## Not done, and why
 
+- Live clean-exit llama-cli run recording results/moe-cache-hit-2026-12-28.json: optional per
+  the row and gated; the parser is pure text and was verified against the recorded clean-exit
+  log (hits-4096.log lines 410-411) plus the synthetic selftest, so no engine start or
+  inference was needed. Nothing loaded, no download.
+
 ## What is now fragile
+
+- The regexes follow the exact llama.cpp wording on b12383/b13418/b13515 (`ubatch <= 8:`,
+  parentheses around `N on the CPU`, `large batches:`); a future wording change (e.g. the
+  ubatch threshold printed differently) will be refused by name rather than mis-parsed.
+- If a single log ever contains several clean-exit summaries, the last pair wins (by design,
+  not a per-run key).
