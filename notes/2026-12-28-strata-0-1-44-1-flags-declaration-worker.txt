@@ -5,8 +5,33 @@ Started: 2026-12-28 08:20
 
 ## What this turn changed
 
+- Added `docs/evidence/strata-0-1-44-1-flags.md`: checks the eleven Strata 0.1.44.1
+  benchmark flags in source `photos-posts/053.md` against our declared Strata invocations
+  (`instruments/strata-20261005-v1/FLAGS.md`, `instruments/queue-20261016-shortlist/strata-cfg-*.json`,
+  `instruments/overnight-20261011/strata-cfg-*.json`, `RESIDENT-ABOVE-8-2026-11-01.md`,
+  `results/2026-10-27/chunk-reserve/*.json`) and records the 053 platform (sm_120 / 16 GB RTX 5080).
+- Strengthened `tools/gate-strata-01441-flags.py` to require per-flag status + repo path,
+  `photos-posts/053.md`, `sm_120`, `16 GB` and `RTX 5080`.
+
 ## What was measured
+
+- Flag status: declared = `--spec` (4), `--spec-min-p` (0.5), `--kv-resident` (32768, not 20480),
+  `--vram-reserve-mib` (1500/2000/900/1536, not 1024); auto-prefill declared as the two-token
+  `--prefill auto`, not the exact `--prefill-auto`; not declared = `--adapt-every`,
+  `--adapt-sweep`, `--adapt-decay`, `--ctx-cache-auto`, `--aux-cpus`, `STRATA_ADAPT_OVERLAP`.
+- `python tools/gate-strata-01441-flags.py` -> exit 0 (`gate: OK`).
+- `python tools/check-docs.py --root .` -> exit 0 (313 markdown files, 32 rows).
 
 ## Not done, and why
 
+- No inference, download, install or engine start: edit-only row. Engine 0.1.44.1 is not one
+  we hold; spelling behaviour of `--ctx-cache-auto`, `--prefill-auto`, `--kv-int8`, `--aux-cpus`
+  on 0.1.44.1 was not tested.
+
 ## What is now fragile
+
+- The full 0.1.47 arm config JSONs live under `C:\Users\kevin\ai_bench\staged-strata-0.1.47\`
+  (outside the repo), so only the declared overrides in `results/2026-10-27/chunk-reserve/` are
+  verifiable here.
+- Source 053 lives outside this repo (`C:\Users\kevin\harness-lab\photos-posts\053.md`); the
+  evidence cites it by path and transcribes its settings list.
