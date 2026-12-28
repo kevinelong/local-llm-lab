@@ -5,8 +5,39 @@ Started: 2026-12-28 13:59
 
 ## What this turn changed
 
+- `DECLARATION-TEMPLATE.md`: §1 `llama_cpp_version` row and a new §6
+  `llama_cpp_build_gate_1228` row move the build gate to `b13762` (newest tag/release,
+  claim-time refresh) / `b13759` (the row-named release: `fb64e154a6`, 16:03:08Z, 36
+  assets, `#35585`), naming `b13761` tag-only, `b13760` 0 assets, `b13758`
+  `#33248` `--moe-cache-host-mib`, `b13755` tag-only at the scan but release object at
+  14:35:56Z, absent `b13750`/`b13746`/`b13756`/`b13757`, `master` `b66ba09334` ahead 12,
+  and the 12-28 open readbacks `#36124`/`#36127`, `#36076`, `#36108`, `#36100`, `#36110`,
+  `#36112` plus first tags `#33975`/`#32458`/`#35361`/`#35898`/`#36083`.
+- §11 `llama_cpp_gate` line, §12 boundary rows (`#35585`, `#33248`, `#34310`, `#35548`,
+  `#35686`, `#36124`/`#36127`, `#36076`, `#36108`), provenance paragraph.
+- `tools/gate-llamacpp-b13759.py` extended to require the refreshed facts.
+- Row note/acceptance refreshed and `docs/evidence/the-llamacpp-gate-names-b13759-and-its-readbacks.md` written.
+
 ## What was measured
+
+- Live GitHub API reads (~22:00Z 12-28): newest tag `b13762` (`5b90097e94`, published
+  21:49:10Z, 30 assets at read and still uploading), `b13759` 36 assets 16:03:08Z, `b13760`
+  0 assets, `b13761` release 404, `b13758` 36 assets 15:04:56Z, `b13755` 36 assets
+  14:35:56Z, `b13756`/`b13757` 422 (absent), `b13750`/`b13746` 422, `master` `b66ba09334`
+  ahead 12 of `b13762` (`compare`), `v1.2.0` unchanged.
+- Gotcha: `gh api commits/b13763` resolved `b13763` as a SHA prefix (returned
+  `b13763b45b` dated 12-21) - tag existence taken from `git/refs/tags` instead.
 
 ## Not done, and why
 
+- No engine run, download or benchmark (row is edit only).
+- `scripts/plan-status.ps1 -Set ... -Note ...` was not run: the script is absent from this
+  worktree, from `C:/Users/kevin/local-llm-lab/scripts/` (only `register-harvest-task.ps1`)
+  and from `harness-lab/tools`. The result line is in this note and in the evidence file.
+
 ## What is now fragile
+
+- `b13762` assets were still uploading at read (25 -> 30 in ~6 minutes): the asset count
+  in the template is a snapshot at ~22:00Z.
+- The gate requires `b13762`/`ahead 12` as real strings; if the trunk later re-targets to a
+  newer tag the gate is edited with it (it is the row's own file).
