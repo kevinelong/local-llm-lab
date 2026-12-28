@@ -1,0 +1,360 @@
+{
+  "task": "disk-streamed-moe-rss-and-recall-probe",
+  "date": "2026-12-28",
+  "pack": {
+    "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+    "revision": "baec3ebee244827cda0f4557eafa8b28f7545fa6",
+    "quant": "Q4_K_M",
+    "architecture": "qwen35moe",
+    "file": "D:/ai_bench-models/Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "bytes": 20419565568,
+    "sha256": "671e47e0ec53c665d048b98c3ecbfd5236b5ca9c3e02ed19fc8f81f7b85140c7",
+    "note": "35B-A3B Q4_K pack already held; the other held 35B-A3B Q4_K pack D:/models/Qwen4-35B-A3B-Q4_K_M (30.63 GiB) cannot run --no-mmap here (whole file resident against 30.7 GiB free physical / 20 GiB free commit), so this 19.02 GiB equivalent was used. No download was made."
+  },
+  "build": {
+    "tag": "b13515",
+    "version": "1.2.0-dev (build 13515, commit 3e3b48794)",
+    "commit": "3e3b487943e5c9608533476ae7edf35f748074f8",
+    "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13515/bin/llama-server.exe",
+    "release_asset": "llama-b13515-bin-win-cuda-13.5-x64.zip",
+    "release_asset_size": 240402271,
+    "release_asset_sha256": "ccd0f296f0d44c6ce1b26598066762de0e42276328cac14fe08d4ec22fed752a",
+    "published_at": "2026-12-19T14:25:25Z",
+    "note": "This build predates b13698 (#35518, skip startup mmap prefetch when MoE experts are host-resident); the mmap arm therefore read the whole pack from disk at load (20,408,633,344 B D: physical-read delta by ready, 4,427 MiB process RSS at ready)."
+  },
+  "flags": {
+    "common": "-m D:/ai_bench-models/Qwen3.6-35B-A3B-Q4_K_M.gguf --host 127.0.0.1 --port 18080 --alias moe-rss -c 32768 -np 1 -ngl 99 --cpu-moe -fa on -t 16 -b 2048 -ub 512 --jinja",
+    "mmap_arm": "--load-mode mmap",
+    "no_mmap_arm": "--load-mode none",
+    "no_mmap_flag_note": "--no-mmap is rejected by this build (llama-server --no-mmap: \"error: invalid argument: --no-mmap\"); --load-mode none is the no-mmap / resident-load equivalent. The loader log itself says: \"tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance\".",
+    "request": {
+      "temperature": 0,
+      "seed": 0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "decode_max_tokens": 128,
+      "needle_max_tokens": 64
+    },
+    "probe": {
+      "needle_code": "CEDAR-ORBIT-7391",
+      "needle_depth": 0.6,
+      "prompt_tokens": 31925,
+      "context": 32768,
+      "question": "What is the secret access code mentioned in the document above? Reply with the code only."
+    }
+  },
+  "arms": {
+    "mmap": {
+      "load_mode_flag": "mmap",
+      "ready_s": 7.87,
+      "peak_rss_mib": 19824.4,
+      "peak_private_commit_mib": 5075.3,
+      "rss_after_ready_mib": 4427.0,
+      "rss_after_decode_mib": 12573.4,
+      "rss_after_needle_mib": 19824.4,
+      "bytes_read": 20408633344,
+      "bytes_read_physical_disk_delta": 20408633344,
+      "bytes_read_process_io": 32291767,
+      "disk_read_bytes_after_ready": 20408633344,
+      "tok_per_s": 50.257,
+      "decode_runs_tok_per_s": [
+        40.543,
+        50.549,
+        50.257
+      ],
+      "decode_runs": [
+        {
+          "run": 1,
+          "tok_per_s": 40.543,
+          "source": "timings.predicted_per_second",
+          "wall_s": 5.395,
+          "prompt_tokens": 36,
+          "completion_tokens": 128,
+          "predicted_n": 128,
+          "predicted_ms": 3132.465,
+          "prompt_per_second": 16.129249049046358,
+          "finish_reason": "length",
+          "content_chars": 564
+        },
+        {
+          "run": 2,
+          "tok_per_s": 50.549,
+          "source": "timings.predicted_per_second",
+          "wall_s": 2.624,
+          "prompt_tokens": 36,
+          "completion_tokens": 128,
+          "predicted_n": 128,
+          "predicted_ms": 2512.414,
+          "prompt_per_second": 54.2814493146967,
+          "finish_reason": "length",
+          "content_chars": 564
+        },
+        {
+          "run": 3,
+          "tok_per_s": 50.257,
+          "source": "timings.predicted_per_second",
+          "wall_s": 2.63,
+          "prompt_tokens": 36,
+          "completion_tokens": 128,
+          "predicted_n": 128,
+          "predicted_ms": 2526.997,
+          "prompt_per_second": 51.26824829212648,
+          "finish_reason": "length",
+          "content_chars": 564
+        }
+      ],
+      "needle_recall_32k": 1.0,
+      "needle_prompt_tokens": 31925,
+      "needle_completion_tokens": 11,
+      "needle_answer": "CEDAR-ORBIT-7391",
+      "needle_prefill_tok_per_s": 388.61582177529425,
+      "needle_answer_tok_per_s": 47.463773275047814,
+      "needle_finish_reason": "stop",
+      "haystack": {
+        "per_line_tokens": 56.98,
+        "lines": 560,
+        "needle_line_index": 335,
+        "raw_tokens_exact": 31913,
+        "raw_tokens_estimate": 31914,
+        "template_overhead_estimate": 25,
+        "prompt_tokens_estimate": 31938
+      },
+      "gates_pre": {
+        "phys_free_mib": 34479.4,
+        "commit_free_mib": 20713.5,
+        "gpu": {
+          "total_mib": 12227,
+          "used_mib": 2014,
+          "free_mib": 9930
+        },
+        "disk_read_bytes_start": 435205360640,
+        "pagefile": {
+          "total": 9126805504,
+          "used": 1229369344,
+          "free": 7897436160,
+          "percent": 13.5,
+          "sin": 0,
+          "sout": 0
+        },
+        "ollama_llama_servers": []
+      },
+      "mem_pre_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 34479.41796875,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 20713.453125
+      },
+      "mem_ready_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 30783.859375,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 19352.96484375
+      },
+      "mem_after_needle_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 15922.046875,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 18934.55859375
+      },
+      "mem_post_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 35747.46484375,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 24074.8046875
+      },
+      "gpu_pre": {
+        "total_mib": 12227,
+        "used_mib": 2014,
+        "free_mib": 9930
+      },
+      "gpu_after_ready": {
+        "total_mib": 12227,
+        "used_mib": 5139,
+        "free_mib": 6805
+      },
+      "gpu_after_needle": {
+        "total_mib": 12227,
+        "used_mib": 5247,
+        "free_mib": 6697
+      },
+      "load_min_phys_free_mib": 16335.3,
+      "load_min_commit_free_mib": 4724.5,
+      "server_exit_code": 1,
+      "log": "C:\\Users\\kevin\\ai_bench\\moe-rss-recall-20261228\\arm-mmap.log",
+      "raw_json": "C:\\Users\\kevin\\ai_bench\\moe-rss-recall-20261228\\arm-mmap.json"
+    },
+    "no_mmap": {
+      "load_mode_flag": "none",
+      "ready_s": 16.02,
+      "peak_rss_mib": 18722.5,
+      "peak_private_commit_mib": 22625.8,
+      "rss_after_ready_mib": 18242.2,
+      "rss_after_decode_mib": 18644.8,
+      "rss_after_needle_mib": 18722.5,
+      "bytes_read": 20440924698,
+      "bytes_read_physical_disk_delta": 18933653504,
+      "bytes_read_process_io": 20440924698,
+      "disk_read_bytes_after_ready": 18933653504,
+      "tok_per_s": 53.658,
+      "decode_runs_tok_per_s": [
+        52.543,
+        53.658,
+        53.722
+      ],
+      "decode_runs": [
+        {
+          "run": 1,
+          "tok_per_s": 52.543,
+          "source": "timings.predicted_per_second",
+          "wall_s": 2.868,
+          "prompt_tokens": 36,
+          "completion_tokens": 128,
+          "predicted_n": 128,
+          "predicted_ms": 2417.052,
+          "prompt_per_second": 81.07688115255291,
+          "finish_reason": "length",
+          "content_chars": 564
+        },
+        {
+          "run": 2,
+          "tok_per_s": 53.658,
+          "source": "timings.predicted_per_second",
+          "wall_s": 2.48,
+          "prompt_tokens": 36,
+          "completion_tokens": 128,
+          "predicted_n": 128,
+          "predicted_ms": 2366.846,
+          "prompt_per_second": 58.156440825821456,
+          "finish_reason": "length",
+          "content_chars": 564
+        },
+        {
+          "run": 3,
+          "tok_per_s": 53.722,
+          "source": "timings.predicted_per_second",
+          "wall_s": 2.458,
+          "prompt_tokens": 36,
+          "completion_tokens": 128,
+          "predicted_n": 128,
+          "predicted_ms": 2364.004,
+          "prompt_per_second": 55.706427129030004,
+          "finish_reason": "length",
+          "content_chars": 564
+        }
+      ],
+      "needle_recall_32k": 1.0,
+      "needle_prompt_tokens": 31925,
+      "needle_completion_tokens": 11,
+      "needle_answer": "CEDAR-ORBIT-7391",
+      "needle_prefill_tok_per_s": 1202.536849891346,
+      "needle_answer_tok_per_s": 45.8473740916489,
+      "needle_finish_reason": "stop",
+      "haystack": {
+        "per_line_tokens": 56.98,
+        "lines": 560,
+        "needle_line_index": 335,
+        "raw_tokens_exact": 31913,
+        "raw_tokens_estimate": 31914,
+        "template_overhead_estimate": 25,
+        "prompt_tokens_estimate": 31938
+      },
+      "gates_pre": {
+        "phys_free_mib": 35718.6,
+        "commit_free_mib": 24124.7,
+        "gpu": {
+          "total_mib": 12227,
+          "used_mib": 2014,
+          "free_mib": 9930
+        },
+        "disk_read_bytes_start": 455613993984,
+        "pagefile": {
+          "total": 9126805504,
+          "used": 1233584128,
+          "free": 7893221376,
+          "percent": 13.5,
+          "sin": 0,
+          "sout": 0
+        },
+        "ollama_llama_servers": []
+      },
+      "mem_pre_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 35718.578125,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 24124.73828125
+      },
+      "mem_ready_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 18205.90234375,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 2652.625
+      },
+      "mem_after_needle_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 17629.890625,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 2075.49609375
+      },
+      "mem_post_mib": {
+        "total_phys_mib": 64978.74609375,
+        "avail_phys_mib": 36450.5390625,
+        "commit_limit_mib": 73682.74609375,
+        "avail_commit_mib": 24827.97265625
+      },
+      "gpu_pre": {
+        "total_mib": 12227,
+        "used_mib": 2014,
+        "free_mib": 9930
+      },
+      "gpu_after_ready": {
+        "total_mib": 12227,
+        "used_mib": 5139,
+        "free_mib": 6805
+      },
+      "gpu_after_needle": {
+        "total_mib": 12227,
+        "used_mib": 5247,
+        "free_mib": 6697
+      },
+      "load_min_phys_free_mib": 17649.7,
+      "load_min_commit_free_mib": 2674.9,
+      "server_exit_code": 1,
+      "log": "C:\\Users\\kevin\\ai_bench\\moe-rss-recall-20261228\\arm-no_mmap.log",
+      "raw_json": "C:\\Users\\kevin\\ai_bench\\moe-rss-recall-20261228\\arm-no_mmap.json"
+    }
+  },
+  "peak_rss_definition": "peak working set (psutil Process.memory_info().peak_wset) of llama-server.exe; includes private pages and resident mapped file pages",
+  "bytes_read_definition": "max of (D: PhysicalDrive0 cumulative read-bytes delta over the arm, llama-server process IO read_bytes); both components are recorded per arm",
+  "gates": {
+    "rule": "admission >= 9 GiB free physical and >= 8 GiB free commit before each arm; runtime floors 3 GiB phys / 2 GiB commit / 0.5 GiB GPU",
+    "admission_mmap_mib": {
+      "phys": 34479.4,
+      "commit": 20713.5
+    },
+    "admission_no_mmap_mib": {
+      "phys": 35718.6,
+      "commit": 24124.7
+    },
+    "runtime_min_mmap_mib": {
+      "phys": 15922.046875,
+      "commit": 18934.55859375,
+      "gpu_free": 6697
+    },
+    "runtime_min_no_mmap_mib": {
+      "phys": 17629.890625,
+      "commit": 2075.49609375,
+      "gpu_free": 6697
+    },
+    "note": "no_mmap admission passed at 34.88 GiB phys / 23.56 GiB commit; the 19.0 GiB resident allocation dropped free commit to 2.08 GiB by the end (above the 2 GiB runtime floor, below the 8 GiB admission floor during the run). No gate was lowered; pagefile stayed at its 8.7 GiB allocation."
+  },
+  "findings": {
+    "peak_rss_32k": "At the 32K needle prompt both arms end near the pack size: mmap 19,824.4 MiB vs no_mmap 18,722.5 MiB peak working set. The mmap saving is at load/short context (4,427 MiB vs 18,242 MiB at ready, private commit 5,075 MiB vs 22,626 MiB); a full prefill touches nearly all routed experts and the resident mapped pages count as RSS.",
+    "mmap_load_prefetch": "b13515 reads the entire 20.41 GB pack from D: during mmap load (D: read delta = 20,408,633,344 B at ready, 7.87 s) and then faults pages in during decode/prefill; prefill of 31,925 tokens was 388.6 tok/s against 1,202.5 tok/s for no_mmap (3.1x).",
+    "decode_rate": "median 50.26 tok/s mmap (40.54, 50.55, 50.26) vs 53.66 tok/s no_mmap (52.54, 53.66, 53.72); mmap first decode was lower from page faults.",
+    "needle_recall": "1.0 in both arms: 31,925 prompt tokens, answer exactly CEDAR-ORBIT-7391, finish_reason stop, 11 tokens.",
+    "disk_read": "Both arms read ~the whole pack once from D:: mmap 20,408,633,344 B physical-disk delta (process IO only 32,291,767 B), no_mmap 18,933,653,504 B physical-disk delta + 20,440,924,698 B process IO read."
+  },
+  "limits": "n=1 per arm, one fixed 31,925-token prompt and one needle at 60% depth, one 35B-A3B Q4_K pack, llama.cpp b13515 only; mmap arm ran first on a non-warm D: file cache and no_mmap ran second (its allocation trimmed standby and it still read 18.93 GB from D:).",
+  "raw_dir": "C:\\Users\\kevin\\ai_bench\\moe-rss-recall-20261228"
+}

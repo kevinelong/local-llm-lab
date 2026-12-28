@@ -5,8 +5,59 @@ Started: 2026-12-28 09:05
 
 ## What this turn changed
 
+- wrote results/moe-rss-recall-2026-12-28.json: pack, build, flags, and arms mmap and
+  no_mmap, each with numeric peak_rss_mib, bytes_read, tok_per_s, needle_recall_32k, plus
+  load/ready/decode/needle stage snapshots and gate readings.
+- wrote docs/evidence/disk-streamed-moe-rss-and-recall-probe.md with the method, results,
+  gates, findings and limits.
+- tools/gate-moe-rss-recall-1228.py left as the base scaffold (it already enforces the
+  acceptance fields and exits 0 on the result).
+
 ## What was measured
+
+- Pack: ggml-org/Qwen3.6-35B-A3B-GGUF Q4_K_M, revision baec3ebe, staged at
+  D:/ai_bench-models/Qwen3.6-35B-A3B-Q4_K_M.gguf, 20,419,565,568 B, sha256 671e47e0...
+  85140c7 (matches qwen36-35b-staging-plan.json). No download.
+  The other held 35B-A3B Q4_K pack (Qwen4-35B-A3B-Q4_K_M, 30.63 GiB) cannot fit a resident
+  --no-mmap load (30.7 GiB free physical / 20 GiB free commit), so the 19.02 GiB Qwen3.6
+  pack was used as the "or equivalent" case.
+- Build: llama.cpp b13515 (1.2.0-dev, build 13515, commit 3e3b48794), binary
+  C:/Users/kevin/ai_bench/staged-llamacpp-b13515/bin/llama-server.exe, asset zip sha256
+  ccd0f296...ed752a matches the release.
+- Flags: -c 32768 -np 1 -ngl 99 --cpu-moe -fa on -t 16 -b 2048 -ub 512 --jinja, one arm
+  --load-mode mmap, the other --load-mode none. This build rejects --no-mmap with
+  "error: invalid argument: --no-mmap"; --load-mode none is the no-mmap/resident path and
+  the loader logs that recommendation under the mmap arm.
+- mmap: peak_rss 19,824.4 MiB (ready 4,427.0 -> after decode 12,573.4 -> after needle
+  19,824.4); bytes_read 20,408,633,344 B (D: physical read delta, all read during the 7.87 s
+  load - b13515 startup mmap prefetch, predates b13698 #35518); process IO read 32,291,767 B;
+  decode median 50.257 tok/s (40.54/50.55/50.26); needle recall 1.0 at 31,925 prompt tokens
+  (answer CEDAR-ORBIT-7391); needle prefill 388.6 tok/s.
+- no_mmap: peak_rss 18,722.5 MiB (ready 18,242.2 -> 18,644.8 -> 18,722.5); bytes_read
+  20,440,924,698 B (process IO read; D: physical delta 18,933,653,504 B); decode median
+  53.658 tok/s (52.54/53.66/53.72); needle recall 1.0, same prompt 31,925 tokens; needle
+  prefill 1,202.5 tok/s (3.1x faster than mmap).
+- Gates: admissions passed (mmap 33.67 GiB phys / 20.23 GiB commit; no_mmap 34.88 / 23.56).
+  Runtime: mmap min phys 15.55 GiB / commit 18.45 GiB / GPU free 6,697 MiB. no_mmap min
+  phys 17.22 GiB / commit 2,075 MiB (above the 2 GiB runtime floor, below the 8 GiB admission
+  floor during the run; pagefile stayed 8.7 GiB) / GPU free 6,697 MiB. Ollama idle on 11434;
+  no other llama-server; GPU back to 2.0 GiB after each arm.
 
 ## Not done, and why
 
+- No repeats per arm (n=1), one needle at 60% depth, one pack, one build; the mmap arm ran
+  first on a non-warm D: file cache and no_mmap ran second after its 20 GB allocation trimmed
+  standby (it still read 18.93 GB from D:).
+- scripts/plan-status.ps1 is absent from this worktree and the main repo, so the
+  plan-status.ps1 -Set ... -Note ... command could not be run.
+
 ## What is now fragile
+
+- The mmap numbers include b13515's startup whole-file mmap prefetch; a build >= b13698
+  (#35518) skips that for host-resident MoE experts, so the mmap load/disk-read numbers would
+  change on a newer build.
+- Peak RSS at 32K context was actually slightly higher for mmap (19,824 MiB) than resident
+  (18,722 MiB); only ready/short-context RSS favours mmap (4.4 GiB vs 18.2 GiB). Do not quote
+  "mmap halves RSS" without the context length.
+- The no_mmap arm's free commit got within 75 MiB of the 2 GiB runtime floor; a larger pack
+  or extra committed memory would trip it.
