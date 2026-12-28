@@ -1,0 +1,12 @@
+# A client-side probe records request-to-first-token time and inter-token latency p50 from SSE chunk arrival times - the-ttft-probe-measures-first-response-latency-and-inter-delta-p50
+
+Task: the-ttft-probe-measures-first-response-latency-and-inter-delta-p50
+Started: 2026-12-28 09:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
