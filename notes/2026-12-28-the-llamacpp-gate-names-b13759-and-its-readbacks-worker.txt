@@ -1,0 +1,12 @@
+# The llama.cpp build gate names the latest tag b13759 and the open readbacks from the 12-28 scan - the-llamacpp-gate-names-b13759-and-its-readbacks
+
+Task: the-llamacpp-gate-names-b13759-and-its-readbacks
+Started: 2026-12-28 13:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
