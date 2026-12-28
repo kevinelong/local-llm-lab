@@ -1,0 +1,12 @@
+# Qwen3.8-Flash-Next Q2/Q3/Q4 quant ladder is measured on one fixed battery (checks the Q3 ~99% of Q4 comment claim) - qwen3-8-flash-next-quant-ladder-q2-q3-q4
+
+Task: qwen3-8-flash-next-quant-ladder-q2-q3-q4
+Started: 2026-12-28 08:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
