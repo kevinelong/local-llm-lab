@@ -5,8 +5,39 @@ Started: 2026-12-28 11:59
 
 ## What this turn changed
 
+- results/deepseek-1214-uncensored-archive-2026-12-28.json (new): archive-only record of
+  Xylolabs/DeepSeek-V4.1-Flash-1214-Uncensored-GGUF revision
+  4fa29e0843aaafb08144969725ea8f04a37cfa67, quant IQ2_XXS, all 10 shard names, sizes and
+  sha256 (local digest equal to the HF LFS oid), total 213,512,115,296 bytes (198.849 GiB),
+  D: free bytes before/after (253,840,322,560 -> 40,328,163,328), destination
+  D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs, run=false, loaded=false,
+  benchmarked=false.
+- docs/evidence/deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived.md (new): free-disk
+  check, per-file sha256 verification table, destination, manifest paths, and that nothing
+  was loaded or benchmarked.
+- tools/gate-deepseek-archive.py was already committed at base; not changed.
+
 ## What was measured
+
+- Free disk D: before download: 253,840,322,560 B (236.407 GiB) at 2026-12-28T20:02:48Z;
+  after download and verification: 40,328,163,328 B (37.559 GiB) at 2026-12-28T20:44:24Z.
+- Download: HF_HUB_ENABLE_HF_TRANSFER=1 hf download ... --revision
+  4fa29e0843aaafb08144969725ea8f04a37cfa67 --include "IQ2_XXS/*.gguf" --local-dir
+  D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs -> exit 0, ~39.5 min (~90 MB/s).
+- Per-file sha256 of all 10 shards computed locally (hashlib.sha256 over the full file) and
+  compared to the HF LFS oids from the revision-pinned tree API: 10/10 match; sizes sum to
+  213,512,115,296 bytes.
+- Manifest written beside the shards: manifest.json and SHA256SUMS.txt in the destination.
+- python tools/gate-deepseek-archive.py -> exit 0 (PASS, 10 shards, 213512115296 bytes).
+- python tools/check-docs.py --root . -> exit 0 (323 markdown files, 37 rows).
+- Archive only: no engine started, no weights loaded, no prompt, no benchmark, no inference.
 
 ## Not done, and why
 
+- Loading or benchmarking: excluded by the row (pack is 198.85 GiB against 12 GB VRAM).
+
 ## What is now fragile
+
+- D: has 37.56 GiB free after the archive; further large downloads need the space re-checked.
+- The archive is pinned to revision 4fa29e0843aaafb08144969725ea8f04a37cfa67; a re-pull at a new
+  upstream revision would be different bytes and needs a fresh sha256 check.
