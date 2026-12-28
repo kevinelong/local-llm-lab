@@ -37,7 +37,11 @@ These are machine-readable, first-party or near-real-time, and each was tested f
 fastest (b13755 at the 06:30 scan -> b13759 at 16:03Z the same day).
 
 1. **llama.cpp GitHub releases + commits (minute-level, authoritative).**
-   - `gh api repos/ggml-org/llama.cpp/releases/latest --jq '.tag_name,.target_commitish,.published_at'`
+   - `gh api 'repos/ggml-org/llama.cpp/releases?per_page=15'` - **use the list, not
+     `releases/latest`**: every build tag `bNNNNN` is a prerelease, so `releases/latest` returns
+     the old non-prerelease `v1.2.0` (2026-12-16) and misses them. Read `tag_name`, `published_at`,
+     `prerelease`, asset count; note both the newest tag and the newest tag **with assets**
+     (b13760 had 0 assets at 20:46Z, b13759 had 36).
    - `curl -s https://github.com/ggml-org/llama.cpp/releases.atom` (HTTP 200 verified; Atom feed, newest first)
    - `https://github.com/ggml-org/llama.cpp/commits/master.atom`
    - `gh api "search/issues?q=repo:ggml-org/llama.cpp+created:>YYYY-MM-DD"` (HTTP 200) for new issues/PRs.
@@ -59,6 +63,16 @@ fastest (b13755 at the 06:30 scan -> b13759 at 16:03Z the same day).
      with a UA, or keep Arctic Shift as the fallback; record which worked under Method faults.
 5. **Strata release feed (existing)** - `https://strataforge.dev/releases` / feed endpoint
    already used; check it every run.
+
+### 2-hourly poll (2026-12-28)
+
+The Windows scheduled task **`omp-release-poll`** runs `tools/release-poll.ps1` every 2 hours
+(:05) - read-only, no inference. It polls the llama.cpp releases list + master commit and the HF
+newest-models list, appends one line per run to `logs/release-poll.log`, keeps
+`logs/release-poll-state.json`, and **on any change overwrites `logs/release-poll-new.md`** with
+the deltas (new tag / new stageable tag / master move / new HF models). Read
+`logs/release-poll-new.md` at the start of a scan (and before re-targeting a pending row) instead
+of waiting for the 6:30 scan; a daily scan must clear or date-stamp what it consumed.
 
 Rule: at every claim (not only at scan time) the worker re-checks item 1 for a newer tag/build
 or item 2 for a newer model/revision than the row names; if a newer one exists it re-targets the

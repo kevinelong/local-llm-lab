@@ -13471,3 +13471,19 @@ sweep, batched - not a claim of a longer read). This **is** the
   published_at; a worker re-checks at claim time and re-targets if newer (latest wins).
 - **Rule:** at each claim, re-check the latest tag/model and re-rank the pending rows; things
   move in hours (b13755 06:30 -> b13759 16:03Z).
+
+### 2026-12-28 13:16: two-hourly release poll
+
+- **`omp-release-poll`** Windows scheduled task (every 2 hours at :05, registered 2026-12-28
+  13:17 local; next run 14:05) runs `tools/release-poll.ps1` detached, read-only. It polls the
+  llama.cpp releases list (`releases?per_page=15` - NOT `releases/latest`, which excludes every
+  prerelease build tag and returned the old v1.2.0), llama.cpp master commit, and HF
+  `models?sort=createdAt`. It writes `logs/release-poll-state.json`, one line per run to
+  `logs/release-poll.log`, and on change overwrites `logs/release-poll-new.md`.
+- Verified 2026-12-28: baseline recorded (newest b13760 20:46Z 0 assets, stageable b13759 36
+  assets, master 5b90097e94); steady run logged `no change`; a simulated stale tag produced
+  `release-poll-new.md` with the delta, then state restored. HF Invoke-RestMethod failed
+  intermittently with "underlying connection was closed" - the script retries 4x and falls back
+  to `curl.exe`.
+- Scan rule updated in `tools/scan-topics.md`: read `logs/release-poll-new.md` at scan start and
+  before re-targeting a pending row; every build tag bNNNNN is a prerelease with 0 assets sometimes.
