@@ -1,0 +1,12 @@
+# One Qwen MoE pack is measured for mmap vs --no-mmap peak RSS, disk read and decode, plus a 32K needle recall probe - disk-streamed-moe-rss-and-recall-probe
+
+Task: disk-streamed-moe-rss-and-recall-probe
+Started: 2026-12-28 09:05
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
