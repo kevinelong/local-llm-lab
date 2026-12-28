@@ -37,17 +37,25 @@ Captions: prefer `en-orig` first; `en` has repeatedly returned HTTP 429 (20+ occ
 Kevin screenshots AI/LLM posts, demos and videos on his phone; Google Photos' automatic album
 **Collections -> Screenshots & recordings** holds them. The durable triage queue is in
 `C:\Users\kevin\harness-lab\photos-posts\` (`raw/NNN.jpg` + `raw/manifest.json` capture labels,
-`NNN.md` sidecars, `TLDR.md`, `SKIPPED.md`). The 2026-11-12 pull covered Oct 4 - Nov 11 (85 items,
-001-085, newest first) and `013`-`085` are still untriaged.
+`NNN.md` sidecars, `TLDR.md`, `SKIPPED.md`). 201 captures pulled (2026-10-04 -> 12-21), **all
+201 triaged as of 2026-12-28** (`042`-`085` cleared 2026-12-28). A capture is triaged when it has
+a sidecar `NNN.md` or a row in `SKIPPED.md`.
 
-Every scan must check this source:
-- Read `photos-posts/TLDR.md` and any `NNN.md` for what triage already captured; check for new
-  notes since the last scan.
+Every scan must check this source AND clear any untriaged backlog (Kevin 2026-12-28):
+- Read `photos-posts/TLDR.md` and `README.md` for what triage already captured.
 - Pull or skim screenshots newer than the last manifest label from Google Photos
   (`photos.google.com`, Collections -> Screenshots & recordings) through the signed-in Chrome
-  browser relay, and look at any untriaged `raw/NNN.jpg` with an LLM/AI angle.
-- Tag each item **[GP]** with its capture timestamp and what the screenshot actually claims
-  (transcribe the text; no guessing).
+  browser relay.
+- **Triage at least 12 untriaged `raw/NNN.jpg` captures every run** (open the image, read it;
+  keep with a `NNN.md` sidecar + a `TLDR.md` table row, or record it in `SKIPPED.md` with
+  number, capture time, what it is and category). If fewer than 12 remain, finish them all.
+  Update the counts in `TLDR.md` and `README.md`. **Reporting "N remain untriaged" without
+  triaging them is not a pass** - the run is incomplete until the count is 0 or the album/queue
+  is unreadable.
+- Tag each kept item **[GP]** with its capture timestamp and what the screenshot actually
+  claims (transcribe the text; no guessing).
+- The `[GP]` row in the yield ledger must state: album reachable? newer capture or none,
+  `triaged this run: X (kept Y, skipped Z)`, `untriaged remaining: N`.
 - If Google Photos cannot be reached or is not signed in, say so explicitly under Method faults
   - a silent skip is a missing source.
 

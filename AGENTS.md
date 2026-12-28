@@ -565,6 +565,16 @@
   is unreachable, say so under Method faults. Implemented in `tools/scan-topics.md` and the
   `tools/daily-news-scan.cmd` prompt; harness-lab's `daily-harness-scan.cmd` checks it too.
 
+- **2026-12-28, Google Photos triage must clear the backlog (Kevin).** The scans were checking
+  the album but only *reporting* the untriaged queue ("44 remain" for a week). Rule now in
+  `tools/scan-topics.md` + both scan prompts: every run **triages at least 12 untriaged
+  `raw/NNN.jpg`** (keep with `NNN.md` + `TLDR.md` row, or record in `SKIPPED.md` with number,
+  capture time, what it is, category), finishing all if fewer remain; reporting "N remain"
+  without triaging is not a pass; the `[GP]` ledger row must state album reachable, newer
+  capture or none, triaged this run (kept/skipped), untriaged remaining. Done that day:
+  `042`-`085` cleared (44 captures, 6 kept 043/044/051/052/053/057, 38 skipped) -> 201/201
+  triaged (48 sidecars, 153 skipped).
+
 - **2026-12-20b, second scan (3.2 h delta, 11:19Z-14:30Z): llama.cpp release objects land for
   b13542-b13548 (`b13548` == master `18e1bd7e51`, 14:22:49Z, 36 assets, 5,891,848,024 B); in-window
   CUDA commits are `#34667` `__launch_bounds__` on `rms_norm_f32` (b13547, sm_50 launch failure only)
