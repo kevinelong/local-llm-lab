@@ -155,3 +155,6 @@ Agent Mode Hq, Fahd Mirza, AI Signal Lab, Turing Post TV, Plausible, Marvijo AI 
 - Harness Adapters / PaperClip + Hermes / Hydra Flash / Director / Skydive clone / Agent API browser
 - Forma headless Blender / HyperFrames Qwen 4 video / ACE-Music V1 Flash / Dust 9B 3D
 - HDCP DRM key leak AI agent / uncensored model malware / free HF model provenance
+- MemKernel / KVBits / StrideKV / NeuralSplice / 72x memory shrink / 26x faster AI
+- Edge0 145B / Looped Qwen4 35B / Pi Roam / Blood programming language for AI / llmfit
+- Rust CUDA kernel / Rust faster than Strata / 2x faster Rust engine Qwen 4 / Magnitude SSD giant AI

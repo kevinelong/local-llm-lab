@@ -1,0 +1,17 @@
+{
+  "id": "deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived",
+  "title": "DeepSeek V4.1 Flash 1214 Uncensored IQ2_XXS (198.85 GiB, 10 shards) is archived to D: with per-file sha256 verification and a manifest; not loaded or run",
+  "acceptance": "python tools/gate-deepseek-archive.py must exit 0: results/deepseek-1214-uncensored-archive-2026-12-28.json records the pack repo Xylolabs/DeepSeek-V4.1-Flash-1214-Uncensored-GGUF, revision 4fa29e0843aaafb08144969725ea8f04a37cfa67, quant IQ2_XXS, all 10 shard names/sizes/sha256 (matching the HF LFS oids), the total 213512115296 bytes, free disk bytes before and after, the destination on D:, and run=false (archive only); docs/evidence/deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived.md states the free-disk check, the per-file sha256 verification, the destination and that nothing was loaded or benchmarked; python tools/check-docs.py --root . must exit 0",
+  "note": "2026-12-28 request: 'also find the highest rated for knowledge and archive it even if we cant run it (uncensored)'. Leaderboards (OpenUncensored, Nokeep unboundBench, Brutal AI, DarkGPT) put DeepSeek V4.1 Flash 1214 Uncensored (763B, abliterated L8..L39) as the highest-rated-for-knowledge uncensored model; the smallest pack is Xylolabs/DeepSeek-V4.1-Flash-1214-Uncensored-GGUF IQ2_XXS - 10 shards, 213,512,115,296 bytes (198.85 GiB), revision 4fa29e0843aaafb08144969725ea8f04a37cfa67, last modified 2026-12-28T14:57Z. Plan 1 freed D: to 237 GiB (archive moved to C:, obsolete packs removed), which fits it with ~38 GiB to spare; download to D:/models/deepseek-v4-1-flash-1214-uncensored-iq2-xxs (shard 10 is the 60.08 GiB Engram table; the repo's engram/ dir has smaller tables too - keep the shipped shard 10 so the set is complete), verify each file's sha256 against the HF LFS oid from the tree API, record free disk before/after, and stop there: this row is ARCHIVE ONLY (no load, no llama-bench, no inference). The existing 12-28 NemoChonk row keeps the row-level 4K-prompt test for a pack that actually runs here. Gate: python tools/gate-deepseek-archive.py (fails at base: no result/evidence).",
+  "files": [
+    "tools/gate-deepseek-archive.py",
+    "results/deepseek-1214-uncensored-archive-2026-12-28.json",
+    "docs/evidence/deepseek-v4-1-flash-1214-uncensored-iq2-xxs-is-archived.md"
+  ],
+  "kind": "none",
+  "size": "long",
+  "budget": 240,
+  "origin": "manager",
+  "status": "pending",
+  "position": 37
+}
