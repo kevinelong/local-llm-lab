@@ -92,17 +92,34 @@ D:, not RAM, is the gate that blocks work most often now.
 - **Disk:** D: is the gate - evict before queuing; don't queue ladder measurements that need
   >30 GiB.
 
-## Recommendations - laptop
+## Recommendations - laptop (8 GB VRAM RTX)
 
-No laptop hardware profile is recorded in the lab. The transferable rules, conditional on
-class:
+The laptop is an 8 GB VRAM RTX (class confirmed by Kevin 2026-12-28). No first-party
+measurement exists on it yet; the numbers below are third-party rigs of the same shape and
+have not been repeated here.
 
-- **8 GB VRAM class:** 4-bit 7-9B dense fully on GPU (~5-6 GiB), q8_0 KV, context 8-16K.
-  MoE expert offload to CPU is not practical on laptop thermals; 30B MoE offload is slow.
-- **12 GB VRAM class:** same as DARKTEXAS for models, but expect fewer cores and thermal
-  throttling; batch/CPU-offload runs should be unattended, not interactive.
+- **Default interactive model:** 4-bit 7-9B dense fully on GPU (~5-6 GiB), q8_0 KV, context
+  8-16K. This is the safe default; anything bigger is a measured decision.
+- **Qwen4-35B-A3B (MoE) on 8 GB: put experts on CPU, not naive layer offload.** Third-party
+  RTX 5060 Laptop 8 GB + 14 GiB RAM (UD-IQ2_XXS, b12973, 32K Q8_0 KV): naive `-ngl 10`
+  **13.01 tok/s** at 4.39 GB; `-ngl 99 -ot "\.ffn_.*_exps\.=CPU"` **37.23 tok/s** at 3.73 GB
+  (less VRAM); hybrid 13/41 MoE layers on GPU **43.84 tok/s** at 6.38 GB; 128K context with
+  `-ot exps=CPU` **36.02 tok/s** at 5.07 GB. MoE offload to CPU *is* the recipe on 8 GB; only
+  the all-dense offload is the thermal problem.
+- **8 GB 4070 Laptop / 31.2 GiB RAM, UD-IQ4_XS, Strata 0.1.75.1 + Control 0.1.75.2**, MTP
+  `spec 3`, `--max-context 262144 --kv int8 --kv-resident 32768 --expert-cache auto
+  --prefill 4096`: **64.0 tok/s @ 8-20K, 66.2 @ 20-40K**. **Avoid Control 0.1.77 on 8 GB:**
+  same rig/engine with Control 0.1.77 halved decode to **27.0 / 24.8 tok/s** (arena double
+  count of `--ram-keep-gib`); pin Control or revert it (issue `#8820`).
+- **Strata on 8 GB:** `STRATA_RAM_KEEP_GIB=0`, `STRATA_RESIDENT_HEADROOM_GIB=2`,
+  `--vram-reserve-mib 640` (not 1024 - it eats the cache on 8 GB) -> 32K **2,137 prefill /
+  53.6 decode**, 200K **1,848 / 50.3**; DFlash2 + `--kv-resident 8192/16384 --prefill 4096`
+  gave **47.9 -> 68.4/75.3 tok/s** with 128K int8 KV fitting (`#9431`); stock 8 GB tune turns
+  drafting off and uses `--kv-resident 4096`.
 - **Prompt cost matters more on battery/thermal:** minimal tool surface + q8_0 KV + short
-  prompts avoid long prefill that heats and throttles; CPU-MoE decode pegs every core.
-- **If 50-series (sm_120):** use a recent llama.cpp build; verify the backend column.
-- **No laptop measurement exists:** record hardware (GPU/VRAM, RAM, CPU threads) before
-  reusing any number here - the 12 GB / 64 GB results are DARKTEXAS's.
+  prompts; CPU-MoE decode pegs every core. Long prefill heats and throttles; batch runs
+  unattended only.
+- **If 50-series (sm_120):** recent llama.cpp build, verify the backend column; one
+  third-party 8 GB sm_120 report ran 127K recall across Basalt/Strata/Atomic/llama.cpp.
+- **Record the laptop's own numbers** (GPU model, VRAM, RAM, CPU threads) before treating any
+  figure here as a laptop result - DARKTEXAS 12 GB / 64 GB numbers do not transfer.
