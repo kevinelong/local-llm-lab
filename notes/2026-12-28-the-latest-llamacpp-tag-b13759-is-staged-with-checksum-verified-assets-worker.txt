@@ -1,0 +1,12 @@
+# The latest llama.cpp tag b13759 is staged under ai_bench with checksum-verified Windows CUDA assets - the-latest-llamacpp-tag-b13759-is-staged-with-checksum-verified-assets
+
+Task: the-latest-llamacpp-tag-b13759-is-staged-with-checksum-verified-assets
+Started: 2026-12-28 13:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
