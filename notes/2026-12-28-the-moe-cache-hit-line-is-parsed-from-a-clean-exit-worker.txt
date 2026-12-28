@@ -1,0 +1,12 @@
+# The llama.cpp MoE cache exit line is parsed into hits, misses and hit rate, and its absence is a named refusal - the-moe-cache-hit-line-is-parsed-from-a-clean-exit
+
+Task: the-moe-cache-hit-line-is-parsed-from-a-clean-exit
+Started: 2026-12-28 10:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
