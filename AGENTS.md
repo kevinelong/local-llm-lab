@@ -1,4 +1,76 @@
 # Local AI lab working instructions
+- **2026-12-28, daily scan (24.0 h): llama.cpp tags b13733-b13755 (21 tags, 20 releases,
+  **b13755 tag-only** release 404 commit 2da0b02475 #35798 plamo2 ssm_out, b13746 and b13750 do not exist; newest release
+  **b13754** 14:20:01Z 12 assets #36068 MMVQ config refactor "no change vs master"; b13734 4 assets, b13752 1 asset; master
+  5f59ddd5a9 #36114 2 ahead of b13754; v1.2.0 unchanged; 21 commits, 70 items created): **#33975** opt-in BF16 activations
+  now TAGGED first **b13733**; **#32458** sampling fast path now **b13735**; **#35898** server saves outgoing conversation
+  to prompt cache **b13744**; **#36083** scheduler reservation after image embeddings **b13745**; **#35361** CUDA BF16
+  Inkling SiTU/depth-mix fusions **b13743**; #33869 converter LoRA halves **b13751**; jinja #36069 b13751 / #36066 b13749 /
+  #35831 b13747; SYCL batch; new **#36124** + fix PR **#36127** open: llama-quantize K-quant (Q4_K/Q5_K/Q6_K) fp16 scale d
+  underflows to 0 for small blocks (max|w| < ~1.2e-4 Q6_K / 1e-5-2e-5 Q4_K/Q5_K, weights erased; floor 2^-24 fix, normal
+  output byte-identical; our q2_0 not K-quant) -> quantizer-build declaration; **#36076** --swa-full + RAM prompt cache
+  silently changes output (5/8 answers, logprob shift 1.744 vs 0/8) -> VOID; **#36108** --swa-full sharing prefix deadlock
+  -np 4 (3/3, -np 1 unaffected) -> VOID for multi-slot; #36079 PR q8_0->f16 OOB odd blocks; #36063 imatrix cannot collect
+  Muse-Glimmer attn_gate (no i-quant for arch); #36100 PR Inkling relative distances in graph (pp 1.8x 64k, 2.4x 256k,
+  2.8x 512k H100, +1.7 GiB compute at 256k/ub2048); #36110 PR ggml-cpu F32 ADD chain fusion bit-identical (Qwen3.6
+  tg128 +1-3% Graviton); #36112 PR skip SWA DFlash prefill batches; #36097 PR; #36122 PR --no-chat-input-special fix
+  #36007; #36098 PR; #36051/#35476, #35930/#36012 still open; **Strata no release** (v0.2.44 unchanged, feed seq 170
+  generated 12-25T18:04:46Z, app 0.2.44, main engine 0.1.94, 0 main commits, **172 items created**): **#12118** Windows
+  Qwen3.8-Flash-Next 0.1.94 auto KV-spill pins 3.09 GiB host RAM before arena check (`STRATA_KV_AUTO_RESIDENT=0`
+  disables), 39.97 GiB expert arena fails 2.59-3.72 GiB short -> page-locked 28.49-29.99 GiB + unbuffered file tier,
+  0 lend slots RAM; cold prefill 0.1.84 841 / 0.1.93 375-846 / 0.1.94 55-68 tok/s, decode 43.6 / 23.8-32.6 / 4.8-12;
+  **#12080** RTX 5090 Flash-Next IQ3_S 0.1.66 vs 0.1.94: 16k prefill +23% (7,142->8,760) decode -41/-43% (163->96,
+  174->100), TTFT +2.6/+8.2 s (driver/reserve/conversation-cache confounds); **#12130** 0.1.96 vs 0.1.53 dual 3080 20 GB
+  Flash-Next Q5_K_M 32.7 -> 22-24 (MTP) / 25-26 (DFlash2); **#12123** dsv41 prompt stream reads unpinned RAM-store slot
+  after reuse -> silent wrong experts + router NaN (0.1.94, same code in v0.2.44; CPU repro in comment) -> VOID dsv41;
+  **#12095** IQ4_XS multi-column not bitwise equal single-column since 0.2.37 (`642d27b6a`; ~39% outputs differ, 6e-8
+  RMS; other types pass); **#12115** q4lite MTP verify corrupts at max-ctx >131072 HIP/gfx906 (`STRATA_TOPK_OLD=1` fixes);
+  **#12072** Muse-Glimmer NVFP4 sm_86 0.1.94 repeated "S" fixed by `--prefill-fp8 0` (ready line byte-identical);
+  **#12052** CpuMoeMissPool one slow first epoch latches pcie_frac 1.00 (52-54 -> 25-29 tok/s 2x3060 Ti); **#12048**
+  vision cache hardcoded 64 images; **#12079** Windows locked log kills startup; **#12114** NemoChonk IQ3_S 0.1.96 token
+  soup; **#12108** ncx IQ2_XXS first 2,048 chunk 202 s then ~550 tok/s; **#12107** 4x3090 prefill STOP token 4152/layer25;
+  **#12119** Qwen4 IQ3_XXS gfx1032 prefill copy stream 5/5; **#12053** glimmer RX 9070 GRE 12 GB 17 tok/s prompt; PRs
+  #12073 WDDM guard, #12089 arena in --batch RAM check, #12124 continue_final_message think ban, #12103 MCP base64 image
+  3.1M tokens -> 32; benchmarks #12120 (DFlash2 vs MTP +3.9% decode, Q8->Q4 +30%), #12088 (3060 12+3080 10 GB 124.8 dec),
+  #12081 (2xA4000 139.8); carried #11935/#11906/#11726; **Ollama v0.40.26 unchanged** (11 commits; 4 merged: #20996,
+  #20985, #20959, #20951 log redaction; 35 items): **#20982** Muse-Glimmer renderer `Current date:` invalidates cache at
+  midnight (93k session 0.2 s -> 75 s, PR #20984 open omits date when system states it); **#20993** PR tools empty/no
+  parameters -> HTTP 400 on llama-server GGUF templates; **#20970** PR numeric tool args precision (..993 -> ..992);
+  **#20986/#20983** ThinkValue marshals `{"Value":false}`; **#20997** PR collate mutates caller messages; #20976 #20989
+  #20980 #20987; **ComfyUI v0.50.0 unchanged** (4 commits, 8 items): **#18707** PR RAMPressureCache over-evicts when
+  oldest entry scanned last (#14076), #18709 MPS BVH; **Colibri v2.5.0 reached main** (#3641 + #3644 merged, tag
+  v2.5.0 exists, **release object 404**, latest release still v2.4.0; 168 PRs since 2.4.0: desktop installers,
+  `colibri launch`, NemoChonk-Nano with pictures, Amazon Ergo 1.1T, Hy4-Flash 220B, Qwen3-ASR, GLM-5.4 PR #3638,
+  Vulkan 32 KiB GEMM PR #3642); adjacent basalt 191 items (#5208 Windows buffered reads, #5202 QSA blocks, #5200), seppia
+  #683 Windows 4090 crash / #687 slots, tela #586/#578, Avalon #228 prefill -28%, unslothai/llama.cpp #1079/#1085,
+  ik_llama #3363/#3370/#3361; **HF** `unsloth/Qwen4-35B-A3B-GGUF` moved **3260a77d6f -> 61e125a455** 14:21:26Z 5 commits
+  "Unsloth Dynamic v3.5" (UD-IQ2_XXS shard1 12,396,617,824 B was 11,876,524,128; UD-Q4_K_XL shard1 25,096,552,544 was
+  24,719,106,144; PLE shard2 11,520,258,240; README still says v3.1); `Xylolabs/Qwen4...GSQ-RCO` -> 0af6be4973 docs
+  commits (memory guide, remeasured sizes); Neutrino-2 dl paulccg 9,285 / shurenberg23 11,770 (was 7,372 / 7,794);
+  created cap: Qwen4 79 (100 returned), Muse-Glimmer 78, NemoChonk 55, Inkling-2 35, Qwen3.8 26, Neutrino-2 6 (leads
+  webmp3 Sakura, EEU Qwen3.8 Opus Hybrid, EngineeringWithJay Vision); tracked unchanged; strata-engine Qwen3.8 401;
+  **arXiv did not advance** (Fri 25 Dec, 208/365 same counts); **YouTube 5 in-window**: RepoChad `tqmup7s1wTI` looped
+  Qwen4-35B v2.2 (454 vs 16k thinking tokens, 4060 Ti 63 tok/s with drafting vs 42, Maker 82% vs 82.6% tie, fork
+  cannot draft while looping, Mac Strata v2.2 ~80 tok/s), Sam Witteveen `a40aNSnpexI` DFlash2 explainer (selector over
+  top-16 + conv; acceptance 4.9->6; at 32 concurrency gain ~1; MLX ~2x vs llama.cpp), Tensor Garage `bmotIckiKFs`
+  DualGate + llama.cpp #25961/#28356 prefill force-token bug, Junk GPU Lab `7c0MxaPiPNo` uncensored vs normal Muse
+  Glimmer 1.5 (tie, 500 vs 200 tokens), Fahd Mirza `d151qKgGvYI` Ling-3.3 title only; **HN 875 stories**: Anthropic
+  engineer trojan in Claude Desktop 1,951 pts 556 c title-only, Qwen4 321 tok/s RTX 4060 Ti 16 GB blog (12 pts, 2.75
+  bpw Basalt Ada, AI-written comment), Muse Glimmer 1.5 Arc Pro B70 31->200 tok/s (1 pt), FastAPI MCP 38 pts (auth
+  deps do not apply to MCP tools), RH lean formalization 132 pts, Ask HN local setup; **Google Photos relay
+  reachable**: newest Dec 21 6:17:11 AM = manifest 201, no newer capture; queue 042-085 (44) untriaged; **Reddit
+  blocked** (new.json 403 1,522 B, old.reddit 403, safereddit 503, arctic shift 301); web snippets only; **gates** start
+  19.34/15.23 GiB phys/commit, GPU 1,703; end 22.14/18.16, GPU 1,697 at 11%, WSL Stopped, C 237 G / D 31 G, Ollama
+  11434 pid 58384. **Shortlist:** (1) gated Unsloth Qwen4 Dynamic v3.5 pack check + revision pin (23.9 GB IQ2_XXS pair);
+  (2) edit llama.cpp gate to **b13755 (tag-only)/b13754** + tag/release map + VOID #36076/#36108/quantizer #36124 +
+  PRs #36100/#36110/#36112; (3) edit Strata declaration 0.1.94/0.1.96 wave (#12118/#12080/#12130/#12095/#12123/#12052/
+  #12072); (4) gated 0.1.94 control start on our q2_0 Windows pack reading auto KV-spill/arena/file-tier lines default vs
+  `STRATA_KV_AUTO_RESIDENT=0`; (5) Ollama declaration edit (#20982/#20993/#20970/#20986/#20997); (6) gated Colibri
+  v2.5.0 probe when release object lands; (7) image track gated on 8006 (ComfyUI #18707/#18709 + re-baseline). **Gated
+  on Kevin:** llama.cpp rebuild >= b13755 (no merge justifies yet), Unsloth Qwen4 v3.5 23.9 GB (D: 31 G), Strata 0.1.94
+  control starts, Colibri v2.5.0, ComfyUI 8006, plus unchanged Neutrino-2 GGUF/Q5_0, Strata bump, Dory2.0/Muse-Glimmer/
+  Mistral 5 Nano/Cascade-3/Qwen4 pack, DeepSeek IQ1 CUDA NaN #35712, #35796, September 29 candidate tests.
+  `NEWS-2026-12-28.md`.
 - **2026-12-27, daily scan (24.0 h): llama.cpp tags b13722-b13732 (11 tags; b13732 == tag-only #36014 commit c75707e2f5 13:40:23Z,
   newest release b13731 12:22:19Z commit 3c13a6e309 #35989; b13730 + b13732 tag-only, b13722-29 + b13731 released 36 assets;
   master fd36a77cf9 = #32458, 3 ahead of b13732; v1.2.0 unchanged; 14 commits, 14 merges, 80 items created): **#35961** --moe-cache-fit
