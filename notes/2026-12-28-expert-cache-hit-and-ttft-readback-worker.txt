@@ -5,8 +5,42 @@ Started: 2026-12-28 08:39
 
 ## What this turn changed
 
+- Added `docs/evidence/expert-cache-hit-and-ttft.md`: read-only readback of TTFT, inter-token
+  latency p50 and expert cache hit rate against our existing logs/results, naming every source
+  file and the numbers with the flags and dll strings checked.
+- Strengthened `tools/gate-ttft-cache-hit-readback.py` to require the six source files, the five
+  measured numbers, a p50 line stating not exposed / not recorded, the `--metrics` flag, the
+  `llama_moe_cache` log line, the build/engine ids and both photos-posts sources.
+
 ## What was measured
+
+- Read-only; no inference, no engine start, no download.
+- llama.cpp b13515 (Inkling-2-Mini UD-IQ2_XXS, RTX 5070): first request prompt eval time
+  560.18 ms / 199 tokens (slot log, probe-server.log line 265); response timings.prompt_ms
+  679.06, prompt_per_second 293.05, predicted_per_token_ms 9.954 (probe.json); later warm
+  requests 268.88 ms / 210 tokens and 849.61 ms / 1171 tokens.
+- Strata 0.1.47 (q2_0 pack, staged-strata-0.1.47/logs/chunk-4096.log): prompt 19,769 tokens
+  read in 25,948 ms (761.9 tok/s); decode expert cache hit rate 57.6 % (11,041 / 19,161
+  lookups); earlier requests 37.6 %, 20.2 %, 46.4 %.
+- llama.cpp b12383 MoE cache ladder: hit rate 74.08 % at 4096 MiB (31,053 hits / 10,868
+  misses; hits-4096.log line 410), 80.32 % at 5376, 82.63 % at 6144; structured summaries in
+  cache-share-20261115/hitsummary-S0c.json (74.08) and S05c.json (74.25).
+- Inter-token latency p50 is not exposed by llama.cpp b13418/b13515 or Strata 0.1.47 and is
+  not recorded in any existing log/result: response timings only has the mean
+  predicted_per_token_ms; `--metrics` (default disabled, help line present) exposes counters
+  and gauges only; llama-server-impl.dll in both builds has no ttft/histogram/quantile/
+  percentile strings; the llama_moe_cache line prints only on context free.
 
 ## Not done, and why
 
+- p50 not computed: no existing log stores per-token timestamps; an SSE-based p50 would be
+  new inference.
+- No engine started: read-only row.
+
 ## What is now fragile
+
+- The cited ai_bench files (agent-harness-readbacks-20261219, cache-ladder-20261115,
+  cache-share-20261115, staged-strata-0.1.47, strata-20261007-v8) live outside this repo; the
+  evidence quotes their lines by path.
+- The b13418/b13515 metric-catalogue check is a string scan of llama-server-impl.dll; a later
+  build could add a per-token histogram and this readback would then be stale.
