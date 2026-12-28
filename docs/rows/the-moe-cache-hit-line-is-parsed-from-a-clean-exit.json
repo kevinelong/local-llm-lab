@@ -1,0 +1,17 @@
+{
+  "id": "the-moe-cache-hit-line-is-parsed-from-a-clean-exit",
+  "title": "The llama.cpp MoE cache exit line is parsed into hits, misses and hit rate, and its absence is a named refusal",
+  "acceptance": "python tools/gate-moe-cache-hit.py must exit 0: tools/moe-cache-hit.py --selftest exits 0 and prints hits, misses, hit_rate_pct and uploaded_mib, --parse <log> reads a llama-cli log containing the clean-exit lines from docs/evidence/expert-cache-hit-and-ttft.md (`llama_moe_cache: ubatch <= 8: hits = 31053, misses = 10868 (0 on the CPU), hit rate = 74.08%, uploaded = 18339.75 MiB` and `large batches: 56277 experts copied from the cache, 31655.81 MiB`) and emits one JSON object with hits 31053, misses 10868, hit_rate_pct 74.08, uploaded_mib 18339.75, large_batch_experts 56277 and large_batch_mib 31655.81 (within 0.05, and hit_rate_pct within 0.1 of hits/(hits+misses)), a log with no llama_moe_cache line exits non-zero and names the missing line, and docs/evidence/the-moe-cache-hit-line-is-parsed-from-a-clean-exit.md names hits, misses, hit_rate_pct and uploaded_mib plus the measured line; python tools/check-docs.py --root . must exit 0",
+  "note": "source: docs/evidence/expert-cache-hit-and-ttft.md (2026-12-28, row expert-cache-hit-and-ttft-readback) and docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md item 8. Our staged llama.cpp b13418/b13515 has no expert-cache hit gauge in --metrics and prints the MoE cache line only at clean context free (`llama_moe_cache: ubatch <= 8: hits = 31053, misses = 10868 (0 on the CPU), hit rate = 74.08%, uploaded = 18339.75 MiB`, then `large batches: 56277 experts copied from the cache, 31655.81 MiB`); cache-ladder-20261115/hits.sh records that a companion llama-cli clean exit is what captures it because the request servers are force-stopped and print nothing. The ttft probe row covered ttft_ms and itl_p50_ms; nothing parses the hit-rate line yet. Add tools/moe-cache-hit.py: a --selftest over a synthetic log plus --parse <log>, stdlib only, refusing a log with no line by name. A live clean-exit llama-cli run recording results/moe-cache-hit-2026-12-28.json is optional and subject to the memory gates and one-inference-workload rule (D: 30.6 GiB free, existing packs only, no download); if no live run fits, record the evidence as blocked with what was tried.",
+  "files": [
+    "tools/gate-moe-cache-hit.py",
+    "tools/moe-cache-hit.py",
+    "docs/evidence/the-moe-cache-hit-line-is-parsed-from-a-clean-exit.md"
+  ],
+  "kind": "feature",
+  "size": "small",
+  "budget": 30,
+  "origin": "manager",
+  "status": "pending",
+  "position": 30
+}
