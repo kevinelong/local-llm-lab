@@ -42,6 +42,46 @@ incident behind it gets dropped. `[INFERENCE]` marks a claim this lab has not me
 
 ### 1c. Dated Ollama release declarations
 
+**2026-12-29 - `v0.40.26` (stable, unchanged since 12-24; installed pin stays `0.40.6`).** Created
+**12-24T04:00:55Z**, published **12-24T04:43:37Z**, `prerelease: false`; body: more reliable tool
+calling with Muse Glimmer 1.0/1.5 (`#20728`, `#20855`), MLX prompt cache kept when a client edits
+a reply before sending it back (`#20855`), faster streaming of long Responses-API replies
+(`#20733`), `/v1/chat/completions` no longer errors when an earlier tool call has empty arguments
+(`#20595`), macOS install script (`#16640`), cloud auth docs (`#20763`); full changelog
+`v0.40.25...v0.40.26`; llama.cpp pin **`b13665`**. **Re-checked live at claim time (12-29 ~19:20Z):**
+newest release still **`v0.40.26`** (no newer tag, 0 commits in the 12-29 scan window, 48 items
+created). **Installed pin stays `0.40.6`** as declared here; the host `ollama version` was read at
+claim time as **0.40.22** and is not the pin. **Readbacks created in the 12-29 scan, all still open
+at the claim-time re-check (12-29):**
+- **`#21046`** (issue, open) *qwen4 parser drops the rest of a reply after a `<tool_call>` token in
+  plain text (no tools in the request)* - a **tool-call / tail** finding: when the text contains a
+  literal `<tool_call>` and the request carries no tools, the qwen4 parser drops the reply **tail**
+  after the token instead of returning it as text. A qwen4 row whose plain-text reply may contain
+  `<tool_call>` asserts the reply survives intact; until fixed, a qwen4 tool-call/plain-text row
+  declares the parser and whether `<tool_call>` appeared with no tools.
+- **`#21039`** (PR, open) *openai: keep parallel function calls together in Responses history* -
+  **parallel** function calls are split in the Responses history; until merged, a Responses-API row
+  with parallel tool calls declares that the call group is reassembled (or is VOID for parallel-call
+  history fidelity).
+- **`#21027`** (PR, open) *llama: ship CUDA kernels as machine code* - CUDA kernels shipped as
+  SASS rather than PTX/JIT; would change what "which PTX/JIT" a version name means, so a build
+  identity row names the kernel payload form once it lands.
+- **`#21038`** (PR, open) *llm: automatically cache MoE experts on GPUs with limited memory* -
+  stacked on `#20883` (largest-context default); triggers on a **single discrete Linux CUDA GPU and
+  one slot** when routed expert weights are **>= 2x total VRAM** and **context <= 16K**; counts CPU
+  expert buffers in `/api/ps`; the comment says compute 80 % misses on CPU (body has a Qwen3-30B
+  table). Not merged, **Linux CUDA one slot only**; our box runs Windows + `--cpu-moe` in llama.cpp,
+  not Ollama, so it does not touch our rows.
+- Also created: `#21044` reject negative embedding dims, `#21024` agent accept UTF-8 BOM in
+  SKILL.md, `#21040` agent ask before accessing files outside the working directory. Carried:
+  `#20993` (PR tools with empty/no parameters -> HTTP 400 on llama-server GGUF templates),
+  `#20982`/`#20984` (Muse-Glimmer `Current date:` invalidating cache at midnight), `#20970`,
+  `#20986`/`#20983`, `#20997`, `#20976`/`#20989`/`#20980`/`#20987`, `#20966` (stale freed-VRAM
+  eviction).
+- **Applicability: no bump, no run.** `v0.40.26` is unchanged since 12-24; none of the 12-29 items
+  changes a recorded row; the tool-call/tail/parallel findings join the §6 tool-call block and the
+  existing two-argument tool-call assertion remains the instrument.
+
 **2026-12-19 - `v0.40.25-rc0` (prerelease; stable remains `v0.40.24`).** Published **12-19T09:09:59Z**,
 created 07:55:59Z, `prerelease: true`; **6 commits**: `#20649` MLX NemoChonk quantized trunk import,
 `#20680` `muse-glimmer-1.5`, **`#20676` llama.cpp bump to `b13494`** (`22089e2be1`, commit
@@ -369,6 +409,15 @@ win. | `-lv 4` slots line; companion `llama-cli` `hit rate = N %`; `CACHE-CEILIN
 | `strata_flash_next_tool_tag_truncation` | **New 2026-12-29.** `#12221` (open, 2c): strata-engine **0.1.94** (Flash-Next) deterministically truncates a literal `</parameter>` inside tool arguments (0/3 on NS & ST; 3/3 on closing-tool-call/function/bare-lt); q4_lite 0.1.94 preserves tags. Our `q2_0` Flash-Next runs on the main engine. Not named among the 0.1.97 fixes, so treat as open on 0.1.97 until retested. A tool-call row whose arguments carry a literal `</parameter>` declares the engine version and whether the tag survived. | engine version + tool argument containing literal `</parameter>` |
 | `strata_q4lite_0197_regressions` | **New 2026-12-29.** q4_lite 0.1.97 regressions, all outside our sm_120 Windows card: `#12248` RX 6800 XT Win11 (AMD) Qwen4-35B-A3B **-26-29 % prefill / -26 % decode** vs 0.1.94; `#12253` Linux HIP 0.1.97 every engine segfaults at startup (bundled `libhsa-runtime64.so.1` from a broken ROCm 7.14.0 nightly); `#12246` macOS Metal M5 Pro 24 GB Qwen4 Compact 0.1.97 exits `mtl: no function gemvw_8_16_1_8_4 not found`; `#12259` macOS Metal Qwen4 fails load 0.1.97. A q4_lite 0.1.97 row on AMD Windows, Linux HIP or macOS Metal is VOID / not comparable. | GPU arch + OS + runtime + engine version |
 
+**2026-12-29 - Ollama v0.40.26 tool-call, tail and parallel-call findings (new fields).**
+
+| Field | Why it exists | Readback |
+|---|---|---|
+| `qwen4_parser_tool_call_tail` | **New 2026-12-29.** Ollama `#21046` (open issue): the **qwen4 parser drops the rest of the reply after a `<tool_call>` token** that appears in **plain text** when no tools are in the request - a **tail** drop, not a tool continuation. A qwen4 row whose reply may carry a literal `<tool_call>` with no tools asserts the text survives past the token; until fixed it declares the parser and reads the full reply back. | full reply text vs a literal `<tool_call>` in plain text with no tools; Ollama version + model |
+| `parallel_function_calls_responses_history` | **New 2026-12-29.** Ollama `#21039` (open PR) *openai: keep parallel function calls together in Responses history*: **parallel** function calls are split in the Responses history, so a follow-up turn sees them separated. A Responses-API row with parallel tool calls declares whether the call group is kept together; until merged, parallel-call history fidelity is VOID. | Responses request history + tool-call group in the reply; Ollama version |
+| `ollama_moe_auto_expert_cache` | **New 2026-12-29.** Ollama `#21038` (open PR, stacked on `#20883`): auto MoE expert cache on **Linux CUDA, a single discrete GPU and one slot**, triggering when routed expert weights are **>= 2x total VRAM** and context **<= 16K**; counts CPU expert buffers in `/api/ps`; comment says compute 80 % misses on CPU. Not merged; our box is Windows + `--cpu-moe` in llama.cpp, not Ollama, so an Ollama MoE row does not inherit it. | `/api/ps` + platform + slots + VRAM/weights ratio; PR state |
+| `cuda_kernels_machine_code` | **New 2026-12-29.** Ollama `#21027` (open PR) *llama: ship CUDA kernels as machine code*: SASS rather than PTX/JIT; if merged, "which PTX/JIT" a version name means changes. A CUDA kernel-identity row names the payload form once it lands. | build identity + kernel payload form; PR state |
+
 ## 7. Sampler and client
 
 | Field | Why it exists | Readback |
@@ -541,7 +590,7 @@ strata_release: "0.2.45"    # 2026-12-29: app 0.2.45, Control + every engine 0.1
 strata_app_version: ""      # 0.2.45: Control 0.1.97, engines 0.1.97 (q4_lite/hy4/glimmer/nemochonk/dsv41), inkling2/ling32 0.1.83 (§1b)
 strata_control_version: ""
 strata_route: ""            # main engine | q4-lite (0.2.30 changed a 12 GB NVIDIA card's default)
-ollama_release: "v0.40.25-rc0"  # 2026-12-19: prerelease; stable v0.40.24; llama.cpp b13494; installed pin 0.40.6 (§1c)
+ollama_release: "v0.40.26"      # 2026-12-29: stable, unchanged since 12-24 (published 12-24T04:43:37Z); llama.cpp b13665; installed pin 0.40.6; #21046/#21039/#21027/#21038 open (§1c)
 comfyui_release: "v0.49.0"     # 2026-12-19: newest published; v0.49.1/.2/.3 tag-only, release 404; #18562 open (§1d)
 # pack
 pack_repo: ""
@@ -764,3 +813,10 @@ fields (§6), the void rules (§9b), the copy-paste `strata_release` line (§11)
 rows (§12b) - from `NEWS-2026-12-29.md` §2 plus a live releases/feed read at claim time (v0.2.45 still
 latest, 98 assets; feed seq 171 app 0.2.45 Control 0.1.97), and the no-bump decision on this box; no run
 was taken for this edit.
+**2026-12-29 (Ollama)** added the `v0.40.26` declaration (§1c: stable since 12-24, published
+12-24T04:43:37Z, llama.cpp `b13665`, installed pin `0.40.6`, readbacks `#21046` qwen4 parser
+tail-drop after a plain-text `<tool_call>` with no tools, `#21039` parallel function calls split in
+Responses history, `#21027` machine-code CUDA kernels PR, `#21038` auto MoE expert cache PR Linux
+CUDA one slot), the tool-call/tail/parallel field block (§6) and the `ollama_release` copy-paste
+line (§11) - from `NEWS-2026-12-29.md` §3 and a live releases/issues re-check at claim time
+(v0.40.26 still latest, all four open); no run was taken for this edit.
