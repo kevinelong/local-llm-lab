@@ -1,0 +1,17 @@
+{
+    "id": "the-b13762-build-is-benchmarked-on-the-qwen-pack",
+    "title": "The staged llama.cpp tag b13762 is benchmarked on the staged Qwen pack against b13759 and the numbers are recorded",
+    "acceptance": "python tools/gate-b13762-results.py must exit 0: results/b13762/repack-pair.json records llama-bench runs for build b13762 and build b13759 after staging, names the model file and sha256, the command line, and at least pp512 and tg128 means from 3 repetitions, and docs/evidence/b13762-results.md states the measured numbers and whether b13762 improves on or regresses from b13759; python tools/check-docs.py --root . must exit 0",
+    "note": "Rule: test the latest build rather than the backlog. b13762 (2026-12-28T21:49:10Z, commit 5b90097e94a23f164010a16d061eb2eb60646785) is staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13762 (evidence docs/evidence/the-latest-llamacpp-tag-b13762-is-staged-with-checksum-verified-assets.md, landed 3f44f1f) and is the build the two 2026-12-29 quality-battery rows served with, but it has no benchmark against the last measured build b13759 (results/b13759/repack-pair.json: default 289.23 +/- 81.17 pp512 / 36.95 +/- 1.08 tg128, --repack 0 407.93 / 37.33; medians of 6 default runs 429.84/42.07). Run the same repack pair (default repack vs --repack 0) on the same pack and flags: llama-bench -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 (add --repack 0 for the off arm), b13762 binary from the staged dir against the staged b13759 binary. Before running, re-check the latest tag: if a newer release than b13762 exists, stage and measure that instead and say so in the evidence. One inference workload at a time; gates before any load: >= 9 GiB free physical, >= 8 GiB commit headroom, WSL stopped. Record sha256 of the model file and the exact command lines. This row is an increment of the b13759 benchmark row's subject, not a new project.",
+    "files": [
+        "tools/gate-b13762-results.py",
+        "results/b13762/repack-pair.json",
+        "docs/evidence/b13762-results.md",
+        "CONTINUE-HERE.md"
+    ],
+    "kind": "none",
+    "size": "small",
+    "budget": 25,
+    "origin": "manager",
+    "status": "pending"
+}
