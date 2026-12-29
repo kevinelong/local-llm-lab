@@ -4,6 +4,30 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2026-12-29 b13793 default repack vs --repack 0 measured with three invocations per arm
+
+- **Task `the-repack-arm-is-measured-with-repeats` done and measured.**
+  Evidence `docs/evidence/repack-arm-repeats.md`, JSON `results/b13793/repack-repeats.json`;
+  gates `python tools/gate-repack-arm-repeats.py` and `python tools/check-docs.py --root .`
+  exit 0. Build llama.cpp **b13793** (`e7cf04479`), pack
+  `D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf` (all 3 shards
+  re-hashed, shard 1 `3541f3a4...`), flags
+  `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3`. Three separate
+  llama-bench invocations per arm after discarding each arm's first (post-cold) invocation,
+  interleaved: default repack **444.36 +/- 2.04 pp512 / 47.36 +/- 0.26 tg128** (runs 446.48,
+  442.42, 444.17 / 47.20, 47.66, 47.22); `--repack 0` **445.17 +/- 2.50 pp512 / 47.38 +/- 0.03
+  tg128** (runs 442.62, 447.62, 445.27 / 47.39, 47.34, 47.40). Difference -0.18 % pp512 /
+  -0.04 % tg128, smaller than the between-invocation spread (pp512 sd 2.0-2.5, range 4.1-5.0;
+  tg128 sd 0.03-0.26, range 0.06-0.46) and far inside the within-invocation +/-50-57 pp512
+  spread. Verdict: **default repack does not improve on --repack 0 beyond the measurement
+  spread; --repack 0 is not slower.** The earlier single-pair 42.97 tg128 for --repack 0 did
+  not reproduce (47.38 mean). A first attempt was void: the stopmotion250 nightly Blender render
+  (03:00-03:30 local, ~25 CPU cores) drove pp512 149-307 / tg128 2.2-2.9; logs kept in
+  `bench-logs-repeats-CONTAMINATED-blender/` and the sequence rerun at 03:35 local after the
+  render ended (gates 34.04/23.26 -> 34.03/23.25 GiB, GPU 1851 MiB, one workload). The
+  `tools/gate-repack-arm-repeats.py` arms check was fixed (it required a list and a dict for
+  the same entry) and now checks runs, commands, numeric pp512/tg128, means and sds.
+
 ## 2026-12-29 llama.cpp b13793 benchmarked on the Qwen4 pack against b13762
 
 - **Task `the-b13793-build-is-benchmarked-on-the-qwen-pack` done and measured.**
