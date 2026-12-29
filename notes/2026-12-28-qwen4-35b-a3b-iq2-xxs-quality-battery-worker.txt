@@ -1,0 +1,12 @@
+# The 2-bit Qwen4 pack is scored on the knowledge instrument but not the 30-task battery: run it for a like-for-like comparison with the 8 GB candidates - qwen4-35b-a3b-iq2-xxs-quality-battery
+
+Task: qwen4-35b-a3b-iq2-xxs-quality-battery
+Started: 2026-12-28 23:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
