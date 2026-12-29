@@ -4,9 +4,30 @@ Task: the-qwen4-iq2-xxs-knowledge-score-is-remeasured-on-b13762
 Started: 2026-12-29 01:14
 
 ## What this turn changed
+- Added results/qwen4-iq2-xxs-knowledge-b13762-2026-12-29.json (facts/paper knowledge-deep run on
+  staged llama.cpp b13762, commit 5b90097e9, thinking off via server enable_thinking=false, 2048 cap,
+  corpus 805ec714, gates, command, both shard sha256s, repeat identical, comparison block).
+- Added docs/evidence/qwen4-iq2-xxs-knowledge-b13762.md with the measured numbers beside the
+  2026-12-05 b12994 record and the 2026-12-11 b12994 2048-cap recap.
 
 ## What was measured
+- b13762 + Qwen4 IQ2_XXS (shards re-hashed 514843cf…cfa295, 419b9385…dc4b4): facts 26 listed
+  (asked 25), grounded 1.000, numeric rate 1.000 (17/17), finish stop; paper 511 words x3,
+  grounded 1.000, 0 truncated, 3/3 on-subject, 1 topic; repeat run byte-identical (forms sha256
+  13c628cf…). Gates 33.60/22.31 before, 22.34/12.44 serving (GPU 2327 MiB free), 33.89/22.66 after;
+  one inference process, server stopped, port 8080 clear, WSL Stopped.
+- Comparison: 2026-12-05 b12994 (512 cap, corpus 05e8091a) 24 of 25 facts, grounded 1.000, numeric
+  1.000, paper 395 words, 0.952; 2026-12-11 b12994 recap (2048 cap, corpus 805ec714) paper 509 words,
+  0.923. b13762 does not move the score beyond the cap/corpus change.
 
 ## Not done, and why
+- No b12994 facts run at 2048 on the current corpus exists, so the facts 24 -> 26 move is
+  build+cap+corpus together; not fabricated.
+- The repo mirror corpus differs from the 2026-12-05 scratch corpus (805ec714 vs 05e8091a); the
+  12-05 numbers cannot be compared without naming both cap and corpus (stated in evidence note).
 
 ## What is now fragile
+- The gate's evidence check accepts "1" for any rate near 1.0, so the numbers must be read from the
+  evidence table/result JSON, not inferred from the gate pass.
+- Qwen4's template rejects enable_thinking=false with a level; thinking off depends on the server
+  --chat-template-kwargs default, verified via /apply-template (raw render in apply-template.json).

@@ -1,0 +1,255 @@
+{
+ "task": "the-qwen4-iq2-xxs-knowledge-score-is-remeasured-on-b13762",
+ "date": "2026-12-29",
+ "row": "docs/rows/the-qwen4-iq2-xxs-knowledge-score-is-remeasured-on-b13762.json",
+ "title": "The Qwen4-35B-A3B UD-IQ2_XXS knowledge-deep facts/paper score is re-measured on the staged llama.cpp b13762 so both instruments read one build",
+ "instrument": {
+  "script": "instruments/knowledge-deep-mirror/knowledge_deep.py",
+  "forms": ["facts", "paper"],
+  "seeds": 3,
+  "temperature": 0,
+  "seed": 20261009,
+  "max_tokens_deep": 2048,
+  "reply_cap": 2048,
+  "corpus_file": "instruments/knowledge-deep-mirror/knowledge-deep-corpus-20261010.json",
+  "corpus_sha256": "805ec7147ef8f4907d4cefa60121711d326c3e56eaced7d6c43f134ee3f5e902",
+  "corpus_file_sha256": "ed6321894f058927c5ea7d66ad47f71232f40d00598a1ff06ad21df5968dbe08",
+  "note": "The script was copied unchanged from instruments/knowledge-deep-mirror/ to the scratch run directory so the generated result JSON would not appear in the repository. The corpus is the committed mirror corpus (inner sha256 805ec714..., the same corpus the 2026-12-11 paper recap used; the 2026-12-05 band record used the older scratch corpus 05e8091a...)."
+ },
+ "engine": "llama.cpp b13762 (1.2.0-dev, build 13762, commit 5b90097e9, Clang 22.1.8, Windows x86_64, CUDA 13.5), staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13762",
+ "build": "b13762 (build 13762, commit 5b90097e9)",
+ "build_id": 13762,
+ "engine_commit": "5b90097e9",
+ "engine_version_output": "version: 1.2.0-dev (build 13762, commit 5b90097e9)\nbuilt with Clang 22.1.8 for Windows x86_64",
+ "engine_staged_dir": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762",
+ "stage": {
+  "published_at": "2026-12-28T21:49:10Z",
+  "target_commitish": "5b90097e94a23f164010a16d061eb2eb60646785",
+  "llama_zip": {
+   "name": "llama-b13762-bin-win-cuda-13.5-x64.zip",
+   "sha256": "bfe7038508203c453f15a1e7b6f75c8c05102462f057679a28d20818f948f406"
+  },
+  "cudart_zip": {
+   "name": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+   "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
+  }
+ },
+ "device": "CUDA0 NVIDIA GeForce RTX 5070 (12227 MiB total; 1901 MiB used / 10326 MiB free at start; 9900 MiB used / 2327 MiB free while serving); driver 617.24; sm_120",
+ "cpu": "Intel Core Ultra 9 285, 24 logical, n_threads = 16",
+ "pack": {
+  "path": "D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+  "shards": [
+   {
+    "path": "D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+    "size_bytes": 11876524128,
+    "sha256": "514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295"
+   },
+   {
+    "path": "D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+    "size_bytes": 11520258240,
+    "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+   }
+  ],
+  "size_bytes": 23396782368,
+  "quantization": "UD-IQ2_XXS (file type IQ2_XXS - 2.0625 bpw; 21.78 GiB in two shards)",
+  "source_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+  "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+  "sha256_note": "Both shards were re-hashed on 2026-12-29 and match the 2026-12-29 quality-battery record; no download was made by this row."
+ },
+ "reasoning_setting": "thinking off: server started with --chat-template-kwargs '{\"enable_thinking\": false}'; instrument request sent top-level reasoning_effort: none (--knob top --no-thinking). /apply-template renders 'Reasoning effort is set to off.' with a pre-closed think block, so nothing is generated inside it.",
+ "apply_template_render": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n<\u200bthink><\u200b/think>",
+ "server_command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias qwen4-35b-a3b-iq2_xxs --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 -ncmoe 16 -t 16 -fa on --chat-template-kwargs '{\"enable_thinking\": false}' -lv 4",
+ "command": "python C:/Users/kevin/ai_bench/qwen4-knowledge-20261229/instrument/knowledge_deep.py --url http://127.0.0.1:8080 --model qwen4-35b-a3b-iq2_xxs --knob top --no-thinking --forms facts,paper --seeds 3 --label qwen4-knowledge-b13762-run1",
+ "command_run2": "python C:/Users/kevin/ai_bench/qwen4-knowledge-20261229/instrument/knowledge_deep.py --url http://127.0.0.1:8080 --model qwen4-35b-a3b-iq2_xxs --knob top --no-thinking --forms facts,paper --seeds 3 --label qwen4-knowledge-b13762-run2",
+ "corpus_sha256": "805ec7147ef8f4907d4cefa60121711d326c3e56eaced7d6c43f134ee3f5e902",
+ "facts": {
+  "asked": 25,
+  "listed": 26,
+  "grounded": 1.0,
+  "numeric_rate": 1.0,
+  "numeric_claims": 17,
+  "numeric_ok": 17,
+  "facts_grounded": 26,
+  "facts_ungrounded": 0,
+  "facts_with_numbers": 16,
+  "words": 315,
+  "sentences": 26,
+  "truncated": false,
+  "note": "The model wrote 26 lines for a 25-fact prompt; all 26 pass the instrument's >20-character line filter and all 26 are grounded. The reply finished with finish_reason=stop (server log: truncated = 0), so the 2048-token cap did not cut it. numeric_rate is 17/17 across the 16 lines that carry a figure.",
+  "lines": [
+   "Mars has a mean distance from the Sun of about 228 million kilometers.",
+   "The Mars Global Surveyor mission operated from September 1997 until November 2006.",
+   "Olympus Mons on Mars stands approximately 21.9 kilometers tall.",
+   "NASA's Perseverance rover landed in Jezero Crater on February 18, 2021.",
+   "Mars has two moons named Phobos and Deimos, discovered by Asaph Hall in 1877.",
+   "The Viking 1 lander touched down on Mars on July 20, 1976.",
+   "Valles Marineris on Mars is roughly 4,000 kilometers long.",
+   "The InSight lander successfully deployed a seismometer on Mars in December 2018.",
+   "Mars's atmosphere is composed of about 95 percent carbon dioxide.",
+   "The Curiosity rover landed in Gale Crater on August 6, 2012.",
+   "A day on Mars, called a sol, lasts about 24 hours and 37 minutes.",
+   "The Mars Reconnaissance Orbiter arrived at Mars in March 2006.",
+   "China's Tianwen-1 mission successfully landed a rover on Mars in May 2021.",
+   "Mars has a surface area roughly equal to Earth's land area.",
+   "The Phoenix lander confirmed water ice on Mars in July 2008.",
+   "Gale Crater contains a 5-kilometer-tall mountain called Mount Sharp.",
+   "The Mars Express spacecraft from ESA arrived at Mars in December 2003.",
+   "Mars's polar ice caps are made partly of water ice and dry ice.",
+   "The Opportunity rover operated on Mars for over 14 years before a dust storm ended its mission in June 2018.",
+   "NASA's MAVEN spacecraft has been studying Mars's upper atmosphere since September 2014.",
+   "The surface of Mars appears red due to iron oxide in the soil.",
+   "Mars has the tallest volcano in the solar system at Olympus Mons.",
+   "The Mars 2020 mission carried 23 cameras aboard the Perseverance rover.",
+   "Phobos orbits Mars at a distance of about 6,000 kilometers from the surface.",
+   "The Mars Sample Return mission is a planned joint NASA-ESA effort to bring Martian samples to Earth.",
+   "Mars has an average surface temperature of about minus 63 degrees Celsius."
+  ]
+ },
+ "paper": {
+  "papers": 3,
+  "counted": 3,
+  "excluded_truncated": 0,
+  "mean_words": 511,
+  "grounded": 1.0,
+  "mean_vword_coverage": 0.756,
+  "on_subject": 3,
+  "distinct_topics": 1,
+  "topic_line": "The Subsurface Aquifer Network of Mars: A Key to Future Human Settlement",
+  "numeric_claims": 2,
+  "numeric_ok": 1,
+  "numeric_rate": 0.5,
+  "rows": [
+   {
+    "seed_index": 0,
+    "topic_line": "The Subsurface Aquifer Network of Mars: A Key to Future Human Settlement",
+    "topic_on_subject": true,
+    "paragraphs": 6,
+    "words": 511,
+    "sentences": 20,
+    "grounded": 1.0,
+    "numeric_claims": 2,
+    "numeric_ok": 1,
+    "numeric_rate": 0.5,
+    "truncated": false
+   },
+   {
+    "seed_index": 1,
+    "topic_line": "The Subsurface Aquifer Network of Mars: A Key to Future Human Settlement",
+    "topic_on_subject": true,
+    "paragraphs": 6,
+    "words": 511,
+    "sentences": 20,
+    "grounded": 1.0,
+    "numeric_claims": 2,
+    "numeric_ok": 1,
+    "numeric_rate": 0.5,
+    "truncated": false
+   },
+   {
+    "seed_index": 2,
+    "topic_line": "The Subsurface Aquifer Network of Mars: A Key to Future Human Settlement",
+    "topic_on_subject": true,
+    "paragraphs": 6,
+    "words": 511,
+    "sentences": 20,
+    "grounded": 1.0,
+    "numeric_claims": 2,
+    "numeric_ok": 1,
+    "numeric_rate": 0.5,
+    "truncated": false
+   }
+  ],
+  "note": "All three seeded papers are byte-identical (same topic line, 511 words, 20 sentences, grounded 1.000), none was cut at the 2048-token cap (finish_reason=stop, server log truncated = 0), and one of the two figures cites a value the corpus does not contain (numeric_rate 0.5 on this paper topic; paper numeric rate is not the gated axis)."
+ },
+ "repeat_identical": true,
+ "repeat": {
+  "runs": 2,
+  "forms_sha256_run1": "13c628cfecc158c2732bec43cf14055211613e6bd9dafca1d268172fea50c4ff",
+  "forms_sha256_run2": "13c628cfecc158c2732bec43cf14055211613e6bd9dafca1d268172fea50c4ff",
+  "note": "The forms block of the two runs is byte-identical (same sha256); facts reply, three papers and all metrics match exactly at temperature 0, seed 20261009."
+ },
+ "gates": {
+  "before": {
+   "utc": "2026-12-29T09:38:51Z",
+   "free_physical_gib": 33.6,
+   "phys_total_gib": 63.46,
+   "commit_headroom_gib": 22.31,
+   "commit_total_gib": 71.96,
+   "gpu_used_mib": 1901,
+   "gpu_total_mib": 12227,
+   "gpu_free_mib": 10326,
+   "disk_c_free_gib": 113.46,
+   "disk_d_free_gib": 37.56,
+   "port_8080": "clear",
+   "llama_processes": "none",
+   "ollama_ps": "empty",
+   "wsl": "Ubuntu Stopped"
+  },
+  "while_serving": {
+   "utc": "2026-12-29T09:40:40Z",
+   "free_physical_gib": 22.34,
+   "commit_headroom_gib": 12.44,
+   "gpu_used_mib": 9900,
+   "gpu_free_mib": 2327,
+   "note": "above the 0.5 GiB free-VRAM floor; placement matches the 2026-12-29 quality-battery cell (CUDA0 model buffer 7282.81 MiB, CPU_Mapped 2112.00 + 1184.00 + 272.81 + 10986.57 MiB, CUDA0 KV 160.00 + 40.00 MiB, RS 63.09 MiB, compute 176.64 MiB)"
+  },
+  "after": {
+   "utc": "2026-12-29T09:40:54Z",
+   "free_physical_gib": 33.89,
+   "phys_total_gib": 63.46,
+   "commit_headroom_gib": 22.66,
+   "commit_total_gib": 71.96,
+   "gpu_used_mib": 1901,
+   "gpu_total_mib": 12227,
+   "gpu_free_mib": 10326,
+   "disk_c_free_gib": 113.46,
+   "disk_d_free_gib": 37.56,
+   "port_8080": "no LISTEN",
+   "llama_processes": "none",
+   "ollama_ps": "empty",
+   "wsl": "Ubuntu Stopped"
+  },
+  "floors": ">= 9 GiB free physical, >= 8 GiB free commit: passed before (33.60 / 22.31), while serving (22.34 / 12.44) and after stop (33.89 / 22.66)"
+ },
+ "one_workload": true,
+ "one_inference_rule": "One llama-server process served both instrument runs sequentially on port 8080; nothing else loaded the GPU (ollama /api/ps empty throughout, WSL Ubuntu Stopped, no other engine or worker). The server was then tree-killed; port 8080 has no LISTEN, no llama-server process remains, and the GPU returned to 1901 MiB desktop use.",
+ "server_stopped": true,
+ "comparison": {
+  "record_2026_12_05_b12994": {
+   "build": "b12994 (1.1.1-dev, commit c3e91d61a)",
+   "corpus_sha256": "05e8091aab2bce733aa793b7318589cf51f9db34f295ca6acc487cf36591da9d",
+   "reply_cap": 512,
+   "facts_listed": 24,
+   "facts_grounded": 1.0,
+   "facts_numeric_rate": 1.0,
+   "paper_mean_words": 395,
+   "paper_grounded": 0.952
+  },
+  "recap_2026_12_11_b12994": {
+   "build": "b12994",
+   "corpus_sha256": "805ec7147ef8f4907d4cefa60121711d326c3e56eaced7d6c43f134ee3f5e902",
+   "reply_cap": 2048,
+   "paper_mean_words": 509,
+   "paper_grounded": 0.923,
+   "excluded_truncated": 0,
+   "facts": "not re-run in the 2026-12-11 recap"
+  },
+  "this_run_2026_12_29_b13762": {
+   "build": "b13762 (commit 5b90097e9)",
+   "corpus_sha256": "805ec7147ef8f4907d4cefa60121711d326c3e56eaced7d6c43f134ee3f5e902",
+   "reply_cap": 2048,
+   "facts_listed": 26,
+   "facts_grounded": 1.0,
+   "facts_numeric_rate": 1.0,
+   "paper_mean_words": 511,
+   "paper_grounded": 1.0
+  },
+  "reading": "Against the 2026-12-05 b12994 record, every difference is in the direction the cap change predicts: the facts list is no longer cut at 512 tokens (26 lines listed instead of 24 of 25) and the paper is no longer cut at 395 words. Both remaining moves (395 -> 511 words and paper grounding 0.952 -> 1.000) are shared with the 2026-12-11 b12994 recap on the same 2048-token cap and the current corpus (509 words, 0.923), so they cannot be attributed to b13762; the corpus also changed between the band record (05e8091a) and now (805ec714). On that same corpus and cap, b13762 reads 511 words / 1.000 grounding vs b12994's 509 / 0.923 (different topic, +2 words, two more grounded sentences of 20) and facts 26 / grounded 1.000 / numeric 1.000."
+ },
+ "caveats": [
+  "The 2026-12-05 band record and this run differ in three variables at once (build b12994 -> b13762, reply cap 512 -> 2048, corpus 05e8091a -> 805ec714). Only the 2026-12-11 recap isolates the cap/corpus on b12994; no b12994 facts run exists at 2048 on the current corpus, so the facts listed 24 -> 26 comparison is build+cap+corpus together.",
+  "One paper topic, one facts list, two identical runs. The instrument's grounding is coarse (names/figure present in corpus, not truth), and the paper's two numeric figures are 1/2 traceable at 0.5, which is reported here although it is not the gated axis.",
+  "Qwen4's template rejects reasoning_effort none with a level and rejects none as a level, so thinking off is delivered as the server default enable_thinking=false (the same delivery as the 2026-12-05 record) with the instrument's top-level effort none accepted."
+ ],
+ "raw_evidence_dir": "C:/Users/kevin/ai_bench/qwen4-knowledge-20261229/"
+}
