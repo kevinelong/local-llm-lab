@@ -1,0 +1,12 @@
+# The staged llama.cpp tag b13762 is benchmarked on the staged Qwen pack against b13759 and the numbers are recorded - the-b13762-build-is-benchmarked-on-the-qwen-pack
+
+Task: the-b13762-build-is-benchmarked-on-the-qwen-pack
+Started: 2026-12-29 00:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
