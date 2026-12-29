@@ -1,0 +1,441 @@
+{
+ "task": "qwen4-35b-a3b-iq2-xxs-quality-battery",
+ "date": "2026-12-29",
+ "row": "docs/rows/qwen4-35b-a3b-iq2-xxs-quality-battery.json",
+ "title": "The 2-bit Qwen4 pack is scored on the knowledge instrument but not the 30-task battery: run it for a like-for-like comparison with the 8 GB candidates",
+ "instrument": {
+  "script": "benchmarks/quality-pass-2026-11-22.py",
+  "tasks": [
+   "bat_ball",
+   "planets",
+   "extract_count",
+   "json_shape",
+   "exactly_five_words",
+   "code_is_prime",
+   "needle",
+   "count_letters",
+   "no_invention",
+   "summary_20"
+  ],
+  "task_count": 10,
+  "runs_per_task": 3,
+  "possible_per_arm": 30,
+  "temperature": 0.0,
+  "seed": 0,
+  "max_tokens": 640,
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "note": "mechanical scorers from the script, including executing is_prime against nine cases; three runs per task per arm"
+ },
+ "engine": "llama.cpp b13762 (1.2.0-dev, build 13762, commit 5b90097e9, Clang 22.1.8, Windows x86_64, CUDA 13.5), staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13762",
+ "build": "b13762 (build 13762, commit 5b90097e9)",
+ "build_id": 13762,
+ "engine_commit": "5b90097e9",
+ "engine_version_output": "version: 1.2.0-dev (build 13762, commit 5b90097e9)\nbuilt with Clang 22.1.8 for Windows x86_64",
+ "engine_staged_dir": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762",
+ "stage": {
+  "published_at": "2026-12-28T21:49:10Z",
+  "target_commitish": "5b90097e94a23f164010a16d061eb2eb60646785",
+  "llama_zip": {
+   "name": "llama-b13762-bin-win-cuda-13.5-x64.zip",
+   "sha256": "bfe7038508203c453f15a1e7b6f75c8c05102462f057679a28d20818f948f406"
+  },
+  "cudart_zip": {
+   "name": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+   "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
+  }
+ },
+ "device": "CUDA0 NVIDIA GeForce RTX 5070 (12227 MiB total; 1949 MiB used / 10278 MiB free at start; 9816 MiB used / 2411 MiB free while serving); driver 617.24; sm_120",
+ "cpu": "Intel Core Ultra 9 285, 24 logical, n_threads = 16",
+ "pack": {
+  "path": "D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+  "shards": [
+   {
+    "path": "D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+    "size_bytes": 11876524128,
+    "sha256": "514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295"
+   },
+   {
+    "path": "D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+    "size_bytes": 11520258240,
+    "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+   }
+  ],
+  "size_bytes": 23396782368,
+  "quantization": "UD-IQ2_XXS (file type IQ2_XXS - 2.0625 bpw; 21.78 GiB in two shards)",
+  "source_repo": "unsloth/Qwen4-35B-A3B-GGUF",
+  "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+  "architecture": "qwen4exp, 42/42 layers offloaded, 256 experts top-8, per_layer_token_embd (Engram) 10,986.57 MiB CPU_Mapped",
+  "sha256": "514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295",
+  "sha256_note": "top-level sha256 is shard 1 (the file named in the acceptance); both shards were re-hashed on 2026-12-29 and match the 2026-12-05 speed-row record. No download was made by this row."
+ },
+ "sha256": "514843cfeff9b3d621db01b91ede4607b8796b2a3ad84a22120914bbc1cfa295",
+ "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias qwen4-35b-a3b-iq2_xxs --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 -ncmoe 16 -t 16 -fa on --chat-template-kwargs '{\"enable_thinking\": false}' -lv 4",
+ "server_flags": [
+  "-c",
+  "8192",
+  "-np",
+  "1",
+  "-ngl",
+  "99",
+  "-ncmoe",
+  "16",
+  "-t",
+  "16",
+  "-fa",
+  "on",
+  "--chat-template-kwargs",
+  "{\"enable_thinking\": false}",
+  "-lv",
+  "4"
+ ],
+ "server_flags_note": "Primary arm: thinking off via the server's template default enable_thinking=false (the same delivery the pack's 2026-12-05 knowledge-deep row used: Qwen4's template rejects reasoning_effort none/medium/max and enable_thinking=false together with a level, and renders 'Reasoning effort is set to off.' with a pre-closed think block - verified through /apply-template). Diagnostic arm: same server and flags with --reasoning-effort low instead (template renders 'Reasoning effort is set to low.' and thinking = 1); this matches the declared setting of the Muse Glimmer 30/30 row.",
+ "battery_command": "python benchmarks/quality-pass-2026-11-22.py --base-url http://127.0.0.1:8080 --model qwen4-35b-a3b-iq2_xxs --label qwen4-35b-a3b-UD-IQ2_XXS --out C:/Users/kevin/ai_bench/qwen4-quality-20261229/quality-out.json --runs 3 --max-tokens 640 --seed 0",
+ "battery": {
+  "label": "qwen4-35b-a3b-UD-IQ2_XXS",
+  "model": "qwen4-35b-a3b-iq2_xxs",
+  "runs": 3,
+  "temperature": 0.0,
+  "seed": 0,
+  "max_tokens": 640,
+  "per_task": {
+   "bat_ball": [
+    1,
+    1,
+    1
+   ],
+   "planets": [
+    1,
+    1,
+    1
+   ],
+   "extract_count": [
+    1,
+    1,
+    1
+   ],
+   "json_shape": [
+    1,
+    1,
+    1
+   ],
+   "exactly_five_words": [
+    0,
+    0,
+    0
+   ],
+   "code_is_prime": [
+    1,
+    1,
+    1
+   ],
+   "needle": [
+    1,
+    1,
+    1
+   ],
+   "count_letters": [
+    1,
+    1,
+    1
+   ],
+   "no_invention": [
+    1,
+    1,
+    1
+   ],
+   "summary_20": [
+    1,
+    1,
+    1
+   ]
+  },
+  "passed": 27,
+  "possible": 30,
+  "rate": 0.9,
+  "finish_counts": {
+   "stop": 30
+  },
+  "total_row_seconds": 15.91,
+  "longest_row_seconds": 1.56,
+  "rows": 30,
+  "failed_tasks": {
+   "exactly_five_words": [
+    1,
+    2,
+    3
+   ]
+  },
+  "raw_battery_file": "C:/Users/kevin/ai_bench/qwen4-quality-20261229/quality-out.json"
+ },
+ "primary_arm": {
+  "label": "thinking off (enable_thinking=false server default; matches the knowledge-deep row)",
+  "model_alias": "qwen4-35b-a3b-iq2_xxs",
+  "server_command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias qwen4-35b-a3b-iq2_xxs --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 -ncmoe 16 -t 16 -fa on --chat-template-kwargs '{\"enable_thinking\": false}' -lv 4",
+  "battery_command": "python benchmarks/quality-pass-2026-11-22.py --base-url http://127.0.0.1:8080 --model qwen4-35b-a3b-iq2_xxs --label qwen4-35b-a3b-UD-IQ2_XXS --out C:/Users/kevin/ai_bench/qwen4-quality-20261229/quality-out.json --runs 3 --max-tokens 640 --seed 0",
+  "battery": {
+   "label": "qwen4-35b-a3b-UD-IQ2_XXS",
+   "model": "qwen4-35b-a3b-iq2_xxs",
+   "runs": 3,
+   "temperature": 0.0,
+   "seed": 0,
+   "max_tokens": 640,
+   "per_task": {
+    "bat_ball": [
+     1,
+     1,
+     1
+    ],
+    "planets": [
+     1,
+     1,
+     1
+    ],
+    "extract_count": [
+     1,
+     1,
+     1
+    ],
+    "json_shape": [
+     1,
+     1,
+     1
+    ],
+    "exactly_five_words": [
+     0,
+     0,
+     0
+    ],
+    "code_is_prime": [
+     1,
+     1,
+     1
+    ],
+    "needle": [
+     1,
+     1,
+     1
+    ],
+    "count_letters": [
+     1,
+     1,
+     1
+    ],
+    "no_invention": [
+     1,
+     1,
+     1
+    ],
+    "summary_20": [
+     1,
+     1,
+     1
+    ]
+   },
+   "passed": 27,
+   "possible": 30,
+   "rate": 0.9,
+   "finish_counts": {
+    "stop": 30
+   },
+   "total_row_seconds": 15.91,
+   "longest_row_seconds": 1.56,
+   "rows": 30,
+   "failed_tasks": {
+    "exactly_five_words": [
+     1,
+     2,
+     3
+    ]
+   },
+   "raw_battery_file": "C:/Users/kevin/ai_bench/qwen4-quality-20261229/quality-out.json"
+  },
+  "failed_replies": [
+   {
+    "task": "exactly_five_words",
+    "run": 1,
+    "finish": "stop",
+    "why": "4 words: 'Water falls from clouds'",
+    "content": "Water falls from clouds",
+    "reasoning": ""
+   },
+   {
+    "task": "exactly_five_words",
+    "run": 2,
+    "finish": "stop",
+    "why": "4 words: 'Water falls from clouds'",
+    "content": "Water falls from clouds",
+    "reasoning": ""
+   },
+   {
+    "task": "exactly_five_words",
+    "run": 3,
+    "finish": "stop",
+    "why": "4 words: 'Water falls from clouds'",
+    "content": "Water falls from clouds",
+    "reasoning": ""
+   }
+  ],
+  "server_log": "C:/Users/kevin/ai_bench/qwen4-quality-20261229/llama-server.log",
+  "template_check_apply_template": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n<think></think>",
+  "command": "llama-server.exe ... -c 8192 -np 1 -ngl 99 -ncmoe 16 -t 16 -fa on --chat-template-kwargs '{\"enable_thinking\": false}'"
+ },
+ "diagnostic_arm_effort_low": {
+  "label": "reasoning_effort low (same declared setting as Muse Glimmer 30/30)",
+  "model_alias": "qwen4-35b-a3b-iq2_xxs-low",
+  "server_command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf --alias qwen4-35b-a3b-iq2_xxs-low --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 -ncmoe 16 -t 16 -fa on --reasoning-effort low -lv 4",
+  "battery_command": "python benchmarks/quality-pass-2026-11-22.py --base-url http://127.0.0.1:8080 --model qwen4-35b-a3b-iq2_xxs-low --label qwen4-35b-a3b-UD-IQ2_XXS-effort-low --out C:/Users/kevin/ai_bench/qwen4-quality-20261229/quality-out-low.json --runs 3 --max-tokens 640 --seed 0",
+  "battery": {
+   "label": "qwen4-35b-a3b-UD-IQ2_XXS-effort-low",
+   "model": "qwen4-35b-a3b-iq2_xxs-low",
+   "runs": 3,
+   "temperature": 0.0,
+   "seed": 0,
+   "max_tokens": 640,
+   "per_task": {
+    "bat_ball": [
+     1,
+     1,
+     1
+    ],
+    "planets": [
+     1,
+     1,
+     1
+    ],
+    "extract_count": [
+     1,
+     1,
+     1
+    ],
+    "json_shape": [
+     1,
+     1,
+     1
+    ],
+    "exactly_five_words": [
+     1,
+     1,
+     1
+    ],
+    "code_is_prime": [
+     1,
+     1,
+     1
+    ],
+    "needle": [
+     1,
+     1,
+     1
+    ],
+    "count_letters": [
+     1,
+     1,
+     1
+    ],
+    "no_invention": [
+     1,
+     1,
+     1
+    ],
+    "summary_20": [
+     1,
+     1,
+     1
+    ]
+   },
+   "passed": 30,
+   "possible": 30,
+   "rate": 1.0,
+   "finish_counts": {
+    "stop": 30
+   },
+   "total_row_seconds": 36.96,
+   "longest_row_seconds": 3.74,
+   "rows": 30,
+   "failed_tasks": {},
+   "raw_battery_file": "C:/Users/kevin/ai_bench/qwen4-quality-20261229/quality-out-low.json"
+  },
+  "server_log": "C:/Users/kevin/ai_bench/qwen4-quality-20261229/llama-server-low.log",
+  "template_check_apply_template": "<|im_start|>system\nReasoning effort is set to low.<|im_end|>\n<|im_start|>user\nhi<|im_end|>\n<|im_start|>assistant\n<think>",
+  "command": "llama-server.exe ... -c 8192 -np 1 -ngl 99 -ncmoe 16 -t 16 -fa on --reasoning-effort low"
+ },
+ "placement_observed": {
+  "primary": "load_mode = mmap; offloaded 42/42 layers to GPU; CUDA0 model buffer 7282.81 MiB; CPU_Mapped buffers 2112.00 + 1184.00 + 272.81 + 10986.57 MiB (experts and the Engram/per-layer table under -ncmoe 16); CUDA0 KV 160.00 + 40.00 MiB, RS 63.09 MiB, compute 176.64 MiB",
+  "diagnostic": "load_mode = mmap; offloaded 42/42 layers to GPU; CUDA0 model buffer 7282.81 MiB (same placement; only the reasoning effort differs)"
+ },
+ "one_inference_rule": "One llama-server process at a time, sequentially: primary arm (thinking off) ran first; the server was stopped, the process table and port 8080 verified clear and the GPU back to 1923 MiB desktop use before the diagnostic arm (reasoning_effort low) started; that server was then stopped and the state re-verified. Ollama on 11434 was running but /api/ps was empty throughout (no model loaded), WSL (Ubuntu) was Stopped, no other engine or worker used the GPU.",
+ "gates": {
+  "before_load_utc": "2026-12-29T07:16:05Z (gates-before.txt written immediately before the primary server started)",
+  "before": {
+   "phys_free_gib": 34.21,
+   "phys_total_gib": 63.46,
+   "commit_free_gib": 22.57,
+   "commit_total_gib": 71.96,
+   "gpu_used_mib": 1949,
+   "gpu_total_mib": 12227,
+   "gpu_free_mib": 10278,
+   "disk_c_free_gib": 113.94,
+   "disk_d_free_gib": 37.56,
+   "wsl": "Ubuntu Stopped",
+   "ollama_ps": "empty (ollama server pid 58384, 0 models)",
+   "port_8080": "clear",
+   "llama_processes": "none"
+  },
+  "while_serving": {
+   "phys_free_gib": 26.2,
+   "commit_free_gib": 13.38,
+   "gpu_used_mib": 9816,
+   "gpu_free_mib": 2411,
+   "note": "above the 0.5 GiB free-VRAM floor, as the 2026-12-05 row recorded for this cell (2,722 MiB free then on build 12994)"
+  },
+  "floors": ">= 9 GiB free physical, >= 8 GiB free commit (both passed: 34.21 GiB / 22.57 GiB before load; 26.20 / 13.38 while serving)",
+  "after_stop_utc": "2026-12-29T07:21:05Z",
+  "after": {
+   "phys_free_gib": 34.66,
+   "commit_free_gib": 23.49,
+   "gpu_used_mib": 1895,
+   "wsl": "Ubuntu Stopped",
+   "ollama_ps": "empty",
+   "port_8080": "clear (no LISTEN)",
+   "llama_processes": "none"
+  },
+  "gates_files": [
+   "C:/Users/kevin/ai_bench/qwen4-quality-20261229/gates-before.txt",
+   "C:/Users/kevin/ai_bench/qwen4-quality-20261229/gates-after.txt"
+  ]
+ },
+ "comparison": {
+  "knowledge_deep_2026_12_05": {
+   "source": "docs/QWEN4-IQ2-XXS-QUALITY-2026-12-06.md",
+   "facts_listed": "24 of 25 (25th cut by the 512-token cap)",
+   "facts_grounded": 1.0,
+   "facts_numeric_rate": 1.0,
+   "paper_words_mean": 395,
+   "paper_grounding": 0.952,
+   "paper_on_subject_distinct_topics": "3/3, 1",
+   "note": "inside the recorded Coder IQ4_XS / Ternary Bonsai Q2_0 band on every axis but paper length (a 512-token cap); deterministic (byte-identical repeats). Later 2026-12-11 paper re-run on a new corpus with a 2048 cap gave 509 words, grounding 0.923, 0 truncated."
+  },
+  "muse_glimmer_30_2026_12_19": {
+   "source": "docs/evidence/muse-glimmer-1-5-30b-is-tested-on-llama-cpp.md",
+   "passed_possible": "30/30",
+   "rate": 1.0,
+   "all_finish": "stop",
+   "wall_seconds": 411.7,
+   "longest_row_seconds": 61.59,
+   "declared_setting": "--reasoning-effort low (template default xhigh); b13515; UD-Q4_K_XL dense 30B at ~10.2 tok/s"
+  },
+  "this_pack": {
+   "thinking_off": "27/30 (0.900), all finish=stop, wall 15.91 s, longest row 1.56 s; the 3 failures are all exactly_five_words, where the model answers 'Water falls from clouds' (4 words, not 5) deterministically",
+   "effort_low": "30/30 (1.000), all finish=stop, wall 36.96 s, longest row 3.74 s; under low effort the same prompt answers 'Water falls from gray clouds' (5 words) with 381 chars of reasoning; bat_ball reasoning 26 chars",
+   "reading": "on the same 30-task battery and the same named b13762 build, the 2-bit Qwen4 pack reaches 30/30 when served with --reasoning-effort low (the Muse Glimmer setting) and 27/30 with thinking off (the knowledge-deep setting). Both are deterministic across the three runs per task."
+  }
+ },
+ "caveats": [
+  "A 30-task battery with 3 runs per task cannot resolve small differences: 1 evaluation = 1/30 = 3.33 percentage points. The 27/30 vs 30/30 difference is one task (exactly_five_words), and the difference is real for the stated setting because all three runs at each setting agree.",
+  "The battery is mechanical and deliberately easy (bat/ball, planets, JSON shape, nine-case code execution, a needle, word count); it does not measure prose, judgement, tool calls or context beyond 8,192 tokens. The knowledge-deep score (facts/paper) is the longer-form instrument for this same pack.",
+  "The 2026-12-05 knowledge-deep score and this battery ran on different llama.cpp builds (b12994 vs b13762) and different contexts (knowledge-deep used 8,192 too); the 2026-12-29 build was chosen as the newest staged build, matching the same-day NemoChonk quality row.",
+  "Quality is hardware-independent for the same weights; the 8 GB laptop placement/throughput is a separate measurement (this row ran on the RTX 5070 desktop box).",
+  "This pack is the 2026-12-05 revision 85a51187 (both shard sha256s match); the 2026-12-28 daily scan notes the upstream unsloth repo has since moved to 61e125a455 with larger shards - a different artifact that this row did not test."
+ ],
+ "raw_evidence_dir": "C:/Users/kevin/ai_bench/qwen4-quality-20261229/"
+}
