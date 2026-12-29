@@ -1,0 +1,12 @@
+# The llama.cpp build gate names the newest tag b13801 and the open readbacks/VOIDs from the 12-29 scan - the-llamacpp-gate-names-b13801-and-its-readbacks
+
+Task: the-llamacpp-gate-names-b13801-and-its-readbacks
+Started: 2026-12-29 10:40
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
