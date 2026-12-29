@@ -1,0 +1,182 @@
+{
+  "task": "the-b13762-build-is-benchmarked-on-the-qwen-pack",
+  "date": "2026-12-29",
+  "model": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "model_sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+  "model_details": {
+    "file": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "pack": "ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M (3 shards, 30.63 GiB)",
+    "shards": [
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "bytes": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "bytes": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "bytes": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ],
+    "sha256_rechecked": "2026-12-29, all three shards re-hashed and matching the 2026-12-28 values"
+  },
+  "builds": {
+    "b13762": {
+      "version": "1.2.0-dev (build 13762, commit 5b90097e9)",
+      "commit": "5b90097e94a23f164010a16d061eb2eb60646785",
+      "published_at": "2026-12-28T21:49:10Z",
+      "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-bench.exe",
+      "release_asset": "llama-b13762-bin-win-cuda-13.5-x64.zip",
+      "release_asset_sha256": "bfe7038508203c453f15a1e7b6f75c8c05102462f057679a28d20818f948f406"
+    },
+    "b13759": {
+      "version": "1.2.0-dev (build 13759, commit fb64e154a)",
+      "commit": "fb64e154a6a6a0615c3520a5c24559a80794fd2d",
+      "published_at": "2026-12-28T16:03:08Z",
+      "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bin/llama-bench.exe",
+      "release_asset": "llama-b13759-bin-win-cuda-13.5-x64.zip",
+      "release_asset_sha256": "ffcb26f303f1f82b21b5a3188fda4d15f9f1eca3924e033c3659e7bd56329d0e"
+    }
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070, 12199 MiB, compute capability 12.0, driver 13.4 (CUDA runtime 13.4)",
+    "cpu": "Intel Core Ultra 9 285 (24 logical, Arrow Lake 8P+16E), -t 16",
+    "os": "Windows 10.0.26300",
+    "flags": "-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+    "gates": "free physical 34.28 GiB (floor 9), commit free 22.73 GiB (floor 8) before the sequence; 34.54 / 23.47 GiB after; GPU 1923 MiB idle -> 1895 MiB; ollama ps empty, no llama-server or Strata process, WSL Stopped; one inference workload at a time",
+    "repack_flag_note": "llama-bench in both b13762 and b13759 exposes only --repack <0|1> (default 1); the off arm is --repack 0.",
+    "latest_tag_note": "At claim time 2026-12-29T08:1xZ the llama.cpp releases list was newer than this row's target: b13793 (2026-12-29T07:26:41Z, 36 assets, has llama-b13793-bin-win-cuda-13.5-x64.zip), then b13792, b13791, b13789 (2 assets), b13774, b13773, b13762, b13760. This row's acceptance fixes the pair as b13762 vs b13759 and b13762 is the staged build, so b13762 was measured; b13793 is not staged and is a follow-up row, not this one.",
+    "ambient_note": "Same-session states match the 2026-12-28 b13759 session: the first run after staging is cold (b13762 190.41 / 34.82, same band as b13759's cold 169.77 / 32.96 and b13418's 162-195), then warm runs are 431-445 pp512 / 46.2-47.1 tg128 on both builds. Verbose load times: b13762 5.11 / 6.68 s, b13759 5.22 / 6.64 s - the #35518 prefetch skip is in both."
+  },
+  "runs": [
+    {
+      "build": "b13762",
+      "arm": "default (repack on)",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 436.96,
+      "pp512_std": 57.68,
+      "tg128_mean": 47.09,
+      "tg128_std": 0.34,
+      "raw_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bench-logs/b13762-default-r1.json"
+    },
+    {
+      "build": "b13762",
+      "arm": "--repack 0",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 440.45,
+      "pp512_std": 61.4,
+      "tg128_mean": 46.58,
+      "tg128_std": 0.54,
+      "raw_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bench-logs/b13762-repack0.json"
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 431.45,
+      "pp512_std": 55.81,
+      "tg128_mean": 47.13,
+      "tg128_std": 0.33,
+      "raw_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bench-logs/b13759-default-r1.json"
+    },
+    {
+      "build": "b13759",
+      "arm": "--repack 0",
+      "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13759/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+      "exit_code": 0,
+      "repetitions": 3,
+      "pp512_mean": 437.3,
+      "pp512_std": 55.7,
+      "tg128_mean": 46.33,
+      "tg128_std": 1.12,
+      "raw_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bench-logs/b13759-repack0.json"
+    }
+  ],
+  "repeats": [
+    {
+      "build": "b13762",
+      "arm": "default (repack on)",
+      "when": "first run after staging (cold OS cache)",
+      "pp512_mean": 190.41,
+      "pp512_std": 43.69,
+      "tg128_mean": 34.82,
+      "tg128_std": 3.54
+    },
+    {
+      "build": "b13762",
+      "arm": "default (repack on)",
+      "when": "warm repeat 2",
+      "pp512_mean": 437.9,
+      "pp512_std": 62.93,
+      "tg128_mean": 46.43,
+      "tg128_std": 1.12
+    },
+    {
+      "build": "b13762",
+      "arm": "default (repack on)",
+      "when": "warm repeat 3",
+      "pp512_mean": 444.59,
+      "pp512_std": 59.6,
+      "tg128_mean": 46.46,
+      "tg128_std": 0.8
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "warm repeat 2",
+      "pp512_mean": 439.41,
+      "pp512_std": 60.72,
+      "tg128_mean": 46.3,
+      "tg128_std": 0.68
+    },
+    {
+      "build": "b13759",
+      "arm": "default (repack on)",
+      "when": "warm repeat 3",
+      "pp512_mean": 439.97,
+      "pp512_std": 56.03,
+      "tg128_mean": 46.18,
+      "tg128_std": 0.85
+    }
+  ],
+  "summary": {
+    "b13762_default_vs_b13759_default": {
+      "pp512_ratio": 1.0128,
+      "tg128_ratio": 0.9992
+    },
+    "b13762_repack0_vs_b13759_repack0": {
+      "pp512_ratio": 1.0072,
+      "tg128_ratio": 1.0054
+    },
+    "same_session_default_medians_3_warm_runs": {
+      "b13762_pp512_median": 437.9,
+      "b13762_tg128_median": 46.46,
+      "b13759_pp512_median": 439.41,
+      "b13759_tg128_median": 46.3,
+      "pp512_median_ratio": 0.9966,
+      "tg128_median_ratio": 1.0035
+    },
+    "previous_session_b13759_record": {
+      "date": "2026-12-28",
+      "default_run_pp512_mean": 289.23,
+      "default_run_tg128_mean": 36.95,
+      "repack0_pp512_mean": 407.93,
+      "repack0_tg128_mean": 37.33,
+      "default_warm_median_pp512": 429.84,
+      "default_warm_median_tg128": 42.07,
+      "note": "recorded in results/b13759/repack-pair.json; today's b13759 warm runs read pp512 439.41 median / tg128 46.30 median (+2.2 % / +10.1 % over that session's medians), so absolute numbers are not comparable across sessions and only the same-session pair is used for the verdict"
+    },
+    "verdict": "b13762 equals b13759 within noise: neither an improvement nor a regression (default pp512 +1.3 %, tg128 -0.1 %; repack0 pp512 +0.7 %, tg128 +0.5 %; warm medians -0.3 % / +0.4 %); every pp512 spread (+/-56-63, ~13 %) and the tg128 run ranges overlap across builds."
+  }
+}

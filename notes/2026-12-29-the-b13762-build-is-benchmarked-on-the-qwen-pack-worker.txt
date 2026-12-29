@@ -5,8 +5,39 @@ Started: 2026-12-29 00:14
 
 ## What this turn changed
 
+- Wrote `results/b13762/repack-pair.json`: llama-bench runs for b13762 and b13759 (default and
+  `--repack 0`, `-r 3`), model file + all 3 sha256s, commands, environment, repeats, summary.
+- Wrote `docs/evidence/b13762-results.md` with the measured numbers and verdict.
+- Added the 2026-12-29 b13762 section to `CONTINUE-HERE.md`.
+- `tools/gate-b13762-results.py` was already present on the branch base; unchanged.
+
 ## What was measured
+
+- Pack `D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf` (3 shards
+  re-hashed 2026-12-29, matching 2026-12-28), flags
+  `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3`.
+- b13762 default 436.96 +/- 57.68 pp512 / 47.09 +/- 0.34 tg128; `--repack 0` 440.45 / 46.58.
+- b13759 default 431.45 +/- 55.81 / 47.13 +/- 0.33; `--repack 0` 437.30 / 46.33.
+- Verdict: b13762 equals b13759 within noise (no improvement, no regression; all ranges overlap;
+  warm medians of 3 default runs 437.90/46.46 vs 439.41/46.30). Cold first run 190.41 / 34.82,
+  same band as 2026-12-28; warm load times 5.1-6.7 s (b13762) vs 5.2-6.6 s (b13759), both carry
+  #35518. Repack arm unresolved.
+- Gates before/after: 34.28/22.73 -> 34.54/23.47 GiB phys/commit; GPU 1923 -> 1895 MiB; Ollama
+  idle, WSL Stopped, one workload.
+- Raw outputs: `C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bench-logs/` (llama-bench default
+  stdout is markdown; parsed values copied into the JSON).
+- Note: at claim time llama.cpp had moved to b13793 (07:26:41Z, 36 assets, Windows CUDA zip
+  present); not staged, left to a follow-up row. This row's acceptance fixes b13762 vs b13759.
 
 ## Not done, and why
 
+- `scripts/plan-status.ps1` is absent from this worktree and from `C:/Users/kevin/local-llm-lab/scripts/`
+  (only `register-harvest-task.ps1`), so the one-line result was not set through it (same as the
+  12-28 staging row); result line is here and in the evidence note.
+
 ## What is now fragile
+
+- b13793 (and any newer tag) is newer than the measured b13762; a follow-up staging row should
+  target the newest stageable tag, not b13762.
+- Absolute rates drift across sessions (today's b13759 warm medians +2.2 % pp512 / +10.1 % tg128
+  over 2026-12-28); only same-session pairs are comparable.
