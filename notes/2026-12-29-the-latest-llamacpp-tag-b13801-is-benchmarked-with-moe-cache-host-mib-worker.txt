@@ -1,0 +1,12 @@
+# The latest llama.cpp build (>= b13801) is measured with the --moe-cache-host-mib host MoE cache at -ub 32 and -ub 512 - the-latest-llamacpp-tag-b13801-is-benchmarked-with-moe-cache-host-mib
+
+Task: the-latest-llamacpp-tag-b13801-is-benchmarked-with-moe-cache-host-mib
+Started: 2026-12-29 12:23
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
