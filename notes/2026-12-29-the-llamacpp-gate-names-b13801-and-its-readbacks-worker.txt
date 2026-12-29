@@ -4,9 +4,31 @@ Task: the-llamacpp-gate-names-b13801-and-its-readbacks
 Started: 2026-12-29 10:40
 
 ## What this turn changed
+Moved the llama.cpp build gate in DECLARATION-TEMPLATE.md from b13762/b13759 (12-28) to
+b13801 (12-29 scan newest = master at the scan, 36 assets, #35863) with the claim-time
+refresh (newest tag b13806 tag-only = master, newest release b13805 36 assets, then
+b13804/b13802, b13803 absent), the 12-28/29 tag/release map (18 tags, 16 releases,
+b13761 and b13782 tag-only, b13760 0 assets, b13789 2, b13792 31, b13795 18), and the
+VOID/readback rows: #35930 VOID lifted at b13789 (#36012), #33248 host MoE cache at
+-ub <= 32 (b13758), #34469/#36076 closed-unretested (b13791), #36187/#36188 Windows
+shared-GPU-memory prompt-cache OOM, #36199 SWA unified KV multi-ubatch, #36124/#36127
+open, #36108/#36160 open. Added docs/evidence/the-llamacpp-gate-names-b13801-and-its-readbacks.md
+and strengthened tools/gate-llamacpp-b13801.py.
 
 ## What was measured
+No engine or benchmark run. Live GitHub API reads at claim time (~18:00Z 12-29):
+newest tag b13806 (333ab2e26d = master, tag-only release 404), newest release b13805
+(7bbd213072, 16:46:01Z, 36 assets, #36206), b13804 (#36186), b13802 (#36163), b13803
+absent; b13801 was master at the scan (2342220a62, 13:35:55Z, 36 assets, #35863).
+Issue states confirmed: #36187/#36188 open, #36199 open, #36124/#36127 open,
+#36108/#36160 open, #36076 closed 12-29T12:09:39Z, #35930 closed 12-28T22:18:11Z,
+#33248 closed 12-28T14:36:37Z, #34469 closed 12-28T22:25:29Z.
 
 ## Not done, and why
+No run, no download (row kind none; item 1 is a doc edit). The gated b13801/>= b13758
+build and `--moe-cache-host-mib` pair stays for its own row.
 
 ## What is now fragile
+The newest tag moved twice within the 12-29 window (b13801 scan -> b13806 claim-time,
+tag-only); any arm must re-check at its own claim time. b13806 has no release assets, so
+the newest stageable build is b13805.
