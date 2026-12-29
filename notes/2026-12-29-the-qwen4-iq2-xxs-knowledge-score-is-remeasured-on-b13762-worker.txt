@@ -1,0 +1,12 @@
+# The Qwen4-35B-A3B UD-IQ2_XXS knowledge-deep facts/paper score is re-measured on the staged llama.cpp b13762 so both instruments read one build - the-qwen4-iq2-xxs-knowledge-score-is-remeasured-on-b13762
+
+Task: the-qwen4-iq2-xxs-knowledge-score-is-remeasured-on-b13762
+Started: 2026-12-29 01:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
