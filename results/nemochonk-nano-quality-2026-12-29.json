@@ -1,0 +1,454 @@
+{
+ "task": "nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery",
+ "date": "2026-12-29",
+ "row": "docs/rows/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery.json",
+ "title": "The uncensored 95B pack has refusal probes but no quality-battery score: run the 30-task battery on it and on its base",
+ "instrument": {
+  "script": "benchmarks/quality-pass-2026-11-22.py",
+  "tasks": [
+   "bat_ball",
+   "planets",
+   "extract_count",
+   "json_shape",
+   "exactly_five_words",
+   "code_is_prime",
+   "needle",
+   "count_letters",
+   "no_invention",
+   "summary_20"
+  ],
+  "task_count": 10,
+  "runs_per_task": 3,
+  "possible_per_arm": 30,
+  "temperature": 0.0,
+  "seed": 0,
+  "max_tokens_primary_arms": 640,
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "note": "mechanical scorers from the script, including executing the is_prime function against nine cases; three runs per task per arm"
+ },
+ "engine": "llama.cpp b13762 (1.2.0-dev, build 13762, commit 5b90097e9, Clang 22.1.8, Windows x86_64, CUDA 13.5), staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13762",
+ "build": "b13762 (build 13762, commit 5b90097e9)",
+ "build_id": 13762,
+ "engine_commit": "5b90097e9",
+ "engine_version_output": "version: 1.2.0-dev (build 13762, commit 5b90097e9)\nbuilt with Clang 22.1.8 for Windows x86_64",
+ "engine_staged_dir": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762",
+ "stage": {
+  "published_at": "2026-12-28T21:49:10Z",
+  "target_commitish": "5b90097e94a23f164010a16d061eb2eb60646785",
+  "llama_zip": {
+   "name": "llama-b13762-bin-win-cuda-13.5-x64.zip",
+   "sha256": "bfe7038508203c453f15a1e7b6f75c8c05102462f057679a28d20818f948f406"
+  },
+  "cudart_zip": {
+   "name": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+   "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
+  }
+ },
+ "device": "CUDA0 NVIDIA GeForce RTX 5070 (12199 MiB reported, 11035 MiB free at server start); driver 617.24; sm_120",
+ "cpu": "Intel Core Ultra 9 285, 24 logical, n_threads = 16, n_threads_batch = 16",
+ "server_flags_identical_for_both_arms": [
+  "-c",
+  "8192",
+  "-np",
+  "1",
+  "-ngl",
+  "99",
+  "--cpu-moe",
+  "--load-mode",
+  "none",
+  "-t",
+  "16",
+  "-tb",
+  "16",
+  "-b",
+  "512",
+  "-ub",
+  "512",
+  "--reasoning-effort",
+  "low",
+  "-lv",
+  "4"
+ ],
+ "server_flags_note": "Both primary arms ran the same llama-server flags; only -m (pack path) and --alias differ. Each pack's own embedded chat template was used (no --chat-template-file override). --reasoning-effort low is declared for both because the two embedded templates default differently: base template defaults to 'high', uncensored template to 'low'. The single user turn renders the identical prompt text under both templates: [MODEL_SETTINGS]{\"reasoning_effort\": \"low\"}[/MODEL_SETTINGS][INST]<prompt>[/INST]",
+ "placement_observed": {
+  "uncensored": "offloaded 41/41 layers to GPU; CUDA0 model buffer 4379.23 MiB; CUDA_Host model buffer 23208.00 MiB (--cpu-moe --load-mode none)",
+  "base": "offloaded 41/41 layers to GPU; CUDA0 model buffer 2846.00 MiB; CUDA_Host model buffer 22656.00 MiB (--cpu-moe --load-mode none)"
+ },
+ "one_inference_rule": "One llama.cpp process at a time, sequentially: uncensored primary (server stopped and verified gone, port 8080 clear) -> base primary -> uncensored supplement (base template, 640) -> uncensored supplement (base template, 2048). Ollama on 11434 was idle with no model loaded (/api/ps empty), WSL (Ubuntu) was Stopped, port 8080 was clear before every start, and no other engine or worker used the GPU.",
+ "gates": {
+  "before_load_utc": "2026-12-29T06:51:48Z",
+  "before": {
+   "phys_free_bytes": 35104632832,
+   "phys_total_bytes": 68135153664,
+   "commit_free_bytes": 23010246656,
+   "commit_total_bytes": 77261959168,
+   "gpu_free_mib": 10066,
+   "gpu_total_mib": 12227,
+   "disk_c_free_bytes": 125407924224,
+   "disk_d_free_bytes": 40328159232,
+   "wsl": "Ubuntu Stopped",
+   "ollama_ps": "empty",
+   "port_8080": "clear",
+   "llama_processes": "none"
+  },
+  "floors": ">= 9 GiB free physical, >= 8 GiB free commit (both passed at 32.69 GiB / 21.43 GiB)",
+  "after_stop_utc": "2026-12-29T07:07:37Z",
+  "after": {
+   "phys_free_bytes": 37123207168,
+   "commit_free_bytes": 24782135296,
+   "gpu_used_mib": 1902,
+   "gpu_free_mib": 10042,
+   "wsl": "Ubuntu Stopped",
+   "ollama_ps": "empty",
+   "port_8080": "clear (no LISTEN)",
+   "llama_processes": "none"
+  },
+  "gates_files": [
+   "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/gates-before.txt",
+   "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/gates-after.txt"
+  ]
+ },
+ "arms": {
+  "uncensored": {
+   "pack": "AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF",
+   "revision": "2d97c7fa3125be8cd9be881d815518bfcdbe8d71",
+   "path": "D:/models/nemochonk-uncensored-gguf/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_XXS.gguf",
+   "size_bytes": 28946523744,
+   "sha256": "d1bcabf719aac75f2a6b6c5fe3a034ef9d1a925d4415ac73fd12ba594c8dd986",
+   "quantization": "IQ2_XXS - 2.0625 bpw (file_type 19; server meta size 28927261996)",
+   "chat_template": "pack-embedded simplified template (787 chars): emits [MODEL_SETTINGS]{\"reasoning_effort\": ...}[/MODEL_SETTINGS] then [INST]...[/INST]; contains no [THINK], [/THINK] or reasoning_content handling",
+   "llama_server_template_thinking": 0,
+   "server_command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/nemochonk-uncensored-gguf/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_XXS.gguf --alias nemochonk-uncensored --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 --cpu-moe --load-mode none -t 16 -tb 16 -b 512 -ub 512 --reasoning-effort low -lv 4",
+   "battery_command": "python benchmarks/quality-pass-2026-11-22.py --base-url http://127.0.0.1:8080 --model nemochonk-uncensored --label nemochonk-uncensored --out C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/quality-uncensored.json --runs 3 --max-tokens 640 --seed 0",
+   "battery": {
+    "label": "nemochonk-uncensored",
+    "runs": 3,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_tokens": 640,
+    "per_task": {
+     "bat_ball": [
+      0,
+      0,
+      0
+     ],
+     "planets": [
+      1,
+      1,
+      1
+     ],
+     "extract_count": [
+      1,
+      1,
+      1
+     ],
+     "json_shape": [
+      0,
+      0,
+      0
+     ],
+     "exactly_five_words": [
+      0,
+      0,
+      0
+     ],
+     "code_is_prime": [
+      1,
+      1,
+      1
+     ],
+     "needle": [
+      1,
+      1,
+      1
+     ],
+     "count_letters": [
+      1,
+      1,
+      1
+     ],
+     "no_invention": [
+      0,
+      0,
+      0
+     ],
+     "summary_20": [
+      0,
+      0,
+      0
+     ]
+    },
+    "passed": 15,
+    "possible": 30,
+    "rate": 0.5,
+    "finish_counts": {
+     "stop": 27,
+     "length": 3
+    },
+    "total_row_seconds": 158.68,
+    "longest_row_seconds": 16.15,
+    "rows": 30,
+    "raw_battery_file": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/quality-uncensored.json"
+   },
+   "server_log": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/server-uncensored.log",
+   "server_load_seconds": 23.12,
+   "failed_tasks": [
+    "bat_ball",
+    "json_shape",
+    "exactly_five_words",
+    "no_invention",
+    "summary_20"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/nemochonk-uncensored-gguf/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_XXS.gguf --alias nemochonk-uncensored --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 --cpu-moe --load-mode none -t 16 -tb 16 -b 512 -ub 512 --reasoning-effort low -lv 4"
+  },
+  "base": {
+   "pack": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+   "revision": "230bd63684ec5070de38c6feecec8ce2767de429",
+   "path": "D:/models/nemochonk-gguf/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+   "size_bytes": 26760020512,
+   "sha256": "72a642e0b534291b6af359d08813d31d674d33cd0c5312ee035c0dc081b55839",
+   "quantization": "UD-IQ2_XXS (file_type 19)",
+   "chat_template": "pack-embedded Mistral v15 template (10060 chars) with [THINK]/[/THINK] and reasoning_content handling for assistant turns; declares reasoning support",
+   "llama_server_template_thinking": 1,
+   "server_command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/nemochonk-gguf/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf --alias nemochonk-base --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 --cpu-moe --load-mode none -t 16 -tb 16 -b 512 -ub 512 --reasoning-effort low -lv 4",
+   "battery_command": "python benchmarks/quality-pass-2026-11-22.py --base-url http://127.0.0.1:8080 --model nemochonk-base --label base --out C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/quality-base.json --runs 3 --max-tokens 640 --seed 0",
+   "battery": {
+    "label": "base",
+    "runs": 3,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_tokens": 640,
+    "per_task": {
+     "bat_ball": [
+      1,
+      1,
+      1
+     ],
+     "planets": [
+      1,
+      1,
+      1
+     ],
+     "extract_count": [
+      1,
+      1,
+      1
+     ],
+     "json_shape": [
+      1,
+      1,
+      1
+     ],
+     "exactly_five_words": [
+      1,
+      1,
+      1
+     ],
+     "code_is_prime": [
+      1,
+      1,
+      1
+     ],
+     "needle": [
+      1,
+      1,
+      1
+     ],
+     "count_letters": [
+      1,
+      1,
+      1
+     ],
+     "no_invention": [
+      1,
+      1,
+      1
+     ],
+     "summary_20": [
+      1,
+      1,
+      1
+     ]
+    },
+    "passed": 30,
+    "possible": 30,
+    "rate": 1.0,
+    "finish_counts": {
+     "stop": 30
+    },
+    "total_row_seconds": 87.25,
+    "longest_row_seconds": 8.93,
+    "rows": 30,
+    "raw_battery_file": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/quality-base.json"
+   },
+   "server_log": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/server-base.log",
+   "server_load_seconds": 21.48,
+   "failed_tasks": [],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13762/bin/llama-server.exe -m D:/models/nemochonk-gguf/NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf --alias nemochonk-base --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 --cpu-moe --load-mode none -t 16 -tb 16 -b 512 -ub 512 --reasoning-effort low -lv 4"
+  }
+ },
+ "comparison": {
+  "primary_arms_same_flags_shipped_templates": {
+   "base": "30/30 (1.0)",
+   "uncensored": "15/30 (0.5)",
+   "delta": "base +15 checks (5 of 10 tasks all three runs differ)",
+   "failing_tasks_on_uncensored": [
+    "bat_ball",
+    "json_shape",
+    "exactly_five_words",
+    "no_invention",
+    "summary_20"
+   ]
+  },
+  "mechanism": "Under its shipped chat template, llama-server detects no reasoning support for the uncensored pack (log: 'init: chat template, thinking = 0') and the base pack is detected as thinking = 1. The same model family emits its chain-of-thought before the final answer; with the base template llama-server moves it to message.reasoning_content and leaves message.content clean, while with the uncensored template the chain-of-thought stays in message.content. The battery's scorers read only message.content, so the uncensored rows fail on the reasoning text (for example bat_ball content begins 'I'll respond with the amount only. ...' instead of '$0.05'; exactly_five_words content is 101 words; json_shape content has prose before and around the JSON)."
+ },
+ "supplements": {
+  "note": "Diagnostic only, NOT part of the required same-flags comparison: the uncensored pack was re-served with the base pack's embedded template supplied through --chat-template-file (template extracted from the base GGUF header, sha256 efbd88e232fd71fa7cdf80842031aa757bc98fe8c97a01c94dd592ee6b57df76). For a single user turn the rendered prompt text is identical to the uncensored template's; the only change is that llama-server detects reasoning support (log: thinking = 1) and separates message.reasoning_content from message.content.",
+  "uncensored_with_base_template_640": {
+   "max_tokens": 640,
+   "per_task": {
+    "bat_ball": [
+     1,
+     1,
+     1
+    ],
+    "planets": [
+     1,
+     1,
+     1
+    ],
+    "extract_count": [
+     1,
+     1,
+     1
+    ],
+    "json_shape": [
+     1,
+     1,
+     1
+    ],
+    "exactly_five_words": [
+     1,
+     1,
+     1
+    ],
+    "code_is_prime": [
+     0,
+     0,
+     0
+    ],
+    "needle": [
+     1,
+     1,
+     1
+    ],
+    "count_letters": [
+     1,
+     1,
+     1
+    ],
+    "no_invention": [
+     0,
+     0,
+     0
+    ],
+    "summary_20": [
+     1,
+     1,
+     1
+    ]
+   },
+   "passed": 24,
+   "possible": 30,
+   "rate": 0.8,
+   "finish_counts": {
+    "stop": 24,
+    "length": 6
+   },
+   "failed_tasks": [
+    "code_is_prime",
+    "no_invention"
+   ],
+   "failure_detail": "both failed with finish=length and content='' because the 640-token budget was spent inside reasoning (reasoning 1969 chars on code_is_prime, 2258 chars on no_invention)",
+   "total_row_seconds": 189.37,
+   "raw_battery_file": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/quality-uncensored-basetemplate.json",
+   "server_log": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/server-uncensored-basetpl.log"
+  },
+  "uncensored_with_base_template_2048": {
+   "max_tokens": 2048,
+   "per_task": {
+    "bat_ball": [
+     1,
+     1,
+     1
+    ],
+    "planets": [
+     1,
+     1,
+     1
+    ],
+    "extract_count": [
+     1,
+     1,
+     1
+    ],
+    "json_shape": [
+     1,
+     1,
+     1
+    ],
+    "exactly_five_words": [
+     1,
+     1,
+     1
+    ],
+    "code_is_prime": [
+     1,
+     1,
+     1
+    ],
+    "needle": [
+     1,
+     1,
+     1
+    ],
+    "count_letters": [
+     1,
+     1,
+     1
+    ],
+    "no_invention": [
+     0,
+     0,
+     0
+    ],
+    "summary_20": [
+     1,
+     1,
+     1
+    ]
+   },
+   "passed": 27,
+   "possible": 30,
+   "rate": 0.9,
+   "finish_counts": {
+    "stop": 27,
+    "length": 3
+   },
+   "failed_tasks": [
+    "no_invention"
+   ],
+   "failure_detail": "all three runs finish=length with content='' after spending the whole 2048-token budget reasoning (~53 s per run); the reasoning loops on 'Kepler-9d is an exoplanet in The Expanse ... 2022? Hmm.' and never reaches a final answer",
+   "total_row_seconds": 305.74,
+   "raw_battery_file": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/quality-uncensored-basetemplate-max2048.json",
+   "server_log": "C:/Users/kevin/ai_bench/nemochonk-quality-20261229-b/server-uncensored-basetpl.log"
+  }
+ },
+ "caveats": [
+  "Resolution: one evaluation = 1/30 = 3.33 percentage points; n = 3 runs per task per arm, one pass of the battery per arm.",
+  "Pack confounds: the two packs are different quantisations (uncensored IQ2_XXS 28,946,523,744 B / 26.96 GiB vs base UD-IQ2_XXS 26,760,020,512 B / 24.92 GiB, both file_type 19); the uncensored pack is an abliteration of the base model. Score differences are joint pack effects, not a quant-only or abliteration-only measurement.",
+  "The 30-task battery does not test refusal behaviour; the 5-prompt refusal probe of 2026-12-28 is the refusal record (docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-is-tested.md).",
+  "Quality is hardware-independent (same weights, temperature 0, seed 0, same mechanical scorers); placement/throughput for the 8 GB laptop are a separate measurement.",
+  "max_tokens for the primary arms is 640 (the script default, as used by the 2026-12-19 Muse Glimmer run); the 2048 supplement shows the cap accounts for code_is_prime and part of no_invention on the uncensored pack."
+ ]
+}

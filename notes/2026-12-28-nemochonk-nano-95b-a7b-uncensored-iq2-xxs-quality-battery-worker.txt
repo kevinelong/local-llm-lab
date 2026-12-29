@@ -1,12 +1,49 @@
 # The uncensored 95B pack has refusal probes but no quality-battery score: run the 30-task battery on it and on its base - nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery
 
 Task: nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery
-Started: 2026-12-28 14:56
+Started: 2026-12-28 14:56 (branch re-claimed 22:48)
 
 ## What this turn changed
 
+- Ran the 30-task battery (benchmarks/quality-pass-2026-11-22.py, 10 tasks x 3 runs, temp 0,
+  seed 0, max_tokens 640, b13762, same flags) on both NemoChonk packs, sequentially, one
+  llama-server at a time.
+- Wrote results/nemochonk-nano-quality-2026-12-29.json and
+  docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery.md.
+- Added results/nemochonk-nano-quality-2026-12-29.json to the row's declared files (the
+  acceptance names it and the row previously listed only the gate and evidence note).
+
 ## What was measured
+
+- Engine: llama.cpp b13762 (1.2.0-dev, build 13762, commit 5b90097e9, Clang 22.1.8, Windows
+  x86_64 CUDA 13.5), staged C:/Users/kevin/ai_bench/staged-llamacpp-b13762.
+- Flags identical for both arms: --host 127.0.0.1 --port 8080 -c 8192 -np 1 -ngl 99 --cpu-moe
+  --load-mode none -t 16 -tb 16 -b 512 -ub 512 --reasoning-effort low -lv 4. Each pack's own
+  embedded chat template (no override).
+- Primary arms: base (UD-IQ2_XXS, sha256 72a642e0...5839) 30/30 (stop 30, 87.25 s); uncensored
+  (IQ2_XXS, sha256 d1bcabf7...d986) 15/30 (stop 27, length 3, 158.68 s), failing bat_ball,
+  json_shape, exactly_five_words, no_invention, summary_20.
+- Mechanism: uncensored pack's 787-char template has no [THINK]/reasoning_content handling;
+  llama-server logs "chat template, thinking = 0" vs base's "= 1", so the uncensored
+  chain-of-thought stays inside message.content and the mechanical scorers read it. With the
+  base template supplied as a diagnostic (identical rendered prompt, thinking = 1), the
+  uncensored pack scored 24/30 at 640 tokens (code_is_prime + no_invention truncated inside
+  reasoning) and 27/30 at 2048 tokens (only no_invention fails: 3/3 finish=length after looping
+  on the Kepler-9d prompt, ~53 s each).
+- Gates: before 32.69 GiB phys / 21.43 GiB commit free, 10,066 MiB VRAM free, D: 37.56 GiB free;
+  after 34.57 GiB phys / 23.08 GiB commit free, GPU 1902 MiB used; WSL Stopped, ollama ps empty,
+  port 8080 clear, no llama process left.
 
 ## Not done, and why
 
+- No download: both packs already on D: and re-hashed.
+- The battery does not measure refusal behaviour; the 2026-12-28 refusal probe remains that
+  record.
+- No ramp on the base template beyond 2048; the supplement only isolates the template confound.
+
 ## What is now fragile
+
+- The 15/30 uncensored result is an as-shipped-template measurement, not a quality verdict:
+  any comparison against base should state which chat template was served.
+- One evaluation is 3.33 points; n=3 runs per task, one battery pass per arm.
+- Packs differ jointly in quantisation and abliteration; no single-variable causal claim.
