@@ -5,7 +5,8 @@
   "note": "2026-12-29 plan for the 8 GB laptop: Qwen4-35B-A3B UD-IQ2_XXS is the top-ranked 8 GB candidate, and it already has the knowledge-deep facts/paper score (2026-12-05/06) and throughput, but the 30-task quality battery (benchmarks/quality-pass-2026-11-22.py) was never run on it. Pack already on D: as two shards - no download. One inference workload at a time; use a staged llama.cpp build >= b13759.",
   "files": [
     "tools/gate-qwen4-iq2-quality.py",
-    "docs/evidence/qwen4-35b-a3b-iq2-xxs-quality-battery.md"
+    "docs/evidence/qwen4-35b-a3b-iq2-xxs-quality-battery.md",
+    "results/qwen4-35b-a3b-iq2-xxs-quality-2026-12-29.json"
   ],
   "kind": "none",
   "size": "medium",

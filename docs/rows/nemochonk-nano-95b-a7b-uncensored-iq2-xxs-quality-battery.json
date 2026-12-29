@@ -5,7 +5,8 @@
   "note": "2026-12-29 plan for the 8 GB laptop: quality is hardware-independent (same weights, temp 0, seed 0, same scorer), so score it here on the 12 GB box; performance/placement numbers come from the laptop later. 2026-12-28 measured throughput and a 5-prompt refusal probe on the uncensored pack (docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-is-tested.md) but never the 30-task battery; the base pack was measured 2026-12-19 for throughput only (results/nemochonk-nano-2026-12-19.json). Both packs are already on D: (27.0 GiB uncensored, 24.9 GiB base) - no download. Run one inference workload at a time; use the latest staged llama.cpp build (b13762 or newer if staged).",
   "files": [
     "tools/gate-nemochonk-quality.py",
-    "docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery.md"
+    "docs/evidence/nemochonk-nano-95b-a7b-uncensored-iq2-xxs-quality-battery.md",
+    "results/nemochonk-nano-quality-2026-12-29.json"
   ],
   "kind": "none",
   "size": "medium",
