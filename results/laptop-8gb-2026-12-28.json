@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-28",
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_mib": 8188,
+    "ram_gib": 15.65,
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13950HX",
+    "threads": 16,
+    "windows": "10.0.26340",
+    "model_drive": "C: NVMe 1 TB (D: is the Realtek PCIE Card Reader / SD card, 92.6 MB/s consecutive read)"
+  },
+  "engine": "llama.cpp b13762 (commit 5b90097e9, CUDA 13.5 Windows x64)",
+  "model": {
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "revision": "e1bd2361e113c6445bcacb4f1f9c8b99e46a2dda",
+    "quant": "UD-IQ2_XXS",
+    "bytes": 23916876064,
+    "shards": 2,
+    "mmproj": "mmproj-F16.gguf",
+    "sha256_verified": true,
+    "path": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf"
+  },
+  "llama_bench_flags": "-t 16 -fa on -b 2048 -ub 512 -p 512 -n 128 -r 3",
+  "arms": [
+    {
+      "label": "ot-exps-cpu-sdcard",
+      "storage": "D: SD card",
+      "args": "-ngl 99 -ot \"\\.ffn_.*_exps\\.=CPU\"",
+      "pp512_tok_s": 36.66,
+      "pp512_sd": 14.21,
+      "tg128_tok_s": 10.68,
+      "tg128_sd": 3.42
+    },
+    {
+      "label": "ot-exps-cpu-nvme",
+      "storage": "C: NVMe",
+      "args": "-ngl 99 -ot \"\\.ffn_.*_exps\\.=CPU\"",
+      "pp512_tok_s": 242.16,
+      "pp512_sd": 70.28,
+      "tg128_tok_s": 23.18,
+      "tg128_sd": 2.58
+    },
+    {
+      "label": "hybrid-ncmoe28-nvme",
+      "storage": "C: NVMe",
+      "args": "-ngl 99 -ncmoe 28",
+      "fit": "13/41 MoE layers on GPU, 28 on CPU",
+      "pp512_tok_s": 259.49,
+      "pp512_sd": 107.77,
+      "tg128_tok_s": 35.34,
+      "tg128_sd": 0.54
+    },
+    {
+      "label": "naive-ngl10-nvme",
+      "storage": "C: NVMe",
+      "args": "-ngl 10",
+      "pp512_tok_s": 88.21,
+      "pp512_sd": 65.34,
+      "tg128_tok_s": 12.69,
+      "tg128_sd": 2.21
+    }
+  ],
+  "server": {
+    "args": "-ngl 99 -ncmoe 28 -fa on -ctk q8_0 -ctv q8_0 -c 16384 -t 16 -b 2048 -ub 512 -np 1 --jinja --alias qwen4-35b-a3b",
+    "load_seconds": 6.0,
+    "vram_used_mib": 5795,
+    "vram_free_mib": 2162,
+    "llama_server_ws_gib": 6.93,
+    "llama_server_private_gib": 7.24,
+    "free_phys_after_load_gib": 0.28,
+    "speed_probe_median_tok_s": 34.1,
+    "speed_probe_runs_tok_s": [28.5, 34.1, 35.0],
+    "smoke": ["ok", "391"],
+    "note": "launch script default must NOT pass --reasoning off: omp sends reasoning_effort=low and the Qwen4 template raises on enable_thinking=false + reasoning_effort=low"
+  },
+  "quality": {
+    "knowledge_deep": {
+      "instrument": "instruments/knowledge-deep-mirror/knowledge_deep.py --knob top --no-thinking",
+      "facts": {"listed": 26, "grounded": 1.0, "numeric_rate": 0.913, "numeric_ok": 21, "numeric_claims": 23, "ungrounded": 0, "truncated": false, "repeat_identical": true},
+      "paper": {"papers": 3, "mean_words": 542, "on_subject": 3, "distinct_topics": 1, "grounded": 1.0, "truncated": 0}
+    },
+    "quality_pass_10x3": {
+      "passed": 27,
+      "possible": 30,
+      "rate": 0.9,
+      "per_task": {"bat_ball": [1,1,1], "planets": [1,1,1], "extract_count": [0,0,0], "json_shape": [1,1,1], "exactly_five_words": [1,1,1], "code_is_prime": [1,1,1], "needle": [1,1,1], "count_letters": [1,1,1], "no_invention": [1,1,1], "summary_20": [1,1,1]},
+      "extract_count_failure": "answered '**Twelve**' (correct content, scorer requires digits 12)"
+    }
+  },
+  "comparisons": {
+    "desktop_darktexas_qwen4_iq2_xxs_b12994_ncmoe0": {"tg128_tok_s": 126.04, "pp512_tok_s": 2466},
+    "desktop_darktexas_b13759_q4_k_m_ncmoe40": {"tg128_tok_s": 36.95, "pp512_tok_s": 289.23},
+    "desktop_knowledge_deep_2026_12_05_512cap": {"facts_listed": 24, "facts_grounded": 1.0, "numeric_rate": 1.0, "paper_words": 395, "paper_grounded": 0.952},
+    "public_claim_ngl10": 13.01,
+    "public_claim_hybrid_13of41": 43.84,
+    "public_claim_ot_exps_cpu": 37.23,
+    "public_claim_ram_cliff_8gb_16gb": 20
+  }
+}
