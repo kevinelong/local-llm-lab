@@ -2,11 +2,47 @@
 
 Task: arxiv-and-gp-crosschecks-for-1229
 Started: 2026-12-29 11:59
+Finished: 2026-12-29 ~20:05 UTC
 
 ## What this turn changed
 
+- Added docs/evidence/arxiv-gp-readbacks-2026-12-29.md: primary readbacks of the six arXiv papers
+  (2612.41716 Solo or Spawn, 2612.44250 silent library changes, 2612.41823 Will It Flip,
+  2612.42290 DSpine2, 2612.43567 Loop-Aware Compression for Looped MoE, 2612.43858 Noted Not
+  Checked), the four HN items (51103021, 51095366, 51088806, 51101985), the two Google Photos
+  sidecars (221 jcode, 229 linroex agent-log eval), Strata #12231 and ComfyUI #18735/#18736.
+- tools/gate-1229-arxiv-gp-readbacks.py left unchanged (it already existed and passes).
+
 ## What was measured
+
+- arXiv export API id_list for each of the six ids: titles/abstracts read and summarised; all six
+  exist and match the scan's titles.
+- HN Algolia items endpoint at ~20:04Z: 51103021 49 pts / 36 top-level children (scan: 32/56);
+  51101985 554 pts / 44 top-level children (scan: 247/91); 51095366 1 pt / 0c;
+  51088806 1 pt / 0c; 51090589 1 pt / 0c.
+- Correction: HN 51088806 links arXiv 2502.08788 whose actual title is "Stop Overvaluing
+  Multi-Agent Debate -- We Must Rethink Evaluation and Embrace Model Heterogeneity" (v3), not the
+  submission title the scan quoted; abstract supports the paraphrase.
+- GitHub API: Strata #12231 open, created 2026-12-29T10:51:54Z, DSpine2 support request for
+  Qwen4-35B-A3B / DeepSeek-V4.1-Flash (links Tencent DSpine; reports 4.143 sampling acceptance
+  vs 2.884 RadixArk DFlash2); ComfyUI #18735 and #18736 open PRs created 2026-12-29T11:55:40Z and
+  12:17:29Z, not merged.
+- Gates: python tools/gate-1229-arxiv-gp-readbacks.py exit 0; python tools/check-docs.py --root .
+  exit 0 (344 markdown files, 55 rows, PLAN.json absent/git-ignored).
 
 ## Not done, and why
 
+- No run, no download: the row is edit/readback only.
+- Did not re-open raw/221.jpg or raw/229.jpg (sidecars were the recorded artifact); repo URL for
+  jcode remains truncated in the source post, so no local test.
+- Did not edit docs/rows/arxiv-and-gp-crosschecks-for-1229.json; its acceptance and files already
+  match the gate.
+
 ## What is now fragile
+
+- HN point/comment counts change within hours (32->49 pts in ~7 h on 51103021); any future row
+  quoting them must give the read time.
+- arXiv API's feed-level <title> is the query title; per-entry <title> is needed (caught here for
+  2502.08788).
+- jcode's 62 MiB/10-session claim and linroex's model ranking remain unverified second-hand
+  screenshots.
