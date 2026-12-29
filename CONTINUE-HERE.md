@@ -4,6 +4,25 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2026-12-29 llama.cpp b13762 benchmarked on the Qwen4 pack against b13759
+
+- **Task `the-b13762-build-is-benchmarked-on-the-qwen-pack` done and measured.**
+  Evidence `docs/evidence/b13762-results.md`, JSON `results/b13762/repack-pair.json`; gates
+  `python tools/gate-b13762-results.py` and `python tools/check-docs.py --root .` exit 0.
+  Same-session 4-arm pair on the same pack
+  (`D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf`, all 3 shards
+  re-hashed, shard 1 `3541f3a4...`) and flags
+  `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3`: b13762 default
+  **436.96 +/- 57.68 pp512 / 47.09 +/- 0.34 tg128**, `--repack 0` 440.45 / 46.58; b13759
+  default **431.45 +/- 55.81 / 47.13 +/- 0.33**, `--repack 0` 437.30 / 46.33. Verdict:
+  **b13762 equals b13759 within noise - no improvement and no regression** (default +1.3 % /
+  -0.1 %; repack0 +0.7 % / +0.5 %; medians of 3 warm default runs 437.90/46.46 vs 439.41/46.30;
+  all ranges overlap). First run after staging was cold (190.41 / 34.82), same band as b13759's
+  169.77 / 32.96; warm load times b13762 5.1-6.7 s vs b13759 5.2-6.6 s (both carry #35518).
+  Repack arm unresolved. Gates before/after 34.28/22.73 -> 34.54/23.47 GiB phys/commit; one
+  workload; Ollama idle, WSL Stopped. Note: by 2026-12-29T07:26Z llama.cpp had moved to b13793
+  (not staged), recorded in the evidence note.
+
 ## 2026-12-28 llama.cpp b13759 benchmarked on the Qwen4 pack against b13418
 
 - **Task `the-b13759-build-is-benchmarked-on-the-qwen-pack` done and measured.**
