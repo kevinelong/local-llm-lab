@@ -5,8 +5,36 @@ Started: 2026-12-29 12:14
 
 ## What this turn changed
 
+- `docs/evidence/colibri-v2-5-0-probe.md`: recorded the claim-time readback of the
+  `JustVugg/colibri` v2.5.0 release object (published 2026-12-28T15:20:13Z, 95 assets,
+  7,924,129,207 B), the asset categories (unsigned desktop installers, 75 `colibri launch` engine
+  packages, new model families), the download/disk arithmetic, and the gate decision.
+- `tools/gate-colibri-250.py`: strengthened from the skeleton so it checks the timestamp,
+  `95 assets`, `unsigned`, `colibri launch`, NemoChonk-Nano / Hy4-Flash / Ergo 1.1T / Qwen3-ASR,
+  an explicit `not installed`, the download statement with size, free-disk comparison, and the
+  claim-time check.
+
 ## What was measured
+
+- Claim-time release list at 2026-12-29T20:15:05Z: v2.5.0 is still the newest release
+  (`prerelease: false`, 95 assets, 7,924,129,207 B = 7.38 GiB); previous is v2.4.0 (2026-12-06).
+- Free disk at 20:15Z: C: 124,494,180,352 B (~115.94 GiB), D: 37,959,069,696 B (~35.35 GiB).
+  Whole release 7.38 GiB fits; minimal Windows pair (desktop zip 195.15 MiB + one CUDA engine
+  package 144.65 MiB) = 339.8 MiB.
+- Nothing downloaded (0 B), no installer run, no engine started, no gate touched.
+- Checks after the last edit: `python tools/gate-colibri-250.py` exit 0; three negative
+  self-tests (no decision, no timestamp, no download line) exit 1; `python tools/check-docs.py
+  --root .` exit 0 (346 markdown files, 55 rows).
 
 ## Not done, and why
 
+- No install: unsigned desktop installers + CLI, download/install remains gated on Kevin
+  (row note and NEWS-2026-12-29 section 5 / shortlist item 4); probe row's complete result is the
+  readback and the gate. No signature or SHA256SUMS verification was done because no asset was
+  fetched.
+
 ## What is now fragile
+
+- Signature status ("Not signed yet.") is the release body's own statement; not independently
+  verified. If Kevin authorizes a probe, re-check the latest release again at claim time and
+  record the chosen engine package before downloading.
