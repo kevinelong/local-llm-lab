@@ -1,0 +1,17 @@
+{
+  "id": "strata-v0-2-45-declaration",
+  "title": "The Strata declaration and VOID block records v0.2.45 / 0.1.97 and the no-bump decision",
+  "acceptance": "python tools/gate-strata-0245.py must exit 0: DECLARATION-TEMPLATE.md and docs/evidence/strata-v0-2-45-declaration.md record Strata v0.2.45 (app 0.2.45, Control + every engine 0.1.97, inkling2/ling32 stay 0.1.83, 98 assets, feed seq 171), the Windows RTX 5070 12 GB Compact+MTP vendor row (+1-3% PP / +5% 128K gen), #12148 open WDDM prefill fix, #12233/#12236 blocking Unsloth Qwen4 v3.5 import, #12221 Flash-Next </parameter> truncation, the determinism cluster #12205/#12204/#12203/#12202/#12201, q4_lite 0.1.97 AMD/macOS failures, and the no-bump decision on this box; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-29.md §14 shortlist item 2. Edit only, no run, no bump on this box. Claim-time refresh: re-check the Strata feed/releases before editing; if a newer release landed, record that instead and say so.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-strata-0245.py",
+    "docs/evidence/strata-v0-2-45-declaration.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 2
+}

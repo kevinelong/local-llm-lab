@@ -1,0 +1,17 @@
+{
+  "id": "the-latest-llamacpp-tag-b13801-is-benchmarked-with-moe-cache-host-mib",
+  "title": "The latest llama.cpp build (>= b13801) is measured with the --moe-cache-host-mib host MoE cache at -ub 32 and -ub 512",
+  "acceptance": "python tools/gate-b13801-moe-cache.py must exit 0: results/b13801/moe-cache-host.json names build b13801 or newer (claim-time latest tag) and its commit, the model file and sha256, the command line per arm, -ub 32 and -ub 512 arms with numeric pp512 and tg128, and whether the host tier lines (#33248: effective only at -ub <= 32) were read back; docs/evidence/b13801-moe-cache-host.md states the verdict with the spread; gates before and after recorded (>=9 GiB free physical, >=8 GiB commit, one inference workload); python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-29.md §14 shortlist item 3. Gated on a build: re-check the newest llama.cpp tag at claim time (latest wins; b13801 had 36 assets at the 12-29 scan). Stage the newest Windows CUDA x64 zip under C:/Users/kevin/ai_bench/staged-llamacpp-<tag> with checksum verification as the staging rows do, then run the same-session pair on the staged q2_0 pack (or the Qwen4 Q4_K_M pack if q2_0 is absent) with -ngl 99 -fa on, MTP off or fixed sampling, -ub 32 vs -ub 512, and read back the host-tier log lines. If the disk gates (D: free, >=9 GiB physical, >=8 GiB commit) do not pass, do not delete models: record the blocked reason and exit non-zero; do not weaken a gate. Note: a build newer than b13801 may ship, use it and say so in the evidence.",
+  "files": [
+    "tools/gate-b13801-moe-cache.py",
+    "results/b13801/moe-cache-host.json",
+    "docs/evidence/b13801-moe-cache-host.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 60,
+  "origin": "manager",
+  "status": "pending",
+  "position": 6
+}

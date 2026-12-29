@@ -1,0 +1,16 @@
+{
+  "id": "arxiv-and-gp-crosschecks-for-1229",
+  "title": "The agent-harness declarations record the 12-29 arXiv papers, HN threads and Google Photos cross-checks",
+  "acceptance": "python tools/gate-1229-arxiv-gp-readbacks.py must exit 0: docs/evidence/arxiv-gp-readbacks-2026-12-29.md records arXiv 2612.41716 Solo or Spawn, 2612.44250 silent library changes, 2612.41823 Will It Flip, 2612.42290 DSpine2 (-> Strata #12231), 2612.43567 loop-aware MoE compression and 2612.43858 Noted Not Checked; HN 51103021/51095366/51088806/51101985; Google Photos 221 (jcode) and 229 (linroex agent-log eval); ComfyUI #18735/#18736; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-29.md §14 shortlist item 7, §8, §10, §11. Edit/readback only, no run. Read the cited sources before writing; if a claim in the scan does not hold, record the correction rather than the claim.",
+  "files": [
+    "tools/gate-1229-arxiv-gp-readbacks.py",
+    "docs/evidence/arxiv-gp-readbacks-2026-12-29.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 5
+}

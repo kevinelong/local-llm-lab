@@ -1,0 +1,17 @@
+{
+  "id": "ollama-v0-40-26-declaration-and-tool-call-block",
+  "title": "The Ollama declaration records v0.40.26 and the qwen4 tool-call findings #21046/#21039 and PRs #21027/#21038",
+  "acceptance": "python tools/gate-ollama-04026.py must exit 0: DECLARATION-TEMPLATE.md and docs/evidence/ollama-v0-40-26-declaration-and-tool-call-block.md record Ollama v0.40.26 (unchanged since 12-24), the 0.40.6 pin, #21046 qwen4 parser dropping the reply after <tool_call>, #21039 parallel function calls in Responses history, #21027 machine-code CUDA kernels (PR), #21038 auto MoE expert cache (PR, Linux CUDA one slot), and the tool-call/tail/parallel findings; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-29.md §14 shortlist item 5. Edit only, no run. Claim-time refresh: re-check the Ollama releases/PRs before editing; latest wins.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-ollama-04026.py",
+    "docs/evidence/ollama-v0-40-26-declaration-and-tool-call-block.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 3
+}

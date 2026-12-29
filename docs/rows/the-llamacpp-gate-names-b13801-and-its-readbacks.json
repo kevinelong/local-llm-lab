@@ -1,0 +1,17 @@
+{
+  "id": "the-llamacpp-gate-names-b13801-and-its-readbacks",
+  "title": "The llama.cpp build gate names the newest tag b13801 and the open readbacks/VOIDs from the 12-29 scan",
+  "acceptance": "python tools/gate-llamacpp-b13801.py must exit 0: DECLARATION-TEMPLATE.md and docs/evidence/the-llamacpp-gate-names-b13801-and-its-readbacks.md name llama.cpp tag b13801 (= master, 36 assets), the 12-28/29 tag/release map (18 tags, 16 releases, b13761 and b13782 tag-only), #35930 VOID lifted at b13789, #33248 host MoE cache at -ub <= 32, #34469/#36076 closed-unretested, #36187/#36188 Windows shared-GPU-memory prompt-cache OOM, #36199 SWA unified KV multi-ubatch, #36124/#36127 open, #36108/#36160 open, and a claim-time refresh naming the newest tag; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-29.md §14 shortlist item 1. Edit only, no run. Claim-time refresh: re-check the GitHub API for the newest tag/release before editing; latest wins. b13793 is already bench-flat vs b13762 (results/b13793/repack-pair.json), so the newest build is what the gate should name.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-llamacpp-b13801.py",
+    "docs/evidence/the-llamacpp-gate-names-b13801-and-its-readbacks.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 1
+}

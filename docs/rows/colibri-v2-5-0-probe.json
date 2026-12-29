@@ -1,0 +1,16 @@
+{
+  "id": "colibri-v2-5-0-probe",
+  "title": "The Colibri v2.5.0 release is read back and the probe decision is recorded with disk and install gates named",
+  "acceptance": "python tools/gate-colibri-250.py must exit 0: docs/evidence/colibri-v2-5-0-probe.md records the Colibri v2.5.0 release object (2026-12-28T15:20:13Z, 95 assets, unsigned desktop installers, colibri launch auto engine packages, NemoChonk-Nano 95B-A7B, Hy4-Flash 220B, Amazon Ergo 1.1T, Qwen3-ASR), states whether anything was downloaded (and its size against free disk), states the gate decision (installed or not installed and why; no silent install), and names the claim-time release check; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-29.md §14 shortlist item 4 and §5. Gated on install: the release ships unsigned desktop installers and a CLI; do not install without a stated gate decision. Claim-time refresh: re-check the release before editing; if newer, record it and say so. This is a probe row: reading the release and recording the gate is a complete result even when nothing can be installed on this box.",
+  "files": [
+    "tools/gate-colibri-250.py",
+    "docs/evidence/colibri-v2-5-0-probe.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 25,
+  "origin": "manager",
+  "status": "pending",
+  "position": 7
+}
