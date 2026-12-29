@@ -1,0 +1,12 @@
+# The Strata declaration and VOID block records v0.2.45 / 0.1.97 and the no-bump decision - strata-v0-2-45-declaration
+
+Task: strata-v0-2-45-declaration
+Started: 2026-12-29 10:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
