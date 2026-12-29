@@ -16,13 +16,19 @@ text = open(ev, encoding="utf-8").read()
 dtext = open(decl, encoding="utf-8").read()
 both = (text + "\n" + dtext).lower()
 need = ["0.2.45", "0.1.97", "98 assets", "171", "inkling2", "0.1.83", "#12148",
-        "#12233", "#12236", "#12221", "#12205", "q4_lite", "amd", "macos", "no bump"]
+        "#12233", "#12236", "#12221", "#12205", "#12204", "#12203", "#12202",
+        "#12201", "q4_lite", "amd", "macos", "no bump", "rtx 5070", "compact",
+        "+1-3%", "+5%", "128k", "#12248", "#12253", "#12246", "#12259",
+        "233fe3b3d560"]
 missing = [n for n in need if n not in both]
 if missing:
     print("gate: FAIL - missing: %s" % ", ".join(missing))
     sys.exit(1)
 if "0.2.45" not in dtext:
     print("gate: FAIL - DECLARATION-TEMPLATE.md does not name v0.2.45")
+    sys.exit(1)
+if "0.1.97" not in dtext or "inkling2" not in dtext.lower() or "0.1.83" not in dtext:
+    print("gate: FAIL - DECLARATION-TEMPLATE.md does not record 0.1.97 / inkling2 0.1.83")
     sys.exit(1)
 if "bump" not in text.lower():
     print("gate: FAIL - evidence must state the bump decision (no bump on this box)")
