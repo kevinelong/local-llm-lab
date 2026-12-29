@@ -1,0 +1,17 @@
+{
+  "id": "the-repack-arm-is-measured-with-repeats",
+  "title": "The --repack 0 arm of llama.cpp b13793 is measured with three separate invocations against the default repack and the spread is recorded",
+  "acceptance": "python tools/gate-repack-arm-repeats.py must exit 0: results/b13793/repack-repeats.json records at least 3 separate llama-bench invocations for each of the default repack arm and the --repack 0 arm on build b13793, names the model file and sha256 and the command line per invocation, carries numeric pp512 and tg128 per invocation plus per-arm means and standard deviations, and docs/evidence/repack-arm-repeats.md states whether the default repack improves on --repack 0 beyond the measurement spread; python tools/check-docs.py --root . must exit 0",
+  "note": "docs/evidence/b13793-results.md (landed 2026-12-29, commit 8ffdac2) records the repack arm as unresolved: on b13793 the default arm read 435.59 / 47.07 against --repack 0 431.00 / 42.97, on b13762 438.74 / 47.03 against 424.01 / 44.19 - one invocation per arm with a pp512 standard deviation of +-50-82 (~12-19 %), so no difference exceeds the spread. Measure each arm with >=3 separate llama-bench invocations (each -p 512 -n 128 -r 3 on the same staged Qwen4-35B-A3B Q4_K_M pack, flags -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512, binary C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe), dropping each arm's first cold invocation from the mean as the b13793 row does, and record the means, spreads and the verdict.",
+  "files": [
+    "tools/gate-repack-arm-repeats.py",
+    "results/b13793/repack-repeats.json",
+    "docs/evidence/repack-arm-repeats.md",
+    "CONTINUE-HERE.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 30,
+  "origin": "manager",
+  "status": "pending"
+}
