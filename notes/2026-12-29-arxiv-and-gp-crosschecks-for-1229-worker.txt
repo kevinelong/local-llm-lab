@@ -1,0 +1,12 @@
+# The agent-harness declarations record the 12-29 arXiv papers, HN threads and Google Photos cross-checks - arxiv-and-gp-crosschecks-for-1229
+
+Task: arxiv-and-gp-crosschecks-for-1229
+Started: 2026-12-29 11:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
