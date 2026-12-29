@@ -1,0 +1,12 @@
+# The Colibri v2.5.0 release is read back and the probe decision is recorded with disk and install gates named - colibri-v2-5-0-probe
+
+Task: colibri-v2-5-0-probe
+Started: 2026-12-29 12:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
