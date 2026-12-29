@@ -181,6 +181,29 @@ is evidence that the folded weights parse and answer, not that the pack is numer
 the unfolded model or that both `#34647` hunks work. The pack was deleted after the test, so a
 re-test is one `hf download`.
 
+**2026-12-29 - Qwen4 pack revisions pinned: the Unsloth v3.5 README-only move and the new Xylolabs GSQ-RCO quants
+(`docs/evidence/hf-qwen4-v35-and-xylolabs.md`).** `unsloth/Qwen4-35B-A3B-GGUF` moved **`61e125a455 ->
+e1bd2361e113`** (12-29T06:20:50Z, three "Update README.md" commits): **README-only** - 71 files at both revisions,
+the recursive tree diff is README.md only (16,223 -> 16,814 B), and the Dynamic v3.5 payload is unchanged with the
+same payload hash (UD-Q4_K_XL shard 1 25,096,552,544 B `a890a0e1...`; UD-IQ2_XXS shard 1 12,396,617,824 B
+`ec9685f9...`; shard 2 11,520,258,240 B `419b9385...` in both) - **pinned revision `e1bd2361e113`**.
+`Xylolabs/Qwen4-35B-A3B-GSQ-RCO-GGUF` moved **`0af6be4973 -> 28b8dd1b17c4`** (12-29T02:01:22Z), adding
+**IQ3_M 18,172,199,168 B (18.17 GB)** (`f639c184...`) and **IQ4_XS 20,323,000,576 B (20.32 GB)** (`48d04a8a...`),
+24 files; the **claim-time refresh (~19:45Z, latest wins)** reads **`2b358cf30fb1`** (14:42:59Z, "add the importance
+matrix"), 25 files adding `Qwen4-35B-A3B-GSQ-RCO.imatrix.gguf` 389,173,984 B (`6158f3f7...`) with `.gitattributes`
+and `MANIFEST` updated and **every weight GGUF, IQ3_M and IQ4_XS included, byte-identical** to `28b8dd1b17c4` -
+**pinned revision `28b8dd1b17c4`** (latest `2b358cf30fb1` at claim time). **Strata import block**: `#12233` (open)
+Unsloth Qwen4-35B-A3B v3.5 not recognized - import exit 5 `unrecognized_or_unsupported_model_variant`, Qwen4 pins
+still match the pre-v3.5 payload, shard 1 24,719,106,144 -> 25,096,552,544 B, 911 descriptors compared with two
+types changed (`output.weight` Q6_K -> Q8_0); `#12236` (open) UD-Q8_K_XL fails to load ("native head: expected a
+natively supported output.weight", output.weight BF16). **Our 12-28 v3.5 staging is blocked in the Strata app
+import** on v0.2.45 / 0.1.97; llama.cpp may load it, Strata cannot. **v3.5 docs table/KL** (HN 51089856): first
+model Qwen4-35B-A3B; UD-Q2_K_XL 15.7 GB, UD-IQ3_XXS 16.8, UD-IQ3_S 17.9, UD-Q3_K_XL 18.9, **UD-Q4_K_XL 24.5 GB**,
+UD-Q5_K_S 25.2, UD-Q6_K 28.3, UD-Q8_K_XL 39.9 GB; **KL 0.0096 UD-Q4_K_XL**; strongest on Terminal Bench 4.1,
+thinking length closest to FP8. HF sweep: **555 GGUF repos created (6-page lower bound back to 12-28T12:54Z)**,
+135 axis-keyword hits, none recommended; all other tracked packs unchanged, `strata-engine/Qwen3.8-Flash-Next-Strata`
+unverified (401).
+
 
 ## 3. Memory contract
 
@@ -594,7 +617,7 @@ ollama_release: "v0.40.26"      # 2026-12-29: stable, unchanged since 12-24 (pub
 comfyui_release: "v0.49.0"     # 2026-12-19: newest published; v0.49.1/.2/.3 tag-only, release 404; #18562 open (§1d)
 # pack
 pack_repo: ""
-pack_revision: ""
+pack_revision: ""           # 2026-12-29 pins: unsloth/Qwen4-35B-A3B-GGUF e1bd2361e113 (README-only from 61e125a455, v3.5 payload unchanged); Xylolabs/Qwen4-35B-A3B-GSQ-RCO-GGUF 28b8dd1b17c4 (IQ3_M 18.17 GB / IQ4_XS 20.32 GB; latest 2b358cf30fb1, imatrix only) (§2)
 pack_src_sha: ""            # unreported if the pack ships no .src_sha
 pack_files: []              # name, bytes, sha256
 pack_tensor_types: ""       # expert down projection type, from one header read
@@ -820,3 +843,10 @@ Responses history, `#21027` machine-code CUDA kernels PR, `#21038` auto MoE expe
 CUDA one slot), the tool-call/tail/parallel field block (§6) and the `ollama_release` copy-paste
 line (§11) - from `NEWS-2026-12-29.md` §3 and a live releases/issues re-check at claim time
 (v0.40.26 still latest, all four open); no run was taken for this edit.
+**2026-12-29 (HF Qwen4 v3.5 / Xylolabs)** pinned the two Qwen4 pack revisions (§2: `unsloth/Qwen4-35B-A3B-GGUF`
+`e1bd2361e113`, a README-only move from `61e125a455` with the Dynamic v3.5 payload and payload hash unchanged;
+`Xylolabs/Qwen4-35B-A3B-GSQ-RCO-GGUF` `28b8dd1b17c4` adding IQ3_M 18.17 GB and IQ4_XS 20.32 GB, latest
+`2b358cf30fb1` at claim time with only the importance matrix added), the Strata import block `#12233`/`#12236`, the
+v3.5 docs table and KL note, and the 555 GGUF created lower bound, plus the `pack_revision` copy-paste comment
+(§11) - from `NEWS-2026-12-29.md` §7 and a live Hugging Face API re-check at claim time (19:45Z); no run was
+taken for this edit (`docs/evidence/hf-qwen4-v35-and-xylolabs.md`).

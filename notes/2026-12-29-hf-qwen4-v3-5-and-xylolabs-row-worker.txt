@@ -5,8 +5,44 @@ Started: 2026-12-29 11:44
 
 ## What this turn changed
 
+- New `docs/evidence/hf-qwen4-v35-and-xylolabs.md`: records Unsloth Qwen4-35B-A3B-GGUF moving
+  61e125a455 -> e1bd2361e113 (README-only, 71 files both, recursive tree diff README.md only,
+  v3.5 payload and payload hash unchanged: UD-Q4_K_XL shard1 25,096,552,544 B oid a890a0e1...,
+  UD-IQ2_XXS shard1 12,396,617,824 B oid ec9685f9..., shard2 11,520,258,240 B oid 419b9385...);
+  Xylolabs Qwen4-35B-A3B-GSQ-RCO-GGUF moving 0af6be4973 -> 28b8dd1b17c4 adding IQ3_M 18.17 GB
+  (18,172,199,168 B, oid f639c184...) and IQ4_XS 20.32 GB (20,323,000,576 B, oid 48d04a8a...);
+  the claim-time move 28b8dd1b17c4 -> 2b358cf30fb1 (imatrix 389,173,984 B added, `.gitattributes`
+  and MANIFEST updated, all weight GGUFs byte-identical); the Strata import block #12233/#12236;
+  the v3.5 docs table/KL note (KL 0.0096 UD-Q4_K_XL); the 555 GGUF created lower bound (6 pages,
+  135 axis hits); and the gate fail/pass + check-docs outputs.
+- `DECLARATION-TEMPLATE.md` section 2 gained a dated 2026-12-29 paragraph pinning e1bd2361e113 and
+  28b8dd1b17c4 (latest 2b358cf30fb1 at claim time, weights unchanged) and recording the Strata
+  import block; section 11 `pack_revision` line gained the pinned-revision comment; the history
+  tail records this edit.
+- `tools/gate-hf-qwen4-v35.py` was not modified (already present at base).
+
 ## What was measured
+
+- Claim-time HF API re-check (~19:45Z 2026-12-29): Unsloth sha e1bd2361e113... (71 files, dl
+  48,935,010, likes 5,178); Xylolabs newest sha 2b358cf30fb1... (25 files, dl 15,580, 1 like),
+  one commit past the scan's 28b8dd1b17c4 (14:42:59Z "feat: add the importance matrix"; tree diff
+  against 28b8dd1b17c4: only imatrix GGUF 389,173,984 B added plus .gitattributes/MANIFEST; weight
+  GGUF sizes and LFS oids unchanged).
+- `python tools/gate-hf-qwen4-v35.py` at base: exit 1 ("evidence file missing"). After the edit:
+  `gate: OK - Qwen4 v3.5 and Xylolabs revision row recorded`, exit 0.
+- `python tools/check-docs.py --root .` after the last edit: 343 markdown files, 55 rows, `ok`,
+  exit 0 (base: 342 files, 55 rows, exit 0).
 
 ## Not done, and why
 
+- No download, no model load, no run: the row is an edit-only documentation row.
+- Did not edit the row's spec file docs/rows/...json or docs/PLAN.json; no version touched.
+
 ## What is now fragile
+
+- Xylolabs repo moved once more during the day (28b8dd1b17c4 -> 2b358cf30fb1); the accepted pin
+  stays 28b8dd1b17c4 (the revision that added IQ3_M/IQ4_XS) and the latest sha is recorded beside
+  it. Unsloth's v3.5 README move is exact at claim time but the repo may be re-uploaded again;
+  the payload LFS oids above are the identity check.
+- Strata app import of Unsloth Qwen4 v3.5 is still blocked by open #12233/#12236 on v0.2.45 /
+  0.1.97; the 12-28 v3.5 staging remains gated in the Strata app.
