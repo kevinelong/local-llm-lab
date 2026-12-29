@@ -1,0 +1,12 @@
+# The HF pack rows record the Unsloth Qwen4 v3.5 README-only move and the new Xylolabs GSQ-RCO quants - hf-qwen4-v3-5-and-xylolabs-row
+
+Task: hf-qwen4-v3-5-and-xylolabs-row
+Started: 2026-12-29 11:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
