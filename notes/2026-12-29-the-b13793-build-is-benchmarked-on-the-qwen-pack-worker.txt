@@ -5,8 +5,51 @@ Started: 2026-12-29 02:29
 
 ## What this turn changed
 
+- results/b13793/repack-pair.json: recorded the same-session repack pair (default repack vs `--repack 0`)
+  for build b13793 (1.2.0-dev build 13793, commit e7cf04479) and build b13762 (build 13762, commit
+  5b90097e9) on D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf, flags
+  `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3` (3 repetitions per arm), with
+  all 5 warm default invocations per build, the cold first run, and the summary ratios.
+- docs/evidence/b13793-results.md: the evidence note with commands, numbers, verdict and limits.
+- CONTINUE-HERE.md: new top section for the b13793 benchmark.
+- No change to tools/gate-b13793-results.py (it already existed at base and passed unchanged).
+
 ## What was measured
+
+- All three shards re-hashed again this session (sha256sum, 64.9 s) and match the published values
+  (shard 1 3541f3a4..., shard 2 5adee87d..., shard 3 70d8ede7...).
+- Gates before: free physical 33.48 GiB (floor 9), commit free 22.39 GiB (floor 8); after 33.28 /
+  21.95 GiB. GPU 1971 MiB idle -> 1952 MiB; ollama ps empty, no llama-server/Strata, WSL Stopped.
+- Recorded runs (means over -r 3, third warm default invocation r3 for defaults):
+  - b13793 default r3: pp512 435.59 +/- 60.57, tg128 47.07 +/- 0.58
+  - b13793 --repack 0: pp512 431.00 +/- 60.33, tg128 42.97 +/- 0.28
+  - b13762 default r3: pp512 438.74 +/- 58.34, tg128 47.03 +/- 0.47
+  - b13762 --repack 0: pp512 424.01 +/- 52.39, tg128 44.19 +/- 1.87
+- Warm default sequences (5 invocations each):
+  b13793 pp512 407.21, 426.73, 435.59, 454.35, 441.97; tg128 43.03, 45.41, 47.07, 46.95, 46.93
+  b13762 pp512 415.40, 440.38, 438.74, 432.32, 436.58; tg128 46.27, 47.03, 47.03, 46.78, 46.85
+  Cold first run b13793: 148.73 / 33.20.
+- Verdict: **b13793 equals b13762 within noise - no improvement and no regression** (r3 pair
+  -0.7 % / +0.1 %; 5-warm means 433.17/45.88 vs 432.68/46.79 (+0.1 % / -2.0 %, the tg128 gap being
+  b13793's first warm run still recovering: excluding it 46.59 vs 46.92, -0.7 %; repack0
+  +1.6 % / -2.8 %, one invocation each inside +/-52-60 pp512 spread). Repack arm unresolved.
+- Latest tag re-checked at claim time (10:16Z and 10:36Z): b13795 has 18 assets including Windows
+  cudart but still no llama-b13795-bin-win-*-x64.zip, so b13793 remains the latest stageable
+  Windows CUDA tag; the row's pair is b13793 vs b13762 per acceptance.
 
 ## Not done, and why
 
+- No quality/text-identity measurement: not part of this row.
+- No staging: b13793 was already staged by the dependency row.
+- scripts/plan-status.ps1 absent from this worktree and from C:/Users/kevin/local-llm-lab/scripts/
+  (same as recorded for the b13762 row), so the result line is in this note and the evidence file;
+  plan-state.db untouched.
+
 ## What is now fragile
+
+- b13795's Windows CUDA llama build may still appear (only cudart win assets at 10:36Z); the next
+  staging row should re-check b13795 (and anything newer) before staging.
+- pp512 standard deviation is +/-50-82 (~12-19 %) per invocation; any future comparison must stay
+  same-session and interleaved, and the first warm invocation after a cold load reads low on b13793.
+- The b13762 log files for this session carry a '20261229b' suffix; the earlier session's
+  b13762-default-r*.json in the same folder are from the 00:16-00:21 run.

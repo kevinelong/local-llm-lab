@@ -4,6 +4,26 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2026-12-29 llama.cpp b13793 benchmarked on the Qwen4 pack against b13762
+
+- **Task `the-b13793-build-is-benchmarked-on-the-qwen-pack` done and measured.**
+  Evidence `docs/evidence/b13793-results.md`, JSON `results/b13793/repack-pair.json`; gates
+  `python tools/gate-b13793-results.py` and `python tools/check-docs.py --root .` exit 0.
+  Same-session 4-arm pair on the same pack
+  (`D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf`, all 3 shards
+  re-hashed again, shard 1 `3541f3a4...`) and flags
+  `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3`: b13793 default (warm r3)
+  **435.59 +/- 60.57 pp512 / 47.07 +/- 0.58 tg128**, `--repack 0` 431.00 / 42.97; b13762
+  default (warm r3) **438.74 +/- 58.34 / 47.03 +/- 0.47**, `--repack 0` 424.01 / 44.19. Verdict:
+  **b13793 equals b13762 within noise - no improvement and no regression** (r3 pair -0.7 % / +0.1 %;
+  5 warm default invocations mean 433.17/45.88 vs 432.68/46.79, +0.1 % / -2.0 % where the tg128 gap
+  is b13793's first warm run still recovering: excluding it 46.59 vs 46.92, -0.7 %; repack0
+  +1.6 % / -2.8 %; all pp512 std +/-50-82 ~13 % and the warm ranges overlap). First run after
+  staging was cold (148.73 / 33.20), same cold band as b13762's 190.41 / 34.82. Repack arm
+  unresolved. Gates before/after 33.48/22.39 -> 33.28/21.95 GiB phys/commit; one workload;
+  Ollama idle, WSL Stopped. Latest stageable Windows CUDA tag at claim time stayed b13793: b13795
+  (10:14Z) grew to 18 assets by 10:36Z but ships no `llama-b13795-bin-win-*-x64.zip`.
+
 ## 2026-12-29 llama.cpp b13762 benchmarked on the Qwen4 pack against b13759
 
 - **Task `the-b13762-build-is-benchmarked-on-the-qwen-pack` done and measured.**
