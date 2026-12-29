@@ -4,9 +4,46 @@ Task: strata-v0-2-45-declaration
 Started: 2026-12-29 10:44
 
 ## What this turn changed
+Added the 2026-12-29 Strata v0.2.45 / engine 0.1.97 declaration and the no-bump decision for this box:
+
+- DECLARATION-TEMPLATE.md §1b: v0.2.45 declaration at the top of the dated list (app 0.2.45, Control +
+  every engine 0.1.97 across strata-engine/dsv41/glimmer/hy4/nemochonk/q4_lite, inkling2/ling32 stay
+  0.1.83, 98 assets, feed sequence 171 at 10:24:53Z, build 233fe3b3d560+cuda13.0, Windows CUDA13 main
+  engine 680,746,609 B; vendor RTX 5070 12 GB Compact+MTP row +1-3% PP / +5% 128K gen; #12148 open WDDM
+  prefill PR, #12159 open; #12233/#12236 Unsloth Qwen4 v3.5/UD-Q8_K_XL import blockers; #12221 Flash-Next
+  literal </parameter> tool-arg truncation; determinism cluster #12205/#12204/#12203/#12202/#12201 plus
+  #12144/#12133; q4_lite 0.1.97 AMD Windows/macOS/Linux HIP regressions #12248/#12253/#12246/#12259;
+  no bump on this box).
+- §6: three new field rows (strata_request_order_determinism, strata_flash_next_tool_tag_truncation,
+  strata_q4lite_0197_regressions) in a 2026-12-29 sub-table.
+- §9b: six new void rules (greedy rows without request order/resume state/env flags; v3.5 app import;
+  main engine 0.1.94 tool-call rows with literal </parameter>; q4_lite 0.1.97 on AMD/macOS/Linux HIP;
+  bump expecting #12148; reading the RTX 5070 12 GB row as more than +1-3%/+5%).
+- §11: strata_release "0.2.45" with the 0.1.97/0.1.83 split and no-bump note.
+- §12b: boundary/readback rows for #12148, #12233, #12236, #12221, the determinism cluster, q4_lite
+  0.1.97 regressions, the v0.2.45 engine-version split (no bump), #12196, #12158.
+- Provenance paragraph appended; new docs/evidence/strata-v0-2-45-declaration.md; extended
+  tools/gate-strata-0245.py with the remaining required tokens.
 
 ## What was measured
+No engine or benchmark run. Claim-time refresh via live GitHub API and the release's strata-feed.json
+(asset 964816937, 84,369 B, updated 2026-12-29T11:55:27Z): newest release is still v0.2.45 (created
+2026-12-29T10:31:33Z, published 11:55:40Z, 98 assets, prerelease false; below it v0.2.44 and v0.2.43
+with 33 assets each); feed sequence 171, generated_at 10:24:53Z, app 0.2.45, control 0.1.97, engines
+0.1.97 (Windows CUDA13 main 680,746,609 B, build 233fe3b3d560+cuda13.0, archs
+sm_75/86/89/120/compute_120, min driver 580.65; q4_lite 698,015,380 B, hy4 743,248,511 B, glimmer
+587,738,375 B, nemochonk 578,089,848 B, dsv41 457,400,108 B), inkling2/ling32 0.1.83; tag v0.2.45 ->
+tag object 6e081f9a... -> commit 233fe3b3d56092434d36943ce7128b102cda3534.
+Check run after the last edit: python tools/gate-strata-0245.py -> gate: OK (exit 0);
+python tools/check-docs.py --root . -> ok (exit 0).
 
 ## Not done, and why
+No run, no download, no bump (row kind none; declaration edit only). The bump stays gated on Kevin and
+is not recommended on throughput grounds.
 
 ## What is now fragile
+#12221 is reported against main engine 0.1.94 and is not named among the 0.1.97 fixes, so it is open
+on 0.1.97 until retested. #12148 (WDDM prefill fix) is an open PR rebased onto v0.2.45, not shipped.
+The Unsloth Qwen4 v3.5 pack cannot be imported in the Strata app (#12233) and UD-Q8_K_XL fails to load
+(#12236) until fixed. The determinism cluster is open across engines and makes request order/resume
+state/env flags mandatory fields on greedy Strata rows.
