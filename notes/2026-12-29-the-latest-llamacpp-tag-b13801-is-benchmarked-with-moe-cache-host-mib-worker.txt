@@ -2,11 +2,77 @@
 
 Task: the-latest-llamacpp-tag-b13801-is-benchmarked-with-moe-cache-host-mib
 Started: 2026-12-29 12:23
+Finished: 2026-12-29 13:0x (Windows local, UTC-8)
 
 ## What this turn changed
 
+- `results/b13801/moe-cache-host.json` (new): build b13805 + commit, model file + sha256 (3 shards),
+  per-arm command lines, pp512/tg128 stats per arm, host-tier readback lines and counters, controls,
+  gates before/after, verdict.
+- `docs/evidence/b13801-moe-cache-host.md` (new): claim-time build re-check, staging, instrument
+  substitution, gates, results table with spread, quoted host-tier log lines, verdict, limits.
+- `tools/gate-b13801-moe-cache.py` (strengthened): now checks 40-hex commit, model file + sha256 +
+  shard match, per-arm command line (--moe-cache-mib, --moe-cache-host-mib, -ub 32/512, model),
+  numeric pp512/tg128 mean/min/max/sd/n, host_tier_allocated + readback lines, 9/8 GiB gates
+  before/after, and evidence words + quoted arm means.
+- `docs/evidence/the-latest-llamacpp-tag-b13801-is-benchmarked-with-moe-cache-host-mib.md` (new,
+  bookkeeping): what ran, checks, plan-status absent.
+- Outside the repo: `C:/Users/kevin/ai_bench/staged-llamacpp-b13805` (stage dir, STAGE.json,
+  version.txt, `run_arm.py`, `moe-host-logs/`). Not committed.
+
 ## What was measured
+
+Claim-time latest: newest tag b13806 (tag-only, release 404); newest release b13805 (published
+2026-12-29T16:46:01Z, 36 assets, commit 7bbd213072979b31829186d401fdfd8bd917e655) -> staged and used
+(>= b13801, latest wins). llama zip sha256 7d44b7b4...fe8df, cudart c2bf4cc2...e9cba, both match the
+GitHub digests; llama-cli --version = 1.2.0-dev (build 13805, commit 7bbd21307).
+
+llama-bench in b13805 rejects --moe-cache-host-mib (invalid parameter, exit 1), so measured with
+llama-completion.exe: 512-token prompt (exactly 512 by llama-tokenize) -> pp512; -n 129 -> tg128
+(128 eval runs); flags -ngl 99 -ncmoe 40 -fa on -t 16 -c 1024 -b 2048 -lm mmap -no-cnv -lv 4 --temp 0
+--ignore-eos; prompt Qwen4-35B-A3B Q4_K_M shard 1 sha256 3541f3a4...972c (q2_0 absent). 3 interleaved
+repeats per arm, plus 3x2 no-cache controls. Output text identical in all 18 runs
+(sha256 6d3ed041e6...3998).
+
+Host tier readback at BOTH -ub sizes: allocated 2046.94 MiB, 0.00 MiB pageable, 40 layers host 1213
+slots (11.8%); exit `host hits = 7269, host misses = 33497, fallback experts = 0, host hit rate =
+17.83%` (ub 32) and `host hits = 2964, host misses = 5034, fallback experts = 0, host hit rate =
+37.06%` (ub 512), plus `large batches: 225 expert tensors uploaded from the host cache, 126.56 MiB`
+at ub 512. The "#33248 effective only at -ub <= 32 / falls back to mmap above" claim did not
+reproduce for mmap'd host experts in b13805; the <=32 limit is for experts not in host memory.
+
+Results (mean [min-max], tok/s, n=3):
+- ub 32 + host tier: pp512 55.43 [52.61-60.07] sd 3.31; tg128 41.48 [39.69-44.23] sd 1.97
+- ub 512 + host tier: pp512 174.93 [170.17-180.02] sd 4.03; tg128 49.85 [49.77-50.01] sd 0.11
+- device cache only, ub 32: pp512 59.07 [58.25-59.98] sd 0.71; tg128 37.45 [37.01-38.03] sd 0.43
+- device cache only, ub 512: pp512 180.83 [177.00-183.01] sd 2.72; tg128 47.52 [47.28-47.75] sd 0.19
+- no cache, ub 32: pp512 64.49 [63.57-65.07] sd 0.66; tg128 45.32 [43.53-46.80] sd 1.35
+- no cache, ub 512: pp512 164.32 [163.29-165.69] sd 1.01; tg128 46.20 [45.36-46.66] sd 0.59
+Host tier vs device cache only: tg128 +10.8% (ub 32) and +4.9% (ub 512), ranges disjoint; pp512
+-6.2% / -3.3% (ub 32 ranges overlap). ub 512 vs ub 32 with host tier: pp512 3.16x, tg128 +20.2%
+(borrowed compute-buffer slots raise decode hit rate 76.06% -> 80.72%). vs no cache: ub 512 tg +7.9%,
+ub 32 tg -8.5%.
+
+Gates: session before 32.30 GiB free physical / 22.27 GiB commit; session after 32.42 / 21.92; floors
+9 / 8; every arm above floors; GPU idle 1745 -> 1781 MiB of 12,227; one serial llama-completion
+process at a time; ollama ps empty; WSL Stopped.
 
 ## Not done, and why
 
+- `-ub 1024` (and a >512-token prompt) and ngram-mod were not tested: one prompt shape was the row
+  scope; at -ub 512 a 512-token prompt runs one ubatch.
+- No quality instrument beyond identical output text; no cache-size sweep (2 GiB + 2 GiB chosen to fit
+  the card).
+- `scripts/plan-status.ps1` is absent from `C:/Users/kevin/local-llm-lab`, so the row result was not
+  recorded with it; result is in the evidence, note and results JSON.
+- Not merged or pushed (per brief).
+
 ## What is now fragile
+
+- The pp512 numbers are llama-completion one-shot prompt-eval (cold process, context warmup + clock
+  ramp), not llama-bench steady-state pp512; they are comparable within this row only, not to the
+  b13793 llama-bench row (435 tok/s).
+- The b13805 stage is on the same model 30.63 GiB < 63.46 GiB RAM, so the host tier's disk-bound
+  regime (models larger than RAM) is untested.
+- `host_tier_lines_readback` includes a `memory available` line that varies run to run; the cache and
+  host counters themselves were identical across repeats.
