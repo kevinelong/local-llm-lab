@@ -1,0 +1,17 @@
+{
+  "id": "the-qwen4-iq2-xxs-knowledge-score-is-remeasured-on-b13762",
+  "title": "The Qwen4-35B-A3B UD-IQ2_XXS knowledge-deep facts/paper score is re-measured on the staged llama.cpp b13762 so both instruments read one build",
+  "acceptance": "python tools/gate-qwen4-knowledge-b13762.py must exit 0: results/qwen4-iq2-xxs-knowledge-b13762-2026-12-29.json records a knowledge-deep run (instruments/knowledge-deep-mirror/) of the Qwen4-35B-A3B UD-IQ2_XXS shards (sha256 514843cf...cfa295 and 419b9385...dc4b4) on the staged llama.cpp b13762 (commit 5b90097e9, C:/Users/kevin/ai_bench/staged-llamacpp-b13762) with thinking off (reasoning_setting names the server enable_thinking=false / knob top delivery), the command line, corpus_sha256, facts listed/grounded/numeric_rate, paper mean_words/grounded, repeat_identical true, gates.before and gates.after with free_physical_gib >= 9 and commit_headroom_gib >= 8, one_workload true and server_stopped true; docs/evidence/qwen4-iq2-xxs-knowledge-b13762.md states the measured numbers beside the 2026-12-05 b12994 record (24 of 25 facts, grounded 1.000, numeric rate 1.000, paper 395 words, paper grounding 0.952 at the 512-token reply cap) and says whether b13762 changes them at the current 2048-token cap; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: docs/evidence/qwen4-35b-a3b-iq2-xxs-quality-battery.md (2026-12-29, landed 6c0a2fb) recorded the 30-task battery on staged llama.cpp b13762 (27/30 thinking off, 30/30 effort low) and its Limits section flags that the pack's knowledge-deep score (docs/QWEN4-IQ2-XXS-QUALITY-2026-12-06.md, 24 of 25 facts, grounded 1.000, numeric 1.000, paper 395 words / 0.952) was taken on b12994 under a 512-token reply cap, so the two instruments read different builds and caps. Re-run the knowledge-deep instrument on the staged b13762 (build 5b90097e9) with the pack already on D: (D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf + shard 2) - no download. Use the 2026-12-05 delivery (server --chat-template-kwargs '{\"enable_thinking\": false}', --knob top) or the instrument's --no-thinking if the template now accepts it, and record which; one inference workload at a time, gates before/after, no llama-server left; -ncmoe 16 cleared the 0.5 GiB VRAM floor on this card.",
+  "files": [
+    "tools/gate-qwen4-knowledge-b13762.py",
+    "results/qwen4-iq2-xxs-knowledge-b13762-2026-12-29.json",
+    "docs/evidence/qwen4-iq2-xxs-knowledge-b13762.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 30,
+  "origin": "manager",
+  "status": "pending",
+  "position": 39
+}
