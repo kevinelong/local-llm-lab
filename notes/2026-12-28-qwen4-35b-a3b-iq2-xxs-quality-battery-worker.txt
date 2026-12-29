@@ -5,8 +5,32 @@ Started: 2026-12-28 23:14
 
 ## What this turn changed
 
+- results/qwen4-35b-a3b-iq2-xxs-quality-2026-12-29.json: 30-task battery on Qwen4-35B-A3B UD-IQ2_XXS, two arms.
+- docs/evidence/qwen4-35b-a3b-iq2-xxs-quality-battery.md: evidence note.
+- tools/gate-qwen4-iq2-quality.py was already present at base; unchanged.
+
 ## What was measured
+
+- Pack D:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf (+ 00002), sha256 514843cf... (shard 1)
+  and 419b9385... (shard 2), revision 85a51187 - re-hashed, matches the 2026-12-05 record; no download.
+- Engine llama.cpp b13762 (1.2.0-dev, build 13762, commit 5b90097e9), flags -c 8192 -np 1 -ngl 99 -ncmoe 16
+  -t 16 -fa on; 2,411 MiB VRAM free while serving; gates 34.21 GiB phys / 22.57 GiB commit before load.
+- Primary arm thinking off (server default enable_thinking=false, the knowledge-deep delivery): 27/30 (0.900),
+  all 30 finish=stop, wall 15.91 s; the 3 failures are exactly_five_words ("Water falls from clouds", 4 words).
+- Diagnostic arm --reasoning-effort low (the Muse Glimmer 30/30 setting): 30/30 (1.000), all stop, wall 36.96 s;
+  exactly_five_words becomes "Water falls from gray clouds" (5 words, 381 chars reasoning).
+- One inference workload at a time: two servers run sequentially, port clear and GPU ~1.9 GiB between arms,
+  Ollama idle (/api/ps empty), WSL Stopped.
+- Comparison: knowledge-deep (2026-12-05/06) facts 24/25, grounded 1.000, numeric 1.000, paper 395 words/0.952;
+  Muse Glimmer 30/30 at --reasoning-effort low on b13515. This pack reaches 30/30 only at low effort, 27/30 at off.
 
 ## Not done, and why
 
+- No long-context, tool-call or KLD measurement (the 30-task battery is the row's scope; knowledge-deep owns
+  the facts/paper axis).
+
 ## What is now fragile
+
+- The 27/30 vs 30/30 split is one task and setting-dependent; both are deterministic across 3 runs, but 1/30 = 3.33 pp.
+- Pack tested is the 2026-12-05 revision 85a51187; upstream unsloth moved to 61e125a455 with larger shards on
+  2026-12-28, not tested here.
