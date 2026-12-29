@@ -5,8 +5,33 @@ Started: 2026-12-29 02:14
 
 ## What this turn changed
 
+- Staged llama.cpp b13793 into C:/Users/kevin/ai_bench/staged-llamacpp-b13793 (outside this repo):
+  llama-b13793-bin-win-cuda-13.5-x64.zip (230,871,160 B) and
+  cudart-llama-bin-win-cuda-13.5-x64.zip (426,314,199 B), both sha256-verified against the GitHub
+  asset digests, extracted flat into bin/ (56 files), plus STAGE.json, release-b13793.json and
+  version.txt.
+- Wrote docs/evidence/the-latest-llamacpp-tag-b13793-is-staged-with-checksum-verified-assets.md.
+- tools/gate-b13793-stage.py already existed on the branch base and was not modified.
+
 ## What was measured
+
+- Claim-time release check 2026-12-29T10:16Z: b13795 (10:14:14Z) ships 1 asset only (ubuntu cudart
+  tar.gz), no Windows CUDA x64 llama zip, so b13793 (2026-12-29T07:26:41Z, 36 assets,
+  target_commitish e7cf044795a45a80a7882f2399a462ab7135e521) is the latest stageable Windows CUDA tag.
+- Digests: llama zip sha256 e0e1c673cfb817618de6046e97704a85313448d50eaa020bfa7c5f176627edba matches
+  GitHub digest; cudart zip sha256 c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba
+  matches and is unchanged from b13762.
+- bin/llama-cli.exe --version: "version: 1.2.0-dev (build 13793, commit e7cf04479)".
+- python tools/gate-b13793-stage.py -> "gate-b13793-stage: OK ... build 13793 runs", exit 0.
 
 ## Not done, and why
 
+- No benchmark or model load (staging row only; the b13793 benchmark row is separate).
+- scripts/plan-status.ps1 is absent from the worktree and from C:/Users/kevin/local-llm-lab/scripts/,
+  so the plan-state result line could not be recorded with it; result is in this note and evidence.
+
 ## What is now fragile
+
+- b13795's asset list may still be growing; if a Windows CUDA 13.5 x64 zip appears under b13795, the
+  next staging row should target b13795.
+- tools/gate-b13793-stage.py hard-codes b13793's commit and digests; a re-target must edit it.
