@@ -4,9 +4,19 @@ Task: ollama-v0-40-26-declaration-and-tool-call-block
 Started: 2026-12-29 11:14
 
 ## What this turn changed
+- DECLARATION-TEMPLATE.md: new 2026-12-29 Ollama entry in 1c (v0.40.26 stable, unchanged since 12-24, created 12-24T04:00:55Z published 12-24T04:43:37Z, llama.cpp b13665, pin 0.40.6; readbacks #21046 qwen4 parser tail drop after plain-text <tool_call> with no tools, #21039 parallel function calls split in Responses history, #21027 machine-code CUDA kernels PR, #21038 auto MoE expert cache PR Linux CUDA one slot; carried #20993/#20982/#20984/#20970/#20986/#20983/#20997/#20976/#20989/#20980/#20987/#20966); new dated §6 tool-call/tail/parallel field block (qwen4_parser_tool_call_tail, parallel_function_calls_responses_history, ollama_moe_auto_expert_cache, cuda_kernels_machine_code); §11 ollama_release line -> v0.40.26; provenance paragraph appended.
+- tools/gate-ollama-04026.py: strengthened to require both files to carry 0.40.26, 0.40.6, #21046/#21039/#21027/#21038 and tool/tail/parallel, plus detail tokens unchanged, 12-24, qwen4, <tool_call>, Responses, machine code, Linux CUDA, one slot.
+- docs/evidence/ollama-v0-40-26-declaration-and-tool-call-block.md added with change, live refresh table, checks and limitation.
 
 ## What was measured
+- Claim-time live API re-check (~19:20Z 12-29): newest Ollama release v0.40.26 (published 2026-12-24T04:43:37Z, created 04:00:55Z) unchanged; #21046 open issue, #21039/#21027/#21038 open PRs; host `ollama --version` 0.40.22 (not the declared 0.40.6 pin).
+- python tools/gate-ollama-04026.py: base exit 1 (evidence missing), after edits exit 0 "gate: OK - Ollama v0.40.26 declaration and tool-call/tail/parallel block recorded".
+- python tools/check-docs.py --root .: exit 0 (342 markdown files, 55 rows).
+- No run/download/install/engine start.
 
 ## Not done, and why
+- No Ollama bump or benchmark: v0.40.26 unchanged since 12-24 and none of the 12-29 items changes a recorded row; row is an edit only.
 
 ## What is now fragile
+- #21046/#21039/#21027/#21038 states were open at 12-29 ~19:20Z; if any merges or v0.40.27 ships, the 1c/§6 entries need a dated update.
+- Host binary (0.40.22) differs from the declared 0.40.6 pin; do not quote the host version as the pin.
