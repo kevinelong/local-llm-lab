@@ -1,0 +1,12 @@
+# The --repack 0 arm of llama.cpp b13793 is measured with three separate invocations against the default repack and the spread is recorded - the-repack-arm-is-measured-with-repeats
+
+Task: the-repack-arm-is-measured-with-repeats
+Started: 2026-12-29 03:15
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
