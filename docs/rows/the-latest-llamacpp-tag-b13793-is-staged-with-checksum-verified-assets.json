@@ -1,0 +1,15 @@
+{
+  "id": "the-latest-llamacpp-tag-b13793-is-staged-with-checksum-verified-assets",
+  "title": "The latest llama.cpp tag b13793 is staged under ai_bench with checksum-verified Windows CUDA assets",
+  "acceptance": "python tools/gate-b13793-stage.py must exit 0: C:/Users/kevin/ai_bench/staged-llamacpp-b13793/STAGE.json names tag b13793 and its 40-hex target_commitish, records llama-b13793-bin-win-cuda-13.5-x64.zip and a cudart zip asset with the GitHub sha256 digest and matching local files, and bin/llama-cli.exe --version reports build 13793",
+  "note": "Rule: test the latest build, not the backlog, and re-check the newest release at claim time. 2026-12-29T08:1xZ GitHub releases (docs/evidence/b13762-results.md, landed 2026-12-29) read: **b13793** (2026-12-29T07:26:41Z, 36 assets, llama-b13793-bin-win-cuda-13.5-x64.zip present), b13792, then b13762 (staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13762). b13793 is not staged here and the b13762 results note names a follow-up staging/benchmark row. Record the tag's target_commitish and the GitHub asset digests at claim time, download the two Windows CUDA 13.5 x64 assets into C:/Users/kevin/ai_bench/staged-llamacpp-b13793, write STAGE.json in the same shape as staged-llamacpp-b13762/STAGE.json with the local sha256 beside each digest, extract bin/, and verify llama-cli --version reports build 13793. Check free space on C: and D: first and state the number beside the download size; keep staging on C: (as b13762 did) and record what was downloaded, from where, at which revision and with what hash in docs/evidence/the-latest-llamacpp-tag-b13793-is-staged-with-checksum-verified-assets.md.",
+  "files": [
+    "tools/gate-b13793-stage.py",
+    "docs/evidence/the-latest-llamacpp-tag-b13793-is-staged-with-checksum-verified-assets.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "the-b13793-build-is-benchmarked-on-the-qwen-pack",
+  "depends_on": [
+    "the-latest-llamacpp-tag-b13793-is-staged-with-checksum-verified-assets"
+  ],
+  "title": "The staged llama.cpp tag b13793 is benchmarked on the staged Qwen pack against b13762 and the numbers are recorded",
+  "acceptance": "python tools/gate-b13793-results.py must exit 0: results/b13793/repack-pair.json records llama-bench runs for build b13793 and build b13762 after staging, names the model file and sha256, the command line, and at least pp512 and tg128 means from 3 repetitions, and docs/evidence/b13793-results.md states the measured numbers and whether b13793 improves on or regresses from b13762; python tools/check-docs.py --root . must exit 0",
+  "note": "Rule: test the latest build rather than the backlog. b13793 (2026-12-29T07:26:41Z, 36 assets) is the build to measure next; the note in docs/evidence/b13762-results.md (landed 2026-12-29) records it as the follow-up staging/benchmark row, and staging is the row the-latest-llamacpp-tag-b13793-is-staged-with-checksum-verified-assets. Run the same repack pair (default repack vs --repack 0) on the same pack and flags the b13762 row used: llama-bench -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf (all 3 shards re-hashed, shard 1 sha256 3541f3a4...) -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3, changing only the build path (C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe). The comparison record is results/b13762/repack-pair.json: b13762 default 436.96 +/- 57.68 pp512 / 47.09 +/- 0.34 tg128, --repack 0 440.45 / 46.58; b13762 equals b13759 within noise. One inference workload at a time; the lab gates (>= 9 GiB free physical, >= 8 GiB commit headroom) are never lowered; stop the server afterwards and record gates before/after in docs/evidence/b13793-results.md.",
+  "files": [
+    "tools/gate-b13793-results.py",
+    "results/b13793/repack-pair.json",
+    "docs/evidence/b13793-results.md",
+    "CONTINUE-HERE.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 30,
+  "origin": "manager",
+  "status": "pending"
+}
