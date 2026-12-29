@@ -43,7 +43,10 @@ if not isinstance(arms, dict):
     fail("repack-repeats.json must hold an arms object with repack_default and repack_0")
 
 for arm in ("repack_default", "repack_0"):
-    runs = arms.get(arm)
+    entry = arms.get(arm)
+    if not isinstance(entry, dict):
+        fail("arm %s must be an object holding runs, means and standard deviations" % arm)
+    runs = entry.get("runs")
     if not isinstance(runs, list) or len(runs) < 3:
         fail("arm %s records fewer than 3 separate invocations" % arm)
     for r in runs:
@@ -54,15 +57,17 @@ for arm in ("repack_default", "repack_0"):
         for key in ("pp512", "tg128"):
             if not isinstance(r.get(key), (int, float)):
                 fail("an invocation in arm %s has no numeric %s" % (arm, key))
-    for key in ("pp512_mean", "tg128_mean"):
-        if not isinstance(arms[arm].get(key), (int, float)):
+    for key in ("pp512_mean", "pp512_sd", "tg128_mean", "tg128_sd"):
+        if not isinstance(entry.get(key), (int, float)):
             fail("arm %s has no numeric %s" % (arm, key))
 
 with open(REPORT, encoding="utf-8") as fh:
     text = fh.read()
-for token in ("b13793", "repack", "pp512", "tg128"):
+for token in ("b13793", "repack", "pp512", "tg128", "spread"):
     if token not in text:
         fail("docs/evidence/repack-arm-repeats.md does not name %s" % token)
+if not ("does NOT improve" in text or "does not improve" in text):
+    fail("docs/evidence/repack-arm-repeats.md does not state whether the default repack improves on --repack 0")
 
 print("gate: OK - both repack arms of b13793 measured with repeats")
 sys.exit(0)

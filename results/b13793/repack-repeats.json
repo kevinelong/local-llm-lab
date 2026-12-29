@@ -1,0 +1,180 @@
+{
+  "task": "the-repack-arm-is-measured-with-repeats",
+  "date": "2026-12-29",
+  "build": "b13793",
+  "build_version": "1.2.0-dev (build 13793, commit e7cf04479)",
+  "build_commit": "e7cf044795a45a80a7882f2399a462ab7135e521",
+  "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe",
+  "binary_sha256": "874ebc736878e580447e1fdf46c3183d68737f15031b6a0035796aaa181d18d1",
+  "binary_impl_sha256": "ccb6cae50e4a664e62bb2c134e50f4940f4518c6f46c5b97ff4d879cba254127",
+  "model": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "model_sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+  "model_description": "ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M, 3 shards, 30.63 GiB; all three shards re-hashed 2026-12-29 (sha256sum, 48 s) and matching the published values",
+  "model_shards": [
+    {
+      "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "bytes": 10948032,
+      "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+      "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+      "bytes": 27989660224,
+      "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+      "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+      "bytes": 4897230240,
+      "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+  ],
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070, 12227 MiB (nvidia-smi), compute capability 12.0, driver 13.4, CUDA runtime 13.4",
+    "cpu": "Intel Core Ultra 9 285 (24 logical, Arrow Lake 8P+16E), -t 16",
+    "os": "Windows 10.0.26300",
+    "flags": "-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+    "llama_bench_invocation": "-p 512 -n 128 -r 3 (the +/- printed by llama-bench is the spread over the 3 repetitions inside one invocation)",
+    "gates_before": "free physical 34.04 GiB (floor 9), commit free 23.26 GiB (floor 8); GPU 1851 MiB idle; no llama-bench/llama-server/Strata process, ollama ps empty, WSL Stopped",
+    "gates_after": "free physical 34.03 GiB, commit free 23.25 GiB; GPU 1851 MiB",
+    "contention_note": "A first attempt at 03:20 local ran while the stopmotion250 nightly Blender render (pid 66248, started 03:00:02, 716 poses on CPU) was using ~25 cores; its readings were pp512 149-307 and tg128 2.17-2.88 tok/s and are preserved void under C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats-CONTAMINATED-blender/. The recorded run below started at 03:35:15 local, after the nightly pipeline exited at 03:33:01 (status.json result ok), with CPU idle and GPU 1851 MiB."
+  },
+  "protocol": {
+    "order": "default-warmup (discarded), repack0-warmup (discarded), then three interleaved warm rounds: default-r1, repack0-r1, default-r2, repack0-r2, default-r3, repack0-r3",
+    "discarded": "each arm's first invocation after the previous runs was excluded from the mean as the post-cold/warm-up observation, as the b13793 row excluded its first warm invocation",
+    "counted": "3 separate llama-bench invocations per arm; per-invocation pp512/tg128 are the mean printed by llama-bench over its -r 3 repetitions",
+    "arm_mean_sd": "mean and sample standard deviation (n-1) computed across the 3 counted invocations",
+    "stdout_logs": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/<label>.json (stdout) and <label>.err (stderr)"
+  },
+  "arms": {
+    "repack_default": {
+      "description": "default repack (llama-bench --repack 1 default, no --repack flag passed)",
+      "warmup_discarded": {
+        "label": "default-warmup",
+        "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+        "exit": 0,
+        "pp512": 267.11,
+        "pp512_sd_within": 35.34,
+        "tg128": 40.8,
+        "tg128_sd_within": 2.62,
+        "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/default-warmup.json"
+      },
+      "runs": [
+        {
+          "label": "default-r1",
+          "invocation": 1,
+          "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+          "exit": 0,
+          "pp512": 446.48,
+          "pp512_sd_within": 53.05,
+          "tg128": 47.2,
+          "tg128_sd_within": 0.42,
+          "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/default-r1.json"
+        },
+        {
+          "label": "default-r2",
+          "invocation": 2,
+          "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+          "exit": 0,
+          "pp512": 442.42,
+          "pp512_sd_within": 55.66,
+          "tg128": 47.66,
+          "tg128_sd_within": 0.59,
+          "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/default-r2.json"
+        },
+        {
+          "label": "default-r3",
+          "invocation": 3,
+          "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+          "exit": 0,
+          "pp512": 444.17,
+          "pp512_sd_within": 49.91,
+          "tg128": 47.22,
+          "tg128_sd_within": 0.63,
+          "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/default-r3.json"
+        }
+      ],
+      "pp512_mean": 444.35666666666665,
+      "pp512_sd": 2.0363050172355523,
+      "pp512_min": 442.42,
+      "pp512_max": 446.48,
+      "pp512_sd_within_mean": 52.873333333333335,
+      "tg128_mean": 47.36,
+      "tg128_sd": 0.26,
+      "tg128_min": 47.2,
+      "tg128_max": 47.66,
+      "tg128_sd_within_mean": 0.5466666666666666
+    },
+    "repack_0": {
+      "description": "--repack 0 arm (flag passed on the command line; the llama-bench table shows the rpk column = 0)",
+      "warmup_discarded": {
+        "label": "repack0-warmup",
+        "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+        "exit": 0,
+        "pp512": 446.46,
+        "pp512_sd_within": 59.99,
+        "tg128": 47.54,
+        "tg128_sd_within": 0.56,
+        "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/repack0-warmup.json"
+      },
+      "runs": [
+        {
+          "label": "repack0-r1",
+          "invocation": 1,
+          "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+          "exit": 0,
+          "pp512": 442.62,
+          "pp512_sd_within": 55.07,
+          "tg128": 47.39,
+          "tg128_sd_within": 0.44,
+          "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/repack0-r1.json"
+        },
+        {
+          "label": "repack0-r2",
+          "invocation": 2,
+          "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+          "exit": 0,
+          "pp512": 447.62,
+          "pp512_sd_within": 53.34,
+          "tg128": 47.34,
+          "tg128_sd_within": 0.45,
+          "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/repack0-r2.json"
+        },
+        {
+          "label": "repack0-r3",
+          "invocation": 3,
+          "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bin/llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 --repack 0",
+          "exit": 0,
+          "pp512": 445.27,
+          "pp512_sd_within": 57.29,
+          "tg128": 47.4,
+          "tg128_sd_within": 0.34,
+          "stdout_log": "C:/Users/kevin/ai_bench/staged-llamacpp-b13793/bench-logs-repeats/repack0-r3.json"
+        }
+      ],
+      "pp512_mean": 445.17,
+      "pp512_sd": 2.5015399168898757,
+      "pp512_min": 442.62,
+      "pp512_max": 447.62,
+      "pp512_sd_within_mean": 55.233333333333334,
+      "tg128_mean": 47.376666666666665,
+      "tg128_sd": 0.03214550200636213,
+      "tg128_min": 47.34,
+      "tg128_max": 47.4,
+      "tg128_sd_within_mean": 0.41
+    }
+  },
+  "comparison": {
+    "pp512_diff_default_minus_repack0": -0.8133333333333314,
+    "pp512_pct": -0.1827,
+    "tg128_diff_default_minus_repack0": -0.016666666666662137,
+    "tg128_pct": -0.0352,
+    "diff_vs_between_invocation_sd": "pp512: 0.81 t/s difference against 2.04 (default) and 2.50 (repack 0) sample sd over 3 invocations and ~52.9/55.2 within-invocation sd over -r 3; tg128: 0.02 t/s difference against 0.26/0.03 between-invocation sd and 0.55/0.41 within-invocation sd",
+    "spread_definition": "measurement spread is the spread of the same arm repeated: between-invocation sample sd and range (pp512 default 442.42-446.48 = 4.06 t/s; repack0 442.62-447.62 = 5.00 t/s; tg128 default 47.20-47.66 = 0.46 t/s; repack0 47.34-47.40 = 0.06 t/s), plus the +/- printed by llama-bench within one invocation (pp512 49.91-57.29 t/s, tg128 0.34-0.63 t/s)",
+    "verdict": "The default repack does NOT improve on --repack 0 beyond the measurement spread. The arm means differ by -0.18 % on pp512 (-0.81 t/s) and -0.04 % on tg128 (-0.02 t/s), both smaller than the between-invocation spread (pp512 2.0-2.5 t/s sd, tg128 0.03-0.26 t/s sd) and far inside the within-invocation pp512 spread (+/-50-57 t/s). The default repack is not a measurable speed lever on this pack, build and flags."
+  },
+  "notes": [
+    "Single session, one process per invocation, one prompt shape (pp512/tg128), one model, one card; no quality or text-identity claim was made or measured.",
+    "The b13793 row's single-pair reading (default 435.59 / 47.07 against --repack 0 431.00 / 42.97) is consistent with this repeats run for pp512; its 42.97 tg128 for --repack 0 does not reproduce here (47.38 mean over 3 invocations). The 42.97 was one invocation taken during the earlier sequence after the cold default arm, and is inside the earlier row's stated run-to-run spread.",
+    "The 'rpk' column appears only on the --repack 0 tables and reads 0, confirming the flag reached llama-bench.",
+    "The first attempt's void run is kept because a render (stopmotion250 nightly Blender) started at 03:00 local and used ~25 CPU cores; contamination is not subtracted, the sequence was stopped and rerun on an idle box."
+  ]
+}

@@ -5,8 +5,39 @@ Started: 2026-12-29 03:15
 
 ## What this turn changed
 
+- `results/b13793/repack-repeats.json` - new; 3 counted llama-bench invocations per arm (default
+  repack and `--repack 0`) on b13793 plus the discarded first invocation per arm, model shard
+  sha256s, command lines, per-invocation pp512/tg128, per-arm means/sds.
+- `docs/evidence/repack-arm-repeats.md` - new; verdict and method.
+- `tools/gate-repack-arm-repeats.py` - fixed a contradiction in the arms check (it demanded
+  `arms[arm]` be both a list of runs and a dict holding means/sds); now checks `arms[arm]` is a
+  dict with `runs` (>=3, command + numeric pp512/tg128 each), numeric means and sds, and that the
+  evidence states the verdict.
+- `CONTINUE-HERE.md` - entry for this row.
+
 ## What was measured
+
+- Build b13793 (`e7cf04479`), pack `D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf`
+  (all 3 shards re-hashed, matching), flags `-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512
+  -p 512 -n 128 -r 3`.
+- Default repack: pp512 446.48, 442.42, 444.17 -> mean 444.36 sd 2.04; tg128 47.20, 47.66,
+  47.22 -> mean 47.36 sd 0.26.
+- `--repack 0`: pp512 442.62, 447.62, 445.27 -> mean 445.17 sd 2.50; tg128 47.39, 47.34, 47.40
+  -> mean 47.38 sd 0.03.
+- Difference -0.18 % pp512 / -0.04 % tg128, inside the spread; verdict: default repack does not
+  improve on --repack 0.
+- Void first attempt: stopmotion250 nightly Blender render (03:00-03:30 local) crowded the CPU;
+  logs preserved in `bench-logs-repeats-CONTAMINATED-blender/`, rerun at 03:35 local on an idle
+  box.
+- Checks: `python tools/gate-repack-arm-repeats.py` exit 0, `python tools/check-docs.py --root .`
+  exit 0.
 
 ## Not done, and why
 
+- Nothing; only this task was attempted. No quality/text-identity claim measured (not in scope).
+
 ## What is now fragile
+
+- The recorded numbers are single-session, one prompt shape; pp512's within-invocation sd
+  (+/-50-57) dwarfs any repack effect. Future benchmark runs must check no nightly Blender render
+  is active (it starts at 03:00 local and runs ~33 min).
