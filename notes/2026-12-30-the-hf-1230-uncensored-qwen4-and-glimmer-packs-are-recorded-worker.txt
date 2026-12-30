@@ -5,8 +5,42 @@ Started: 2026-12-30 01:14
 
 ## What this turn changed
 
+- `docs/evidence/hf-1230-packs.md` (new): records the eight 12-30 HF creations from the
+  release poll with claim-time API reads (2026-12-30T09:15Z UTC), full 40-char revision
+  shas, gated flags, file counts, sizes and a per-repo GGUF-stageable / empty /
+  non-GGUF classification, plus "no download" and "no declaration made".
+- `DECLARATION-TEMPLATE.md`: §2 gained a dated 2026-12-30 paragraph recording the
+  survey and that no declaration was made (no pack_revision pin); the provenance tail
+  records the edit.
+- `tools/gate-hf-1230.py` already existed at base and was not modified.
+
 ## What was measured
+
+- Claim-time HF API read at 2026-12-30T09:15Z UTC: all 8 repos exist, all `gated: false`,
+  none 404. GGUF stageable: `Eyesix/Muse-Glimmer-1.5-30B-eoc-GGUF`
+  (`8d59877d3b7190561cd3e08ac253c62a9e361425`, 1 GGUF 10,384,134,400 B, 2.982 bpw claimed)
+  and `loyaltdsgrdg/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF`
+  (`b431d85ae336ace87035b42344fc49fdab3966e4`, 46 GGUFs incl. GSQ-RCO IQ2_S/3_S/3_XXS/Q2_K_XL
+  and UD-IQ4_XS..UD-Q8_K_XL, mmproj BF16, LoRA). Non-GGUF: `yangyang686/NemoChonk-Nano-95B-oMLX-turbo`
+  (oMLX patch code only, no weights), `xolang/xo-atlas-95b-a3b-mxfp4` (MXFP4 safetensors +
+  xollm), `sanlux/Qwen4-35B-A3B-Uncensored-MXFP8-Basalt` (single `.basalt` 61,741,666,707 B),
+  `intel-ai/Inkling-2-Small-MXFP4-AutoRound` (24 MXFP4 safetensors shards, 374.8 GB).
+  Empty/not stageable: `SleeeepyZhou/Qwen4-35B-A3B-Core-6B-Uncensored` (only `.gitattributes`,
+  README 404) and `rSalone/Agent-Venus-125BA6B-uncensored-85GB-GGUF` (README only, no GGUF
+  file uploaded at claim time).
+- Nothing downloaded, no model loaded, no engine started.
+- `python tools/gate-hf-1230.py` -> `gate: OK ...` exit 0 (base failed with missing evidence,
+  exit 1).
+- `python tools/check-docs.py --root .` -> `check-docs: ok` (354 markdown files, 60 rows),
+  exit 0.
 
 ## Not done, and why
 
+- No download or staging: both GGUF-stageable candidates and the empty GGUF-named repo stay
+  candidate-only; D: space was not checked because no download was requested.
+
 ## What is now fragile
+
+- `rSalone/Agent-Venus-125BA6B-uncensored-85GB-GGUF` may gain its advertised 83.4 GB GGUF
+  later; a future row must re-read the tree before staging.
+- `SleeeepyZhou/Qwen4-35B-A3B-Core-6B-Uncensored` is an empty repo at claim time.
