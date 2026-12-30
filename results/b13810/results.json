@@ -1,0 +1,366 @@
+{
+ "task": "the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack",
+ "date": "2026-12-29",
+ "build": "b13810",
+ "build_commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+ "build_version": "1.2.0-dev (build 13810, commit 2bbde6cd1)",
+ "build_published_at": "2026-12-29T23:46:57Z",
+ "build_binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810/bin/llama-bench.exe",
+ "build_release_asset": "llama-b13810-bin-win-cuda-13.5-x64.zip",
+ "build_release_asset_sha256": "2a3cc52466584f68a44306c59bdb2bafd0f6af91611ba20de95c5ce8e1aa39d8",
+ "build_cudart_asset_sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
+ "model": {
+  "file": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+  "bytes": 10948032,
+  "pack": "ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M (3 shards, 30.63 GiB, qwen4exp 35B.A3B Q4_K - Medium, 55.52 B params)",
+  "sha256_rechecked": "2026-12-29: all three shards re-hashed in this session and match the values recorded for b13793/b13762",
+  "shards": [
+   {
+    "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "bytes": 10948032,
+    "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+   },
+   {
+    "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+    "bytes": 27989660224,
+    "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+   },
+   {
+    "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+    "bytes": 4897230240,
+    "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+   }
+  ]
+ },
+ "environment": {
+  "gpu": "NVIDIA GeForce RTX 5070, 12227 MiB (llama-bench reports 12199 MiB), compute capability 12.0, CUDA driver/runtime 13.4, VMM yes",
+  "cpu": "Intel Core Ultra 9 285 (8P+16E, 24 logical), -t 16, cpu backend ggml-cpu-alderlake.dll",
+  "os": "Windows 10.0.26300",
+  "flags": "-ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3",
+  "repack_flag_note": "llama-bench b13810 exposes --repack <0|1> (default 1); the JSON 'repack' field reads true on every default arm and false on every --repack 0 arm. The off arm is --repack 0.",
+  "latest_tag_note": "Claim-time re-check of repos/ggml-org/llama.cpp/releases (2026-12-29 ~18:45 local / 2026-12-30T02:45Z): b13810 (2026-12-29T23:46:57Z, 36 assets, commit 2bbde6cd123cb9e344cb7fe4f58746c7f28a204d) is the newest release; b13809, b13808, b13807, b13806 older. Staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13810 (staging row), gate-b13810-stage passes.",
+  "ambient_note": "Before the recorded sequence the pack was loaded once by a discarded warm-up default invocation (23.0 s wall; pp512 300.57 +/- 22.37, tg128 44.68 +/- 0.67, markdown output because -o json was added after it), so the recorded six invocations start warm. Order recorded: default, repack0, default, repack0, default, repack0 (three invocations per arm, interleaved). Wall time per invocation 19.2-21.4 s. One inference workload at a time; ollama resident but idle, no llama-server or Strata process, WSL Stopped."
+ },
+ "command_lines": {
+  "default": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json",
+  "repack0": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json --repack 0"
+ },
+ "arms": {
+  "default": {
+   "command_line": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json",
+   "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810/bin/llama-bench.exe",
+   "repack_flag": null,
+   "repack_field_reported_by_bench": true,
+   "invocations": [
+    1,
+    3,
+    5
+   ],
+   "pp512": {
+    "mean": 436.977,
+    "sd": 5.038,
+    "median": 436.498,
+    "min": 432.196,
+    "max": 442.238,
+    "n": 3,
+    "samples": [
+     442.238,
+     432.196,
+     436.498
+    ],
+    "within_invocation_sd": [
+     57.267,
+     58.359,
+     57.159
+    ],
+    "spread": 10.042
+   },
+   "tg128": {
+    "mean": 46.253,
+    "sd": 1.79,
+    "median": 46.514,
+    "min": 44.347,
+    "max": 47.899,
+    "n": 3,
+    "samples": [
+     47.899,
+     44.347,
+     46.514
+    ],
+    "within_invocation_sd": [
+     0.899,
+     1.042,
+     0.661
+    ],
+    "spread": 3.552
+   }
+  },
+  "repack0": {
+   "command_line": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json --repack 0",
+   "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810/bin/llama-bench.exe",
+   "repack_flag": "0",
+   "repack_field_reported_by_bench": false,
+   "invocations": [
+    2,
+    4,
+    6
+   ],
+   "pp512": {
+    "mean": 411.144,
+    "sd": 59.375,
+    "median": 441.865,
+    "min": 342.703,
+    "max": 448.865,
+    "n": 3,
+    "samples": [
+     448.865,
+     342.703,
+     441.865
+    ],
+    "within_invocation_sd": [
+     59.983,
+     44.653,
+     64.974
+    ],
+    "spread": 106.162
+   },
+   "tg128": {
+    "mean": 46.049,
+    "sd": 1.544,
+    "median": 46.59,
+    "min": 44.307,
+    "max": 47.25,
+    "n": 3,
+    "samples": [
+     47.25,
+     44.307,
+     46.59
+    ],
+    "within_invocation_sd": [
+     0.61,
+     0.384,
+     0.529
+    ],
+    "spread": 2.943
+   }
+  }
+ },
+ "runs": [
+  {
+   "arm_index": 1,
+   "arm": "default",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json",
+   "exit": 0,
+   "wall_s": 19.3,
+   "repack_field": true,
+   "pp512_mean": 442.238,
+   "pp512_sd": 57.267,
+   "pp512_samples": [
+    382.528,
+    447.486,
+    496.7
+   ],
+   "tg128_mean": 47.899,
+   "tg128_sd": 0.899,
+   "tg128_samples": [
+    47.018,
+    47.865,
+    48.814
+   ],
+   "n_prompt": 512,
+   "n_gen": 128,
+   "n_threads": 16,
+   "n_batch": 2048,
+   "n_ubatch": 512,
+   "n_gpu_layers": 99,
+   "n_cpu_moe": 40,
+   "flash_attn": "1",
+   "build_number": 13810,
+   "build_commit": "2bbde6cd1"
+  },
+  {
+   "arm_index": 2,
+   "arm": "repack0",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json --repack 0",
+   "exit": 0,
+   "wall_s": 19.2,
+   "repack_field": false,
+   "pp512_mean": 448.865,
+   "pp512_sd": 59.983,
+   "pp512_samples": [
+    388.476,
+    449.685,
+    508.433
+   ],
+   "tg128_mean": 47.25,
+   "tg128_sd": 0.61,
+   "tg128_samples": [
+    46.794,
+    47.012,
+    47.943
+   ],
+   "n_prompt": 512,
+   "n_gen": 128,
+   "n_threads": 16,
+   "n_batch": 2048,
+   "n_ubatch": 512,
+   "n_gpu_layers": 99,
+   "n_cpu_moe": 40,
+   "flash_attn": "1",
+   "build_number": 13810,
+   "build_commit": "2bbde6cd1"
+  },
+  {
+   "arm_index": 3,
+   "arm": "default",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json",
+   "exit": 0,
+   "wall_s": 20.0,
+   "repack_field": true,
+   "pp512_mean": 432.196,
+   "pp512_sd": 58.359,
+   "pp512_samples": [
+    371.647,
+    436.855,
+    488.085
+   ],
+   "tg128_mean": 44.347,
+   "tg128_sd": 1.042,
+   "tg128_samples": [
+    45.283,
+    44.533,
+    43.224
+   ],
+   "n_prompt": 512,
+   "n_gen": 128,
+   "n_threads": 16,
+   "n_batch": 2048,
+   "n_ubatch": 512,
+   "n_gpu_layers": 99,
+   "n_cpu_moe": 40,
+   "flash_attn": "1",
+   "build_number": 13810,
+   "build_commit": "2bbde6cd1"
+  },
+  {
+   "arm_index": 4,
+   "arm": "repack0",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json --repack 0",
+   "exit": 0,
+   "wall_s": 21.4,
+   "repack_field": false,
+   "pp512_mean": 342.703,
+   "pp512_sd": 44.653,
+   "pp512_samples": [
+    295.735,
+    347.764,
+    384.609
+   ],
+   "tg128_mean": 44.307,
+   "tg128_sd": 0.384,
+   "tg128_samples": [
+    43.979,
+    44.212,
+    44.73
+   ],
+   "n_prompt": 512,
+   "n_gen": 128,
+   "n_threads": 16,
+   "n_batch": 2048,
+   "n_ubatch": 512,
+   "n_gpu_layers": 99,
+   "n_cpu_moe": 40,
+   "flash_attn": "1",
+   "build_number": 13810,
+   "build_commit": "2bbde6cd1"
+  },
+  {
+   "arm_index": 5,
+   "arm": "default",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json",
+   "exit": 0,
+   "wall_s": 19.7,
+   "repack_field": true,
+   "pp512_mean": 436.498,
+   "pp512_sd": 57.159,
+   "pp512_samples": [
+    376.261,
+    443.254,
+    489.978
+   ],
+   "tg128_mean": 46.514,
+   "tg128_sd": 0.661,
+   "tg128_samples": [
+    45.933,
+    46.376,
+    47.234
+   ],
+   "n_prompt": 512,
+   "n_gen": 128,
+   "n_threads": 16,
+   "n_batch": 2048,
+   "n_ubatch": 512,
+   "n_gpu_layers": 99,
+   "n_cpu_moe": 40,
+   "flash_attn": "1",
+   "build_number": 13810,
+   "build_commit": "2bbde6cd1"
+  },
+  {
+   "arm_index": 6,
+   "arm": "repack0",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13810\\bin\\llama-bench.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128 -r 3 -o json --repack 0",
+   "exit": 0,
+   "wall_s": 19.5,
+   "repack_field": false,
+   "pp512_mean": 441.865,
+   "pp512_sd": 64.974,
+   "pp512_samples": [
+    372.331,
+    452.233,
+    501.032
+   ],
+   "tg128_mean": 46.59,
+   "tg128_sd": 0.529,
+   "tg128_samples": [
+    46.014,
+    46.705,
+    47.052
+   ],
+   "n_prompt": 512,
+   "n_gen": 128,
+   "n_threads": 16,
+   "n_batch": 2048,
+   "n_ubatch": 512,
+   "n_gpu_layers": 99,
+   "n_cpu_moe": 40,
+   "flash_attn": "1",
+   "build_number": 13810,
+   "build_commit": "2bbde6cd1"
+  }
+ ],
+ "gates_before": {
+  "measured_at": "immediately before the six recorded invocations (after a 24 s sha256 re-hash and the discarded warm-up load)",
+  "free_phys_mib": 31643,
+  "free_phys_gib": 30.9,
+  "commit_free_mib": 21040,
+  "commit_free_gib": 20.55,
+  "gpu_used_mib": 1980,
+  "gpu_util_pct": 0,
+  "one_inference_workload": true,
+  "listeners_or_procs": "ollama.exe 58384 and ollama app.exe 19412 resident idle; no llama-server, no Strata; WSL Ubuntu Stopped; no benchmark process other than this arm"
+ },
+ "gates_after": {
+  "measured_at": "after the sixth invocation",
+  "free_phys_mib": 31709,
+  "free_phys_gib": 30.97,
+  "commit_free_mib": 21137,
+  "commit_free_gib": 20.64,
+  "gpu_used_mib": 1993,
+  "gpu_util_pct": 0,
+  "one_inference_workload": true,
+  "listeners_or_procs": "ollama.exe 58384 idle; no llama-server, no Strata; benchmark exited"
+ },
+ "verdict": "On b13810 the repack pair is flat within the noise: mean pp512 436.98 t/s default vs 411.14 t/s --repack 0 (-5.9%) is driven by one outlier invocation (342.70 t/s, arm 4); medians are 436.50 vs 441.87 (+1.2%) and the other two repack0 invocations read 448.86 and 441.87. tg128 mean 46.25 vs 46.05 t/s (-0.4%), medians 46.51 vs 46.59. Every pp512 invocation carries a ~57-65 t/s within-run sd (~13-15%), which is ~12x the between-invocation difference excluding the outlier; the repack arm remains unresolved on this pack and flags."
+}

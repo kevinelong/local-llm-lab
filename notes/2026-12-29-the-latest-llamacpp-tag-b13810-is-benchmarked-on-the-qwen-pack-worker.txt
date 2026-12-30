@@ -1,12 +1,35 @@
-# The latest llama.cpp build (>= b13810) is benchmarked on the staged Qwen pack: default repack vs --repack 0, pp512 and tg128, with the gates recorded - the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack
+2026-12-29 - the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack (worker)
 
-Task: the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack
-Started: 2026-12-29 18:29
+Claim-time latest tag check (releases?per_page=8): b13810 (2026-12-29T23:46:57Z, 36 assets,
+commit 2bbde6cd123cb9e344cb7fe4f58746c7f28a204d) still newest; b13809/b13808/b13807/b13806 older.
+Already staged at C:/Users/kevin/ai_bench/staged-llamacpp-b13810; gate-b13810-stage exits 0.
+llama-cli --version: 1.2.0-dev (build 13810, commit 2bbde6cd1).
 
-## What this turn changed
+Model: D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf (ggml-org
+Qwen4-35B-A3B Q4_K_M, 3 shards, 30.63 GiB). All three shards re-hashed and match the b13793/
+b13762 record (shard1 3541f3a4..., shard2 5adee87d..., shard3 70d8ede7...).
 
-## What was measured
+Gates: before free physical 31,643 MiB (30.90 GiB, floor 9), commit free 21,040 MiB (20.55 GiB,
+floor 8), GPU 1,980 MiB at 0%; after 31,709 / 21,137 MiB, GPU 1,993 MiB at 0%. Ollama idle on
+11434, no llama-server/Strata, WSL Stopped, one inference workload at a time.
 
-## Not done, and why
+Bench: llama-bench.exe b13810 -m <shard1> -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512
+-p 512 -n 128 -r 3 -o json, arms default vs --repack 0, order default/repack0 x3 interleaved.
+A discarded warm-up default load preceded the sequence (pp512 300.57, tg128 44.68).
 
-## What is now fragile
+Results (three invocation means per arm; within-invocation sd over -r 3 in parentheses):
+- default: pp512 442.24 (57.27), 432.20 (58.36), 436.50 (57.16) -> mean 436.98 +/- 5.04, median 436.50
+           tg128 47.90 (0.90), 44.35 (1.04), 46.51 (0.66) -> mean 46.25 +/- 1.79, median 46.51
+- repack0: pp512 448.86 (59.98), 342.70 (44.65), 441.87 (64.97) -> mean 411.14 +/- 59.38, median 441.87
+           tg128 47.25 (0.61), 44.31 (0.38), 46.59 (0.53) -> mean 46.05 +/- 1.54, median 46.59
+
+Verdict: flat within the spread. pp512 mean -5.9% is one outlier invocation (342.70); medians
+436.50 vs 441.87 (+1.2%), other two repack0 invocations 445.37 mean (+1.9%). tg128 -0.4%,
+ranges overlap. Within-run pp512 sd 45-65 t/s (13-15%) dominates; repack question stays
+unresolved on b13810.
+
+Checks after last edit: gate-b13810-results.py exit 0; gate-b13810-stage.py exit 0;
+check-docs.py --root . exit 0.
+
+scripts/plan-status.ps1 is absent from this worktree and from C:/Users/kevin/local-llm-lab/scripts,
+so plan-state.db was not touched; one-line result recorded here and in the evidence file.
