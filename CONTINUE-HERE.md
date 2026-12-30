@@ -4,6 +4,35 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2026-12-29 laptop: harness swap and harness-compare laptop profile (both runs complete)
+
+- **Laptop harness swap, omp 19.8.16 vs opencode 1.15.4: correctness NOT RESOLVED.** 6/6 tasks solved by
+  both arms, 0 discordant pairs (exact sign p = 1.0), 1 rep on each of the six seeded repairs under
+  `experiments/harness-swap/tasks` (RTX 4060 Laptop 8 GB, Qwen4-35B-A3B UD-IQ2_XXS, llama.cpp b13762,
+  32K, `-ngl 99 -ncmoe 28 -fa on -ctk q8_0 -ctv q8_0`). Time (n = 6, model latency included): opencode
+  faster 4/6, mean 558.7 s vs omp 660.5 s (sign p = 0.219, not significant); omp reported 162,996 tokens,
+  opencode reports no usage. Evidence `docs/HARNESS-SWAP-LAPTOP-2026-12-29.md`, rows
+  `results/harness-swap-laptop-2026-12-29.jsonl` (12 complete cells + one superseded 900 s timeout void
+  row; under the 1800 s cap omp finished `repeats-alpha-loosened` at 1261 s). Host caveats: llama-server
+  private commit grows 8 -> 14.2 GiB and thrashes the 16 GB box to 6-11 tok/s (a restart restores
+  32-34 tok/s); a timed-out arm leaves an orphan `omp.exe` (`subprocess.run` kills the wrapper only).
+- **harness-lab: laptop profile for `tools/harness-compare.py` and its 9-task run** (branch
+  `laptop-harness-compare-profile`, 25 commits, NOT merged to master; master was aaf74ab when checked on
+  2026-12-29). Report `docs/HARNESS-COMPARE-2026-12-29-laptop.md` + `.results.jsonl`: plain 4/9, omp
+  19.8.16 8/9, opencode 1.15.4 8/9 first_run over the nine laptop-scorable tasks; lead over plain 4
+  tasks, 95% CI -0.270..0.860 includes zero -> not separated, no ranking. `tasks-gate-missing-seed`
+  failed on all three arms. Three `docs-gate-*` tasks are excluded: their acceptance runs `check-docs`
+  -> `check-goals-doc`, which needs desktop-only project paths. Code on the branch: `--llama` /
+  `--llama-args` / `--min-free-gib` / `--min-commit-gib` (recorded in meta + report);
+  `check-task-set --only` keeps the >=3 seeded-task minimum for the full task set; `OpenCodeHarness`
+  probes `opencode run --help` for `--auto` vs `--dangerously-skip-permissions` (1.15.4 has only the
+  latter); `run_matrix` runs acceptance first and counts a context-400 as `refused:` only when the copy
+  did not pass (a session that recovered and passed acceptance scores first_run). `--selftest` still
+  does not finish on the 16 GB laptop (>20 min).
+- **README updated for the laptop rows:** the one-machine caveat now excepts rows labelled laptop, and
+  the docs list names the swap note, the 8 GB recommendation, the bench kit, the JSON result and the
+  harness-compare laptop report.
+
 ## 2026-12-29 b13793 default repack vs --repack 0 measured with three invocations per arm
 
 - **Task `the-repack-arm-is-measured-with-repeats` done and measured.**
