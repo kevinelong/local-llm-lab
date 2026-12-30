@@ -204,6 +204,23 @@ thinking length closest to FP8. HF sweep: **555 GGUF repos created (6-page lower
 135 axis-keyword hits, none recommended; all other tracked packs unchanged, `strata-engine/Qwen3.8-Flash-Next-Strata`
 unverified (401).
 
+**2026-12-30 - no declaration made: the 12-30 HF creations from the release poll were recorded, not staged
+(`docs/evidence/hf-1230-packs.md`).** The 2-hourly release poll `logs/release-poll-new.md` (2026-12-30 00:05 PST /
+08:05Z) surfaced eight 12-30 HF creations; each was re-read through the Hugging Face API at **claim time
+2026-12-30T09:15Z UTC** (`gated: false` for all eight, none 404) and **nothing was downloaded or staged**, so **no
+pack_revision pin is added** here. Recorded with revision shas: `Eyesix/Muse-Glimmer-1.5-30B-eoc-GGUF`
+`8d59877d3b71` - **GGUF stageable** (1 GGUF, `Muse-Glimmer-1.5-30B-eoc.gguf` 10,384,134,400 B, 2.982 bpw claimed);
+`loyaltdsgrdg/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF` `b431d85ae336` - **GGUF stageable** (GSQ-RCO GGUF quants
+IQ2_S/3_S/3_XXS/Q2_K_XL/UD-IQ4_XS/Q2_K_XL/Q3_K_XL/Q4_K_XL/Q5_K_XL/Q8_K_XL pairs + mmproj BF16 + LoRA);
+`SleeeepyZhou/Qwen4-35B-A3B-Core-6B-Uncensored` `3eee92a789c6` - **empty repo, not stageable** (only
+`.gitattributes`, README 404); `yangyang686/NemoChonk-Nano-95B-oMLX-turbo` `085cea370c69` - **non-GGUF** (oMLX patch
+Python code only, no weights); `xolang/xo-atlas-95b-a3b-mxfp4` `997d2b7eece4` - **non-GGUF** (MXFP4 safetensors +
+xollm runtime, 53.57 GB); `sanlux/Qwen4-35B-A3B-Uncensored-MXFP8-Basalt` `72501ce16b63` - **non-GGUF** (single
+`.basalt` 61,741,666,707 B); `rSalone/Agent-Venus-125BA6B-uncensored-85GB-GGUF` `9991d8a3b968` - **GGUF-named but
+no GGUF file present at claim time** (README only, not stageable yet); `intel-ai/Inkling-2-Small-MXFP4-AutoRound`
+`cd320c8906ab` - **non-GGUF** (24 MXFP4 safetensors shards, 374.8 GB). Neither stageable candidate is downloaded or
+queued by this edit.
+
 
 ## 3. Memory contract
 
@@ -852,5 +869,11 @@ line (§11) - from `NEWS-2026-12-29.md` §3 and a live releases/issues re-check 
 v3.5 docs table and KL note, and the 555 GGUF created lower bound, plus the `pack_revision` copy-paste comment
 (§11) - from `NEWS-2026-12-29.md` §7 and a live Hugging Face API re-check at claim time (19:45Z); no run was
 taken for this edit (`docs/evidence/hf-qwen4-v35-and-xylolabs.md`).
+
+**2026-12-30 (HF 12-30 creations)** recorded the eight 12-30 Hugging Face creations surfaced by the release poll
+in §2 with a claim-time API read (09:15Z UTC): two GGUF-stageable candidates (`Eyesix/Muse-Glimmer-1.5-30B-eoc-GGUF`
+`8d59877d3b71`, `loyaltdsgrdg/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF` `b431d85ae336`), one empty repo, one
+GGUF-named repo with no GGUF file yet, and four non-GGUF packs (oMLX code, xollm safetensors, `.basalt`, AutoRound
+safetensors) - **no declaration made, nothing downloaded** (`docs/evidence/hf-1230-packs.md`).
 
 **2026-12-30** moved the llama.cpp build gate to `b13810` (newest stageable, commit `2bbde6cd12`, published `2026-12-29T23:46:57Z`, 36 assets, `#36115`, superseding `b13801`) from a live API re-check at claim time (2026-12-30T08:58Z UTC): newest tag `b13812` (commit `e5a20b0c0a`, tag-only release 404, = `master`, `#36281` OpenVINO), newest release `b13810`; recorded the 12-29 tag/release map for b13801-b13810 (10 tags, 9 release objects, `b13803` absent, `b13807` 1 asset, `b13806` 36 assets after a late release object), the measured flat repack pairs (`b13793` repeats 444.36/47.36 vs 445.17/47.38; `b13810` 436.98/46.25 vs 411.14/46.05 with one 342.70 outlier), the open readbacks (`#33248` at `-ub` <= 32, `#34469`/`#36076` closed-unretested, `#36187`/`#36188`, `#36199`, `#36124`/`#36127`, `#36108`/`#36160`), the `llama_cpp_build_gate_1230` row, the `llama_cpp_gate` copy-paste line, and the b13802-b13812 boundary row - from `NEWS-2026-12-29.md` §1/§13/§14, `results/b13793/repack-repeats.json`, `results/b13810/results.json` and the live API; no run was taken for this edit.
