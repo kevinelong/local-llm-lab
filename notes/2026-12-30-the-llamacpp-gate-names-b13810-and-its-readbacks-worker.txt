@@ -5,8 +5,40 @@ Started: 2026-12-30 00:58
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md: llama_cpp_version row now names the 2026-12-30 build gate `b13810`
+  (newest stageable, commit 2bbde6cd123cb9e344cb7fe4f58746c7f28a204d, published 2026-12-29T23:46:57Z,
+  36 assets, #36115), superseding b13801; added the 12-29 tag/release map b13801..b13810
+  (10 tags, 9 release objects, b13803 absent, b13807 1 asset, b13806 36 assets after a late
+  release object), the flat repack results for b13793 and b13810, the open readbacks
+  (#33248 at -ub <= 32, #34469/#36076 closed-unretested, #36187/#36188, #36199, #36124/#36127,
+  #36108/#36160), and the claim-time refresh (newest tag b13812, tag-only release 404, = master
+  e5a20b0c0a, #36281 OpenVINO).
+- Section 6: added `llama_cpp_build_gate_1230` row (1229 kept as history).
+- Section 11: llama_cpp_gate copy-paste line now "b13810".
+- Section 12: added the b13802-b13812 boundary row.
+- Provenance paragraph: 2026-12-30 entry.
+- docs/evidence/the-llamacpp-gate-names-b13810-and-its-readbacks.md written (claim-time refresh,
+  map, measured repack flat results, readbacks, method notes, checks).
+- tools/gate-llamacpp-b13810.py strengthened: requires evidence + declaration gate line, map,
+  flat repack records, readbacks, and claim-time refresh naming b13812.
+
 ## What was measured
+
+No new run. Live GitHub API re-check at 2026-12-30T08:58Z UTC: newest tag b13812 (tag-only,
+release 404, = master e5a20b0c0a 08:36:17Z, #36281); newest release b13810 (36 assets,
+2026-12-29T23:46:57Z); b13803 absent; compare b13801...b13810 ahead 9 behind 0; b13810...b13812
+ahead 2 behind 0. Cited existing measurements: b13793 default vs --repack 0 flat
+(444.36/47.36 vs 445.17/47.38 over 3 invocations/arm, repack-repeats.json) and b13810 default
+vs --repack 0 flat (436.98/46.25 vs 411.14/46.05, medians 436.50 vs 441.87 / 46.51 vs 46.59,
+one 342.70 outlier; results/b13810/results.json).
 
 ## Not done, and why
 
+- scripts/plan-status.ps1 is absent from this worktree, so the one-line result is recorded here
+  and in the evidence file; plan-state.db was not touched.
+- No engine started, no model downloaded, no new benchmark run (edit-only row).
+
 ## What is now fragile
+
+- A tag newer than b13812 or a release object for b13812 can appear at any time; the next claim
+  must re-check releases + matching-refs (latest wins) and re-target if a newer stageable tag lands.
