@@ -4,7 +4,7 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
-## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (test started)
+## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (measured)
 
 - **Main RAM on this box: 15.65 GiB physical (16 GB), 7.51 GiB available at idle (52 % load),
   commit 26.67 GiB / 12.04 GiB free (11 GiB pagefile), VRAM 8,188 MiB.** The 16 GB RAM binds
@@ -17,11 +17,15 @@
   three-tier expert cache: device cache -> host RAM tier -> files). Desktop b13805 result
   (`results/b13801/moe-cache-host.json`, Q4_K_M, 2 GiB + 2 GiB, 32 GB RAM): host hit rate 37.06 %
   at `-ub 512`, tg128 49.85 host vs 47.52 device-only vs 46.20 none; ub 32 41.48 vs 37.45 vs 45.32.
-  The 16 GB laptop is the untested case the host tier was written for.
+  The 16 GB laptop was the untested case the host tier was written for (measured below).
 - **Installed on the laptop at `C:/Users/kevin/tools/llama-b13810`** (both release zip sha256s
-  verified; `llama-cli --version` = build 13810, commit 2bbde6cd1). Test running: 6 arms
-  (ub 32/512 x host / device-only / no-cache), 3 interleaved repeats, `-ngl 99 -ncmoe 28`, UD-IQ2_XXS;
-  results -> `results/b13810-hostcache-laptop-2026-12-29.json`.
+  verified; `llama-cli --version` = build 13810, commit 2bbde6cd1). The 18-run matrix (6 arms x 3
+  interleaved rounds, `-ngl 99 -ncmoe 28`, UD-IQ2_XXS, `-c 1024`) is in
+  `results/b13810-hostcache-laptop-2026-12-29.json`: all exit 0, identical output. **Best arm:
+  `--moe-cache-mib 2048 --moe-cache-host-mib 2048 -ub 512` -> tg128 53.59 tok/s, pp512 320.27**
+  (host hit rate 69.46 %, fallback 0); host tier vs device-only +38.8 % tg at ub 512 / +9.9 % at
+  ub 32; vs no cache 32.43 tg **+65.2 %** (ub 512) / +68.7 % (ub 32). ub 512 = 1.67x the pp512 of
+  ub 32 with host tier. The 2 GiB device + 2 GiB host cache also fits the 32K q8_0 KV probe (exit 0).
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

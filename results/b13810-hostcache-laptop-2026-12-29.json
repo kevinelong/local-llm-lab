@@ -1,0 +1,697 @@
+{
+ "task": "b13810 host-cache (llama_moe_cache host tier) on the RTX 4060 Laptop 8 GB / 16 GB RAM",
+ "date": "2026-12-29",
+ "build": {
+  "tag": "b13810",
+  "commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+  "version": "1.2.0-dev (build 13810, commit 2bbde6cd1)",
+  "published_at": "2026-12-29T23:46:57Z",
+  "binary": "C:/Users/kevin/tools/llama-b13810/llama-completion.exe",
+  "assets": {
+   "llama-b13810-bin-win-cuda-13.5-x64.zip": "2a3cc52466584f68a44306c59bdb2bafd0f6af91611ba20de95c5ce8e1aa39d8",
+   "cudart-llama-bin-win-cuda-13.5-x64.zip": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
+  },
+  "assets_sha256_match": true
+ },
+ "model": {
+  "path": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+  "pack": "unsloth/Qwen4-35B-A3B-GGUF UD-IQ2_XXS, 2 shards, 23,916,876,064 B (see results/laptop-8gb-2026-12-28.json for shard sha256s)"
+ },
+ "environment": {
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB VRAM (7956 MiB free before/after), driver 595.79, compute 8.9",
+  "cpu": "13th Gen Intel Core i9-13950HX, 16 threads",
+  "os": "Windows 10.0.26340",
+  "ram": {
+   "physical_gib": 15.65,
+   "available_before_gib": 8.98,
+   "available_after_gib": 9.91,
+   "load_pct_before": 42,
+   "load_pct_after": 36,
+   "commit_total_gib": 26.67,
+   "commit_avail_before_gib": 11.36,
+   "commit_avail_after_gib": 12.62
+  },
+  "note": "other user apps resident (msedge, omp, etc.; load 36-42%); this session differs from the quiet-boot first-party row"
+ },
+ "method": {
+  "instrument": "llama-completion.exe (llama-bench in b13805 rejected --moe-cache-host-mib; not re-tested in b13810)",
+  "prompt": "the 512-token prompt from results/b13801/moe-cache-host.json, confirmed 512 tokens by llama-tokenize --show-count",
+  "common_flags": "-n 129 --ignore-eos --temp 0 -s 1234 -c 1024 -b 2048 -ub {ub} -ngl 99 -ncmoe 28 -fa on -t 16 -lm mmap -no-cnv -lv 4",
+  "cache_flags": "host: --moe-cache-mib 2048 --moe-cache-host-mib 2048; dev: --moe-cache-mib 2048; none: none",
+  "repeats": 3,
+  "order": "interleaved by round, rotated (r1 arms 0-5, r2 2-5,0-1, r3 4-5,0-3)",
+  "total_runs": 18,
+  "exits": "all 0",
+  "stdout_identical_all_18": true,
+  "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+  "placement": {
+   "cuda0_model_buffer_mib": 5018.82,
+   "host_experts_mmap_mib": 17315.38,
+   "host_experts_mmap_gib": 16.91,
+   "cuda0_compute_buffer_mib": 521.0,
+   "kv_c1024_f16_mib": 25.0,
+   "rs_buffer_mib": 63.09
+  }
+ },
+ "arms": {
+  "host_ub32": {
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "pp512": {
+    "mean": 191.53,
+    "min": 178.5,
+    "max": 207.89,
+    "sd": 14.97,
+    "n": 3,
+    "samples": [
+     178.5,
+     188.21,
+     207.89
+    ]
+   },
+   "tg128": {
+    "mean": 54.79,
+    "min": 52.55,
+    "max": 58.88,
+    "sd": 3.55,
+    "n": 3,
+    "samples": [
+     52.94,
+     52.55,
+     58.88
+    ]
+   },
+   "wall_s": [
+    14.83,
+    10.02,
+    9.05
+   ]
+  },
+  "host_ub512": {
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "pp512": {
+    "mean": 320.27,
+    "min": 311.62,
+    "max": 328.37,
+    "sd": 8.39,
+    "n": 3,
+    "samples": [
+     311.62,
+     328.37,
+     320.82
+    ]
+   },
+   "tg128": {
+    "mean": 53.59,
+    "min": 52.02,
+    "max": 54.89,
+    "sd": 1.45,
+    "n": 3,
+    "samples": [
+     52.02,
+     53.87,
+     54.89
+    ]
+   },
+   "wall_s": [
+    12.82,
+    8.41,
+    8.56
+   ]
+  },
+  "dev_ub32": {
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "pp512": {
+    "mean": 181.92,
+    "min": 165.9,
+    "max": 206.17,
+    "sd": 21.36,
+    "n": 3,
+    "samples": [
+     173.7,
+     165.9,
+     206.17
+    ]
+   },
+   "tg128": {
+    "mean": 49.84,
+    "min": 46.4,
+    "max": 52.85,
+    "sd": 3.25,
+    "n": 3,
+    "samples": [
+     50.26,
+     46.4,
+     52.85
+    ]
+   },
+   "wall_s": [
+    14.17,
+    15.19,
+    8.87
+   ]
+  },
+  "dev_ub512": {
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "pp512": {
+    "mean": 271.72,
+    "min": 249.73,
+    "max": 286.84,
+    "sd": 19.48,
+    "n": 3,
+    "samples": [
+     278.58,
+     249.73,
+     286.84
+    ]
+   },
+   "tg128": {
+    "mean": 38.61,
+    "min": 38.13,
+    "max": 39.14,
+    "sd": 0.51,
+    "n": 3,
+    "samples": [
+     38.57,
+     38.13,
+     39.14
+    ]
+   },
+   "wall_s": [
+    12.58,
+    14.17,
+    8.98
+   ]
+  },
+  "none_ub32": {
+   "ub": 32,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "pp512": {
+    "mean": 59.93,
+    "min": 43.02,
+    "max": 88.17,
+    "sd": 24.62,
+    "n": 3,
+    "samples": [
+     48.6,
+     43.02,
+     88.17
+    ]
+   },
+   "tg128": {
+    "mean": 32.47,
+    "min": 31.67,
+    "max": 33.71,
+    "sd": 1.09,
+    "n": 3,
+    "samples": [
+     33.71,
+     31.67,
+     32.02
+    ]
+   },
+   "wall_s": [
+    22.6,
+    24.44,
+    13.61
+   ]
+  },
+  "none_ub512": {
+   "ub": 512,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "pp512": {
+    "mean": 356.2,
+    "min": 263.47,
+    "max": 454.66,
+    "sd": 95.72,
+    "n": 3,
+    "samples": [
+     350.47,
+     263.47,
+     454.66
+    ]
+   },
+   "tg128": {
+    "mean": 32.43,
+    "min": 30.39,
+    "max": 35.79,
+    "sd": 2.93,
+    "n": 3,
+    "samples": [
+     31.11,
+     30.39,
+     35.79
+    ]
+   },
+   "wall_s": [
+    13.37,
+    13.64,
+    8.27
+   ]
+  }
+ },
+ "host_tier_readback": {
+  "host_ub32": [
+   "impl: 5.91 GiB of mmap'd host experts, 1.68 GiB of memory available, direct I/O on",
+   "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+   "impl:      CUDA0 MoE cache size =  2047.10 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+   "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+   "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 0.00 MiB are free during generation and one layer needs 208.15 MiB",
+   "warmup: populated 2421/2421 MoE cache slots, 2.00 GiB in 0.69 s",
+   "llama_moe_cache: ubatch <= 8: hits = 28161, misses = 885 (0 on the CPU), hit rate = 96.95%, uploaded = 748.37 MiB",
+   "llama_moe_cache: ubatch  > 8: hits = 21241, misses = 2446 (0 on the CPU), hit rate = 89.67%, uploaded = 2072.45 MiB",
+   "llama_moe_cache: direct I/O: 4455.26 MiB read",
+   "llama_moe_cache: device misses: host hits = 485, host misses = 2846, fallback experts = 0, host hit rate = 14.56%; disk: reads = 8013, read = 2409.89 MiB"
+  ],
+  "host_ub512": [
+   "impl: 5.91 GiB of mmap'd host experts, 1.49 GiB of memory available, direct I/O on",
+   "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+   "impl:      CUDA0 MoE cache size =  2047.10 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+   "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+   "warmup: group 2 CUDA0 skipped: borrowed, its banks exist only in small-ubatch graphs",
+   "warmup: populated 2421/2996 MoE cache slots, 2.00 GiB in 0.88 s",
+   "llama_moe_cache: ubatch <= 8: hits = 27055, misses = 1991 (0 on the CPU), hit rate = 93.15%, uploaded = 1684.35 MiB",
+   "llama_moe_cache: large batches: 3081 experts copied from the cache, 868.32 MiB",
+   "llama_moe_cache: direct I/O: 4229.40 MiB read",
+   "llama_moe_cache: large batches: 174 expert tensors uploaded from the host cache, 48.48 MiB, 5916 from the model files",
+   "llama_moe_cache: device misses: host hits = 1383, host misses = 608, fallback experts = 0, host hit rate = 69.46%; disk: reads = 1800, read = 515.56 MiB",
+   "llama_moe_cache: CUDA0 compute buffer: 5 layers, 575 slots, filled 2 times"
+  ],
+  "dev_ub32": [
+   "impl: 5.91 GiB of mmap'd host experts, 3.34 GiB of memory available, direct I/O on",
+   "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+   "impl:      CUDA0 MoE cache size =  2047.10 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+   "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 0.00 MiB are free during generation and one layer needs 208.15 MiB",
+   "warmup: populated 2421/2421 MoE cache slots, 2.00 GiB in 0.66 s",
+   "llama_moe_cache: ubatch <= 8: hits = 28161, misses = 885 (0 on the CPU), hit rate = 96.95%, uploaded = 748.37 MiB",
+   "llama_moe_cache: ubatch  > 8: hits = 21241, misses = 2446 (0 on the CPU), hit rate = 89.67%, uploaded = 2072.45 MiB",
+   "llama_moe_cache: direct I/O: 4866.19 MiB read"
+  ],
+  "dev_ub512": [
+   "impl: 5.91 GiB of mmap'd host experts, 3.33 GiB of memory available, direct I/O on",
+   "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+   "impl:      CUDA0 MoE cache size =  2047.10 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+   "warmup: group 2 CUDA0 skipped: borrowed, its banks exist only in small-ubatch graphs",
+   "warmup: populated 2421/2996 MoE cache slots, 2.00 GiB in 0.66 s",
+   "llama_moe_cache: ubatch <= 8: hits = 27055, misses = 1991 (0 on the CPU), hit rate = 93.15%, uploaded = 1684.35 MiB",
+   "llama_moe_cache: large batches: 3081 experts copied from the cache, 868.32 MiB",
+   "llama_moe_cache: direct I/O: 5449.27 MiB read",
+   "llama_moe_cache: CUDA0 compute buffer: 5 layers, 575 slots, filled 2 times"
+  ]
+ },
+ "serve_fit_probe_32k_q8_kv": {
+  "note": "llama-completion, -c 32768 -ctk q8_0 -ctv q8_0 -np 1 -ub 512 -fa on, n=1 each, -n 33 (32 eval runs)",
+  "moe_cache_mib_2048": {
+   "exit": 0,
+   "pp512_tok_s": 311.27,
+   "tg_32runs_tok_s": 33.41,
+   "kv_mib": 425.0
+  },
+  "moe_cache_mib_1024": {
+   "exit": 0,
+   "pp512_tok_s": 280.89,
+   "tg_32runs_tok_s": 36.95,
+   "kv_mib": 425.0
+  }
+ },
+ "verdict": {
+  "best_decode": "host_ub512 (53.59 tg128, 320.27 pp512)",
+  "host_vs_device_only_tg_pct": {
+   "ub512": 38.8,
+   "ub32": 9.9
+  },
+  "host_vs_no_cache_tg_pct": {
+   "ub512": 65.2,
+   "ub32": 68.7
+  },
+  "host_vs_device_only_pp_pct": {
+   "ub512": 17.9,
+   "ub32": 5.3
+  },
+  "dev_vs_no_cache_tg_pct": {
+   "ub512": 19.1,
+   "ub32": 53.5
+  },
+  "summary": "On b13810 + Qwen4 UD-IQ2_XXS on the 16 GB RAM RTX 4060 Laptop, the 2 GiB device cache + 2 GiB host RAM tier at -ub 512 is the best arm: tg128 53.59 tok/s (+38.8% over device-only 38.61, +65.2% over no-cache 32.43) and pp512 320.27 (best with small sd; no-cache ub512 356.20 sd 95.7). Host tier hit rate 69.46% at ub 512 and 14.56% at ub 32 (counters identical across the 3 repeats of each arm); fallback experts 0; host tier 2047.10 MiB, 0 pageable. Fits 32K q8_0 KV serve probe with 2 GiB device cache (exit 0)."
+ },
+ "caveats": [
+  "Context in the matrix is -c 1024 (parity with the b13805 desktop row), not the 32K serve recipe; the 32K probe was one run per cache size with -n 33.",
+  "Other apps were resident (load 36-42%): the session is not the quiet-boot conditions of results/laptop-8gb-2026-12-28.json, so cross-session comparison is qualitative.",
+  "Page-cache state and thermals drifted across rounds (round 1 slower, round 3 faster); arms were interleaved and rotated.",
+  "no-cache ub512 pp512 swings 263-455 tok/s (sd 95.7) - direct I/O reads dominate when no device cache absorbs the host experts.",
+  "Device-cache and host-tier allocation compete for RAM (15.65 GiB total; impl reported 1.49-2.94 GiB memory available at load); host tier is 2 GiB of it."
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "arm": "host_ub32",
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "exit": 0,
+   "wall_s": 14.83,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 2868.27,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 178.5,
+   "eval_ms": 2418.03,
+   "eval_runs": 128,
+   "tg128_tok_s": 52.94,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r1_host_ub32.txt",
+   "phys_avail_pre_gib": 8.93,
+   "phys_avail_post_gib": 9.04
+  },
+  {
+   "round": 1,
+   "arm": "host_ub512",
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "exit": 0,
+   "wall_s": 12.82,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1643.01,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 311.62,
+   "eval_ms": 2460.43,
+   "eval_runs": 128,
+   "tg128_tok_s": 52.02,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r1_host_ub512.txt",
+   "phys_avail_pre_gib": 9.04,
+   "phys_avail_post_gib": 8.84
+  },
+  {
+   "round": 1,
+   "arm": "dev_ub32",
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 14.17,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 2947.61,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 173.7,
+   "eval_ms": 2546.9,
+   "eval_runs": 128,
+   "tg128_tok_s": 50.26,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r1_dev_ub32.txt",
+   "phys_avail_pre_gib": 8.84,
+   "phys_avail_post_gib": 8.67
+  },
+  {
+   "round": 1,
+   "arm": "dev_ub512",
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 12.58,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1837.9,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 278.58,
+   "eval_ms": 3318.47,
+   "eval_runs": 128,
+   "tg128_tok_s": 38.57,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r1_dev_ub512.txt",
+   "phys_avail_pre_gib": 8.66,
+   "phys_avail_post_gib": 8.84
+  },
+  {
+   "round": 1,
+   "arm": "none_ub32",
+   "ub": 32,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 22.6,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 10535.96,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 48.6,
+   "eval_ms": 3797.0,
+   "eval_runs": 128,
+   "tg128_tok_s": 33.71,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r1_none_ub32.txt",
+   "phys_avail_pre_gib": 8.84,
+   "phys_avail_post_gib": 8.98
+  },
+  {
+   "round": 1,
+   "arm": "none_ub512",
+   "ub": 512,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 13.37,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1460.91,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 350.47,
+   "eval_ms": 4114.15,
+   "eval_runs": 128,
+   "tg128_tok_s": 31.11,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r1_none_ub512.txt",
+   "phys_avail_pre_gib": 8.98,
+   "phys_avail_post_gib": 9.46
+  },
+  {
+   "round": 2,
+   "arm": "dev_ub32",
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 15.19,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 3086.19,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 165.9,
+   "eval_ms": 2758.89,
+   "eval_runs": 128,
+   "tg128_tok_s": 46.4,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r2_dev_ub32.txt",
+   "phys_avail_pre_gib": 9.44,
+   "phys_avail_post_gib": 9.23
+  },
+  {
+   "round": 2,
+   "arm": "dev_ub512",
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 14.17,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 2050.23,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 249.73,
+   "eval_ms": 3357.36,
+   "eval_runs": 128,
+   "tg128_tok_s": 38.13,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r2_dev_ub512.txt",
+   "phys_avail_pre_gib": 9.23,
+   "phys_avail_post_gib": 8.96
+  },
+  {
+   "round": 2,
+   "arm": "none_ub32",
+   "ub": 32,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 24.44,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 11901.56,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 43.02,
+   "eval_ms": 4042.27,
+   "eval_runs": 128,
+   "tg128_tok_s": 31.67,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r2_none_ub32.txt",
+   "phys_avail_pre_gib": 8.9,
+   "phys_avail_post_gib": 9.35
+  },
+  {
+   "round": 2,
+   "arm": "none_ub512",
+   "ub": 512,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 13.64,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1943.3,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 263.47,
+   "eval_ms": 4212.46,
+   "eval_runs": 128,
+   "tg128_tok_s": 30.39,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r2_none_ub512.txt",
+   "phys_avail_pre_gib": 9.32,
+   "phys_avail_post_gib": 10.33
+  },
+  {
+   "round": 2,
+   "arm": "host_ub32",
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "exit": 0,
+   "wall_s": 10.02,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 2720.38,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 188.21,
+   "eval_ms": 2435.8,
+   "eval_runs": 128,
+   "tg128_tok_s": 52.55,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r2_host_ub32.txt",
+   "phys_avail_pre_gib": 10.32,
+   "phys_avail_post_gib": 10.21
+  },
+  {
+   "round": 2,
+   "arm": "host_ub512",
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "exit": 0,
+   "wall_s": 8.41,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1559.23,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 328.37,
+   "eval_ms": 2376.04,
+   "eval_runs": 128,
+   "tg128_tok_s": 53.87,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r2_host_ub512.txt",
+   "phys_avail_pre_gib": 10.2,
+   "phys_avail_post_gib": 10.1
+  },
+  {
+   "round": 3,
+   "arm": "none_ub32",
+   "ub": 32,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 13.61,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 5806.78,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 88.17,
+   "eval_ms": 3997.05,
+   "eval_runs": 128,
+   "tg128_tok_s": 32.02,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r3_none_ub32.txt",
+   "phys_avail_pre_gib": 10.11,
+   "phys_avail_post_gib": 10.2
+  },
+  {
+   "round": 3,
+   "arm": "none_ub512",
+   "ub": 512,
+   "moe_cache_mib": 0,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 8.27,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1126.11,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 454.66,
+   "eval_ms": 3576.0,
+   "eval_runs": 128,
+   "tg128_tok_s": 35.79,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r3_none_ub512.txt",
+   "phys_avail_pre_gib": 10.2,
+   "phys_avail_post_gib": 10.28
+  },
+  {
+   "round": 3,
+   "arm": "host_ub32",
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "exit": 0,
+   "wall_s": 9.05,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 2462.86,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 207.89,
+   "eval_ms": 2173.86,
+   "eval_runs": 128,
+   "tg128_tok_s": 58.88,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r3_host_ub32.txt",
+   "phys_avail_pre_gib": 10.28,
+   "phys_avail_post_gib": 10.14
+  },
+  {
+   "round": 3,
+   "arm": "host_ub512",
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 2048,
+   "exit": 0,
+   "wall_s": 8.56,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1595.89,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 320.82,
+   "eval_ms": 2332.11,
+   "eval_runs": 128,
+   "tg128_tok_s": 54.89,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r3_host_ub512.txt",
+   "phys_avail_pre_gib": 10.15,
+   "phys_avail_post_gib": 9.96
+  },
+  {
+   "round": 3,
+   "arm": "dev_ub32",
+   "ub": 32,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 8.87,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 2483.37,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 206.17,
+   "eval_ms": 2421.92,
+   "eval_runs": 128,
+   "tg128_tok_s": 52.85,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r3_dev_ub32.txt",
+   "phys_avail_pre_gib": 9.95,
+   "phys_avail_post_gib": 9.99
+  },
+  {
+   "round": 3,
+   "arm": "dev_ub512",
+   "ub": 512,
+   "moe_cache_mib": 2048,
+   "moe_cache_host_mib": 0,
+   "exit": 0,
+   "wall_s": 8.98,
+   "stdout_sha256": "5092dc954f6664196d78426903f12c609d77940a65c4536180c472fd4bd5b8fa",
+   "prompt_eval_ms": 1784.97,
+   "prompt_tokens": 512,
+   "pp512_tok_s": 286.84,
+   "eval_ms": 3270.08,
+   "eval_runs": 128,
+   "tg128_tok_s": 39.14,
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\run_r3_dev_ub512.txt",
+   "phys_avail_pre_gib": 9.99,
+   "phys_avail_post_gib": 9.91
+  }
+ ]
+}

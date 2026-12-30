@@ -38,8 +38,9 @@ before the 8 GB card.**
     ranges disjoint; pp512 ub 512 174.93 vs ub 32 55.43 (3.16x).
   - The earlier claim that the cache only engages at `-ub <= 32` did **not** reproduce for mmap'd
     host experts; the <= 32 limit is for experts not in host memory.
-  - That run was on the 12 GB desktop with 32 GB RAM. **The 16 GB laptop is the untested case
-    `--moe-cache-host-mib` was written for**; the test runs here with b13810 and the UD-IQ2_XXS pack.
+  - That run was on the 12 GB desktop with 32 GB RAM. **The 16 GB laptop was the untested case
+    `--moe-cache-host-mib` was written for**; measured here below with b13810 and the UD-IQ2_XXS pack
+    (result: host tier wins, +65 % tg128 over no cache at `-ub 512`).
 - **Other recent releases that touch this machine (assessment, not yet measured here):**
   - **llama.cpp b13810** also carries `#36141` (jinja `join` on non-string items - tool schemas with
     null/bool values), `#36012` RoPE K-shift fix (only matters with KV shift; our rows do not use
@@ -81,8 +82,56 @@ Design (mirrors the b13805 desktop row, adapted to the 8 GB laptop):
 memory/VRAM gates before and after; host-tier readback lines captured from stderr; results into
 `results/b13810-hostcache-laptop-2026-12-29.json`.
 
+## Result - b13810 host-cache matrix on the laptop (18 runs, 3 interleaved rounds)
+
+All 18 runs exited 0, generated identical output (`stdout` sha256 identical across all 18), prompt 512
+tokens, 128 eval runs. VRAM placement: CUDA0 model buffer 5,018.82 MiB, host experts mmap'd 16.91 GiB
+(5.91 GiB of them behind the MoE cache), compute 521 MiB, KV 25 MiB at `-c 1024`, RS 63.09 MiB.
+Gates: 15.65 GiB physical, 8.98 GiB free before / 9.91 GiB after (load 42 % -> 36 %), commit 11.36 ->
+12.62 GiB, GPU idle 0 MiB used / 7,956 MiB free (other user apps resident).
+
+| arm | flags | pp512 tok/s mean [min-max] sd | tg128 tok/s mean [min-max] sd |
+|---|---|---:|---:|
+| **host, ub 512** | `--moe-cache-mib 2048 --moe-cache-host-mib 2048 -ub 512` | **320.27** [311.62-328.37] sd 8.39 | **53.59** [52.02-54.89] sd 1.45 |
+| host, ub 32 | `--moe-cache-mib 2048 --moe-cache-host-mib 2048 -ub 32` | 191.53 [178.50-207.89] sd 14.97 | 54.79 [52.55-58.88] sd 3.55 |
+| device only, ub 32 | `--moe-cache-mib 2048 -ub 32` | 181.92 [165.90-206.17] sd 21.36 | 49.84 [46.40-52.85] sd 3.25 |
+| device only, ub 512 | `--moe-cache-mib 2048 -ub 512` | 271.72 [249.73-286.84] sd 19.48 | 38.61 [38.13-39.14] sd 0.51 |
+| no cache, ub 32 | none, `-ub 32` | 59.93 [43.02-88.17] sd 24.62 | 32.47 [31.67-33.71] sd 1.09 |
+| no cache, ub 512 | none, `-ub 512` | 356.20 [263.47-454.66] sd 95.72 | 32.43 [30.39-35.79] sd 2.93 |
+
+- **Host tier vs device cache only: tg128 +38.8 % at ub 512 (53.59 vs 38.61, ranges disjoint) and
+  +9.9 % at ub 32 (54.79 vs 49.84); pp512 +17.9 % at ub 512 (320.27 vs 271.72, ranges disjoint) and
+  +5.3 % at ub 32.** Host tier vs no cache: tg128 **+65.2 %** (ub 512) and **+68.7 %** (ub 32);
+  device-only vs no cache: +19.1 % (ub 512) and +53.5 % (ub 32).
+- **ub 512 is the right batch size with the host tier**: 1.67x the pp512 of ub 32 (320.27 vs 191.53)
+  at -2.2 % tg128 (53.59 vs 54.79). Without a cache, ub 32 pp collapses (59.93) because each ubatch
+  hits the disk; no-cache ub 512 pp is fast on average (356.20) but swings 263-455 (sd 95.72).
+- **Host-tier readback (identical in all three repeats of each arm):** `CUDA0 MoE cache size =
+  2047.10 MiB for 6056.00 MiB of host experts`, `CUDA_Host MoE host cache size = 2047.10 MiB, 0.00 MiB
+  pageable`, `5.91 GiB of mmap'd host experts, 1.49-2.94 GiB of memory available, direct I/O on`.
+  - ub 512: host hit rate **69.46 %** (hits 1383, misses 608, fallback 0), disk reads 1800 /
+    515.56 MiB, 174 expert tensors (48.48 MiB) uploaded from the host cache vs 5,916 from the model
+    files; device `ubatch <= 8` hit rate 93.15 %; warmup 2421/2996 slots.
+  - ub 32: host hit rate **14.56 %** (hits 485, misses 2846, fallback 0), disk reads 8013 /
+    2,409.89 MiB; device `ubatch <= 8` hit rate 96.95 %; warmup 2421/2421 slots.
+  - The desktop b13805 run saw 37.06 % (ub 512) / 17.83 % (ub 32) at `-ncmoe 40` on Q4_K_M with 17,280
+    MiB of host experts (2 GiB cache = 11.8 % of host experts); here the same 2 GiB cache covers
+    6,056 MiB of host experts (33.8 %), which is why the hit rate is higher.
+- **The 2 GiB device cache fits the 32K serve shape**: one probe each at `-c 32768 -ctk q8_0 -ctv q8_0
+  -np 1 -ub 512 -fa on -n 33` with `--moe-cache-host-mib 2048`: `--moe-cache-mib 2048` exit 0
+  (pp512 311.27, 32-run tg 33.41, KV 425 MiB) and `--moe-cache-mib 1024` exit 0 (280.89 / 36.95).
+  Single run per size; not part of the 3x6 matrix.
+- **Verdict: on b13810 with Qwen4-35B-A3B UD-IQ2_XXS on this 16 GB RAM laptop, the recent host MoE
+  cache is a real win** - `--moe-cache-mib 2048 --moe-cache-host-mib 2048 -ub 512` is the best arm by
+  tg128 (+65 % over no cache) and the best pp512 with small spread. The previous b13762 serve recipe
+  had no cache (-ncmoe 28 only) and suffered the RAM/disk thrash measured in the harness-swap run.
+- Caveats: `-c 1024` matrix context (parity with the b13805 row); other apps resident (load 36-42 %)
+  unlike the quiet-boot first-party row; page cache and thermals drifted across rounds (r1 slower,
+  r3 faster; arms interleaved and rotated); the host tier takes 2 GiB of the 15.65 GiB RAM.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
 - Prior laptop rows: `results/laptop-8gb-2026-12-28.json`, `docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md`.
 - Desktop host-cache row: `results/b13801/moe-cache-host.json`, `docs/evidence/b13801-moe-cache-host.md`.
+- Laptop result: `results/b13810-hostcache-laptop-2026-12-29.json` (18 runs, per-arm stats, readback, serve probe).
