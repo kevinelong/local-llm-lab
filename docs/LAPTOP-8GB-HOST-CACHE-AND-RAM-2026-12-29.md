@@ -181,7 +181,51 @@ r3 339.9 / 138.7 / 771.6; r4 391.2 / 230.2 / 941.1.
   (and on cold short prompts) that it had at `-c 1024`, but loses long-prompt prefill to no-cache
   (2.2x) because the OS page cache can serve the mmap'd experts; device-only is the worst arm at
   32K. For decode-heavy serve with prefix reuse, `--moe-cache-mib 2048 --moe-cache-host-mib 2048` is
-  still the best of the three, at the cost of 92 MiB VRAM headroom and ~2 GiB RAM.
+  still the best of the three, at the cost of 92 MiB VRAM headroom and ~2 GiB RAM. A 1 GiB device
+  cache variant (headroom arm) is measured next.
+
+## Result - 1 GiB device cache + 2 GiB host at the 32K serve recipe (12 runs, 3 interleaved rounds)
+
+`--moe-cache-mib 1024 --moe-cache-host-mib 2048` (host1g) against host (`--moe-cache-mib 2048
+--moe-cache-host-mib 2048`), dev (`--moe-cache-mib 2048`) and none; 4 arms x 3 rounds = 12 fresh-server
+runs, same requests (512- and 28,214-token prompts, `n_predict 128`, greedy, `cache_prompt false`).
+
+| arm | VRAM used / free at start | short-512 pp | short-512 tg | 28K pp | 28K tg |
+|---|---:|---:|---:|---:|---:|
+| **host1g** (1G dev + 2G host) | **6,841 / 1,116 MiB** | **227.6** | 37.6 | 758.6 | 43.2 |
+| host (2G dev + 2G host) | 7,865 / 92 MiB | 207.8 | **47.2** | 386.8 | **54.7** |
+| dev (2G dev) | 7,865 / 92 MiB | 185.1 | 40.0 | 241.2 | 44.1 |
+| none | 5,815 / 2,142 MiB | 81.4 | 28.1 | **950.0** | 34.4 |
+
+Means of 3 runs (sd): host1g long pp 758.62 (sd 4.23) / tg 43.18 (sd 0.30); host 386.78 (17.24) /
+54.70 (0.37); dev 241.17 (11.67) / 44.07 (0.38); none 949.95 (28.04) / 34.40 (0.84). Per-round 28K
+decode host1g/host/dev/none: r1 42.8/55.1/43.8/35.1; r2 43.2/54.6/44.0/33.5; r3 43.4/54.4/44.5/34.7.
+28K prefill: r1 759.6/367.1/247.1/948.8; r2 754.0/394.3/227.7/922.5; r3 762.3/398.9/248.7/978.5.
+This session is low-variance (sd <= 0.84 on all long-tg arms); the earlier 4-round run had dev at
+20.3-37.0 tok/s, so only within-session comparisons are used.
+
+- **VRAM headroom restored:** host1g uses 6,841 MiB at server start (6,909 after the 28K generation)
+  / 1,048-1,116 MiB free of 8,188, vs 92-94 MiB free for both 2 GiB device-cache arms.
+- **Decode at 28K depth: host1g keeps the +25.5 % win over no-cache (43.18 vs 34.40, 3/3 rounds) but
+  does NOT keep the 2+2 GiB arm's decode win:** it is 21.1 % below host 2+2 (54.70, 3/3 rounds) and
+  ties/loses by 2.0 % to device-only 2G (44.07; loses 3/3 by 1.6-2.4 %). Short-512 decode is likewise
+  -20.3 % vs host (37.59 vs 47.15) and -6.1 % vs dev, +33.6 % vs none.
+- **Prefill recovers:** 28K prefill 758.62 tok/s = **+96.1 % vs host 2+2 (386.78, 3/3 rounds)**,
+  +214.6 % vs dev (241.17), still -20.1 % vs no-cache (949.95). Short-512 pp 227.58 is the best of
+  the four (+9.5 % host, +23.0 % dev, +179.4 % none).
+- **32K probe readback (llama-completion, `-n 33`):** host1g: CUDA0 MoE cache 1,023.13 MiB for
+  6,056 MiB host experts (1,209/1,725 slots; 8 layers borrowed into the compute buffer), host cache
+  2,047.10 MiB, `ubatch <= 8` hit rate 77.13 % (2G: 81.84 %), **host hit rate 62.30 % (2G: 69.69 %)**,
+  disk reads 1,899 / 549.67 MiB (2G: 1,206 / 350.35 MiB), fallback 0, direct I/O on, 5.91 GiB mmap'd
+  host experts behind the cache. Fewer device slots -> more device misses -> lower host hit rate and
+  more disk reads -> the -21 % decode.
+- **RAM:** commit available at server start 0.84-2.74 GiB (host 1.53-1.78, dev 3.33-3.57, none
+  5.56-5.75); physical after the 28K request 1.82-2.30 GiB (host 0.59-1.85, dev 2.43-3.15, none
+  0.30-1.03 at 93-98 % load).
+- **Verdict:** 1 GiB device + 2 GiB host does not keep the full win of the 2+2 GiB arm - decode at
+  depth falls 21 % to device-only level - but it keeps the +25 % decode win over no-cache, recovers
+  prefill to 2x the 2+2 arm (80 % of no-cache) and gives back ~1.1 GiB of VRAM. Choose host1g for
+  VRAM-safe, prefill-friendly serve; choose 2 GiB + 2 GiB when decode at depth is the priority.
 
 ## Files
 
@@ -190,3 +234,4 @@ r3 339.9 / 138.7 / 771.6; r4 391.2 / 230.2 / 941.1.
 - Desktop host-cache row: `results/b13801/moe-cache-host.json`, `docs/evidence/b13801-moe-cache-host.md`.
 - Laptop result: `results/b13810-hostcache-laptop-2026-12-29.json` (18 runs, per-arm stats, readback, serve probe).
 - Laptop 32K serve result: `results/b13810-hostcache-serve32k-laptop-2026-12-29.json` (12 runs, per-arm stats, paired rounds, determinism probes).
+- Laptop 32K serve 1G-device result: `results/b13810-hostcache-serve32k-1gdev2ghost-laptop-2026-12-29.json` (12 runs, 4 arms, paired rounds, 32K readback).

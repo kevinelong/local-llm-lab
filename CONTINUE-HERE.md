@@ -35,6 +35,14 @@
   Cold 512 prompt: host 122.0 pp / 27.7 tg vs none 50.9 / 17.2. Host tier costs 2 GiB RAM (commit
   avail 1.35-1.46 GiB at start) and 92 MiB VRAM headroom. Greedy output flips near-ties between
   cache flags (long 28K output identical across all 12 runs).
+- **1 GiB device + 2 GiB host at 32K (`--moe-cache-mib 1024 --moe-cache-host-mib 2048`), 4 arms x 3
+  rounds, 12 runs** (`results/b13810-hostcache-serve32k-1gdev2ghost-laptop-2026-12-29.json`): VRAM
+  headroom back (6,841 used / 1,116 free vs 7,865 / 92 for 2G-device arms). Decode at 28K: **43.18**
+  vs host2g 54.70 (-21.1 %, 3/3) vs dev2g 44.07 (-2.0 %) vs none 34.40 (+25.5 %, 3/3); 28K prefill
+  **758.62** vs host2g 386.78 (+96.1 %) vs dev 241.17 (+214.6 %) vs none 949.95 (-20.1 %); short-512
+  pp 227.58 (best), tg 37.59. Does not keep the full 2+2 win, but keeps the +25 % decode win over
+  no-cache, recovers prefill to 2x the 2+2 arm and gives back ~1.1 GiB VRAM. Readback (32K probe):
+  host hit 62.30 % vs 69.69 % (2G), disk reads 549.67 vs 350.35 MiB.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB
