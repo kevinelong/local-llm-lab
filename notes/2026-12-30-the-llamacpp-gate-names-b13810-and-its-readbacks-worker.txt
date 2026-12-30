@@ -1,0 +1,12 @@
+# The llama.cpp build gate names the newest tag b13810 and the readbacks from b13801 through b13810 are recorded - the-llamacpp-gate-names-b13810-and-its-readbacks
+
+Task: the-llamacpp-gate-names-b13810-and-its-readbacks
+Started: 2026-12-30 00:58
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
