@@ -5,8 +5,28 @@ Started: 2026-12-29 17:59
 
 ## What this turn changed
 
+- docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md: laptop section intro cites
+  results/laptop-8gb-2026-12-28.json; added "First-party: RTX 4060 Laptop 8 GB, 15.65 GiB
+  RAM, i9-13950HX (measured 2026-12-28)" with the machine/model/engine, the four-arm table
+  (-ncmoe 28 259.49/35.34 with 13/41 MoE layers on GPU; -ot exps=CPU NVMe 242.16/23.18;
+  SD card 36.66/10.68; naive -ngl 10 88.21/12.69), the NVMe-not-SD-card rule, the serve
+  recipe (--reasoning off must not be passed with reasoning_effort=low), same-pack quality
+  and desktop comparisons; item 1 relabelled third-party; closing bullet notes 4060 done.
+- docs/evidence/the-laptop-8gb-result-is-folded-into-the-8gb-recommendation.md written.
+- tools/gate-laptop-8gb-recommendation.py unchanged (its checks already covered the
+  acceptance strings).
+
 ## What was measured
+
+Nothing was run. Verification only: gate exited 1 before the edit and 0 after; check-docs
+--root . exited 0 (350 markdown files, 58 rows); numbers cross-checked against the JSON.
 
 ## Not done, and why
 
+No new measurement: the row folds the existing results/laptop-8gb-2026-12-28.json into the
+recommendation.
+
 ## What is now fragile
+
+The section quotes concrete numbers from that JSON; if the JSON is superseded by a re-run,
+this section must be refreshed alongside it.

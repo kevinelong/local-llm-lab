@@ -94,17 +94,50 @@ D:, not RAM, is the gate that blocks work most often now.
 
 ## Recommendations - laptop (8 GB VRAM RTX)
 
-The laptop is an 8 GB VRAM RTX (class confirmed by Kevin 2026-12-28). No first-party
-measurement exists on it yet; the numbers below are third-party rigs of the same shape and
-have not been repeated here.
+The laptop is an 8 GB VRAM RTX (class confirmed by Kevin 2026-12-28). **A first-party
+measurement now exists** (`results/laptop-8gb-2026-12-28.json`); the third-party rigs below
+are still listed as same-shape references but have not been repeated here.
 
 **Laptop commands + JSON to send back: `docs/LAPTOP-8GB-BENCH-KIT.md`.** Quality is scored on the
 desktop (same weights, temp 0, seed 0, same scorer); the laptop reports performance and placement.
 
+### First-party: RTX 4060 Laptop 8 GB, 15.65 GiB RAM, i9-13950HX (measured 2026-12-28)
+
+`results/laptop-8gb-2026-12-28.json`: **NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB VRAM,
+15.65 GiB RAM, 13th Gen Intel Core i9-13950HX (16 threads)**, Windows 10.0.26340. Model:
+`unsloth/Qwen4-35B-A3B-GGUF` UD-IQ2_XXS (23,916,876,064 B, 2 shards, sha256-verified),
+llama.cpp **b13762** (commit 5b90097e9, CUDA 13.5 Windows x64), `llama-bench` flags
+`-t 16 -fa on -b 2048 -ub 512 -p 512 -n 128 -r 3`. Model drive is **C: NVMe** — **D: on this
+machine is the Realtek PCIE Card Reader / SD card (92.6 MB/s)**.
+
+| arm | storage | pp512 tok/s | tg128 tok/s |
+|---|---|---|---|
+| `-ngl 99 -ncmoe 28` (13/41 MoE layers on GPU, 28 on CPU) | C: NVMe | **259.49** | **35.34** |
+| `-ngl 99 -ot "\.ffn_.*_exps\.=CPU"` | C: NVMe | 242.16 | 23.18 |
+| `-ngl 99 -ot "\.ffn_.*_exps\.=CPU"` | D: SD card | 36.66 | 10.68 |
+| `-ngl 10` (naive) | C: NVMe | 88.21 | 12.69 |
+
+- **NVMe, not SD card:** the same `-ot exps=CPU` arm reads **36.66 pp512 / 10.68 tg128** off
+  the SD card against **242.16 / 23.18** off C: NVMe (5-6x slower). Keep the weights on the
+  NVMe; an SD-card-class model drive is unusable for 20+ GB MoE packs.
+- **Winning arm is `-ncmoe 28`** (hybrid 13/41 MoE layers on GPU): 259.49 pp512 / 35.34 tg128
+  beats `-ot exps=CPU` (242.16 / 23.18) and naive `-ngl 10` (88.21 / 12.69).
+- **Serve recipe** (llama-server, b13762, smoke `["ok","391"]`):
+  `-ngl 99 -ncmoe 28 -fa on -ctk q8_0 -ctv q8_0 -c 16384 -t 16 -b 2048 -ub 512 -np 1 --jinja
+  --alias qwen4-35b-a3b`. Load 6.0 s, 5,795 MiB VRAM used / 2,162 MiB free, llama-server
+  7.24 GiB private, **0.28 GiB free physical after load** (16 GiB RAM binds before the 8 GB
+  card); speed probe median 34.1 tok/s (28.5 / 34.1 / 35.0).
+  **Do not pass `--reasoning off` in the launch default:** omp sends `reasoning_effort=low`
+  and the Qwen4 template raises on `enable_thinking=false` + `reasoning_effort=low`.
+- **Quality on the same pack** (scored on the desktop, same weights): knowledge-deep 26 facts,
+  1.0 grounded, 0.913 numeric, repeat identical; 10x3 battery 27/30 (one `extract_count`
+  miss, answered "Twelve" where the scorer requires digits). Same-JSON desktop comparisons:
+  b13759 Q4_K_M `-ncmoe 40` 36.95 tg128 / 289.23 pp512; IQ2_XXS b12994 126.04 tg128.
+
 ### Try in this order (updated 2026-12-29 from the 12-28/29 research)
 
 1. **Qwen4-35B-A3B UD-IQ2_XXS / IQ3, MoE experts on CPU** (or Strata 0.1.75.1 + Control
-   0.1.75.2). Best measured 8 GB numbers: RTX 5060 Laptop 8 GB + 14 GiB RAM, b12973, 32K
+   0.1.75.2). Best third-party 8 GB numbers (the first-party 4060 Laptop row is above): RTX 5060 Laptop 8 GB + 14 GiB RAM, b12973, 32K
    q8_0 KV: `-ngl 99 -ot "\.ffn_.*_exps\.=CPU"` **37.23 tok/s**; hybrid 13/41 MoE layers on
    GPU **43.84 tok/s**; naive `-ngl 10` only 13.01. RTX 4070 Laptop 8 GB + 31.2 GiB RAM,
    UD-IQ4_XS, Strata 0.1.75.1+Control 0.1.75.2: **64.0 tok/s @ 8-20K, 66.2 @ 20-40K**.
@@ -157,4 +190,5 @@ desktop (same weights, temp 0, seed 0, same scorer); the laptop reports performa
 - **If 50-series (sm_120):** recent llama.cpp build, verify the backend column; one
   third-party 8 GB sm_120 report ran 127K recall across Basalt/Strata/Atomic/llama.cpp.
 - **Record the laptop's own numbers** (GPU model, VRAM, RAM, CPU threads) before treating any
-  figure here as a laptop result - DARKTEXAS 12 GB / 64 GB numbers do not transfer.
+  figure here as a laptop result - DARKTEXAS 12 GB / 64 GB numbers do not transfer. Done for
+  the RTX 4060 Laptop 8 GB above (`results/laptop-8gb-2026-12-28.json`).
