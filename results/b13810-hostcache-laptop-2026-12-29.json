@@ -347,7 +347,7 @@
   "Context in the matrix is -c 1024 (parity with the b13805 desktop row), not the 32K serve recipe; the 32K probe was one run per cache size with -n 33.",
   "Other apps were resident (load 36-42%): the session is not the quiet-boot conditions of results/laptop-8gb-2026-12-28.json, so cross-session comparison is qualitative.",
   "Page-cache state and thermals drifted across rounds (round 1 slower, round 3 faster); arms were interleaved and rotated.",
-  "no-cache ub512 pp512 swings 263-455 tok/s (sd 95.7) - direct I/O reads dominate when no device cache absorbs the host experts.",
+  "no-cache ub512 pp512 swings 263-455 tok/s (sd 95.7) - no cache flags means plain mmap through the OS page cache (the cache arms run direct I/O); corrected 2026-12-29 after the 32K serve run: see results/b13810-hostcache-serve32k-laptop-2026-12-29.json.",
   "Device-cache and host-tier allocation compete for RAM (15.65 GiB total; impl reported 1.49-2.94 GiB memory available at load); host tier is 2 GiB of it."
  ],
  "runs": [

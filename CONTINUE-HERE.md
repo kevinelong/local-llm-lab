@@ -26,6 +26,15 @@
   (host hit rate 69.46 %, fallback 0); host tier vs device-only +38.8 % tg at ub 512 / +9.9 % at
   ub 32; vs no cache 32.43 tg **+65.2 %** (ub 512) / +68.7 % (ub 32). ub 512 = 1.67x the pp512 of
   ub 32 with host tier. The 2 GiB device + 2 GiB host cache also fits the 32K q8_0 KV probe (exit 0).
+- **32K serve recipe (`llama-server -c 32768 -ctk/ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28`),
+  same 3 arms, 12 runs over 4 interleaved rounds** (`results/b13810-hostcache-serve32k-laptop-2026-12-29.json`):
+  fits - KV 425 MiB, GPU 7,863-7,869 / 8,188 MiB used (~92 MiB free), start 4-10 s. Decode at
+  28K depth: host 47.8 vs dev-only 25.1 (+90.6 %, 4/4 rounds) vs none 36.2 (+31.9 %, 3/4 + 1 tie).
+  **28K prefill flips: none 822.1 vs host 370.0 (2.2x) vs dev 178.6** - no-cache rides the OS page
+  cache (0.3 GiB free RAM left), cache arms run direct I/O + 2 GiB host tier (1.1-1.7 GiB free).
+  Cold 512 prompt: host 122.0 pp / 27.7 tg vs none 50.9 / 17.2. Host tier costs 2 GiB RAM (commit
+  avail 1.35-1.46 GiB at start) and 92 MiB VRAM headroom. Greedy output flips near-ties between
+  cache flags (long 28K output identical across all 12 runs).
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

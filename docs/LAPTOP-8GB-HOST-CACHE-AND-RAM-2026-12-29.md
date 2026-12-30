@@ -129,9 +129,64 @@ Gates: 15.65 GiB physical, 8.98 GiB free before / 9.91 GiB after (load 42 % -> 3
   unlike the quiet-boot first-party row; page cache and thermals drifted across rounds (r1 slower,
   r3 faster; arms interleaved and rotated); the host tier takes 2 GiB of the 15.65 GiB RAM.
 
+## Result - the real 32K serve recipe (`llama-server -c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28`, 12 runs, 4 interleaved rounds)
+
+Same 3 arms (host 2 GiB device + 2 GiB host, dev 2 GiB device, none), each arm a fresh server.
+Requests via `/completion`: the 512-token prompt, and a 28,214-token prompt (512-token prompt
+repeated 55x, token-count verified); `n_predict 128, temperature 0, seed 1234, ignore_eos, cache_prompt false`.
+Server start 3.5-10.2 s; all 12 runs served both requests; no timeouts.
+
+| arm | short-512 pp mean [range] | short-512 tg mean [range] | 28K pp mean [range] | 28K tg mean [range] |
+|---|---:|---:|---:|---:|
+| **host** | **122.0** [91.7-180.7] | **27.7** [19.2-44.7] | 370.0 [339.9-391.2] | **47.8** [36.7-56.0] |
+| dev | 125.2 [73.0-187.9] | 29.3 [16.9-41.0] | 178.6 [116.8-230.2] | 25.1 [20.3-36.9] |
+| none | 50.9 [38.2-78.7] | 17.2 [12.6-28.1] | **822.1** [771.6-941.1] | 36.2 [35.3-37.2] |
+
+Per-round 28K decode (tok/s): r1 host 54.7 / dev 21.3 / none 35.8 (order host,dev,none); r2
+36.7 / 20.3 / 36.7 (dev,none,host); r3 43.8 / 21.8 / 37.2 (none,host,dev); r4 56.0 / 36.9 / 35.3
+(host,dev,none). 28K prompt eval (tok/s): r1 380.8 / 228.5 / 801.3; r2 368.3 / 116.8 / 774.3;
+r3 339.9 / 138.7 / 771.6; r4 391.2 / 230.2 / 941.1.
+
+- **Decode at depth: the host-tier win holds.** host vs dev-only **4/4 rounds, mean 47.8 vs 25.1
+  (+90.6 %)**; host vs no cache **3/4 rounds with one tie** (r2 36.68 vs 36.74), mean 47.8 vs 36.2
+  (+31.9 %). dev-only is the worst arm at 32K (mean 25.1, vs 36.2 for none).
+- **Prefill at 28K flips: no cache is 2.2x the host arm** (822.1 vs 370.0 tok/s, 4/4 rounds) and 4.6x
+  the dev arm. Mechanism: the cache arms log `direct I/O on` (bypassing the OS page cache, serving
+  misses from the 2 GiB RAM tier), while `none` uses plain mmap and lets the OS page cache hold the
+  host experts - at the price of 0.27-0.39 GiB physical available and 97-98 % load after the 28K
+  request (cache arms leave 1.1-1.7 GiB / 89-93 %).
+- **Cold 512-token request: cache arms are ~2.4x faster than none in prefill and ~1.6x in decode**
+  (host vs none: 122.0 vs 50.9 pp, 27.7 vs 17.2 tg; 4/4 and 3/4 rounds); host and dev are
+  statistically the same (122 vs 125 pp, 27.7 vs 29.3 tg). Short-512 absolute numbers swing ~2x
+  across rounds (warm-up / page-cache state, not temperature: 46-49 C -> 53-57 C, 2250 -> 2550 MHz,
+  33-76 W).
+- **VRAM: fits, with ~92 MiB headroom.** KV at 32K q8_0 = 425 MiB (340 + 85). With the 2 GiB device
+  cache `llama-server` uses 7,863-7,869 of 8,188 MiB (92-94 MiB free); `none` uses 5,815-5,863
+  (2,094-2,142 MiB free). Placement from the 32K probe: CUDA0 model 5,018.82, compute 521 + 32.6,
+  MoE cache 2,047.10, host cache 2,047.10, host experts 5.91 GiB behind the cache (16.91 GiB mmap'd
+  in total).
+- **RAM cost:** host tier takes 2 GiB of the 15.65 GiB; commit available at server start is
+  1.35-1.46 GiB (dev 3.3-3.5, none 5.5-5.8); after the 28K request 0.72-0.9 GiB commit, 1.1-1.7 GiB
+  physical. It completed, but this is the edge for the laptop with other apps resident.
+- **Output determinism caveat:** the 28,214-token request produced an *identical* 128-token output
+  in all 12 runs (sha `add7e1859d…`), but the short-512 output differs between the cache arms
+  (`883da2dd87…`, host == dev, stable over 4 rounds) and none (`8f7faf2ca2…`, stable). Follow-up
+  probes show these are greedy near-tie flips: on `The capital of France is` llama-server gives
+  none -> "Netherlands", host/dev -> "United States" (q8_0), while llama-completion at q8_0 gives
+  "United States" for all three and at f16 KV gives host/dev "Netherlands" vs none "United States";
+  `List the prime numbers below 30` is identical on all arms. Not corruption - the IQ2_XXS model
+  has near-tied continuations that flip with execution path / cache flags - but outputs are not
+  bit-identical across cache flags.
+- **Verdict:** at the real 32K q8_0-KV serve recipe the host MoE cache keeps the decode win at depth
+  (and on cold short prompts) that it had at `-c 1024`, but loses long-prompt prefill to no-cache
+  (2.2x) because the OS page cache can serve the mmap'd experts; device-only is the worst arm at
+  32K. For decode-heavy serve with prefix reuse, `--moe-cache-mib 2048 --moe-cache-host-mib 2048` is
+  still the best of the three, at the cost of 92 MiB VRAM headroom and ~2 GiB RAM.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
 - Prior laptop rows: `results/laptop-8gb-2026-12-28.json`, `docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md`.
 - Desktop host-cache row: `results/b13801/moe-cache-host.json`, `docs/evidence/b13801-moe-cache-host.md`.
 - Laptop result: `results/b13810-hostcache-laptop-2026-12-29.json` (18 runs, per-arm stats, readback, serve probe).
+- Laptop 32K serve result: `results/b13810-hostcache-serve32k-laptop-2026-12-29.json` (12 runs, per-arm stats, paired rounds, determinism probes).
