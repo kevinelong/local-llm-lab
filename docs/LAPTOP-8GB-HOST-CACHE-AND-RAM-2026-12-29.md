@@ -227,6 +227,59 @@ This session is low-variance (sd <= 0.84 on all long-tg arms); the earlier 4-rou
   prefill to 2x the 2+2 arm (80 % of no-cache) and gives back ~1.1 GiB of VRAM. Choose host1g for
   VRAM-safe, prefill-friendly serve; choose 2 GiB + 2 GiB when decode at depth is the priority.
 
+## Result - 1.5 GiB device cache + 2 GiB host at the 32K serve recipe (12 runs, 3 interleaved rounds)
+
+`--moe-cache-mib 1536 --moe-cache-host-mib 2048` (host15g) against host (2048+2048), dev (2048) and
+none; 4 arms x 3 rounds = 12 fresh-server runs, same requests (512 and 28,214 tokens, `n_predict 128`,
+greedy, `cache_prompt false`), run ~2026-12-29 23:52 -> 2026-12-30 00:09 PST.
+
+| arm | VRAM used / free at start | short-512 pp | short-512 tg | 28K pp | 28K tg |
+|---|---:|---:|---:|---:|---:|
+| **host15g** (1.5G dev + 2G host) | 7,353 / 604 MiB | **279.9** | 42.2 | **935.4** | 49.6 |
+| host (2G dev + 2G host) | 7,865 / 92 MiB | 214.7 | **47.3** | 404.4 | **54.9** |
+| dev (2G dev) | 7,865 / 92 MiB | 187.5 | 39.5 | 243.8 | 43.5 |
+| none | 5,815 / 2,142 MiB | 94.8 | 27.7 | 955.8 | 35.3 |
+
+Means of 3 runs (sd): host15g short 279.88 (4.22) / 42.21 (1.17), long 935.39 (8.00) / 49.64 (0.54);
+host 214.66 (13.36) / 47.29 (0.41), 404.39 (19.10) / 54.90 (0.52); dev 187.53 (7.41) / 39.52 (1.58),
+243.77 (3.04) / 43.49 (0.34); none 94.82 (6.88) / 27.73 (1.75), 955.76 (24.22) / 35.27 (1.21).
+Per-round 28K decode host15g/host/dev/none: r1 49.7/54.4/43.9/36.6; r2 50.2/55.4/43.2/34.2;
+r3 49.1/54.9/43.4/35.1. 28K prefill: r1 938.5/388.7/246.3/976.7; r2 941.4/398.8/244.6/929.2;
+r3 926.3/425.7/240.4/961.4.
+
+- **Decode at 28K depth: 49.64 tok/s.** **+14.1 % vs device-only 2G** (43.49, wins 3/3 by 13.0-16.2 %),
+  **+40.7 % vs no-cache** (35.27, wins 3/3), only **-9.6 % vs 2G+2G** (54.90, loses 3/3 by 8.6-10.7 %).
+  Short-512 decode 42.21: -10.7 % vs 2G+2G, +6.8 % vs dev, +52.2 % vs none.
+- **Prefill: 935.39 tok/s** = **+131.3 % vs 2G+2G** (404.39, 3/3), +283.7 % vs dev (243.77, 3/3),
+  **parity with no-cache** (955.76; -2.1 % mean, per-round -3.9 %, +1.3 %, -3.6 %). Short-512 pp 279.88
+  is the best of the four (+30.4 % host, +49.2 % dev, +195.2 % none).
+- **VRAM: 7,353 used at server start, 7,421 / 536 free after the 28K generation -> 536-604 MiB free**
+  (1G: 1,048-1,116; 2G: 88-94; none: 2,094-2,142).
+- **RAM:** commit available at server start 1.95-2.12 GiB (host 1.55-1.66, dev 3.36-3.62, none
+  5.45-5.77); physical after the 28K request 1.47-1.59 GiB (host 1.04-1.44, none 0.26-0.51 at
+  96-98 % load).
+- **32K probe readback (`-n 33`):** CUDA0 MoE cache 1,535.09 MiB for 6,056 MiB host experts
+  (1,815/2,331 slots; 6 layers borrowed into the compute buffer), host cache 2,047.10 MiB,
+  `ubatch <= 8` hit 79.74 %, **host hit rate 68.37 %**, disk 1,401 reads / 408.95 MiB, fallback 0;
+  probe pp512 297.47 / tg 41.63 (single run).
+- **Device-cache sweep at 32K with the 2 GiB host tier (means; 1G/1.5G/2G from separate sessions,
+  host/dev/none arms stable across them):**
+
+| device cache | VRAM free (start / after) | 28K decode tg | 28K prefill pp | short-512 pp / tg |
+|---|---:|---:|---:|---:|
+| 1 GiB (1024) | 1,116 / 1,048 MiB | 43.18 | 758.62 | 227.6 / 37.6 |
+| **1.5 GiB (1536)** | **604 / 536 MiB** | **49.64** | **935.39** | **279.9 / 42.2** |
+| 2 GiB (2048) | 92 / 88 MiB | 54.70 | 386.78-404.39 | 207.8-214.7 / 47.2 |
+| none (0) | 2,142 / 2,094 MiB | 34.40-35.27 | 949.95-955.76 | 81.4-94.8 / 27.7-28.1 |
+| 2 GiB device-only (no host tier) | 92 / 88 MiB | 43.49-44.07 | 241.17-243.77 | 185.1-187.5 / 39.5-40.0 |
+
+- **Verdict:** **1.5 GiB device + 2 GiB host is the balance point at 32K serve.** It keeps the
+  device-cache decode win (+14.1 % over 2G device-only) and the no-cache decode win (+40.7 %), raises
+  prefill to parity with no-cache (2.3x the 2G+2G arm), and leaves 0.5-0.6 GiB VRAM free - giving up
+  only 9.6 % decode vs 2G+2G. Versus 1G+2G it trades ~0.5 GiB VRAM headroom for +15 % decode and
+  +23 % prefill (cross-session, directional). If decode is everything and 92 MiB VRAM free is
+  acceptable, 2G+2G remains the max; otherwise 1.5G+2G dominates the sweep.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -235,3 +288,4 @@ This session is low-variance (sd <= 0.84 on all long-tg arms); the earlier 4-rou
 - Laptop result: `results/b13810-hostcache-laptop-2026-12-29.json` (18 runs, per-arm stats, readback, serve probe).
 - Laptop 32K serve result: `results/b13810-hostcache-serve32k-laptop-2026-12-29.json` (12 runs, per-arm stats, paired rounds, determinism probes).
 - Laptop 32K serve 1G-device result: `results/b13810-hostcache-serve32k-1gdev2ghost-laptop-2026-12-29.json` (12 runs, 4 arms, paired rounds, 32K readback).
+- Laptop 32K serve 1.5G-device result: `results/b13810-hostcache-serve32k-15gdev2ghost-laptop-2026-12-30.json` (12 runs, 4 arms, paired rounds, 32K readback).

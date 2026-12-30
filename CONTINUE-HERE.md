@@ -43,6 +43,15 @@
   pp 227.58 (best), tg 37.59. Does not keep the full 2+2 win, but keeps the +25 % decode win over
   no-cache, recovers prefill to 2x the 2+2 arm and gives back ~1.1 GiB VRAM. Readback (32K probe):
   host hit 62.30 % vs 69.69 % (2G), disk reads 549.67 vs 350.35 MiB.
+- **1.5 GiB device + 2 GiB host at 32K (`--moe-cache-mib 1536 --moe-cache-host-mib 2048`), 4 arms x 3
+  rounds, 12 runs** (`results/b13810-hostcache-serve32k-15gdev2ghost-laptop-2026-12-30.json`) - **the
+  balance point**: VRAM 7,353 used / 604 free (536 after long). Decode at 28K **49.64** = +14.1 % vs
+  dev2g (43.49, 3/3), +40.7 % vs none (35.27, 3/3), -9.6 % vs host2g+2g (54.90, 3/3); 28K prefill
+  **935.39** = +131.3 % vs host2g+2g (404.39), +283.7 % vs dev, parity with none (955.76, -2.1 %);
+  short-512 pp 279.88 (best), tg 42.21. Readback: host hit 68.37 %, disk 1401 / 408.95 MiB, 6 layers
+  borrowed. Sweep at 32K (2 GiB host): device 1024 -> 43.18 tg / 758.6 pp / 1,116 free; **1536 -> 49.64
+  / 935.4 / 604**; 2048 -> 54.70 / 386.8-404.4 / 92; none -> 34.4-35.3 / 950-956 / 2,142; dev-only
+  2048 -> 43.5-44.1 / 241-244 / 92.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

@@ -1,0 +1,1970 @@
+{
+ "task": "b13810 host MoE cache at the 32K serve recipe with 1.5 GiB device cache + 2 GiB host (VRAM-headroom sweet spot) on the RTX 4060 Laptop 8 GB / 16 GB RAM",
+ "date": "2026-12-30",
+ "window": "run ~2026-12-29 23:52 -> 2026-12-30 00:09 PST",
+ "build": {
+  "tag": "b13810",
+  "commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+  "binary": "C:/Users/kevin/tools/llama-b13810/llama-server.exe",
+  "version": "1.2.0-dev (build 13810, commit 2bbde6cd1)",
+  "assets_sha256_match": true
+ },
+ "model": {
+  "path": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+  "pack": "unsloth/Qwen4-35B-A3B-GGUF UD-IQ2_XXS"
+ },
+ "environment": {
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB VRAM, driver 595.79, compute 8.9",
+  "cpu": "13th Gen Intel Core i9-13950HX, 16 threads",
+  "os": "Windows 10.0.26340",
+  "ram": "15.65 GiB physical, 26.67 GiB commit limit (11 GiB pagefile)",
+  "gates_before": {
+   "phys_total_gib": 15.65,
+   "phys_avail_gib": 8.4,
+   "load_pct": 46,
+   "commit_total_gib": 26.67,
+   "commit_avail_gib": 12.81,
+   "gpu": {
+    "used_mib": 0,
+    "free_mib": 7956,
+    "temp_c": "48",
+    "sm_mhz": "2250",
+    "power_w": "590.01",
+    "util_pct": "0"
+   }
+  },
+  "gates_after": {
+   "phys_total_gib": 15.65,
+   "phys_avail_gib": 9.65,
+   "load_pct": 38,
+   "commit_total_gib": 26.67,
+   "commit_avail_gib": 12.85,
+   "gpu": {
+    "used_mib": 0,
+    "free_mib": 7956,
+    "temp_c": "49",
+    "sm_mhz": "2250",
+    "power_w": "590.01",
+    "util_pct": "0"
+   }
+  },
+  "note": "other user apps resident; GPU temp 57-63 C during runs, SM 2535-2550 MHz, power 51-76 W"
+ },
+ "method": {
+  "server_args": "llama-server -m <UD-IQ2_XXS shard 1> -c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap --host 127.0.0.1 --port 8099 --no-webui",
+  "cache_flags": "host15g: --moe-cache-mib 1536 --moe-cache-host-mib 2048; host: --moe-cache-mib 2048 --moe-cache-host-mib 2048; dev: --moe-cache-mib 2048; none: none",
+  "requests": "POST /completion, n_predict=128, temperature=0, seed=1234, ignore_eos=true, cache_prompt=false, stream=false",
+  "prompts": {
+   "short512": "512-token prompt from results/b13801/moe-cache-host.json",
+   "long28214": "the 512-token prompt repeated 55x with '\\n\\n' (28,214 tokens by llama-tokenize --show-count)"
+  },
+  "order": "each arm a fresh server; orders per round: r1 host15g,host,dev,none; r2 host,dev,none,host15g; r3 dev,none,host15g,host",
+  "rounds": 3,
+  "arms": 4,
+  "runs": 12,
+  "exits": "all servers started 5-7 s and served both requests; no timeouts"
+ },
+ "probe_readback_32k_q8_n33": {
+  "note": "llama-completion 32K q8_0 probe, hostcache-logs/servefit_32k_1536_2048.txt, -n 33",
+  "cuda0_moe_cache_mib": 1535.09,
+  "cuda_host_moe_cache_mib": 2047.1,
+  "mmap_host_experts_gib_behind_cache": 5.91,
+  "direct_io": true,
+  "warmup_populated_slots": "1815/2331",
+  "borrow_create": "6 layers moved to compute buffer, 516 slots, ubatches <= 31",
+  "ubatch_le8_hit_rate_pct": 79.74,
+  "host_hit_rate_pct": 68.37,
+  "fallback_experts": 0,
+  "disk_reads": "1401 reads / 408.95 MiB",
+  "x_completion_pp512": 297.47,
+  "x_completion_tg32": 41.63
+ },
+ "output_determinism": {
+  "long28214": "identical 128-token output in all 12 runs (sha add7e1859d...)",
+  "short512": "host15g, host, dev identical (883da2dd87...); none different (8f7faf2ca2...) - same split as the 1G and 2G runs"
+ },
+ "arms": {
+  "host15g": {
+   "flags": [
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "short512_prompt_pp": {
+    "mean": 279.88,
+    "min": 275.74,
+    "max": 284.17,
+    "sd": 4.22,
+    "n": 3,
+    "samples": [
+     279.72,
+     275.74,
+     284.17
+    ]
+   },
+   "short512_decode_tg": {
+    "mean": 42.21,
+    "min": 40.87,
+    "max": 43.0,
+    "sd": 1.16,
+    "n": 3,
+    "samples": [
+     42.75,
+     43.0,
+     40.87
+    ]
+   },
+   "long28214_prompt_pp": {
+    "mean": 935.39,
+    "min": 926.32,
+    "max": 941.39,
+    "sd": 7.99,
+    "n": 3,
+    "samples": [
+     938.47,
+     941.39,
+     926.32
+    ]
+   },
+   "long28214_decode_tg": {
+    "mean": 49.64,
+    "min": 49.09,
+    "max": 50.16,
+    "sd": 0.54,
+    "n": 3,
+    "samples": [
+     49.66,
+     50.16,
+     49.09
+    ]
+   },
+   "server_start_s": [
+    6.6,
+    6.1,
+    6.1
+   ],
+   "gpu_used_mib_start": [
+    7353
+   ],
+   "gpu_free_mib_start": [
+    604
+   ],
+   "gpu_used_mib_after_long": [
+    7421
+   ],
+   "gpu_free_mib_after_long": [
+    536
+   ],
+   "phys_avail_gib_after_long": [
+    1.59,
+    1.47,
+    1.57
+   ],
+   "commit_avail_gib_at_start": [
+    2.12,
+    2.04,
+    1.95
+   ],
+   "load_pct_after_long": [
+    89,
+    90,
+    89
+   ],
+   "short512_sha256": [
+    "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406"
+   ],
+   "long28214_sha256": [
+    "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+   ]
+  },
+  "host": {
+   "flags": [
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "short512_prompt_pp": {
+    "mean": 214.65,
+    "min": 199.73,
+    "max": 225.5,
+    "sd": 13.36,
+    "n": 3,
+    "samples": [
+     225.5,
+     199.73,
+     218.73
+    ]
+   },
+   "short512_decode_tg": {
+    "mean": 47.28,
+    "min": 46.82,
+    "max": 47.59,
+    "sd": 0.41,
+    "n": 3,
+    "samples": [
+     47.59,
+     47.44,
+     46.82
+    ]
+   },
+   "long28214_prompt_pp": {
+    "mean": 404.39,
+    "min": 388.73,
+    "max": 425.66,
+    "sd": 19.09,
+    "n": 3,
+    "samples": [
+     388.73,
+     398.77,
+     425.66
+    ]
+   },
+   "long28214_decode_tg": {
+    "mean": 54.9,
+    "min": 54.36,
+    "max": 55.39,
+    "sd": 0.52,
+    "n": 3,
+    "samples": [
+     54.36,
+     55.39,
+     54.95
+    ]
+   },
+   "server_start_s": [
+    6.1,
+    6.0,
+    6.1
+   ],
+   "gpu_used_mib_start": [
+    7865
+   ],
+   "gpu_free_mib_start": [
+    92
+   ],
+   "gpu_used_mib_after_long": [
+    7869
+   ],
+   "gpu_free_mib_after_long": [
+    88
+   ],
+   "phys_avail_gib_after_long": [
+    1.07,
+    1.04,
+    1.44
+   ],
+   "commit_avail_gib_at_start": [
+    1.58,
+    1.66,
+    1.55
+   ],
+   "load_pct_after_long": [
+    93,
+    93,
+    90
+   ],
+   "short512_sha256": [
+    "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406"
+   ],
+   "long28214_sha256": [
+    "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+   ]
+  },
+  "dev": {
+   "flags": [
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "short512_prompt_pp": {
+    "mean": 187.53,
+    "min": 179.41,
+    "max": 193.92,
+    "sd": 7.41,
+    "n": 3,
+    "samples": [
+     193.92,
+     179.41,
+     189.27
+    ]
+   },
+   "short512_decode_tg": {
+    "mean": 39.52,
+    "min": 37.73,
+    "max": 40.71,
+    "sd": 1.58,
+    "n": 3,
+    "samples": [
+     37.73,
+     40.13,
+     40.71
+    ]
+   },
+   "long28214_prompt_pp": {
+    "mean": 243.76,
+    "min": 240.39,
+    "max": 246.28,
+    "sd": 3.04,
+    "n": 3,
+    "samples": [
+     246.28,
+     244.62,
+     240.39
+    ]
+   },
+   "long28214_decode_tg": {
+    "mean": 43.49,
+    "min": 43.18,
+    "max": 43.85,
+    "sd": 0.34,
+    "n": 3,
+    "samples": [
+     43.85,
+     43.18,
+     43.45
+    ]
+   },
+   "server_start_s": [
+    5.1,
+    6.1,
+    5.1
+   ],
+   "gpu_used_mib_start": [
+    7865
+   ],
+   "gpu_free_mib_start": [
+    92
+   ],
+   "gpu_used_mib_after_long": [
+    7863
+   ],
+   "gpu_free_mib_after_long": [
+    94
+   ],
+   "phys_avail_gib_after_long": [
+    2.93,
+    2.71,
+    3.39
+   ],
+   "commit_avail_gib_at_start": [
+    3.62,
+    3.36,
+    3.47
+   ],
+   "load_pct_after_long": [
+    81,
+    82,
+    78
+   ],
+   "short512_sha256": [
+    "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406"
+   ],
+   "long28214_sha256": [
+    "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+   ]
+  },
+  "none": {
+   "flags": [],
+   "short512_prompt_pp": {
+    "mean": 94.82,
+    "min": 88.12,
+    "max": 101.87,
+    "sd": 6.88,
+    "n": 3,
+    "samples": [
+     88.12,
+     94.47,
+     101.87
+    ]
+   },
+   "short512_decode_tg": {
+    "mean": 27.73,
+    "min": 25.71,
+    "max": 28.77,
+    "sd": 1.75,
+    "n": 3,
+    "samples": [
+     28.71,
+     28.77,
+     25.71
+    ]
+   },
+   "long28214_prompt_pp": {
+    "mean": 955.76,
+    "min": 929.23,
+    "max": 976.69,
+    "sd": 24.22,
+    "n": 3,
+    "samples": [
+     976.69,
+     929.23,
+     961.37
+    ]
+   },
+   "long28214_decode_tg": {
+    "mean": 35.27,
+    "min": 34.17,
+    "max": 36.57,
+    "sd": 1.21,
+    "n": 3,
+    "samples": [
+     36.57,
+     34.17,
+     35.07
+    ]
+   },
+   "server_start_s": [
+    5.1,
+    5.1,
+    5.1
+   ],
+   "gpu_used_mib_start": [
+    5815
+   ],
+   "gpu_free_mib_start": [
+    2142
+   ],
+   "gpu_used_mib_after_long": [
+    5863
+   ],
+   "gpu_free_mib_after_long": [
+    2094
+   ],
+   "phys_avail_gib_after_long": [
+    0.26,
+    0.51,
+    0.29
+   ],
+   "commit_avail_gib_at_start": [
+    5.77,
+    5.45,
+    5.63
+   ],
+   "load_pct_after_long": [
+    98,
+    96,
+    98
+   ],
+   "short512_sha256": [
+    "8f7faf2ca213257e8894412c18f75f52c095df284d3f45f89c6ea2a0b094a65c"
+   ],
+   "long28214_sha256": [
+    "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+   ]
+  }
+ },
+ "paired_by_round": [
+  {
+   "round": 1,
+   "order": [
+    "host15g",
+    "host",
+    "dev",
+    "none"
+   ],
+   "short512_pp": {
+    "host15g": 279.72,
+    "host": 225.5,
+    "dev": 193.92,
+    "none": 88.12
+   },
+   "short512_tg": {
+    "host15g": 42.75,
+    "host": 47.59,
+    "dev": 37.73,
+    "none": 28.71
+   },
+   "long28214_pp": {
+    "host15g": 938.47,
+    "host": 388.73,
+    "dev": 246.28,
+    "none": 976.69
+   },
+   "long28214_tg": {
+    "host15g": 49.66,
+    "host": 54.36,
+    "dev": 43.85,
+    "none": 36.57
+   },
+   "host15g_vs_host_long_tg_pct": -8.6,
+   "host15g_vs_host_long_pp_pct": 141.4,
+   "host15g_vs_dev_long_tg_pct": 13.2,
+   "host15g_vs_dev_long_pp_pct": 281.1,
+   "host15g_vs_none_long_tg_pct": 35.8,
+   "host15g_vs_none_long_pp_pct": -3.9
+  },
+  {
+   "round": 2,
+   "order": [
+    "host",
+    "dev",
+    "none",
+    "host15g"
+   ],
+   "short512_pp": {
+    "host": 199.73,
+    "dev": 179.41,
+    "none": 94.47,
+    "host15g": 275.74
+   },
+   "short512_tg": {
+    "host": 47.44,
+    "dev": 40.13,
+    "none": 28.77,
+    "host15g": 43.0
+   },
+   "long28214_pp": {
+    "host": 398.77,
+    "dev": 244.62,
+    "none": 929.23,
+    "host15g": 941.39
+   },
+   "long28214_tg": {
+    "host": 55.39,
+    "dev": 43.18,
+    "none": 34.17,
+    "host15g": 50.16
+   },
+   "host15g_vs_host_long_tg_pct": -9.4,
+   "host15g_vs_host_long_pp_pct": 136.1,
+   "host15g_vs_dev_long_tg_pct": 16.2,
+   "host15g_vs_dev_long_pp_pct": 284.8,
+   "host15g_vs_none_long_tg_pct": 46.8,
+   "host15g_vs_none_long_pp_pct": 1.3
+  },
+  {
+   "round": 3,
+   "order": [
+    "dev",
+    "none",
+    "host15g",
+    "host"
+   ],
+   "short512_pp": {
+    "dev": 189.27,
+    "none": 101.87,
+    "host15g": 284.17,
+    "host": 218.73
+   },
+   "short512_tg": {
+    "dev": 40.71,
+    "none": 25.71,
+    "host15g": 40.87,
+    "host": 46.82
+   },
+   "long28214_pp": {
+    "dev": 240.39,
+    "none": 961.37,
+    "host15g": 926.32,
+    "host": 425.66
+   },
+   "long28214_tg": {
+    "dev": 43.45,
+    "none": 35.07,
+    "host15g": 49.09,
+    "host": 54.95
+   },
+   "host15g_vs_host_long_tg_pct": -10.7,
+   "host15g_vs_host_long_pp_pct": 117.6,
+   "host15g_vs_dev_long_tg_pct": 13.0,
+   "host15g_vs_dev_long_pp_pct": 285.3,
+   "host15g_vs_none_long_tg_pct": 40.0,
+   "host15g_vs_none_long_pp_pct": -3.6
+  }
+ ],
+ "comparisons_mean_pct": {
+  "host15g_vs_host_long28214_pp_pct": 131.3,
+  "host15g_vs_host_long28214_tg_pct": -9.6,
+  "host15g_vs_host_short512_pp_pct": 30.4,
+  "host15g_vs_host_short512_tg_pct": -10.7,
+  "host15g_vs_dev_long28214_pp_pct": 283.7,
+  "host15g_vs_dev_long28214_tg_pct": 14.1,
+  "host15g_vs_dev_short512_pp_pct": 49.2,
+  "host15g_vs_dev_short512_tg_pct": 6.8,
+  "host15g_vs_none_long28214_pp_pct": -2.1,
+  "host15g_vs_none_long28214_tg_pct": 40.7,
+  "host15g_vs_none_short512_pp_pct": 195.2,
+  "host15g_vs_none_short512_tg_pct": 52.2
+ },
+ "verdict": {
+  "vram": "GPU used 7,353 MiB at server start (7,421 / 536 free after the long generation) of 8,188 MiB: 536-604 MiB free, between 1G (1,048-1,116 free) and 2G (88-94 free).",
+  "decode_at_depth": "host15g 49.64 tok/s (sd 0.54): +14.1% over device-only 2G (43.49, wins 3/3 by 13.0-16.2%), +40.7% over no-cache (35.27, wins 3/3), and only -9.6% under 2G+2G (54.90, loses 3/3 by 8.6-10.7%).",
+  "prefill_long": "host15g 935.39 tok/s = +131.3% over 2G+2G (404.39, 3/3), +283.7% over device-only (243.77, 3/3), parity with no-cache (955.76, -2.1%; per-round -3.9%, +1.3%, -3.6%).",
+  "short512": "pp 279.88 (best of the four; +30.4% vs host, +49.2% vs dev, +195.2% vs none); tg 42.21 (-10.7% vs host, +6.8% vs dev, +52.2% vs none).",
+  "ram": "commit available at server start 1.95-2.12 GiB (host 1.55-1.66, dev 3.36-3.62, none 5.45-5.77); physical after the 28K request 1.47-1.59 GiB (host 1.04-1.44, none 0.26-0.51 at 96-98% load).",
+  "summary": "1.5 GiB device + 2 GiB host is the balance point at 32K serve: it keeps the device-cache decode win (+14.1% over 2G device-only) and the no-cache decode win (+40.7%), gets prefill to parity with no-cache (935.4 vs 955.8, 2.3x the 2G+2G arm), and leaves 536-604 MiB VRAM free - at the price of -9.6% decode vs 2G+2G. Compared with 1G+2G (previous session): decode +15% (49.64 vs 43.18) and prefill +23% (935.4 vs 758.6) for ~0.5 GiB less VRAM headroom."
+ },
+ "caveats": [
+  "Cross-session comparison with the 1G+2G run (results/b13810-hostcache-serve32k-1gdev2ghost-laptop-2026-12-29.json) and the 2G+2G / no-cache 4-round run: host/dev/none arms moved 0-15% between sessions; only within-session ratios (host15g vs host/dev/none here) are used for the verdict. The 1G vs 1.5G delta is directional.",
+  "Server logs do not print MoE cache counters at shutdown; hit rates are from the llama-completion 32K probe (-n 33).",
+  "Greedy outputs flip near-ties between cache arms and none (short512); the 28K output is identical in all 12 runs."
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "arm": "host15g",
+   "flags": [
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_start_s": 6.6,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.39,
+    "load_pct": 91,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 2.12,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "50",
+     "sm_mhz": "2250",
+     "power_w": "23.06",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.82,
+    "prompt_n": 512,
+    "prompt_ms": 1830.399,
+    "prompt_per_second": 279.720432539572,
+    "predicted_n": 128,
+    "predicted_ms": 2970.485,
+    "predicted_per_second": 42.753961053497996,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.34,
+    "load_pct": 91,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.71,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "59",
+     "sm_mhz": "2535",
+     "power_w": "64.83",
+     "util_pct": "72"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.68,
+    "prompt_n": 28214,
+    "prompt_ms": 30063.8,
+    "prompt_per_second": 938.4708519881053,
+    "predicted_n": 128,
+    "predicted_ms": 2557.465,
+    "predicted_per_second": 49.65854860183814,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.59,
+    "load_pct": 89,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.51,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "63",
+     "sm_mhz": "2535",
+     "power_w": "72.12",
+     "util_pct": "83"
+    }
+   },
+   "log": "serve32k15g_r1_host15g.log"
+  },
+  {
+   "round": 1,
+   "arm": "host",
+   "flags": [
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_start_s": 6.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.97,
+    "load_pct": 87,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.58,
+    "gpu": {
+     "used_mib": 7865,
+     "free_mib": 92,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "21.78",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.96,
+    "prompt_n": 512,
+    "prompt_ms": 2270.46,
+    "prompt_per_second": 225.50496375183883,
+    "predicted_n": 128,
+    "predicted_ms": 2668.58,
+    "predicted_per_second": 47.59085356256886,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.49,
+    "load_pct": 90,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.27,
+    "gpu": {
+     "used_mib": 7853,
+     "free_mib": 104,
+     "temp_c": "58",
+     "sm_mhz": "2535",
+     "power_w": "72.17",
+     "util_pct": "80"
+    }
+   },
+   "long28214": {
+    "wall_s": 74.96,
+    "prompt_n": 28214,
+    "prompt_ms": 72580.658,
+    "prompt_per_second": 388.72615346088486,
+    "predicted_n": 128,
+    "predicted_ms": 2336.354,
+    "predicted_per_second": 54.35820085483621,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.07,
+    "load_pct": 93,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.99,
+    "gpu": {
+     "used_mib": 7869,
+     "free_mib": 88,
+     "temp_c": "59",
+     "sm_mhz": "2550",
+     "power_w": "73.51",
+     "util_pct": "88"
+    }
+   },
+   "log": "serve32k15g_r1_host.log"
+  },
+  {
+   "round": 1,
+   "arm": "dev",
+   "flags": [
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "server_start_s": 5.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.59,
+    "load_pct": 77,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 3.62,
+    "gpu": {
+     "used_mib": 7865,
+     "free_mib": 92,
+     "temp_c": "49",
+     "sm_mhz": "2550",
+     "power_w": "27.15",
+     "util_pct": "27"
+    }
+   },
+   "short512": {
+    "wall_s": 6.02,
+    "prompt_n": 512,
+    "prompt_ms": 2640.268,
+    "prompt_per_second": 193.91970815083923,
+    "predicted_n": 128,
+    "predicted_ms": 3365.982,
+    "predicted_per_second": 37.73044537968414,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.14,
+    "load_pct": 79,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 3.25,
+    "gpu": {
+     "used_mib": 7853,
+     "free_mib": 104,
+     "temp_c": "55",
+     "sm_mhz": "2550",
+     "power_w": "63.02",
+     "util_pct": "71"
+    }
+   },
+   "long28214": {
+    "wall_s": 117.49,
+    "prompt_n": 28214,
+    "prompt_ms": 114559.832,
+    "prompt_per_second": 246.2817857484288,
+    "predicted_n": 128,
+    "predicted_ms": 2896.022,
+    "predicted_per_second": 43.853258020829955,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.93,
+    "load_pct": 81,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 3.13,
+    "gpu": {
+     "used_mib": 7863,
+     "free_mib": 94,
+     "temp_c": "57",
+     "sm_mhz": "2550",
+     "power_w": "69.96",
+     "util_pct": "81"
+    }
+   },
+   "log": "serve32k15g_r1_dev.log"
+  },
+  {
+   "round": 1,
+   "arm": "none",
+   "flags": [],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui"
+   ],
+   "server_start_s": 5.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.15,
+    "load_pct": 79,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.77,
+    "gpu": {
+     "used_mib": 5815,
+     "free_mib": 2142,
+     "temp_c": "49",
+     "sm_mhz": "2250",
+     "power_w": "21.02",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 10.25,
+    "prompt_n": 512,
+    "prompt_ms": 5810.075,
+    "prompt_per_second": 88.12278671101492,
+    "predicted_n": 128,
+    "predicted_ms": 4423.941,
+    "predicted_per_second": 28.70743529355387,
+    "content_sha256": "8f7faf2ca213257e8894412c18f75f52c095df284d3f45f89c6ea2a0b094a65c",
+    "content_head": "\n\n[View](https://www.reddit.com/r/okbuddyretard/comments/4b300w/quick_brown_fox_jumps_over_the_lazy_dog/?utm_medium=android_app&utm_source=share)ick brown fox j",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.47,
+    "load_pct": 96,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.46,
+    "gpu": {
+     "used_mib": 5847,
+     "free_mib": 2110,
+     "temp_c": "53",
+     "sm_mhz": "2550",
+     "power_w": "50.21",
+     "util_pct": "48"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.43,
+    "prompt_n": 28214,
+    "prompt_ms": 28887.296,
+    "prompt_per_second": 976.6923148500989,
+    "predicted_n": 128,
+    "predicted_ms": 3473.239,
+    "predicted_per_second": 36.56529251226305,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.26,
+    "load_pct": 98,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.24,
+    "gpu": {
+     "used_mib": 5863,
+     "free_mib": 2094,
+     "temp_c": "57",
+     "sm_mhz": "2535",
+     "power_w": "51.69",
+     "util_pct": "48"
+    }
+   },
+   "log": "serve32k15g_r1_none.log"
+  },
+  {
+   "round": 2,
+   "arm": "host",
+   "flags": [
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_start_s": 6.0,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.97,
+    "load_pct": 87,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.66,
+    "gpu": {
+     "used_mib": 7865,
+     "free_mib": 92,
+     "temp_c": "50",
+     "sm_mhz": "2550",
+     "power_w": "27.70",
+     "util_pct": "23"
+    }
+   },
+   "short512": {
+    "wall_s": 5.25,
+    "prompt_n": 512,
+    "prompt_ms": 2563.506,
+    "prompt_per_second": 199.72646836012868,
+    "predicted_n": 128,
+    "predicted_ms": 2676.798,
+    "predicted_per_second": 47.444745550467395,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.62,
+    "load_pct": 89,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.3,
+    "gpu": {
+     "used_mib": 7853,
+     "free_mib": 104,
+     "temp_c": "58",
+     "sm_mhz": "2550",
+     "power_w": "66.04",
+     "util_pct": "83"
+    }
+   },
+   "long28214": {
+    "wall_s": 73.08,
+    "prompt_n": 28214,
+    "prompt_ms": 70752.154,
+    "prompt_per_second": 398.7723115822029,
+    "predicted_n": 128,
+    "predicted_ms": 2292.759,
+    "predicted_per_second": 55.39177907490495,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.04,
+    "load_pct": 93,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.93,
+    "gpu": {
+     "used_mib": 7869,
+     "free_mib": 88,
+     "temp_c": "59",
+     "sm_mhz": "2550",
+     "power_w": "76.28",
+     "util_pct": "93"
+    }
+   },
+   "log": "serve32k15g_r2_host.log"
+  },
+  {
+   "round": 2,
+   "arm": "dev",
+   "flags": [
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "server_start_s": 6.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.47,
+    "load_pct": 77,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 3.36,
+    "gpu": {
+     "used_mib": 7865,
+     "free_mib": 92,
+     "temp_c": "48",
+     "sm_mhz": "2250",
+     "power_w": "21.63",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 6.04,
+    "prompt_n": 512,
+    "prompt_ms": 2853.747,
+    "prompt_per_second": 179.41324160831357,
+    "predicted_n": 128,
+    "predicted_ms": 3164.617,
+    "predicted_per_second": 40.13123863014071,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.97,
+    "load_pct": 81,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 2.9,
+    "gpu": {
+     "used_mib": 7853,
+     "free_mib": 104,
+     "temp_c": "56",
+     "sm_mhz": "2550",
+     "power_w": "61.80",
+     "util_pct": "68"
+    }
+   },
+   "long28214": {
+    "wall_s": 118.32,
+    "prompt_n": 28214,
+    "prompt_ms": 115336.784,
+    "prompt_per_second": 244.6227389173605,
+    "predicted_n": 128,
+    "predicted_ms": 2941.295,
+    "predicted_per_second": 43.17825991612538,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.71,
+    "load_pct": 82,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 2.77,
+    "gpu": {
+     "used_mib": 7863,
+     "free_mib": 94,
+     "temp_c": "58",
+     "sm_mhz": "2535",
+     "power_w": "73.21",
+     "util_pct": "83"
+    }
+   },
+   "log": "serve32k15g_r2_dev.log"
+  },
+  {
+   "round": 2,
+   "arm": "none",
+   "flags": [],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui"
+   ],
+   "server_start_s": 5.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.92,
+    "load_pct": 81,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.45,
+    "gpu": {
+     "used_mib": 5815,
+     "free_mib": 2142,
+     "temp_c": "49",
+     "sm_mhz": "2250",
+     "power_w": "21.24",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 9.86,
+    "prompt_n": 512,
+    "prompt_ms": 5419.668,
+    "prompt_per_second": 94.47073141749642,
+    "predicted_n": 128,
+    "predicted_ms": 4413.559,
+    "predicted_per_second": 28.774963697097963,
+    "content_sha256": "8f7faf2ca213257e8894412c18f75f52c095df284d3f45f89c6ea2a0b094a65c",
+    "content_head": "\n\n[View](https://www.reddit.com/r/okbuddyretard/comments/4b300w/quick_brown_fox_jumps_over_the_lazy_dog/?utm_medium=android_app&utm_source=share)ick brown fox j",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.33,
+    "load_pct": 97,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.23,
+    "gpu": {
+     "used_mib": 5847,
+     "free_mib": 2110,
+     "temp_c": "54",
+     "sm_mhz": "2550",
+     "power_w": "48.69",
+     "util_pct": "42"
+    }
+   },
+   "long28214": {
+    "wall_s": 34.14,
+    "prompt_n": 28214,
+    "prompt_ms": 30362.833,
+    "prompt_per_second": 929.2281784114151,
+    "predicted_n": 128,
+    "predicted_ms": 3716.546,
+    "predicted_per_second": 34.171513012350715,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.51,
+    "load_pct": 96,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.11,
+    "gpu": {
+     "used_mib": 5863,
+     "free_mib": 2094,
+     "temp_c": "57",
+     "sm_mhz": "2535",
+     "power_w": "51.84",
+     "util_pct": "47"
+    }
+   },
+   "log": "serve32k15g_r2_none.log"
+  },
+  {
+   "round": 2,
+   "arm": "host15g",
+   "flags": [
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_start_s": 6.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.08,
+    "load_pct": 86,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 2.04,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "50",
+     "sm_mhz": "2250",
+     "power_w": "21.55",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.82,
+    "prompt_n": 512,
+    "prompt_ms": 1856.822,
+    "prompt_per_second": 275.73994707085546,
+    "predicted_n": 128,
+    "predicted_ms": 2953.617,
+    "predicted_per_second": 42.99812738076737,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.73,
+    "load_pct": 88,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.67,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "57",
+     "sm_mhz": "2550",
+     "power_w": "66.38",
+     "util_pct": "77"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.56,
+    "prompt_n": 28214,
+    "prompt_ms": 29970.47,
+    "prompt_per_second": 941.3933114829363,
+    "predicted_n": 128,
+    "predicted_ms": 2531.891,
+    "predicted_per_second": 50.160137225496676,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.47,
+    "load_pct": 90,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.41,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "73.38",
+     "util_pct": "91"
+    }
+   },
+   "log": "serve32k15g_r2_host15g.log"
+  },
+  {
+   "round": 3,
+   "arm": "dev",
+   "flags": [
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "2048"
+   ],
+   "server_start_s": 5.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.87,
+    "load_pct": 75,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 3.47,
+    "gpu": {
+     "used_mib": 7865,
+     "free_mib": 92,
+     "temp_c": "52",
+     "sm_mhz": "2550",
+     "power_w": "30.17",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.84,
+    "prompt_n": 512,
+    "prompt_ms": 2705.137,
+    "prompt_per_second": 189.2695268298796,
+    "predicted_n": 128,
+    "predicted_ms": 3119.57,
+    "predicted_per_second": 40.71073898005174,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.45,
+    "load_pct": 77,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 3.11,
+    "gpu": {
+     "used_mib": 7853,
+     "free_mib": 104,
+     "temp_c": "58",
+     "sm_mhz": "2550",
+     "power_w": "64.67",
+     "util_pct": "74"
+    }
+   },
+   "long28214": {
+    "wall_s": 120.34,
+    "prompt_n": 28214,
+    "prompt_ms": 117366.067,
+    "prompt_per_second": 240.3931623609744,
+    "predicted_n": 128,
+    "predicted_ms": 2923.213,
+    "predicted_per_second": 43.44534592586992,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.39,
+    "load_pct": 78,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 2.94,
+    "gpu": {
+     "used_mib": 7863,
+     "free_mib": 94,
+     "temp_c": "58",
+     "sm_mhz": "2550",
+     "power_w": "67.42",
+     "util_pct": "75"
+    }
+   },
+   "log": "serve32k15g_r3_dev.log"
+  },
+  {
+   "round": 3,
+   "arm": "none",
+   "flags": [],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui"
+   ],
+   "server_start_s": 5.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 3.44,
+    "load_pct": 77,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.63,
+    "gpu": {
+     "used_mib": 5815,
+     "free_mib": 2142,
+     "temp_c": "49",
+     "sm_mhz": "2250",
+     "power_w": "22.04",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 9.98,
+    "prompt_n": 512,
+    "prompt_ms": 5025.814,
+    "prompt_per_second": 101.87404468211517,
+    "predicted_n": 128,
+    "predicted_ms": 4939.238,
+    "predicted_per_second": 25.712468198535888,
+    "content_sha256": "8f7faf2ca213257e8894412c18f75f52c095df284d3f45f89c6ea2a0b094a65c",
+    "content_head": "\n\n[View](https://www.reddit.com/r/okbuddyretard/comments/4b300w/quick_brown_fox_jumps_over_the_lazy_dog/?utm_medium=android_app&utm_source=share)ick brown fox j",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.49,
+    "load_pct": 96,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.31,
+    "gpu": {
+     "used_mib": 5847,
+     "free_mib": 2110,
+     "temp_c": "54",
+     "sm_mhz": "2550",
+     "power_w": "49.13",
+     "util_pct": "44"
+    }
+   },
+   "long28214": {
+    "wall_s": 33.04,
+    "prompt_n": 28214,
+    "prompt_ms": 29347.814,
+    "prompt_per_second": 961.3663218664259,
+    "predicted_n": 128,
+    "predicted_ms": 3621.523,
+    "predicted_per_second": 35.068119131094846,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.29,
+    "load_pct": 98,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 5.05,
+    "gpu": {
+     "used_mib": 5863,
+     "free_mib": 2094,
+     "temp_c": "57",
+     "sm_mhz": "2535",
+     "power_w": "51.88",
+     "util_pct": "48"
+    }
+   },
+   "log": "serve32k15g_r3_none.log"
+  },
+  {
+   "round": 3,
+   "arm": "host15g",
+   "flags": [
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_start_s": 6.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.01,
+    "load_pct": 87,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.95,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "50",
+     "sm_mhz": "2250",
+     "power_w": "22.04",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.94,
+    "prompt_n": 512,
+    "prompt_ms": 1801.732,
+    "prompt_per_second": 284.1710087848803,
+    "predicted_n": 128,
+    "predicted_ms": 3107.595,
+    "predicted_per_second": 40.86761627560863,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.67,
+    "load_pct": 89,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.61,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "56",
+     "sm_mhz": "2535",
+     "power_w": "65.11",
+     "util_pct": "74"
+    }
+   },
+   "long28214": {
+    "wall_s": 33.08,
+    "prompt_n": 28214,
+    "prompt_ms": 30458.26,
+    "prompt_per_second": 926.3168677396543,
+    "predicted_n": 128,
+    "predicted_ms": 2587.156,
+    "predicted_per_second": 49.08865178597657,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.57,
+    "load_pct": 89,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.5,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "72.07",
+     "util_pct": "88"
+    }
+   },
+   "log": "serve32k15g_r3_host15g.log"
+  },
+  {
+   "round": 3,
+   "arm": "host",
+   "flags": [
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "2048",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "server_start_s": 6.1,
+   "server_exit": 1,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 2.06,
+    "load_pct": 86,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.55,
+    "gpu": {
+     "used_mib": 7865,
+     "free_mib": 92,
+     "temp_c": "51",
+     "sm_mhz": "2550",
+     "power_w": "27.23",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.08,
+    "prompt_n": 512,
+    "prompt_ms": 2340.746,
+    "prompt_per_second": 218.7336857565921,
+    "predicted_n": 128,
+    "predicted_ms": 2712.343,
+    "predicted_per_second": 46.822986620792435,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring t",
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.64,
+    "load_pct": 89,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 1.15,
+    "gpu": {
+     "used_mib": 7853,
+     "free_mib": 104,
+     "temp_c": "58",
+     "sm_mhz": "2550",
+     "power_w": "67.64",
+     "util_pct": "78"
+    }
+   },
+   "long28214": {
+    "wall_s": 68.63,
+    "prompt_n": 28214,
+    "prompt_ms": 66282.215,
+    "prompt_per_second": 425.6647126231373,
+    "predicted_n": 128,
+    "predicted_ms": 2311.287,
+    "predicted_per_second": 54.94774123680876,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit",
+    "tokens_predicted_total": 128
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.44,
+    "load_pct": 90,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.99,
+    "gpu": {
+     "used_mib": 7869,
+     "free_mib": 88,
+     "temp_c": "60",
+     "sm_mhz": "2535",
+     "power_w": "73.80",
+     "util_pct": "83"
+    }
+   },
+   "log": "serve32k15g_r3_host.log"
+  }
+ ]
+}
