@@ -5,8 +5,35 @@ Started: 2026-12-29 17:50
 
 ## What this turn changed
 
+- Staged llama.cpp b13810 under `C:/Users/kevin/ai_bench/staged-llamacpp-b13810`:
+  downloaded both Windows CUDA 13.5 x64 zips, verified SHA-256 against GitHub digests,
+  extracted 56 files into `bin/`, wrote `STAGE.json` and `version.txt`.
+- Fixed `tools/gate-b13810-stage.py` to combine stdout+stderr from `llama-cli --version`
+  (this Windows build prints the version to stderr, so the original stdout-only gate
+  failed with an empty string).
+- Added `docs/evidence/the-latest-llamacpp-tag-b13810-is-staged-with-checksum-verified-assets.md`.
+
 ## What was measured
+
+- Claim-time re-check at 2026-12-30T01:51Z: b13810 is the newest release (published
+  2026-12-29T23:46:57Z, 36 assets, commit `2bbde6cd123cb9e344cb7fe4f58746c7f28a204d`).
+- `llama-b13810-bin-win-cuda-13.5-x64.zip` 230,791,162 B, sha256
+  `2a3cc52466584f68a44306c59bdb2bafd0f6af91611ba20de95c5ce8e1aa39d8` (matches GitHub).
+- `cudart-llama-bin-win-cuda-13.5-x64.zip` 426,314,199 B, sha256
+  `c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba` (matches GitHub).
+- `bin/llama-cli.exe --version` reports `1.2.0-dev (build 13810, commit 2bbde6cd1)` on stderr,
+  return code 0.
+- `python tools/gate-b13810-stage.py` exits 0:
+  `gate: OK - staged-llamacpp-b13810 staged, commit 2bbde6cd12, build 13810`.
 
 ## Not done, and why
 
+- No benchmark, model load or build: staging only (separate row).
+- `scripts/plan-status.ps1` is absent from this worktree and from
+  `C:/Users/kevin/local-llm-lab/scripts/`; the result line is in this note and the evidence file,
+  and `plan-state.db` was not touched.
+
 ## What is now fragile
+
+- A newer stageable tag may appear at any time; the gate accepts any staged build >= 13810,
+  so a later staging directory supersedes this one.

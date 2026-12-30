@@ -112,8 +112,10 @@ if not exe.is_file():
     fail("bin/llama-cli.exe is missing")
 else:
     try:
-        out = subprocess.run([str(exe), "--version"], capture_output=True, text=True,
-                             timeout=30).stdout
+        proc = subprocess.run([str(exe), "--version"], capture_output=True, text=True,
+                              timeout=30)
+        # Current Windows builds print --version to stderr; older ones used stdout.
+        out = (proc.stdout or "") + (proc.stderr or "")
     except Exception as exc:
         fail("llama-cli --version failed: %s" % exc)
         out = ""
