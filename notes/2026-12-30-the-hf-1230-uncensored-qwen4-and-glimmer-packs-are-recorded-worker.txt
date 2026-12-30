@@ -1,0 +1,12 @@
+# The HF row records the 12-30 creations the release poll surfaced: uncensored Qwen4 variants, Muse-Glimmer-1.5-30B-eoc and NemoChonk oMLX - the-hf-1230-uncensored-qwen4-and-glimmer-packs-are-recorded
+
+Task: the-hf-1230-uncensored-qwen4-and-glimmer-packs-are-recorded
+Started: 2026-12-30 01:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
