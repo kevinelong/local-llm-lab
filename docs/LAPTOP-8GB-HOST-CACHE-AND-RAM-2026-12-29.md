@@ -326,6 +326,65 @@ tok/s) and are excluded from the means. `results/b13810-hostcache-serve32k-cliff
   requests (no OOM, no timeouts); the earlier 32K runs showed the greedy 28K output identical across cache
   arms, not re-checked on the 2,016-2,048 arms.
 
+## Does another app's VRAM use break it? (2,032 + 2,048 with an external holder)
+
+`results/b13810-hostcache-serve32k-2032-vramhold-laptop-2026-12-30.json` (26 runs: 8 arms x 2 rounds at
+the 32K serve recipe, plus 5 headroom arms x 2 rounds). An external Python process (`vram_hold.py`, the
+bundled `cudart64_13.dll` `cudaMalloc` + `cudaMemset`) was started **before** llama-server to simulate
+another app holding VRAM; each holder carries ~83 MiB of CUDA context, so the observed nvidia-smi "used"
+is larger than the requested MiB (16 -> 99, 32 -> 115, 64 -> 147, 128 -> 211, 256 -> 339, 512 -> 595).
+
+**2,032 MiB device + 2,048 MiB host, `-c 32768 -ctk/ctv q8_0`:**
+
+| arm | holder used MiB | free VRAM at start | 28K pp | 28K tg | short-512 pp / tg |
+|---|---:|---:|---:|---:|---:|
+| **base (no holder)** | 0 | **108** | **995.5** | 53.8 | 298.3 / 38.9 |
+| hold 16 MiB | 99 | 65 | **389.0** | 54.9 | 204.5 / 45.9 |
+| hold 32 MiB | 115 | 49 | 393.8 | 54.7 | 220.2 / 47.3 |
+| hold 64 MiB | 147 | 73 | 392.0 | 54.3 | 219.9 / 47.2 |
+| hold 128 MiB | 211 | 73 | 219.9 | 51.4 | 145.2 / 47.1 |
+| hold 256 MiB | 339 | 57 | 206.3 | 47.5 | 70.7 / 38.7 |
+| hold 512 MiB | 595 | 57 | 205.7 | 42.8 | 70.5 / 35.7 |
+| ref 2,040 no holder | 0 | 100 | 427.0 | 54.9 | 228.6 / 47.7 |
+
+**Headroom protection (2,048 host, `-c 32768 -ctk/ctv q8_0`):**
+
+| arm | device cache | holder used MiB | free VRAM at start | 28K pp | 28K tg | short-512 pp / tg |
+|---|---:|---:|---:|---:|---:|---:|
+| c1536_h0 | 1,536 | 0 | 604 | 936.4 | 49.2 | 298.6 / 44.0 |
+| c1536_h128 | 1,536 | 211 | 393 | 938.4 | 49.7 | 288.3 / 43.6 |
+| c1536_h256 | 1,536 | 339 | 265 | 938.1 | 49.6 | 293.9 / 43.8 |
+| c1536_h512 | 1,536 | 595 | 65 | 369.0 | 45.6 | 210.3 / 43.3 |
+| c1280_h512 | 1,280 | 595 | 265 | 865.9 | 46.5 | 279.5 / 41.5 |
+
+- **Yes - another app's VRAM use re-creates the cliff.** The 2,032 + 2,048 arm is fast only on an
+  otherwise idle GPU: **a holder of just 16 MiB (99 MiB used with its context) drops 28K prefill from
+  995.5 to 389.0 pp (-61 %)** while decode stays 54.9. Holding 128 MiB (211 used) drops prefill to
+  219.9 pp and decode to 51.4; 256 / 512 MiB (339 / 595 used) -> 206.3 / 205.7 pp and 47.5 / 42.8 tg.
+  The no-holder 2,040 reference (100 free) reproduces the cliff (427.0 pp / 54.9 tg).
+- **The rule holds across all 26 runs: free VRAM at server start >= 108 MiB -> fast (866-1,018 pp for
+  28K prefill); <= 100 MiB -> cliff (206-427 pp).** Every fast run had 108, 265, 393, 604 or 860 MiB
+  free; every cliff run had 49-100 MiB free. No run violates it.
+- **Buying headroom buys tolerance.** 1,536 device (604 free) absorbs holders up to 256 MiB (339 used,
+  265 free at start: 938.1 pp / 49.6 tg, identical to base 936.4) and breaks at 512 MiB (595 used, 65
+  free: 369.0 pp). 1,280 device (860 free) absorbs 512 MiB (595 used, 265 free: 865.9 pp / 46.5 tg,
+  matching its no-holder 866.2 / 46.9).
+- **What the server logs show:** identical allocations in every arm (5,018.82 MiB CUDA0 model buffer,
+  340 + 85 MiB KV, 2,031.03 MiB MoE cache = 24 layers iq2_xs 2,060 slots + 4 layers 342 slots,
+  2,047.10 MiB host cache), startup 7-11 s everywhere, nothing fails or falls back. Yet the server's
+  share of dedicated VRAM (nvidia-smi used minus holder used) shrinks with the holder: 7,849 at base,
+  7,793 at hold 16, 7,737 at hold 64, 7,673 at hold 128, 7,561 at hold 256, 7,305 at hold 512, with
+  ~50-73 MiB always kept free - consistent with WDDM paging part of the server's buffers to shared
+  memory [INFERENCE].
+- **Pick:** leave ~500-600 MiB of free VRAM at server start for other apps. `--moe-cache-mib 1536
+  --moe-cache-host-mib 2048` (604 free) tolerates other apps using up to ~500 MiB; `--moe-cache-mib
+  1280 --moe-cache-host-mib 2048` (860 free) tolerates ~750 MiB with a modest prefill/decode cost.
+  `--moe-cache-mib 2032` (108 free) is only right when the GPU is otherwise idle.
+- Caveats: holders were CUDA allocations started before the server (an app that takes VRAM after the
+  server is up, or non-CUDA WDDM apps/browsers, were not tested); 2 rounds per arm, interleaved rotated
+  order, machine quiet; all 26 runs ready and producing identical greedy output (short 883da2dd...,
+  long add7e185...); free VRAM is nvidia-smi memory.free at server start (8,188 MiB total).
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -336,3 +395,4 @@ tok/s) and are excluded from the means. `results/b13810-hostcache-serve32k-cliff
 - Laptop 32K serve 1G-device result: `results/b13810-hostcache-serve32k-1gdev2ghost-laptop-2026-12-29.json` (12 runs, 4 arms, paired rounds, 32K readback).
 - Laptop 32K serve 1.5G-device result: `results/b13810-hostcache-serve32k-15gdev2ghost-laptop-2026-12-30.json` (12 runs, 4 arms, paired rounds, 32K readback).
 - Laptop 32K serve device-cache cliff sweep: `results/b13810-hostcache-serve32k-cliff-laptop-2026-12-30.json` (44 runs: 1280-2048 scan, 1792-2048 fine, 2016-2048 fine, q4_0-KV control; cliff between 2,032 and 2,040 MiB = 108 vs 100 MiB free VRAM).
+- Laptop 32K serve 2032+2048 with external VRAM holder: `results/b13810-hostcache-serve32k-2032-vramhold-laptop-2026-12-30.json` (26 runs: 2032 + holders 16-512 MiB, 2040 reference, headroom arms 1536/1280; a 16 MiB holder (99 MiB used) breaks the 2032 fast path; free VRAM at server start >= 108 MiB = fast, <= 100 = cliff in all 26 runs).

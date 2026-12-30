@@ -59,6 +59,18 @@
   pp at 300 / 292 free) -> **the cliff follows free VRAM (floor ~100-108 MiB at server start), not
   the cache size**. Max safe device cache at 32K q8_0 KV: `--moe-cache-mib 2032`; 1.5 GiB keeps
   ~500 MiB clear. Two degraded runs of the first sweep (r3 1280/1536) excluded; all arms exit 0.
+- **Does another app's VRAM use break the 2032+2048 fast path? Yes (26 runs, 2026-12-30,
+  `results/b13810-hostcache-serve32k-2032-vramhold-laptop-2026-12-30.json`).** An external CUDA holder
+  started before the server: 2032+2048 base (108 free) 28K pp 995.5 / tg 53.8; holder 16 MiB (99 used,
+  65 free) -> pp 389.0 (-61 %) / tg 54.9; 32/64 MiB (115/147 used) -> ~392 pp; 128 MiB (211) -> 219.9
+  pp / 51.4 tg; 256/512 (339/595) -> ~206 pp / 47.5 / 42.8 tg; 2040 ref (100 free) 427.0. Rule across
+  all 26 runs: free VRAM at server start >= 108 MiB = fast (866-1018 pp), <= 100 MiB = cliff (206-427
+  pp). Headroom: 1536 device (604 free) absorbs up to 339 used (265 free: 938.1 pp / 49.6 tg = base) and
+  breaks at 595 used (65 free: 369.0 pp); 1280 device (860 free) absorbs 595 used (265 free: 865.9 pp /
+  46.5 tg = its no-holder 866.2). Pick 1536 if other apps use up to ~500 MiB VRAM, 1280 up to ~750 MiB;
+  2032 only on an idle GPU. Server logs show identical allocations in every arm; the driver keeps
+  ~50-73 MiB free and the server's dedicated VRAM share shrinks with the holder (WDDM paging
+  [INFERENCE]). Holders started before the server only; non-CUDA apps not tested.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

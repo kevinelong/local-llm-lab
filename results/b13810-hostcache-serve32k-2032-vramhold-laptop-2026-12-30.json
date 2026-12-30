@@ -1,0 +1,1408 @@
+{
+ "experiment": "Does another app's VRAM use break the 2032+2048 fast path? External CUDA VRAM holder (16-595 MiB used) with 2032 MiB device + 2048 MiB host at the 32K serve recipe, plus headroom control at 1536/1280 MiB device cache (llama-server b13810, Qwen4-35B-A3B UD-IQ2_XXS, RTX 4060 Laptop 8 GB, 16 GB RAM)",
+ "date": "2026-12-30 (PST)",
+ "build": {
+  "tag": "b13810",
+  "commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+  "path": "C:/Users/kevin/tools/llama-b13810"
+ },
+ "model": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+ "recipe": {
+  "bin": "llama-server.exe",
+  "base_flags": "-c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap -lv 4",
+  "arm_flags": "--moe-cache-mib <M> --moe-cache-host-mib 2048 (M = 2032 in sweep hold_2032_2048, 2040 in ref arm; 1536 / 1280 in sweep headroom_1536_1280)",
+  "holder": "python vram_hold.py <H> (bundled cudart64_13.dll cudaMalloc(H MiB) + cudaMemset, started BEFORE llama-server, killed after); observed nvidia-smi used = H + ~83 MiB CUDA context (16->99, 32->115, 64->147, 128->211, 256->339, 512->595)",
+  "requests": "short: 512-token prompt, n_predict 128; long: 28,214-token prompt (512-token prompt repeated 55x), n_predict 128; temperature 0, seed 1234, ignore_eos, cache_prompt false; one fresh server per arm per round; interleaved order rotated per round"
+ },
+ "sweeps": [
+  {
+   "name": "hold_2032_2048",
+   "kv": "q8_0",
+   "host_mib": 2048,
+   "rounds": 2,
+   "arms": {
+    "base_2032_h0": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 0,
+     "hold_used_mib": 0,
+     "free_mib_started": 108,
+     "used_mib_started": 7849,
+     "short_pp": [
+      276.5,
+      320.09
+     ],
+     "short_tg": [
+      31.26,
+      46.6
+     ],
+     "long_pp": [
+      973.2,
+      1017.89
+     ],
+     "long_tg": [
+      52.16,
+      55.35
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "base_2032_h0",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 108,
+       "short_pp": 276.5,
+       "short_tg": 31.26,
+       "long_pp": 973.2,
+       "long_tg": 52.16,
+       "server_start_s": 10.8,
+       "ready": true,
+       "holder_ready": null
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "base_2032_h0",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 108,
+       "short_pp": 320.09,
+       "short_tg": 46.6,
+       "long_pp": 1017.89,
+       "long_tg": 55.35,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": null
+      }
+     ]
+    },
+    "hold16": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 16,
+     "hold_used_mib": 99,
+     "free_mib_started": 65,
+     "used_mib_started": 7892,
+     "short_pp": [
+      187.2,
+      221.78
+     ],
+     "short_tg": [
+      44.79,
+      47.07
+     ],
+     "long_pp": [
+      376.58,
+      401.34
+     ],
+     "long_tg": [
+      54.73,
+      55.02
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "hold16",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 16,
+       "hold_used_mib": 99,
+       "free_mib_started": 65,
+       "short_pp": 187.2,
+       "short_tg": 44.79,
+       "long_pp": 376.58,
+       "long_tg": 54.73,
+       "server_start_s": 6.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "hold16",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 16,
+       "hold_used_mib": 99,
+       "free_mib_started": 65,
+       "short_pp": 221.78,
+       "short_tg": 47.07,
+       "long_pp": 401.34,
+       "long_tg": 55.02,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "hold32": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 32,
+     "hold_used_mib": 115,
+     "free_mib_started": 49,
+     "used_mib_started": 7908,
+     "short_pp": [
+      218.71,
+      221.7
+     ],
+     "short_tg": [
+      47.48,
+      47.11
+     ],
+     "long_pp": [
+      378.88,
+      408.66
+     ],
+     "long_tg": [
+      54.62,
+      54.82
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "hold32",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 32,
+       "hold_used_mib": 115,
+       "free_mib_started": 49,
+       "short_pp": 218.71,
+       "short_tg": 47.48,
+       "long_pp": 378.88,
+       "long_tg": 54.62,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "hold32",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 32,
+       "hold_used_mib": 115,
+       "free_mib_started": 49,
+       "short_pp": 221.7,
+       "short_tg": 47.11,
+       "long_pp": 408.66,
+       "long_tg": 54.82,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "hold64": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 64,
+     "hold_used_mib": 147,
+     "free_mib_started": 73,
+     "used_mib_started": 7884,
+     "short_pp": [
+      219.14,
+      220.57
+     ],
+     "short_tg": [
+      47.47,
+      46.97
+     ],
+     "long_pp": [
+      379.86,
+      404.07
+     ],
+     "long_tg": [
+      54.4,
+      54.26
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "hold64",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 64,
+       "hold_used_mib": 147,
+       "free_mib_started": 73,
+       "short_pp": 219.14,
+       "short_tg": 47.47,
+       "long_pp": 379.86,
+       "long_tg": 54.4,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "hold64",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 64,
+       "hold_used_mib": 147,
+       "free_mib_started": 73,
+       "short_pp": 220.57,
+       "short_tg": 46.97,
+       "long_pp": 404.07,
+       "long_tg": 54.26,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "hold128": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 128,
+     "hold_used_mib": 211,
+     "free_mib_started": 73,
+     "used_mib_started": 7884,
+     "short_pp": [
+      144.65,
+      145.74
+     ],
+     "short_tg": [
+      46.9,
+      47.35
+     ],
+     "long_pp": [
+      218.9,
+      220.96
+     ],
+     "long_tg": [
+      50.98,
+      51.81
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "hold128",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 128,
+       "hold_used_mib": 211,
+       "free_mib_started": 73,
+       "short_pp": 144.65,
+       "short_tg": 46.9,
+       "long_pp": 218.9,
+       "long_tg": 50.98,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "hold128",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 128,
+       "hold_used_mib": 211,
+       "free_mib_started": 73,
+       "short_pp": 145.74,
+       "short_tg": 47.35,
+       "long_pp": 220.96,
+       "long_tg": 51.81,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "hold256": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 256,
+     "hold_used_mib": 339,
+     "free_mib_started": 57,
+     "used_mib_started": 7900,
+     "short_pp": [
+      70.47,
+      70.89
+     ],
+     "short_tg": [
+      39.04,
+      38.33
+     ],
+     "long_pp": [
+      204.5,
+      208.05
+     ],
+     "long_tg": [
+      47.56,
+      47.46
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "hold256",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 57,
+       "short_pp": 70.47,
+       "short_tg": 39.04,
+       "long_pp": 204.5,
+       "long_tg": 47.56,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "hold256",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 57,
+       "short_pp": 70.89,
+       "short_tg": 38.33,
+       "long_pp": 208.05,
+       "long_tg": 47.46,
+       "server_start_s": 8.5,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "hold512": {
+     "cache_mib": 2032,
+     "host_mib": 2048,
+     "hold_mib_requested": 512,
+     "hold_used_mib": 595,
+     "free_mib_started": 57,
+     "used_mib_started": 7900,
+     "short_pp": [
+      70.55,
+      70.37
+     ],
+     "short_tg": [
+      36.03,
+      35.28
+     ],
+     "long_pp": [
+      204.02,
+      207.28
+     ],
+     "long_tg": [
+      42.89,
+      42.8
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "hold512",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 57,
+       "short_pp": 70.55,
+       "short_tg": 36.03,
+       "long_pp": 204.02,
+       "long_tg": 42.89,
+       "server_start_s": 8.5,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "hold512",
+       "cache_mib": 2032,
+       "host_mib": 2048,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 57,
+       "short_pp": 70.37,
+       "short_tg": 35.28,
+       "long_pp": 207.28,
+       "long_tg": 42.8,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "ref_2040_h0": {
+     "cache_mib": 2040,
+     "host_mib": 2048,
+     "hold_mib_requested": 0,
+     "hold_used_mib": 0,
+     "free_mib_started": 100,
+     "used_mib_started": 7857,
+     "short_pp": [
+      228.73,
+      228.5
+     ],
+     "short_tg": [
+      47.73,
+      47.67
+     ],
+     "long_pp": [
+      430.22,
+      423.74
+     ],
+     "long_tg": [
+      55.01,
+      54.7
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_2032_2048",
+       "round": 1,
+       "arm": "ref_2040_h0",
+       "cache_mib": 2040,
+       "host_mib": 2048,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 100,
+       "short_pp": 228.73,
+       "short_tg": 47.73,
+       "long_pp": 430.22,
+       "long_tg": 55.01,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": null
+      },
+      {
+       "sweep": "hold_2032_2048",
+       "round": 2,
+       "arm": "ref_2040_h0",
+       "cache_mib": 2040,
+       "host_mib": 2048,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 100,
+       "short_pp": 228.5,
+       "short_tg": 47.67,
+       "long_pp": 423.74,
+       "long_tg": 54.7,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "headroom_1536_1280",
+   "kv": "q8_0",
+   "host_mib": 2048,
+   "rounds": 2,
+   "arms": {
+    "c1536_h0": {
+     "cache_mib": 1536,
+     "host_mib": 2048,
+     "hold_mib_requested": 0,
+     "hold_used_mib": 0,
+     "free_mib_started": 604,
+     "used_mib_started": 7353,
+     "short_pp": [
+      298.17,
+      299.1
+     ],
+     "short_tg": [
+      43.9,
+      44.09
+     ],
+     "long_pp": [
+      942.45,
+      930.35
+     ],
+     "long_tg": [
+      49.26,
+      49.22
+     ],
+     "rounds": [
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 1,
+       "arm": "c1536_h0",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 604,
+       "short_pp": 298.17,
+       "short_tg": 43.9,
+       "long_pp": 942.45,
+       "long_tg": 49.26,
+       "server_start_s": 8.7,
+       "ready": true,
+       "holder_ready": null
+      },
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 2,
+       "arm": "c1536_h0",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 604,
+       "short_pp": 299.1,
+       "short_tg": 44.09,
+       "long_pp": 930.35,
+       "long_tg": 49.22,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": null
+      }
+     ]
+    },
+    "c1536_h128": {
+     "cache_mib": 1536,
+     "host_mib": 2048,
+     "hold_mib_requested": 128,
+     "hold_used_mib": 211,
+     "free_mib_started": 393,
+     "used_mib_started": 7564,
+     "short_pp": [
+      285.07,
+      291.54
+     ],
+     "short_tg": [
+      43.84,
+      43.29
+     ],
+     "long_pp": [
+      928.46,
+      948.37
+     ],
+     "long_tg": [
+      49.29,
+      50.04
+     ],
+     "rounds": [
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 1,
+       "arm": "c1536_h128",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 128,
+       "hold_used_mib": 211,
+       "free_mib_started": 393,
+       "short_pp": 285.07,
+       "short_tg": 43.84,
+       "long_pp": 928.46,
+       "long_tg": 49.29,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 2,
+       "arm": "c1536_h128",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 128,
+       "hold_used_mib": 211,
+       "free_mib_started": 393,
+       "short_pp": 291.54,
+       "short_tg": 43.29,
+       "long_pp": 948.37,
+       "long_tg": 50.04,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "c1536_h256": {
+     "cache_mib": 1536,
+     "host_mib": 2048,
+     "hold_mib_requested": 256,
+     "hold_used_mib": 339,
+     "free_mib_started": 265,
+     "used_mib_started": 7692,
+     "short_pp": [
+      293.67,
+      294.03
+     ],
+     "short_tg": [
+      43.48,
+      44.12
+     ],
+     "long_pp": [
+      930.43,
+      945.86
+     ],
+     "long_tg": [
+      49.56,
+      49.67
+     ],
+     "rounds": [
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 1,
+       "arm": "c1536_h256",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 265,
+       "short_pp": 293.67,
+       "short_tg": 43.48,
+       "long_pp": 930.43,
+       "long_tg": 49.56,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 2,
+       "arm": "c1536_h256",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 265,
+       "short_pp": 294.03,
+       "short_tg": 44.12,
+       "long_pp": 945.86,
+       "long_tg": 49.67,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "c1536_h512": {
+     "cache_mib": 1536,
+     "host_mib": 2048,
+     "hold_mib_requested": 512,
+     "hold_used_mib": 595,
+     "free_mib_started": 65,
+     "used_mib_started": 7892,
+     "short_pp": [
+      210.53,
+      210.02
+     ],
+     "short_tg": [
+      42.85,
+      43.8
+     ],
+     "long_pp": [
+      365.51,
+      372.58
+     ],
+     "long_tg": [
+      41.95,
+      49.28
+     ],
+     "rounds": [
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 1,
+       "arm": "c1536_h512",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 65,
+       "short_pp": 210.53,
+       "short_tg": 42.85,
+       "long_pp": 365.51,
+       "long_tg": 41.95,
+       "server_start_s": 7.6,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 2,
+       "arm": "c1536_h512",
+       "cache_mib": 1536,
+       "host_mib": 2048,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 65,
+       "short_pp": 210.02,
+       "short_tg": 43.8,
+       "long_pp": 372.58,
+       "long_tg": 49.28,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    },
+    "c1280_h512": {
+     "cache_mib": 1280,
+     "host_mib": 2048,
+     "hold_mib_requested": 512,
+     "hold_used_mib": 595,
+     "free_mib_started": 265,
+     "used_mib_started": 7692,
+     "short_pp": [
+      286.05,
+      272.86
+     ],
+     "short_tg": [
+      41.21,
+      41.88
+     ],
+     "long_pp": [
+      864.99,
+      866.8
+     ],
+     "long_tg": [
+      46.25,
+      46.79
+     ],
+     "rounds": [
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 1,
+       "arm": "c1280_h512",
+       "cache_mib": 1280,
+       "host_mib": 2048,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 265,
+       "short_pp": 286.05,
+       "short_tg": 41.21,
+       "long_pp": 864.99,
+       "long_tg": 46.25,
+       "server_start_s": 7.5,
+       "ready": true,
+       "holder_ready": true
+      },
+      {
+       "sweep": "headroom_1536_1280",
+       "round": 2,
+       "arm": "c1280_h512",
+       "cache_mib": 1280,
+       "host_mib": 2048,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 265,
+       "short_pp": 272.86,
+       "short_tg": 41.88,
+       "long_pp": 866.8,
+       "long_tg": 46.79,
+       "server_start_s": 8.6,
+       "ready": true,
+       "holder_ready": true
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "arm": "base_2032_h0",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_mib_before_holder": 7956,
+   "used_mib_started": 7849,
+   "free_mib_started": 108,
+   "short_pp": 276.5,
+   "short_tg": 31.26,
+   "long_pp": 973.2,
+   "long_tg": 52.16,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.8,
+   "ready": true,
+   "phys_avail_gib_started": 0.61,
+   "commit_avail_gib_started": 1.76,
+   "commit_avail_gib_after_long": 1.28
+  },
+  {
+   "round": 1,
+   "arm": "hold16",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 16,
+   "hold_used_mib": 99,
+   "free_mib_before_holder": 7858,
+   "used_mib_started": 7892,
+   "free_mib_started": 65,
+   "short_pp": 187.2,
+   "short_tg": 44.79,
+   "long_pp": 376.58,
+   "long_tg": 54.73,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 6.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.32,
+   "commit_avail_gib_started": 1.77,
+   "commit_avail_gib_after_long": 1.36
+  },
+  {
+   "round": 1,
+   "arm": "hold32",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 32,
+   "hold_used_mib": 115,
+   "free_mib_before_holder": 7842,
+   "used_mib_started": 7908,
+   "free_mib_started": 49,
+   "short_pp": 218.71,
+   "short_tg": 47.48,
+   "long_pp": 378.88,
+   "long_tg": 54.62,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.46,
+   "commit_avail_gib_started": 1.84,
+   "commit_avail_gib_after_long": 1.24
+  },
+  {
+   "round": 1,
+   "arm": "hold64",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 64,
+   "hold_used_mib": 147,
+   "free_mib_before_holder": 7810,
+   "used_mib_started": 7884,
+   "free_mib_started": 73,
+   "short_pp": 219.14,
+   "short_tg": 47.47,
+   "long_pp": 379.86,
+   "long_tg": 54.4,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.53,
+   "commit_avail_gib_started": 1.68,
+   "commit_avail_gib_after_long": 1.29
+  },
+  {
+   "round": 1,
+   "arm": "hold128",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 128,
+   "hold_used_mib": 211,
+   "free_mib_before_holder": 7746,
+   "used_mib_started": 7884,
+   "free_mib_started": 73,
+   "short_pp": 144.65,
+   "short_tg": 46.9,
+   "long_pp": 218.9,
+   "long_tg": 50.98,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.75,
+   "commit_avail_gib_started": 1.79,
+   "commit_avail_gib_after_long": 1.28
+  },
+  {
+   "round": 1,
+   "arm": "hold256",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_mib_before_holder": 7618,
+   "used_mib_started": 7900,
+   "free_mib_started": 57,
+   "short_pp": 70.47,
+   "short_tg": 39.04,
+   "long_pp": 204.5,
+   "long_tg": 47.56,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.59,
+   "commit_avail_gib_started": 1.67,
+   "commit_avail_gib_after_long": 1.2
+  },
+  {
+   "round": 1,
+   "arm": "hold512",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_mib_before_holder": 7362,
+   "used_mib_started": 7900,
+   "free_mib_started": 57,
+   "short_pp": 70.55,
+   "short_tg": 36.03,
+   "long_pp": 204.02,
+   "long_tg": 42.89,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.5,
+   "ready": true,
+   "phys_avail_gib_started": 1.21,
+   "commit_avail_gib_started": 1.43,
+   "commit_avail_gib_after_long": 0.98
+  },
+  {
+   "round": 1,
+   "arm": "ref_2040_h0",
+   "cache_mib": 2040,
+   "host_mib": 2048,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_mib_before_holder": 7956,
+   "used_mib_started": 7857,
+   "free_mib_started": 100,
+   "short_pp": 228.73,
+   "short_tg": 47.73,
+   "long_pp": 430.22,
+   "long_tg": 55.01,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.96,
+   "commit_avail_gib_started": 2.09,
+   "commit_avail_gib_after_long": 1.5
+  },
+  {
+   "round": 2,
+   "arm": "hold16",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 16,
+   "hold_used_mib": 99,
+   "free_mib_before_holder": 7858,
+   "used_mib_started": 7892,
+   "free_mib_started": 65,
+   "short_pp": 221.78,
+   "short_tg": 47.07,
+   "long_pp": 401.34,
+   "long_tg": 55.02,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.63,
+   "commit_avail_gib_started": 1.81,
+   "commit_avail_gib_after_long": 1.44
+  },
+  {
+   "round": 2,
+   "arm": "hold32",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 32,
+   "hold_used_mib": 115,
+   "free_mib_before_holder": 7842,
+   "used_mib_started": 7908,
+   "free_mib_started": 49,
+   "short_pp": 221.7,
+   "short_tg": 47.11,
+   "long_pp": 408.66,
+   "long_tg": 54.82,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.73,
+   "commit_avail_gib_started": 1.85,
+   "commit_avail_gib_after_long": 1.42
+  },
+  {
+   "round": 2,
+   "arm": "hold64",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 64,
+   "hold_used_mib": 147,
+   "free_mib_before_holder": 7810,
+   "used_mib_started": 7884,
+   "free_mib_started": 73,
+   "short_pp": 220.57,
+   "short_tg": 46.97,
+   "long_pp": 404.07,
+   "long_tg": 54.26,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.82,
+   "commit_avail_gib_started": 1.83,
+   "commit_avail_gib_after_long": 1.22
+  },
+  {
+   "round": 2,
+   "arm": "hold128",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 128,
+   "hold_used_mib": 211,
+   "free_mib_before_holder": 7746,
+   "used_mib_started": 7884,
+   "free_mib_started": 73,
+   "short_pp": 145.74,
+   "short_tg": 47.35,
+   "long_pp": 220.96,
+   "long_tg": 51.81,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.42,
+   "commit_avail_gib_started": 1.59,
+   "commit_avail_gib_after_long": 1.22
+  },
+  {
+   "round": 2,
+   "arm": "hold256",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_mib_before_holder": 7618,
+   "used_mib_started": 7900,
+   "free_mib_started": 57,
+   "short_pp": 70.89,
+   "short_tg": 38.33,
+   "long_pp": 208.05,
+   "long_tg": 47.46,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.5,
+   "ready": true,
+   "phys_avail_gib_started": 1.48,
+   "commit_avail_gib_started": 1.57,
+   "commit_avail_gib_after_long": 1.05
+  },
+  {
+   "round": 2,
+   "arm": "hold512",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_mib_before_holder": 7362,
+   "used_mib_started": 7900,
+   "free_mib_started": 57,
+   "short_pp": 70.37,
+   "short_tg": 35.28,
+   "long_pp": 207.28,
+   "long_tg": 42.8,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.19,
+   "commit_avail_gib_started": 1.27,
+   "commit_avail_gib_after_long": 0.95
+  },
+  {
+   "round": 2,
+   "arm": "ref_2040_h0",
+   "cache_mib": 2040,
+   "host_mib": 2048,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_mib_before_holder": 7956,
+   "used_mib_started": 7857,
+   "free_mib_started": 100,
+   "short_pp": 228.5,
+   "short_tg": 47.67,
+   "long_pp": 423.74,
+   "long_tg": 54.7,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.89,
+   "commit_avail_gib_started": 2.15,
+   "commit_avail_gib_after_long": 1.55
+  },
+  {
+   "round": 2,
+   "arm": "base_2032_h0",
+   "cache_mib": 2032,
+   "host_mib": 2048,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_mib_before_holder": 7956,
+   "used_mib_started": 7849,
+   "free_mib_started": 108,
+   "short_pp": 320.09,
+   "short_tg": 46.6,
+   "long_pp": 1017.89,
+   "long_tg": 55.35,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.7,
+   "commit_avail_gib_started": 2.06,
+   "commit_avail_gib_after_long": 1.63
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h0",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_mib_before_holder": 7956,
+   "used_mib_started": 7353,
+   "free_mib_started": 604,
+   "short_pp": 298.17,
+   "short_tg": 43.9,
+   "long_pp": 942.45,
+   "long_tg": 49.26,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.7,
+   "ready": true,
+   "phys_avail_gib_started": 1.67,
+   "commit_avail_gib_started": 2.7,
+   "commit_avail_gib_after_long": 2.13
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h128",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 128,
+   "hold_used_mib": 211,
+   "free_mib_before_holder": 7746,
+   "used_mib_started": 7564,
+   "free_mib_started": 393,
+   "short_pp": 285.07,
+   "short_tg": 43.84,
+   "long_pp": 928.46,
+   "long_tg": 49.29,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.59,
+   "commit_avail_gib_started": 2.37,
+   "commit_avail_gib_after_long": 1.79
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h256",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_mib_before_holder": 7618,
+   "used_mib_started": 7692,
+   "free_mib_started": 265,
+   "short_pp": 293.67,
+   "short_tg": 43.48,
+   "long_pp": 930.43,
+   "long_tg": 49.56,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.63,
+   "commit_avail_gib_started": 2.31,
+   "commit_avail_gib_after_long": 1.66
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h512",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_mib_before_holder": 7362,
+   "used_mib_started": 7892,
+   "free_mib_started": 65,
+   "short_pp": 210.53,
+   "short_tg": 42.85,
+   "long_pp": 365.51,
+   "long_tg": 41.95,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.62,
+   "commit_avail_gib_started": 2.05,
+   "commit_avail_gib_after_long": 1.18
+  },
+  {
+   "round": 1,
+   "arm": "c1280_h512",
+   "cache_mib": 1280,
+   "host_mib": 2048,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_mib_before_holder": 7362,
+   "used_mib_started": 7692,
+   "free_mib_started": 265,
+   "short_pp": 286.05,
+   "short_tg": 41.21,
+   "long_pp": 864.99,
+   "long_tg": 46.25,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.5,
+   "ready": true,
+   "phys_avail_gib_started": 1.31,
+   "commit_avail_gib_started": 2.07,
+   "commit_avail_gib_after_long": 1.54
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h128",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 128,
+   "hold_used_mib": 211,
+   "free_mib_before_holder": 7746,
+   "used_mib_started": 7564,
+   "free_mib_started": 393,
+   "short_pp": 291.54,
+   "short_tg": 43.29,
+   "long_pp": 948.37,
+   "long_tg": 50.04,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 7.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.46,
+   "commit_avail_gib_started": 2.25,
+   "commit_avail_gib_after_long": 1.67
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h256",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_mib_before_holder": 7618,
+   "used_mib_started": 7692,
+   "free_mib_started": 265,
+   "short_pp": 294.03,
+   "short_tg": 44.12,
+   "long_pp": 945.86,
+   "long_tg": 49.67,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.5,
+   "commit_avail_gib_started": 2.18,
+   "commit_avail_gib_after_long": 1.56
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h512",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_mib_before_holder": 7362,
+   "used_mib_started": 7892,
+   "free_mib_started": 65,
+   "short_pp": 210.02,
+   "short_tg": 43.8,
+   "long_pp": 372.58,
+   "long_tg": 49.28,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.54,
+   "commit_avail_gib_started": 1.96,
+   "commit_avail_gib_after_long": 1.24
+  },
+  {
+   "round": 2,
+   "arm": "c1280_h512",
+   "cache_mib": 1280,
+   "host_mib": 2048,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_mib_before_holder": 7362,
+   "used_mib_started": 7692,
+   "free_mib_started": 265,
+   "short_pp": 272.86,
+   "short_tg": 41.88,
+   "long_pp": 866.8,
+   "long_tg": 46.79,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.53,
+   "commit_avail_gib_started": 2.1,
+   "commit_avail_gib_after_long": 1.53
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h0",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_mib_before_holder": 7956,
+   "used_mib_started": 7353,
+   "free_mib_started": 604,
+   "short_pp": 299.1,
+   "short_tg": 44.09,
+   "long_pp": 930.35,
+   "long_tg": 49.22,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 8.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.68,
+   "commit_avail_gib_started": 2.64,
+   "commit_avail_gib_after_long": 2.01
+  }
+ ],
+ "verdict": {
+  "floor_free_vram_mib": [
+   100,
+   108
+  ],
+  "fast_min_free_mib": 108,
+  "slow_max_free_mib": 100,
+  "rule": "Every one of the 26 runs with >=108 MiB nvidia-smi free VRAM at server start was fast (28K prefill 866-1018 pp) and every run with <=100 MiB free was on the cliff (205-427 pp).",
+  "finding": "2032+2048 (108 MiB free) is fast only on an otherwise idle GPU. Any other CUDA process holding >=16 MiB (99 MiB VRAM used with its context) pushes free VRAM below the floor and re-creates the cliff: 28K prefill 995.5 -> 389.0 pp (-61 %), decode 53.8 -> 54.9 unchanged. Holding 128 MiB (211 used) drops prefill to 219.9 pp and decode to 51.4; 256 MiB (339 used) -> 206.3 pp / 47.5 tg; 512 MiB (595 used) -> 205.6 pp / 42.8 tg. The no-holder 2040 reference (100 free) reproduces the cliff (427.0 pp / 54.9 tg). Headroom protection: 1536 device (604 free) absorbs holders up to 256 MiB (339 used, 265 free at start: 938.1 pp / 49.6 tg, same as base 936.4) and breaks at 512 MiB (595 used, 65 free: 369.0 pp); 1280 device (860 free) absorbs 512 MiB (595 used, 265 free: 865.9 pp / 46.5 tg, matching its no-holder 866.2 / 46.9).",
+  "recommendation": "Leave >= ~500 MiB free at server start for other apps: 1536+2048 (604 free) if other apps use up to ~500 MiB; 1280+2048 (860 free) if up to ~750 MiB; 2032+2048 only with a GPU that stays otherwise idle."
+ },
+ "caveats": [
+  "Holder = a Python process using the bundled cudart64_13.dll (cudaMalloc + cudaMemset); each holder carries ~83 MiB of CUDA context VRAM, so the 'used' column is the nvidia-smi number, not the requested MiB. A real WDDM app could have different overhead.",
+  "Free VRAM is nvidia-smi memory.free at server start (total 8,188 MiB, ~231 MiB reserved by the driver); the cliff rule is stated on that number (100 vs 108 MiB bracket).",
+  "The server log shows identical allocations in every arm (5,018.82 MiB CUDA0 model buffer, 340+85 MiB KV, 2,031.03 MiB MoE cache) and startup takes 7-11 s everywhere; nothing fails or falls back. Why the extra VRAM use slows prefill is not instrumented (the driver keeping ~50-75 MiB free while the server's dedicated VRAM shrinks is consistent with WDDM paging to shared memory) [INFERENCE].",
+  "Holders were started before the server; an app that grabs VRAM after the server is up, or releases it, was not tested. Other apps that use shared/system GPU memory (e.g. browsers' GPU processes) were not tested directly - only CUDA allocations of other processes.",
+  "All 26 runs ready=True; short-512 and long-28K greedy output identical across every arm (short 883da2dd..., long add7e185...); 2 rounds per arm, interleaved rotated order; machine quiet (other apps load 36-42 %).",
+  "1,280/1,536 baselines here match the earlier cliff sweep (866.2 / 935.5 pp); session means line up (936.4 vs 935.5, 865.9 vs 866.2) so the runs are comparable."
+ ]
+}
