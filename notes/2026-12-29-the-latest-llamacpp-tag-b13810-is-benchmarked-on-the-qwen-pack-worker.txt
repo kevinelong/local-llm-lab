@@ -1,0 +1,12 @@
+# The latest llama.cpp build (>= b13810) is benchmarked on the staged Qwen pack: default repack vs --repack 0, pp512 and tg128, with the gates recorded - the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack
+
+Task: the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack
+Started: 2026-12-29 18:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
