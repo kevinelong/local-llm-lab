@@ -1,0 +1,17 @@
+{
+  "id": "the-llamacpp-gate-names-b13810-and-its-readbacks",
+  "title": "The llama.cpp build gate names the newest tag b13810 and the readbacks from b13801 through b13810 are recorded",
+  "acceptance": "python tools/gate-llamacpp-b13810.py must exit 0: DECLARATION-TEMPLATE.md and docs/evidence/the-llamacpp-gate-names-b13810-and-its-readbacks.md name llama.cpp tag b13810 as the build gate (newest stageable, 36 assets, published 2026-12-29T23:46:57Z), superseding b13801, record the tag/release map of 12-29 for b13801 through b13810 (b13802, b13803, b13804, b13805, b13806, b13807, b13808, b13809, b13810 and any tag-only ones), the measured results that b13793 default repack vs --repack 0 was flat and b13810 default vs --repack 0 was flat, the open readbacks (#33248 host MoE cache at -ub <= 32, #34469/#36076 closed-unretested, #36187/#36188 Windows shared-GPU-memory OOM, #36199 SWA unified KV multi-ubatch, #36124/#36127 open, #36108/#36160 open), and a claim-time refresh naming the newest tag; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: release-poll state 2026-12-30T00:05 local (newest=b13810, stageable=b13810, 36 assets, master=533fce6b4d) and NEWS-2026-12-29.md. The 12-29 shortlist doc items (1, 2, 5, 6, 7) are already landed; this is the build-gate bump to the newest measured build. Edit only, no run. Claim-time refresh: re-check the GitHub releases API for the newest tag/release before editing; latest wins.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-llamacpp-b13810.py",
+    "docs/evidence/the-llamacpp-gate-names-b13810-and-its-readbacks.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 40
+}

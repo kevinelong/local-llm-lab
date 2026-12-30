@@ -1,0 +1,17 @@
+{
+  "id": "the-hf-1230-uncensored-qwen4-and-glimmer-packs-are-recorded",
+  "title": "The HF row records the 12-30 creations the release poll surfaced: uncensored Qwen4 variants, Muse-Glimmer-1.5-30B-eoc and NemoChonk oMLX",
+  "acceptance": "python tools/gate-hf-1230.py must exit 0: docs/evidence/hf-1230-packs.md records, each with a claim-time Hugging Face API read and its revision sha, the 12-30 creations from the release poll: Eyesix/Muse-Glimmer-1.5-30B-eoc-GGUF (1 GGUF), loyaltdsgrdg/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF (GSQ-RCO GGUF quants), SleeeepyZhou/Qwen4-35B-A3B-Core-6B-Uncensored, yangyang686/NemoChonk-Nano-95B-oMLX-turbo, xolang/xo-atlas-95b-a3b-mxfp4, sanlux/Qwen4-35B-A3B-Uncensored-MXFP8-Basalt, rSalone/Agent-Venus-125BA6B-uncensored-85GB-GGUF, intel-ai/Inkling-2-Small-MXFP4-AutoRound; states for each whether it is GGUF stageable, gated, or non-GGUF, and that nothing was downloaded; DECLARATION-TEMPLATE.md either names the relevant pack(s) or records that no declaration was made; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: 2-hourly release poll (logs/release-poll-new.md, 2026-12-30 00:05 PST / 08:05Z) and the Hugging Face API. Edit/readback only, no download, no run. Claim-time refresh: re-check each repo through the HF API (sha, files, gated) before writing; latest wins and a 404 is recorded as absent, not guessed.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-hf-1230.py",
+    "docs/evidence/hf-1230-packs.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 41
+}
