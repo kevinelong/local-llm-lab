@@ -1,0 +1,17 @@
+{
+  "id": "the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack",
+  "title": "The latest llama.cpp build (>= b13810) is benchmarked on the staged Qwen pack: default repack vs --repack 0, pp512 and tg128, with the gates recorded",
+  "acceptance": "python tools/gate-b13810-results.py must exit 0: results/b13810/results.json names build b13810 or newer (claim-time latest tag) and its commit, the model file and sha256, the command line per arm, arms default and repack0 each with numeric pp512 and tg128 (n >= 3 and a spread), and gates before and after (>=9 GiB free physical, >=8 GiB commit, one inference workload); docs/evidence/the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack.md states the verdict with the spread; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: 2-hourly release poll (b13810, 2026-12-29T23:46:57Z, 36 assets) and NEWS-2026-12-29.md. Latest wins: re-check the newest stageable tag at claim time and stage it if needed (as the staging row does). Use the staged Qwen4-35B-A3B Q4_K_M pack under D:/models (or the Qwen4 IQ2_XXS pack if the Q4_K_M file is absent), llama-bench with -fa on -b 2048 -ub 512 -p 512 -n 128 -r 3, default repack vs --repack 0, three invocations each interleaved. This closes the open question from b13793 (repack arm flat at 444.4 vs 445.2 pp512, 47.36 vs 47.38 tg128) on a newer build. Do not delete models; record a blocked reason and exit non-zero if a gate fails.",
+  "files": [
+    "tools/gate-b13810-results.py",
+    "results/b13810/results.json",
+    "docs/evidence/the-latest-llamacpp-tag-b13810-is-benchmarked-on-the-qwen-pack.md"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 60,
+  "origin": "manager",
+  "status": "pending",
+  "position": 9
+}

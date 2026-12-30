@@ -1,0 +1,16 @@
+{
+  "id": "the-laptop-8gb-result-is-folded-into-the-8gb-recommendation",
+  "title": "The first-party RTX 4060 Laptop 8 GB measurement is folded into the 8 GB recommendation with its serve recipe",
+  "acceptance": "python tools/gate-laptop-8gb-recommendation.py must exit 0: docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md cites results/laptop-8gb-2026-12-28.json, names the RTX 4060 Laptop 8 GB machine, records the winning -ncmoe 28 arm (259.49 pp512 / 35.34 tg128) and the -ot exps=CPU NVMe arm (242.16 / 23.18) and the SD-card arm (36.66 / 10.68), and keeps the NVMe-not-SD-card rule; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: results/laptop-8gb-2026-12-28.json (committed cf6db2d, arrived through the repo from the laptop). Edit only, no run. The laptop numbers exist in results/ but the recommendation section for the laptop still quotes only third-party 8 GB figures. Fold in the first-party measurement: Qwen4-35B-A3B UD-IQ2_XXS on llama.cpp b13762, RTX 4060 Laptop 8 GB + 15.65 GiB RAM, i9-13950HX; 13/41 MoE layers on GPU with -ncmoe 28 at 35.34 tg128, -ot exps=CPU 23.18; D: is an SD card reader and is 2-3x slower than C: NVMe. Also carry the server recipe note (do not pass --reasoning off with reasoning_effort=low).",
+  "files": [
+    "docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md",
+    "tools/gate-laptop-8gb-recommendation.py"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 10
+}
