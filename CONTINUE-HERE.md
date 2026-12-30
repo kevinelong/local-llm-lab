@@ -4,6 +4,29 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (test started)
+
+- **Main RAM on this box: 15.65 GiB physical (16 GB), 7.51 GiB available at idle (52 % load),
+  commit 26.67 GiB / 12.04 GiB free (11 GiB pagefile), VRAM 8,188 MiB.** The 16 GB RAM binds
+  before the 8 GB card: Qwen4-35B-A3B UD-IQ2_XXS is 23.9 GB, so every usable recipe is a spill
+  recipe (VRAM: attention + 13/41 MoE layers; RAM: 28 expert layers; NVMe: the rest).
+- **Best measured use of both pools: `-ngl 99 -ncmoe 28`** (259.49 pp512 / 35.34 tg128 against
+  `-ot exps=CPU` 242/23.2 and naive `-ngl 10` 88/12.7) - `results/laptop-8gb-2026-12-28.json`.
+- **Newest release that targets it: llama.cpp b13810** (2026-12-29T23:46:57Z, commit 2bbde6cd1,
+  36 assets; `>= b13758`): `--moe-cache-mib` / `--moe-cache-host-mib` / `--moe-cache-fit` (the
+  three-tier expert cache: device cache -> host RAM tier -> files). Desktop b13805 result
+  (`results/b13801/moe-cache-host.json`, Q4_K_M, 2 GiB + 2 GiB, 32 GB RAM): host hit rate 37.06 %
+  at `-ub 512`, tg128 49.85 host vs 47.52 device-only vs 46.20 none; ub 32 41.48 vs 37.45 vs 45.32.
+  The 16 GB laptop is the untested case the host tier was written for.
+- **Installed on the laptop at `C:/Users/kevin/tools/llama-b13810`** (both release zip sha256s
+  verified; `llama-cli --version` = build 13810, commit 2bbde6cd1). Test running: 6 arms
+  (ub 32/512 x host / device-only / no-cache), 3 interleaved repeats, `-ngl 99 -ncmoe 28`, UD-IQ2_XXS;
+  results -> `results/b13810-hostcache-laptop-2026-12-29.json`.
+- Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
+  Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
+  Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB
+  settings (recipe reference), Colibri v2.5.0 (unprobed).
+
 ## 2026-12-29 laptop: harness swap and harness-compare laptop profile (both runs complete)
 
 - **Laptop harness swap, omp 19.8.16 vs opencode 1.15.4: correctness NOT RESOLVED.** 6/6 tasks solved by
