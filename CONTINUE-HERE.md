@@ -52,6 +52,13 @@
   borrowed. Sweep at 32K (2 GiB host): device 1024 -> 43.18 tg / 758.6 pp / 1,116 free; **1536 -> 49.64
   / 935.4 / 604**; 2048 -> 54.70 / 386.8-404.4 / 92; none -> 34.4-35.3 / 950-956 / 2,142; dev-only
   2048 -> 43.5-44.1 / 241-244 / 92.
+- **Device-cache cliff at the 32K serve recipe (44 runs, 2026-12-30, `results/b13810-hostcache-serve32k-cliff-laptop-2026-12-30.json`):**
+  28K prefill is ~870-1,011 pp for device cache 1,280-2,032 MiB, then **drops 2.4x between 2,032 MiB
+  (108 MiB free VRAM, 1,001.5 pp) and 2,040 MiB (100 MiB free, 411.7 pp)**; decode does not cliff
+  (55.6 -> 54.4 tg). With `-ctk/ctv q4_0` (+212 MiB free) 2,040/2,048 are fast again (951.8 / 946.9
+  pp at 300 / 292 free) -> **the cliff follows free VRAM (floor ~100-108 MiB at server start), not
+  the cache size**. Max safe device cache at 32K q8_0 KV: `--moe-cache-mib 2032`; 1.5 GiB keeps
+  ~500 MiB clear. Two degraded runs of the first sweep (r3 1280/1536) excluded; all arms exit 0.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

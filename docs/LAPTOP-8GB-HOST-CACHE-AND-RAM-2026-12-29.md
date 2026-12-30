@@ -280,6 +280,52 @@ r3 926.3/425.7/240.4/961.4.
   +23 % prefill (cross-session, directional). If decode is everything and 92 MiB VRAM free is
   acceptable, 2G+2G remains the max; otherwise 1.5G+2G dominates the sweep.
 
+## Result - where the prefill cliff sits: device-cache sweep 1.25 -> 2 GiB at the 32K serve recipe (44 runs, 2026-12-30)
+
+Same 32K serve recipe (`llama-server -c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28`,
+fresh server per arm per round), host tier fixed at 2 GiB, `--moe-cache-mib M` swept across four sweeps in
+one session: scan `1280, 1536, 1792, 2048, none` x 3 rounds; `1792, 1856, 1920, 1984, 2048` x 3; `2016, 2032,
+2040, 2048` x 2; and `2032, 2040, 2048` with `-ctk/ctv q4_0` x 2. 44 runs; two runs of the first sweep
+(r3 host_1280, host_1536) ran while the machine was degraded (server start 7 s, 20-24 W, decode 23-26
+tok/s) and are excluded from the means. `results/b13810-hostcache-serve32k-cliff-laptop-2026-12-30.json`.
+
+| device cache MiB | VRAM used / free at start | 28K prefill pp (n) | 28K decode tg | short-512 pp / tg |
+|---:|---:|---:|---:|---:|
+| 1,280 | 7,097 / 860 | 866.2 (2) | 46.9 | 253.9 / 38.5 |
+| 1,536 | 7,353 / 604 | 935.5 (2) | 49.9 | 283.9 / 42.4 |
+| 1,792 | 7,609 / 348 | 985.5 / 955.6 (3+3) | 53.2 / 51.6 | 294.5 / 39.5 |
+| 1,856 | 7,673 / 284 | 974.8 (3) | 52.1 | 249.5 / 41.0 |
+| 1,920 | 7,737 / 220 | 983.7 (3) | 51.3 | 284.6 / 44.8 |
+| 1,984 | 7,801 / 156 | 987.0 (3) | 53.7 | 290.4 / 46.6 |
+| 2,016 | 7,833 / 124 | 1,010.8 (2) | 50.4 | 309.5 / 46.8 |
+| **2,032** | 7,849 / **108** | **1,001.5** (2) | 55.6 | 287.0 / 44.6 |
+| **2,040** | 7,857 / **100** | **411.7** (2) | 54.4 | 211.9 / 46.8 |
+| 2,048 | 7,865 / 92 | 406.3 / 409.2 (5) | 54.3 / 54.4 | 210.1-223.2 / 44.9-47.8 |
+| none (0) | 5,815 / 2,142 | 972.2 (3) | 34.7 | 107.2 / 27.8 |
+| q4_0 KV, 2,032 | 7,649 / 308 | 947.7 (2) | 50.7 | 314.4 / 35.9 |
+| q4_0 KV, 2,040 | 7,657 / 300 | 951.8 (2) | 52.2 | 308.8 / 35.2 |
+| q4_0 KV, 2,048 | 7,665 / 292 | 946.9 (2) | 51.7 | 311.4 / 36.9 |
+
+- **The cliff sits between 2,032 and 2,040 MiB of device cache: 108 -> 100 MiB of free VRAM.** 28K prefill
+  drops 2.4x (1,001.5 -> 411.7 tok/s) across that 8 MiB step, consistently in both repeats; 28K decode
+  is unchanged (55.6 -> 54.4, the 2,040/2,048 arms are in fact the fastest decoders). Below the cliff,
+  prefill and decode both rise with the cache (866 -> 1,011 pp, 46.9 -> 55.6 tg from 1.25 to ~2 GiB) and
+  the 1,984-2,032 plateau sits at ~990-1,010 pp, roughly the no-cache prefill (972.2) but with 55 vs 35
+  decode.
+- **The cliff follows free VRAM, not the cache size.** With `-ctk/ctv q4_0` (KV 212 MiB instead of
+  425 MiB, +212 MiB free) the 2,040 and 2,048 MiB arms are fast again: 951.8 / 946.9 pp at 300 / 292 MiB
+  free (and 2,032 at 308 free: 947.7). So the rule on this box is a floor of about 100-108 MiB of
+  nvidia-smi free VRAM at server start with this 32K q8_0 KV recipe; 2 GiB + 2 GiB sits 8-16 MiB under it
+  and pays the 2.4x prefill penalty.
+- **Practical ceiling: `--moe-cache-mib 2032 --moe-cache-host-mib 2048`** is the largest device cache
+  that keeps the cliff away at 32K q8_0 KV (108 MiB free, 1,001.5 pp / 55.6 tg, n = 2); 1.5 GiB stays
+  ~500 MiB clear of the floor and is the conservative balance point. Short-512 prefill also drops at the
+  cliff (287 -> 212 pp) while short decode does not.
+- Caveats: the 1.25/1.5 GiB rows are n = 2 clean rounds of the first sweep; free VRAM is nvidia-smi
+  `memory.free` at server start (8,188 MiB total, ~231 MiB other apps resident); all arms completed both
+  requests (no OOM, no timeouts); the earlier 32K runs showed the greedy 28K output identical across cache
+  arms, not re-checked on the 2,016-2,048 arms.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -289,3 +335,4 @@ r3 926.3/425.7/240.4/961.4.
 - Laptop 32K serve result: `results/b13810-hostcache-serve32k-laptop-2026-12-29.json` (12 runs, per-arm stats, paired rounds, determinism probes).
 - Laptop 32K serve 1G-device result: `results/b13810-hostcache-serve32k-1gdev2ghost-laptop-2026-12-29.json` (12 runs, 4 arms, paired rounds, 32K readback).
 - Laptop 32K serve 1.5G-device result: `results/b13810-hostcache-serve32k-15gdev2ghost-laptop-2026-12-30.json` (12 runs, 4 arms, paired rounds, 32K readback).
+- Laptop 32K serve device-cache cliff sweep: `results/b13810-hostcache-serve32k-cliff-laptop-2026-12-30.json` (44 runs: 1280-2048 scan, 1792-2048 fine, 2016-2048 fine, q4_0-KV control; cliff between 2,032 and 2,040 MiB = 108 vs 100 MiB free VRAM).
