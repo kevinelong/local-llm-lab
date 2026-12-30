@@ -762,7 +762,7 @@ executable, none malicious.
 ## Docs in this repo
 - [docs/HARNESS-SWAP-LAPTOP-2026-12-29.md](docs/HARNESS-SWAP-LAPTOP-2026-12-29.md) - **laptop** harness swap on the 8 GB RTX 4060 (Qwen4-35B-A3B UD-IQ2_XXS, llama.cpp b13762, 32K): omp 19.8.16 vs opencode 1.15.4 on six seeded repairs, 6/6 tasks solved by both arms (correctness **NOT RESOLVED**), per-task times and host caveats; rows in [results/harness-swap-laptop-2026-12-29.jsonl](results/harness-swap-laptop-2026-12-29.jsonl).
 - [docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md](docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md) - **laptop** 8 GB recommendation and the first-party RTX 4060 Laptop row (`docs/LAPTOP-8GB-BENCH-KIT.md` is the kit; numbers in `results/laptop-8gb-2026-12-28.json`).
-- `docs/HARNESS-COMPARE-2026-12-29-laptop.md` (harness-lab, branch `laptop-harness-compare-profile`) - **laptop** `harness-compare` run over the nine laptop-scorable seeded tasks: plain 4/9, omp 19.8.16 8/9, opencode 1.15.4 8/9 first_run, ranking refused.
+- `docs/HARNESS-COMPARE-2026-12-29-laptop.md` (harness-lab `master`, merged from `laptop-harness-compare-profile` in a04fd01) - **laptop** `harness-compare` run over the nine laptop-scorable seeded tasks: plain 4/9, omp 19.8.16 8/9, opencode 1.15.4 8/9 first_run, ranking refused.
 - [instruments/](instruments/) - the measurement instruments, frozen inputs and small evidence snapshotted out of `ai_bench`, with a sha256 manifest and the refresh script.
 - [RESULTS-2026-09-15.md](RESULTS-2026-09-15.md) - Pi, Aider, and OpenCode experiments, compact GGUF variants, and CPU-only measurements.
 - [RESEARCH-2026-09-15.md](RESEARCH-2026-09-15.md) - new candidates, popular Hugging Face variants, CPU-only models, and Pi comparison plan.

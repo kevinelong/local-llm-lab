@@ -17,8 +17,8 @@
   private commit grows 8 -> 14.2 GiB and thrashes the 16 GB box to 6-11 tok/s (a restart restores
   32-34 tok/s); a timed-out arm leaves an orphan `omp.exe` (`subprocess.run` kills the wrapper only).
 - **harness-lab: laptop profile for `tools/harness-compare.py` and its 9-task run** (branch
-  `laptop-harness-compare-profile`, 25 commits, NOT merged to master; master was aaf74ab when checked on
-  2026-12-29). Report `docs/HARNESS-COMPARE-2026-12-29-laptop.md` + `.results.jsonl`: plain 4/9, omp
+  `laptop-harness-compare-profile`, 25 commits, merged onto master in a04fd01 and pushed 2026-12-29 19:32
+  -0800). Report `docs/HARNESS-COMPARE-2026-12-29-laptop.md` + `.results.jsonl`: plain 4/9, omp
   19.8.16 8/9, opencode 1.15.4 8/9 first_run over the nine laptop-scorable tasks; lead over plain 4
   tasks, 95% CI -0.270..0.860 includes zero -> not separated, no ranking. `tasks-gate-missing-seed`
   failed on all three arms. Three `docs-gate-*` tasks are excluded: their acceptance runs `check-docs`
