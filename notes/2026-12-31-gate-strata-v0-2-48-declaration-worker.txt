@@ -1,0 +1,12 @@
+# The Strata declaration (section 1b) records v0.2.47 and v0.2.48: Control 0.1.100, engines per platform, Windows Flash-Next engine still 0.1.97, feed 174, bump blocked by #12357 - gate-strata-v0-2-48-declaration
+
+Task: gate-strata-v0-2-48-declaration
+Started: 2026-12-31 11:48
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
