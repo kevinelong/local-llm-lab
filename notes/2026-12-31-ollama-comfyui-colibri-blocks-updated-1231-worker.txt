@@ -1,0 +1,12 @@
+# The Ollama, ComfyUI and Colibri blocks record the 12-31 items (Ollama tool-call/load fixes, ComfyUI Qwen-Image 3.5 partner node, Colibri Muse Glimmer 1.5 PR #3689) - ollama-comfyui-colibri-blocks-updated-1231
+
+Task: ollama-comfyui-colibri-blocks-updated-1231
+Started: 2026-12-31 12:00
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
