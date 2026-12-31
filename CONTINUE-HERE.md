@@ -80,6 +80,12 @@
   Probe host slots 33.8 / 42.3 / 50.7 / 59.2 %, short-prompt host hit rate 68.37 -> 69.94 % (saturates
   at 2560). All 12 ready, identical greedy output. Pick 3584 if RAM can spare ~3 GiB, 3072 as the
   middle, keep 2048 if RAM margin matters more than 2-6 tok/s.
+- **1,536 device + 3,072 host + a 256 MiB holder (9 runs, 2026-12-30, `results/b13810-hostcache-serve32k-1536h3072-hold-laptop-2026-12-30.json`):**
+  works with no penalty: holder 256 (339 used, free 265 at start) -> 28K pp 957.2 / tg 53.44 vs base
+  955.5 / 52.85; holder 512 (595 used, free 65) -> cliff 378.8 pp / 53.52 tg. VRAM used/free match the
+  1536+2048 holder run (host tier is RAM-only; 3072 adds ~+3.8 tg over 2048 at same protection).
+  Commit avail at start 0.86-0.97 GiB with holder (base 1.11-1.45), after long 0.38-1.35; commit limit
+  unchanged 26.67; all 9 ready, identical greedy output.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

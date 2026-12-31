@@ -1,0 +1,578 @@
+{
+ "experiment": "1536 MiB device cache + 3072 MiB host tier at the 32K q8_0-KV serve recipe with an external 256 MiB CUDA holder (339 MiB VRAM used with context), plus 0 and 512 MiB holder controls (llama-server b13810, Qwen4-35B-A3B UD-IQ2_XXS, RTX 4060 Laptop 8 GB, 15.65 GiB RAM)",
+ "date": "2026-12-30 (PST)",
+ "build": {
+  "tag": "b13810",
+  "commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+  "path": "C:/Users/kevin/tools/llama-b13810"
+ },
+ "model": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+ "recipe": {
+  "bin": "llama-server.exe",
+  "base_flags": "-c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap -lv 4",
+  "arm_flags": "--moe-cache-mib 1536 --moe-cache-host-mib 3072",
+  "holder": "python vram_hold.py <H> (bundled cudart64_13.dll cudaMalloc + cudaMemset, started BEFORE llama-server, killed after); observed used = H + ~83 MiB context (256 -> 339, 512 -> 595)",
+  "requests": "short: 512-token prompt, n_predict 128; long: 28,214-token prompt, n_predict 128; temperature 0, seed 1234, ignore_eos, cache_prompt false; fresh server per arm per round; interleaved rotated order"
+ },
+ "sweeps": [
+  {
+   "name": "hold_1536h3072",
+   "kv": "q8_0",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "rounds": 3,
+   "arms": {
+    "c1536h3072_h0": {
+     "device_mib": 1536,
+     "host_mib": 3072,
+     "hold_mib_requested": 0,
+     "hold_used_mib": 0,
+     "free_vram_started_mib": 604,
+     "short_pp": [
+      240.12,
+      251.67,
+      288.54
+     ],
+     "short_tg": [
+      42.87,
+      45.04,
+      46.31
+     ],
+     "long_pp": [
+      953.81,
+      956.53,
+      956.01
+     ],
+     "long_tg": [
+      52.18,
+      52.43,
+      53.94
+     ],
+     "commit_avail_started_gib": [
+      1.11,
+      1.38,
+      1.45
+     ],
+     "commit_avail_after_short_gib": [
+      0.71,
+      0.96,
+      1.05
+     ],
+     "commit_avail_after_long_gib": [
+      0.66,
+      0.87,
+      0.86
+     ],
+     "phys_avail_after_long_gib": [
+      1.01,
+      1.27,
+      1.16
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_1536h3072",
+       "round": 1,
+       "arm": "c1536h3072_h0",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 604,
+       "short_pp": 240.12,
+       "short_tg": 42.87,
+       "long_pp": 953.81,
+       "long_tg": 52.18,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 1.11,
+       "commit_avail_after_long_gib": 0.66
+      },
+      {
+       "sweep": "hold_1536h3072",
+       "round": 2,
+       "arm": "c1536h3072_h0",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 604,
+       "short_pp": 251.67,
+       "short_tg": 45.04,
+       "long_pp": 956.53,
+       "long_tg": 52.43,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 1.38,
+       "commit_avail_after_long_gib": 0.87
+      },
+      {
+       "sweep": "hold_1536h3072",
+       "round": 3,
+       "arm": "c1536h3072_h0",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 0,
+       "hold_used_mib": 0,
+       "free_mib_started": 604,
+       "short_pp": 288.54,
+       "short_tg": 46.31,
+       "long_pp": 956.01,
+       "long_tg": 53.94,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 1.45,
+       "commit_avail_after_long_gib": 0.86
+      }
+     ]
+    },
+    "c1536h3072_h256": {
+     "device_mib": 1536,
+     "host_mib": 3072,
+     "hold_mib_requested": 256,
+     "hold_used_mib": 339,
+     "free_vram_started_mib": 265,
+     "short_pp": [
+      277.48,
+      237.31,
+      109.21
+     ],
+     "short_tg": [
+      44.53,
+      45.18,
+      41.56
+     ],
+     "long_pp": [
+      956.29,
+      952.64,
+      962.69
+     ],
+     "long_tg": [
+      52.34,
+      54.1,
+      53.87
+     ],
+     "commit_avail_started_gib": [
+      0.86,
+      0.97,
+      0.97
+     ],
+     "commit_avail_after_short_gib": [
+      0.48,
+      0.55,
+      0.45
+     ],
+     "commit_avail_after_long_gib": [
+      1.33,
+      0.38,
+      1.35
+     ],
+     "phys_avail_after_long_gib": [
+      1.02,
+      1.28,
+      0.65
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_1536h3072",
+       "round": 1,
+       "arm": "c1536h3072_h256",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 265,
+       "short_pp": 277.48,
+       "short_tg": 44.53,
+       "long_pp": 956.29,
+       "long_tg": 52.34,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 0.86,
+       "commit_avail_after_long_gib": 1.33
+      },
+      {
+       "sweep": "hold_1536h3072",
+       "round": 2,
+       "arm": "c1536h3072_h256",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 265,
+       "short_pp": 237.31,
+       "short_tg": 45.18,
+       "long_pp": 952.64,
+       "long_tg": 54.1,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 0.97,
+       "commit_avail_after_long_gib": 0.38
+      },
+      {
+       "sweep": "hold_1536h3072",
+       "round": 3,
+       "arm": "c1536h3072_h256",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 256,
+       "hold_used_mib": 339,
+       "free_mib_started": 265,
+       "short_pp": 109.21,
+       "short_tg": 41.56,
+       "long_pp": 962.69,
+       "long_tg": 53.87,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 0.97,
+       "commit_avail_after_long_gib": 1.35
+      }
+     ]
+    },
+    "c1536h3072_h512": {
+     "device_mib": 1536,
+     "host_mib": 3072,
+     "hold_mib_requested": 512,
+     "hold_used_mib": 595,
+     "free_vram_started_mib": 65,
+     "short_pp": [
+      165.01,
+      204.11,
+      205.18
+     ],
+     "short_tg": [
+      43.33,
+      46.04,
+      46.26
+     ],
+     "long_pp": [
+      383.08,
+      373.06,
+      380.11
+     ],
+     "long_tg": [
+      53.37,
+      53.8,
+      53.4
+     ],
+     "commit_avail_started_gib": [
+      0.65,
+      0.68,
+      0.75
+     ],
+     "commit_avail_after_short_gib": [
+      1.29,
+      1.34,
+      1.35
+     ],
+     "commit_avail_after_long_gib": [
+      1.09,
+      1.07,
+      1.18
+     ],
+     "phys_avail_after_long_gib": [
+      1.01,
+      1.11,
+      0.71
+     ],
+     "rounds": [
+      {
+       "sweep": "hold_1536h3072",
+       "round": 1,
+       "arm": "c1536h3072_h512",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 65,
+       "short_pp": 165.01,
+       "short_tg": 43.33,
+       "long_pp": 383.08,
+       "long_tg": 53.37,
+       "server_start_s": 4.5,
+       "ready": true,
+       "commit_avail_started_gib": 0.65,
+       "commit_avail_after_long_gib": 1.09
+      },
+      {
+       "sweep": "hold_1536h3072",
+       "round": 2,
+       "arm": "c1536h3072_h512",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 65,
+       "short_pp": 204.11,
+       "short_tg": 46.04,
+       "long_pp": 373.06,
+       "long_tg": 53.8,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 0.68,
+       "commit_avail_after_long_gib": 1.07
+      },
+      {
+       "sweep": "hold_1536h3072",
+       "round": 3,
+       "arm": "c1536h3072_h512",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "hold_mib_requested": 512,
+       "hold_used_mib": 595,
+       "free_mib_started": 65,
+       "short_pp": 205.18,
+       "short_tg": 46.26,
+       "long_pp": 380.11,
+       "long_tg": 53.4,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 0.75,
+       "commit_avail_after_long_gib": 1.18
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "arm": "c1536h3072_h0",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_vram_started_mib": 604,
+   "short_pp": 240.12,
+   "short_tg": 42.87,
+   "long_pp": 953.81,
+   "long_tg": 52.18,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 0.6,
+   "commit_avail_gib_started": 1.11,
+   "commit_avail_gib_after_short": 0.71,
+   "commit_avail_gib_after_long": 0.66,
+   "phys_avail_gib_after_long": 1.01
+  },
+  {
+   "round": 1,
+   "arm": "c1536h3072_h256",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_vram_started_mib": 265,
+   "short_pp": 277.48,
+   "short_tg": 44.53,
+   "long_pp": 956.29,
+   "long_tg": 52.34,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.01,
+   "commit_avail_gib_started": 0.86,
+   "commit_avail_gib_after_short": 0.48,
+   "commit_avail_gib_after_long": 1.33,
+   "phys_avail_gib_after_long": 1.02
+  },
+  {
+   "round": 1,
+   "arm": "c1536h3072_h512",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_vram_started_mib": 65,
+   "short_pp": 165.01,
+   "short_tg": 43.33,
+   "long_pp": 383.08,
+   "long_tg": 53.37,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.5,
+   "ready": true,
+   "phys_avail_gib_started": 1.2,
+   "commit_avail_gib_started": 0.65,
+   "commit_avail_gib_after_short": 1.29,
+   "commit_avail_gib_after_long": 1.09,
+   "phys_avail_gib_after_long": 1.01
+  },
+  {
+   "round": 2,
+   "arm": "c1536h3072_h256",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_vram_started_mib": 265,
+   "short_pp": 237.31,
+   "short_tg": 45.18,
+   "long_pp": 952.64,
+   "long_tg": 54.1,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.31,
+   "commit_avail_gib_started": 0.97,
+   "commit_avail_gib_after_short": 0.55,
+   "commit_avail_gib_after_long": 0.38,
+   "phys_avail_gib_after_long": 1.28
+  },
+  {
+   "round": 2,
+   "arm": "c1536h3072_h512",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_vram_started_mib": 65,
+   "short_pp": 204.11,
+   "short_tg": 46.04,
+   "long_pp": 373.06,
+   "long_tg": 53.8,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.42,
+   "commit_avail_gib_started": 0.68,
+   "commit_avail_gib_after_short": 1.34,
+   "commit_avail_gib_after_long": 1.07,
+   "phys_avail_gib_after_long": 1.11
+  },
+  {
+   "round": 2,
+   "arm": "c1536h3072_h0",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_vram_started_mib": 604,
+   "short_pp": 251.67,
+   "short_tg": 45.04,
+   "long_pp": 956.53,
+   "long_tg": 52.43,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.41,
+   "commit_avail_gib_started": 1.38,
+   "commit_avail_gib_after_short": 0.96,
+   "commit_avail_gib_after_long": 0.87,
+   "phys_avail_gib_after_long": 1.27
+  },
+  {
+   "round": 3,
+   "arm": "c1536h3072_h512",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 512,
+   "hold_used_mib": 595,
+   "free_vram_started_mib": 65,
+   "short_pp": 205.18,
+   "short_tg": 46.26,
+   "long_pp": 380.11,
+   "long_tg": 53.4,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.38,
+   "commit_avail_gib_started": 0.75,
+   "commit_avail_gib_after_short": 1.35,
+   "commit_avail_gib_after_long": 1.18,
+   "phys_avail_gib_after_long": 0.71
+  },
+  {
+   "round": 3,
+   "arm": "c1536h3072_h0",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 0,
+   "hold_used_mib": 0,
+   "free_vram_started_mib": 604,
+   "short_pp": 288.54,
+   "short_tg": 46.31,
+   "long_pp": 956.01,
+   "long_tg": 53.94,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.52,
+   "commit_avail_gib_started": 1.45,
+   "commit_avail_gib_after_short": 1.05,
+   "commit_avail_gib_after_long": 0.86,
+   "phys_avail_gib_after_long": 1.16
+  },
+  {
+   "round": 3,
+   "arm": "c1536h3072_h256",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "hold_used_mib": 339,
+   "free_vram_started_mib": 265,
+   "short_pp": 109.21,
+   "short_tg": 41.56,
+   "long_pp": 962.69,
+   "long_tg": 53.87,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.26,
+   "commit_avail_gib_started": 0.97,
+   "commit_avail_gib_after_short": 0.45,
+   "commit_avail_gib_after_long": 1.35,
+   "phys_avail_gib_after_long": 0.65
+  }
+ ],
+ "verdict": {
+  "free_vram_floor_mib": [
+   100,
+   108
+  ],
+  "base": {
+   "free_mib": 604,
+   "long_pp": 955.5,
+   "long_tg": 52.85,
+   "short_pp": 260.1,
+   "short_tg": 44.7,
+   "n": 3
+  },
+  "holder_256": {
+   "hold_used_mib": 339,
+   "free_mib": 265,
+   "long_pp": 957.2,
+   "long_tg": 53.44,
+   "short_pp": 208.0,
+   "short_tg": 43.8,
+   "n": 3
+  },
+  "holder_512": {
+   "hold_used_mib": 595,
+   "free_mib": 65,
+   "long_pp": 378.8,
+   "long_tg": 53.52,
+   "short_pp": 191.4,
+   "short_tg": 45.2,
+   "n": 3
+  },
+  "finding": "1536 device + 3072 host + a 256 MiB holder works with no penalty: free VRAM at server start 265 MiB (>= 108 floor), 28K prefill 957.2 pp / decode 53.44 tok/s vs no-holder base 955.5 pp / 52.85 tok/s (within noise; holder beats base in 2/3 rounds for tg, 3/3 pp are ~equal). It is protected because 1536 device leaves 604 MiB free, 339 used still leaves 265. A 512 MiB holder (595 used, 65 free) reproduces the prefill cliff (378.8 pp, decode 53.5 unchanged). VRAM free/used are identical to the 1536+2048 holder run (c1536_h256: 339 used, 265 free, 938.1 pp / 49.6 tg at 2048 host), confirming the host tier is RAM-only and the 3072 host tier adds ~+4 tg over 2048 at the same protection.",
+  "ram": "Commit available at server start 1.11-1.45 GiB (base), 0.86-0.97 (holder 256), 0.65-0.75 (holder 512); after short 0.45-0.55 (h256); after long 0.38-1.35 (h256), 0.66-0.87 (base). Physical after the 28K request 0.65-1.28 GiB. Commit limit unchanged, 26.67 GiB before and after (no pagefile growth this session). All 9 servers started in 4.5-4.6 s.",
+  "pick": "1536 + 3072 survives a 256 MiB CUDA app (~339 MiB VRAM used) at full speed; it breaks with a 512 MiB app (595 used) exactly as the 108 MiB free-VRAM rule predicts. 1536 + 3584 would behave the same on VRAM (604 free) but with ~0.7 GiB less commit margin."
+ },
+ "caveats": [
+  "Holder = CUDA cudaMalloc in a Python process via the bundled cudart64_13.dll (+ ~83 MiB context per holder); nvidia-smi used/free at server start is the metric.",
+  "3 rounds per arm, interleaved rotated order; machine quiet (other apps resident, commit avail 0.4-1.4 GiB); all 9 runs ready with identical greedy output (short 883da2dd..., long add7e185...).",
+  "Short-512 numbers are jittery (r3 h256 109 pp vs 277 r1; holder 256 short pp mean 208.0 is below base 260.1) - short-prompt probes use 512 tokens vs 28,214 for the long request; the 28K result is the one that matters. [INFERENCE for the short-prompt variance: warm-up / page-cache state]",
+  "Only a CUDA holder started before the server was tested; non-CUDA WDDM apps / browsers and VRAM taken after server start not tested."
+ ]
+}

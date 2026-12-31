@@ -427,6 +427,37 @@ Means of 3 runs. sd: 28K pp 19.3 / 13.3 / 5.1 / 7.5; 28K tg 1.43 / 0.72 / 0.18 /
   r1 for 2,048 was cold (27.5 tg vs 39.0 / 38.3); all 12 runs ready with identical greedy output
   (short 883da2dd..., long add7e185...); >3,584 not tested.
 
+## 1,536 device + 3,072 host with a 256 MiB holder (9 runs, 2026-12-30)
+
+`results/b13810-hostcache-serve32k-1536h3072-hold-laptop-2026-12-30.json` (9 runs: 3 holder levels x
+3 interleaved rounds at the 32K q8_0-KV serve recipe, `--moe-cache-mib 1536 --moe-cache-host-mib 3072`;
+external CUDA holder started before the server; 256 MiB requested = 339 MiB used with context).
+
+| arm | holder used MiB | free VRAM at start | 28K pp | 28K tg | short-512 pp / tg | commit avail at start (GiB) | phys after long (GiB) |
+|---|---:|---:|---:|---:|---:|---|---|
+| no holder | 0 | 604 | 955.5 | 52.85 | 260.1 / 44.7 | 1.11 / 1.38 / 1.45 | 1.01 / 1.27 / 1.16 |
+| **holder 256 MiB** | **339** | **265** | **957.2** | **53.44** | 208.0 / 43.8 | 0.86 / 0.97 / 0.97 | 1.02 / 1.28 / 0.65 |
+| holder 512 MiB | 595 | 65 | **378.8** | 53.52 | 191.4 / 45.2 | 0.65 / 0.68 / 0.75 | 1.01 / 1.11 / 0.71 |
+
+Means of 3 runs. sd: 28K pp 1.4 / 5.1 / 5.1; 28K tg 0.95 / 0.96 / 0.24. Per-round 28K tg (h0, h256, h512):
+r1 52.18 / 52.34 / 53.37; r2 52.43 / 54.10 / 53.80; r3 53.94 / 53.87 / 53.40.
+
+- **Works with no penalty.** Free VRAM at server start 265 MiB (above the 108 MiB floor); 28K prefill
+  957.2 pp / decode 53.44 tok/s vs the no-holder base 955.5 pp / 52.85 tok/s (within noise; tg is
+  slightly higher in 2/3 rounds). The protection comes from the 1,536 device cache leaving 604 MiB
+  free: 339 used still leaves 265. A 512 MiB holder (595 used, 65 free) reproduces the prefill cliff
+  (378.8 pp) with decode unchanged (53.5) - the same rule as the 2,032 + 2,048 holder sweep.
+- **Host tier is RAM-only:** VRAM used/free here (339 / 265) match the earlier 1,536 + 2,048 holder
+  256 arm (c1536_h256: 339 used, 265 free, 938.1 pp / 49.62 tg), so the 3,072 host tier adds ~+3.8 tok/s
+  decode over 2,048 at the same VRAM protection.
+- **RAM:** commit available at server start 0.86-0.97 GiB with the holder (base 1.11-1.45), after the
+  short request 0.45-0.55 GiB, after the 28K request 0.38-1.35 GiB; physical after long 0.65-1.28 GiB.
+  Commit limit unchanged (26.67 GiB before and after - no pagefile growth this session); all 9 servers
+  started in 4.5-4.6 s and completed; identical greedy output (short 883da2dd..., long add7e185...).
+- Caveats: CUDA holder started before the server (+ ~83 MiB context); 3 rounds; short-512 jittery (r3
+  h256 109 pp vs 277 r1; short pp mean 208.0 vs base 260.1) - the 28K request is the basis; non-CUDA
+  WDDM apps / VRAM taken after server start not tested.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -439,3 +470,4 @@ Means of 3 runs. sd: 28K pp 19.3 / 13.3 / 5.1 / 7.5; 28K tg 1.43 / 0.72 / 0.18 /
 - Laptop 32K serve device-cache cliff sweep: `results/b13810-hostcache-serve32k-cliff-laptop-2026-12-30.json` (44 runs: 1280-2048 scan, 1792-2048 fine, 2016-2048 fine, q4_0-KV control; cliff between 2,032 and 2,040 MiB = 108 vs 100 MiB free VRAM).
 - Laptop 32K serve 2032+2048 with external VRAM holder: `results/b13810-hostcache-serve32k-2032-vramhold-laptop-2026-12-30.json` (26 runs: 2032 + holders 16-512 MiB, 2040 reference, headroom arms 1536/1280; a 16 MiB holder (99 MiB used) breaks the 2032 fast path; free VRAM at server start >= 108 MiB = fast, <= 100 = cliff in all 26 runs).
 - Laptop 32K serve host-tier sweep at 1536 device: `results/b13810-hostcache-serve32k-1536-hosttier-laptop-2026-12-30.json` (12 runs + 4 probes: host 2048/2560/3072/3584 -> 28K tg 48.77 / 50.32 / 52.10 / 55.26 tok/s, prefill flat ~911-949 pp, VRAM 604 free in all; RAM commit margin shrinks to 0.33-0.79 GiB at 3072/3584).
+- Laptop 32K serve 1536+3072 with external holder: `results/b13810-hostcache-serve32k-1536h3072-hold-laptop-2026-12-30.json` (9 runs: holder 0 / 256 / 512 MiB -> 28K pp 955.5 / 957.2 / 378.8, tg 52.85 / 53.44 / 53.52, free VRAM 604 / 265 / 65; 256 MiB holder costs nothing; 512 MiB holder hits the cliff).
