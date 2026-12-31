@@ -1,0 +1,12 @@
+# The HF log records the AtomicChat card-only revision move (d6be179a3b6b -> 8e0c58c2d6f9, total unchanged) and the 12-31 sweep clusters - hf-atomicchat-card-move-and-sweep-clusters
+
+Task: hf-atomicchat-card-move-and-sweep-clusters
+Started: 2026-12-31 11:56
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
