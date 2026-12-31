@@ -5,8 +5,64 @@ Started: 2026-12-31 12:05
 
 ## What this turn changed
 
+- NEW `docs/evidence/the-arxiv-and-harness-papers-1231.md`: the 12-31 arXiv/HN/Google Photos
+  block, primary-verified at 2026-12-31 20:05-20:20Z UTC.
+  - arXiv (full abstracts read from the export API): 2612.47240 Dory2.0 4B (looped 1-4x, GDP
+    + attention, adaptive-delta, loop conditioning, depth distillation, 43.3 -> 58.6 across 13
+    benchmarks, 44% shorter output, last-loop KV, 1.78x self-spec decode, BF16/NVFP4/GGUF);
+    2612.48743 GGUFlash (lossless spec over quantized GGUF; parallel multi-row verify alters
+    FP reductions and corrupts recurrent state on rejection; INT8 repack, row-invariant
+    reductions, position-keyed sampling, tape-and-fold rollback; H100 2.96-6.21x llama.cpp,
+    1.29-1.88x native DFlash(2), 100% token-identical; separate engine chi2liu/gguflash);
+    2612.48839 InvariKV (4-bit evicting cache, committed-token state, 8-10x reproducible cost,
+    45/45 evicting AIME chains diverge on step change, 1.59-1.68x, within 1.1 pts);
+    2612.47438 SignoffBench (19 products, 240 pairs, 9 models; 45% request-approval on
+    should-stop, 44% omit decisive fact); 2612.47719 silent tool failures (45% real vs 6%
+    fictional; flag recovers; ToolMaze little); plus 2612.47715 quantisation resistance (+0.6
+    pts accuracy median vs +4.0 wrong-under-pressure share, 61 files, 7 models).
+  - HN (Algolia items read ~20:08Z): 51130858 1 pt / 0 comments, links arXiv 2612.41668
+    (published 2026-12-25T02:24:04Z, title matches); 51130214 2 pts / 0 comments, LastKV
+    (Zefan-Cai/LastKV created 2026-12-30T04:50:30Z, 667 stars) + basalt #5659 open
+    2026-12-31T14:24:53Z; 51131794 98 pts / 24 top-level comments (scan read 63p) - GNU
+    tentative-no-llm-code page, policy not measurement.
+  - Google Photos sidecars 292, 285, 287, 296 re-read (unchanged, captures 12-21/12-22):
+    tables/claims match the scan; nuance on 292 (300/300 and 0/0 belong to the two Muse configs;
+    Qwen4 NVFP4 290/300 with 26/54 word and 10/37 foreign-script leaks; Mistral 5 Nano
+    valid-tool-call cell "–", 14/14 is quality).
+  - Corrections recorded: HN 51131794 63 -> 98 pts; Dory2.0 engine status is stale at claim
+    time - llama.cpp #32766 is an open draft PR (pending #32765), not an issue, and Strata
+    #11173 closed completed at 2026-12-31T19:35:47Z (maintainer comment 19:35:46Z "Closing this
+    request for now"), after the scan read it as open; arXiv dates for the "12-31 papers" are
+    the 12-29/12-30 submissions in the 12-31 announcement batch.
+- `tools/gate-arxiv-harness-1231.py` strengthened from the base stub (12-token list) to the
+  task gate: requires the 5 papers + 2612.47715 + 2612.41668 + LastKV + basalt #5659, the key
+  abstract numbers, HN states/corrections, the #32766 draft PR and #11173 closed status, the
+  four GP numbers, the three section headings, claim-time wording and the no-download/0 B
+  statement.
+
 ## What was measured
+
+- Live reads at 2026-12-31 20:05-20:20Z UTC: arXiv export API (7 ids, titles/abstracts/dates),
+  HN Algolia items endpoint (3 threads), GitHub API (issues/PRs 32766, 11173 + comments, 5659;
+  repo Zefan-Cai/LastKV created 12-30T04:50:30Z 667 stars), and the four photos-posts sidecars.
+- Gates after the last edit: `python tools/gate-arxiv-harness-1231.py` exit 0 ("gate: OK - 12-31
+  arXiv/HN/GP papers recorded with readbacks and corrections"); `python tools/check-docs.py
+  --root .` exit 0 (361 markdown files, 66 rows, ok). Base gate was exit 1 (evidence missing).
+  Nothing downloaded (0 B), no engine, no run.
 
 ## Not done, and why
 
+- `scripts/plan-status.ps1` is absent from this worktree and from C:/Users/kevin/local-llm-lab
+  (not under scripts/ or tools/), so the brief's one-line result command could not be run;
+  plan-state.db untouched. Same as the other 12-31 rows.
+- No local test scheduled or run: the 292/285 rows need gated packs/engines (Qwen4, Muse
+  Glimmer, Basalt install); 287/296 are harness-architecture symptoms only.
+
 ## What is now fragile
+
+- HN points/comments are a 20:08Z snapshot; 51131794 was still rising (63 -> 98 in ~5.5 h).
+- Dory2.0 tracker state: #32766 is a draft PR pending #32765 (not merged) and #11173 was closed
+  "for now" - a re-open or a merge would change the "no engine" line without changing the paper.
+- The acceptance papers were verified from the arXiv export API entry (title/abstract/dates),
+  not from the arXiv abs HTML page; the abstract text is the one the API returns.
+- The GP sidecars are second-hand transcriptions of screenshots; they are not a measurement.
