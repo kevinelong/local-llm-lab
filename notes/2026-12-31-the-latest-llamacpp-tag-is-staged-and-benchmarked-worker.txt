@@ -1,0 +1,12 @@
+# The newest llama.cpp tag at claim time (b13876 now) is checksum-staged and its repack pair (default vs --repack 0) is measured on the Qwen4 Q4_K_M pack - the-latest-llamacpp-tag-is-staged-and-benchmarked
+
+Task: the-latest-llamacpp-tag-is-staged-and-benchmarked
+Started: 2026-12-31 12:09
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
