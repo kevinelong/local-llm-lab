@@ -5,8 +5,43 @@ Started: 2026-12-31 12:09
 
 ## What this turn changed
 
+- Staged llama.cpp b13876 (commit 6ea86e84164929ef675bc0dbbfaef131f9117427, published
+  2026-12-31T18:47:34Z, 35 assets) at C:/Users/kevin/ai_bench/staged-llamacpp-b13876:
+  Windows CUDA 13.5 x64 llama zip (231,363,123 B, sha256 83a8d1fc...1e63) and cudart zip
+  (426,314,199 B, sha256 c2bf4cc2...9cba), both extracted to bin/ (56 files), digests
+  verified against the GitHub release API; STAGE.json records tag, commit, both digests,
+  local sha256s, match=true and the --version reading (1.3.0-dev build 13876 commit
+  6ea86e841). Claim-time re-check: b13876 was still the newest stageable tag.
+- results/b13876/repack-pair.json: interleaved repack pair (default, repack0 x3 each, one
+  discarded warm-up default first) on the Qwen4-35B-A3B Q4_K_M pack (3 shards re-hashed,
+  matching the record) with -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048 -ub 512 -p 512 -n 128
+  -r 3; raw per-invocation JSON in staged-llamacpp-b13876/bench-logs.
+- docs/evidence/the-latest-llamacpp-tag-is-staged-and-benchmarked.md records tag, commit,
+  checksum verification, gates, commands, per-invocation numbers and verdict.
+
 ## What was measured
+
+- b13876 repack default vs --repack 0 (n=3 warm invocations per arm):
+  pp512 default 460.81 +/- 3.55 t/s vs repack0 461.50 +/- 0.92 t/s (-0.15% default - repack0);
+  tg128 default 48.03 +/- 0.41 t/s vs repack0 47.96 +/- 0.18 t/s (+0.14%).
+  Verdict: flat - the repack default changed nothing measurable on this pack and flags at
+  n=3; arms overlap and within-invocation pp512 sd (57-64 t/s) dominates every ratio.
+- Gates: before 33,185 MiB free phys / 19,294 MiB commit free (9/8 GiB floors), GPU 2,479
+  MiB at 0%; after 33,624 / 19,966 MiB, GPU 2,347 MiB at 0%; Ollama idle, WSL Stopped, one
+  workload at a time, every invocation exit 0, wall 19.0-19.4 s each.
 
 ## Not done, and why
 
+- scripts/plan-status.ps1 is absent from this worktree and from the main tree's scripts/,
+  so plan-state.db was not touched; the one-line result is this note and the evidence file.
+- No newer stageable tag appeared at claim time; nothing was re-targeted.
+- Nothing merged, rebased or pushed; no model or staged b13876 file was modified after
+  hashing (only new bench-logs and STAGE.json inside the stage dir).
+
 ## What is now fragile
+
+- The b13876 per-invocation raw JSON lives only in
+  C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bench-logs (untracked, per lab convention);
+  the repo carries the aggregated repack-pair.json.
+- Cross-day comparison to b13810/b13793 is a band comparison only (b13876 pp512 ~5% above
+  b13810's mean, inside that row's own spread); no build-level effect is claimed.
