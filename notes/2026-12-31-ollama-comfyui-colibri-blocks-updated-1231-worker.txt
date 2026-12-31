@@ -5,8 +5,59 @@ Started: 2026-12-31 12:00
 
 ## What this turn changed
 
+- NEW `docs/evidence/ollama-comfyui-colibri-blocks-updated-1231.md`: the Ollama, ComfyUI and
+  Colibri blocks with the 12-31 items, claim-time verified over the GitHub API at
+  2026-12-31 20:00-20:05Z UTC.
+  - Ollama (release 0.40.26 unchanged, pin 0.40.6, host 0.40.22): #21145 GPU backend sampling
+    per request (open; implementation PR #20527 open), #21149/#21151 model load aborted on
+    first-client disconnect (+84 %, 3.1 -> 5.7 s; open), #21122/#21124 truncated tool call ->
+    HTTP 500 instead of finish_reason length (open; pin 0.40.6 predates), #21119
+    mmproj_offload false per model (open; addresses #21108 open), #21130 standalone /think
+    tokens (open; fixes #21056 open), #21127 closed unmerged.
+  - ComfyUI: v0.50.0 unchanged; #18770 Qwen-Image 3.5 partner node merged 12-31T09:24:31Z
+    (main-only, not in v0.50.0; T2I + Edit up to 10 reference images, Hy3D nodes deprecated);
+    #18769 open, Windows ROCm gfx1151 only; #18786 open + #18787 open PR.
+  - Colibri: v2.5.0 unchanged, 0 commits; PR #3689 Muse Glimmer 1.5 30B engine open/unmerged
+    (closes #3526 still open; 52-layer dense, SWA-2048, CUDA chain, vision, DFlash-2
+    scaffolding); #3687 merged 12-31T10:59:10Z; #3695/#3694 open.
+  - Each block carries the text that would lift into DECLARATION-TEMPLATE sections 1c/1d/6,
+    the 3 section-11 entries and the section-12 VOID boundaries.
+- `tools/gate-ollama-comfyui-colibri-1231.py` strengthened from the base stub: requires the
+  pins (0.40.26, 0.40.6, 0.40.22, v0.50.0, v2.5.0), #21127/#20527/#21108/#21056,
+  #18786/#18787, #3687/#3695/#3694, merged/unmerged/open, claim-time, main-only, 52-layer,
+  10 reference images, the three block headings, the no-download/0 B statement and plan-status.
+  DECLARATION-TEMPLATE.md was NOT edited: it is outside this row's declared files (gate +
+  evidence only).
+
 ## What was measured
+
+- Live GitHub API, 2026-12-31 20:00-20:05Z UTC: releases (ollama/ollama v0.40.26 12-24;
+  Comfy-Org/ComfyUI v0.50.0 12-23, 5 assets; JustVugg/colibri v2.5.0 12-28, 95 assets - none
+  newer), issue/PR states and bodies for the 16 named items, PR merge states (#18770 merged
+  09:24:31Z; #3689 open unmerged head 0ecf392675 48 commits 56 files +5803/-65; #21127 closed
+  unmerged; #3687 merged 10:59:10Z), main heads (ollama 313a585ec0 19:54Z, ComfyUI
+  507b58302b, colibri 250de8cee0 12-28).
+- Host `ollama --version` read: 0.40.22 (host binary, not the 0.40.6 pin).
+- Gates after the last edit: `python tools/gate-ollama-comfyui-colibri-1231.py` exit 0
+  ("gate: OK - Ollama, ComfyUI and Colibri blocks updated"); `python tools/check-docs.py
+  --root .` exit 0 (360 markdown files, 66 rows, ok). Base gate was exit 1 (evidence missing).
+  No download (0 B), no engine, no run.
 
 ## Not done, and why
 
+- DECLARATION-TEMPLATE.md not edited (outside the row's declared files; blocks recorded in
+  the evidence file instead, text ready to lift).
+- `scripts/plan-status.ps1` is absent from this worktree and from
+  C:/Users/kevin/local-llm-lab/scripts/, so the brief's status command could not be run;
+  plan-state.db untouched. (Same as the 12-31 llama.cpp rows.)
+- No model staged, no Colibri source build, no ComfyUI node run (all gated).
+
 ## What is now fragile
+
+- States are a 20:00-20:05Z snapshot; Ollama main is already past the scan window (#21121 at
+  19:54Z), so the scan's 13 commits / 46 items is window-only.
+- The blocks in this evidence file are NOT in DECLARATION-TEMPLATE.md, so a reader of the
+  template alone does not yet see the 12-31 Ollama/ComfyUI/Colibri items; a template-edit row
+  would need to be queued to lift them.
+- #3689 and #20527 are open PRs with no merge date; a probe relying on either needs a source
+  build at least for the branch.
