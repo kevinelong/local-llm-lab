@@ -1,0 +1,17 @@
+{
+  "id": "the-latest-llamacpp-tag-is-staged-and-benchmarked",
+  "title": "The newest llama.cpp tag at claim time (b13876 now) is checksum-staged and its repack pair (default vs --repack 0) is measured on the Qwen4 Q4_K_M pack",
+  "acceptance": "python tools/gate-b13876-bench.py must exit 0: a staged-llamacpp-<tag> directory exists beside the previous staged builds with the Windows CUDA zip and cudart extracted and STAGE.json recording the GitHub release asset sha256 digests verified against the release API; results/b<tag>/repack-pair.json records a llama-bench repack pair (default vs --repack 0) on the Qwen4-35B-A3B Q4_K_M pack with n >= 3 warm invocations per arm (pp512 and tg128 mean +- spread); docs/evidence/the-latest-llamacpp-tag-is-staged-and-benchmarked.md records the tag, commit, checksum verification, the measured numbers and whether the repack default changed anything; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-31.md §14 shortlist item 3 and §13; the newest release at queue time is b13876 (35 assets, 2026-12-31T18:47:34Z), v1.3.0 released 14:33:09Z with 1 source asset. Claim-time refresh: re-check the releases API and stage the newest tag with assets; latest wins. Check disk space and the lab memory gates (>= 9 GiB free physical, >= 8 GiB commit headroom) before any load, one model workload at a time, shut WSL down when idle, free D: before downloads. Downloads are authorised; record revision and sha256.",
+  "files": [
+    "tools/gate-b13876-bench.py",
+    "docs/evidence/the-latest-llamacpp-tag-is-staged-and-benchmarked.md",
+    "results/"
+  ],
+  "kind": "none",
+  "size": "medium",
+  "budget": 60,
+  "origin": "manager",
+  "status": "pending",
+  "position": 66
+}

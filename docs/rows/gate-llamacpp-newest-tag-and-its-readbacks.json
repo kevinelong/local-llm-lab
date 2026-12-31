@@ -1,0 +1,17 @@
+{
+  "id": "gate-llamacpp-newest-tag-and-its-readbacks",
+  "title": "The llama.cpp build gate names the newest tag (b13876 at 12-31 18:47Z, v1.3.0 released) and records the 12-31 readbacks, superseding b13810",
+  "acceptance": "python tools/gate-llamacpp-1231.py must exit 0: DECLARATION-TEMPLATE.md and docs/evidence/gate-llamacpp-newest-tag-and-its-readbacks.md name the llama.cpp build gate at the newest tag at claim time (no older than b13876, 35 assets, published 2026-12-31T18:47:34Z; the 12-31 scan saw b13863 and the tag-only b13865 carrying #36418 the v1.3.0 bump; the v1.3.0 release exists with 1 source asset, 2026-12-31T14:33:09Z), record the tag/release map for b13833-b13876, the readbacks and VOIDs from NEWS-2026-12-31.md section 13 (#36267 fixed b13837, #35929 DFly2 HY4 b13841, #35853 Anthropic streaming b13843, #36325 CUDA FA F16 overflow b13853, #36345 DFly2 with quantized KV + mmproj master-only, #36351 checkpoint erasure + #36375/#36415, #36342 timing side channel, #36379 q8_0 imatrix, #36378 -ctki, #36376, #36365/6/8 /infill, #36410/#36330/#36331/#36409 not ours), and state no download was taken; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-31.md §14 shortlist item 1 and §13, plus a live GitHub releases read at queue time (2026-12-31T20:10Z): newest release b13876 (35 assets, 18:47:34Z) and v1.3.0 (1 asset, 14:33:09Z). Edit only, no download. Claim-time refresh: re-check the GitHub releases API for the newest tag/release before editing; latest wins and the gate accepts any tag >= b13876. The tag-only pattern (b13865 before its release) is recorded per the 12-31 scan.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-llamacpp-1231.py",
+    "docs/evidence/gate-llamacpp-newest-tag-and-its-readbacks.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 61
+}

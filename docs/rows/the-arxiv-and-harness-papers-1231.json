@@ -1,0 +1,16 @@
+{
+  "id": "the-arxiv-and-harness-papers-1231",
+  "title": "The arXiv/HN/Google Photos block records the 12-31 papers (Dory2.0, GGUFlash, InvariKV, SignoffBench, silent tool failures) and the three HN threads",
+  "acceptance": "python tools/gate-arxiv-harness-1231.py must exit 0: docs/evidence/the-arxiv-and-harness-papers-1231.md records arXiv 2612.47240 Dory2.0 4B, 2612.48743 GGUFlash, 2612.48839 InvariKV, 2612.47438 SignoffBench, 2612.47719 silent tool failures, HN 51130858 (batch-invariant serving), 51130214 (LastKV) and 51131794, plus the Google Photos cross-checks 292/285/287/296; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-31.md §14 shortlist item 6 and §8, §10, §11. Edit/readback only, no run. Read the cited abstracts before writing; record a correction if a scan claim does not hold.",
+  "files": [
+    "tools/gate-arxiv-harness-1231.py",
+    "docs/evidence/the-arxiv-and-harness-papers-1231.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 65
+}

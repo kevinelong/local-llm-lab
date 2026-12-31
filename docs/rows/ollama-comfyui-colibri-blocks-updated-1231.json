@@ -1,0 +1,16 @@
+{
+  "id": "ollama-comfyui-colibri-blocks-updated-1231",
+  "title": "The Ollama, ComfyUI and Colibri blocks record the 12-31 items (Ollama tool-call/load fixes, ComfyUI Qwen-Image 3.5 partner node, Colibri Muse Glimmer 1.5 PR #3689)",
+  "acceptance": "python tools/gate-ollama-comfyui-colibri-1231.py must exit 0: docs/evidence/ollama-comfyui-colibri-blocks-updated-1231.md records the Ollama items (#21145 GPU backend sampling per request, #21149/#21151 model load aborted when the first client disconnects, #21122/#21124 truncated tool call returns HTTP 500 instead of finish_reason length, #21119 mmproj_offload false, #21130 standalone /think tokens) against the 0.40.26 pin, ComfyUI v0.50.0 with #18770 Qwen-Image 3.5 partner node merged and #18769 ROCm-only, and Colibri v2.5.0 with PR #3689 Muse Glimmer 1.5 30B engine open; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-31.md §14 shortlist item 5 and §3-§5. Edit/readback only, no download, no run. Claim-time refresh: re-read the named issues/PRs on GitHub before writing; record corrections where the scan does not hold.",
+  "files": [
+    "tools/gate-ollama-comfyui-colibri-1231.py",
+    "docs/evidence/ollama-comfyui-colibri-blocks-updated-1231.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 15,
+  "origin": "manager",
+  "status": "pending",
+  "position": 64
+}

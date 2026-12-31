@@ -1,0 +1,17 @@
+{
+  "id": "gate-strata-v0-2-48-declaration",
+  "title": "The Strata declaration (section 1b) records v0.2.47 and v0.2.48: Control 0.1.100, engines per platform, Windows Flash-Next engine still 0.1.97, feed 174, bump blocked by #12357",
+  "acceptance": "python tools/gate-strata-0248.py must exit 0: DECLARATION-TEMPLATE.md (section 1b) and docs/evidence/gate-strata-v0-2-48-declaration.md record Strata v0.2.47 and v0.2.48 (app 0.2.48, Control 0.1.100, engines 0.1.100 for nemochonk/hy4/q4-lite, 0.1.99 for dsv41/glimmer/inkling/ling32, Windows Flash-Next CUDA engine still 0.1.97 build 233fe3b3d560, feed sequence 174), the bump block (#12357 open on the unchanged engine), the Qwen4 v3.5 hc_attn_up wave (#12720/#12743/#12747/#12725), #12767, and the no-bump decision on this box; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-31.md §14 shortlist item 2 and §2/§13. Edit only, no run, no bump on this box. Claim-time refresh: re-check the Strata feed/releases API before editing; if a newer v0.2.49 landed record that too and say so. Record the RTX 5070 Qwen4 Compact row (+3.8-11.4%, 4/4 bit-exact) as a vendor claim, not our row.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-strata-0248.py",
+    "docs/evidence/gate-strata-v0-2-48-declaration.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "status": "pending",
+  "position": 62
+}

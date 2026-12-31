@@ -1,0 +1,17 @@
+{
+  "id": "hf-atomicchat-card-move-and-sweep-clusters",
+  "title": "The HF log records the AtomicChat card-only revision move (d6be179a3b6b -> 8e0c58c2d6f9, total unchanged) and the 12-31 sweep clusters",
+  "acceptance": "python tools/gate-hf-1231.py must exit 0: docs/evidence/hf-atomicchat-card-move-and-sweep-clusters.md records the AtomicChat/Qwen4-35B-A3B-GGUF card move d6be179a3b6b -> 8e0c58c2d6f9 (card-only, 221 entries, 1,052,473,529,970 B unchanged), that the tracked list was otherwise unchanged by sha + lastModified, the sweep clusters (Qwen4 13, Muse-Glimmer 13, DeepSeek 12, MiniCPM 8, Strata Asystemoffields 4, Xylolabs GLM-5.4-Basalt, Dory2.0 4B CPU ports), and that no download was taken; DECLARATION-TEMPLATE.md either names a relevant pack or records that no declaration changed, dated 2026-12-31; python tools/check-docs.py --root . must exit 0",
+  "note": "Source: NEWS-2026-12-31.md §14 shortlist item 4 and §7. Edit/readback only, no download. Claim-time refresh: re-read the HF API for the AtomicChat repo and any named pack before writing; record the actual sha and say so if it moved again.",
+  "files": [
+    "DECLARATION-TEMPLATE.md",
+    "tools/gate-hf-1231.py",
+    "docs/evidence/hf-atomicchat-card-move-and-sweep-clusters.md"
+  ],
+  "kind": "none",
+  "size": "small",
+  "budget": 15,
+  "origin": "manager",
+  "status": "pending",
+  "position": 63
+}
