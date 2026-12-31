@@ -5,8 +5,44 @@ Started: 2026-12-31 11:43
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md: llama_cpp_version row now names the build gate `b13876`
+  (commit 6ea86e8416, published 2026-12-31T18:47:34Z, 35 assets, #36074, = master),
+  superseding `b13810`; records v1.3.0 (2026-12-31T14:33:09Z, 1 source asset) with the
+  #36418 bump carried by b13865 (35 assets landed 14:33:22Z); the b13833-b13876
+  tag/release map (34 tags, 34 release objects, 35 assets each except b13836 1 asset;
+  10 absent numbers); and the 12-31 readbacks/VOIDs. Added
+  `llama_cpp_build_gate_1231` in §6, `llama_cpp_gate: "b13876"` in §11, a
+  b13837-b13866 boundary/VOID row in §12, and a 2026-12-31 provenance paragraph.
+- docs/evidence/gate-llamacpp-newest-tag-and-its-readbacks.md: new evidence file with
+  the live claim-time refresh, the full per-tag table, the readbacks/VOIDs and the
+  check outputs.
+- tools/gate-llamacpp-1231.py: extended `need` to the 12-31 readbacks/VOIDs (all
+  #36xxx numbers from NEWS-2026-12-31.md §13), the v1.3.0 timestamps, the map counts
+  and "no download"; docstring updated.
+
 ## What was measured
+
+- Live GitHub API read at 2026-12-31T19:45Z UTC: newest tag and newest release b13876
+  (35 assets, 2026-12-31T18:47:34Z) = master (`compare` identical); v1.3.0 release
+  created 14:33:03Z, published 14:33:09Z, 1 asset nightly-tag.txt (7 B); b13865 has a
+  35-asset release at 14:33:22Z (tag-only at the 12-31 14:30Z scan).
+- 34 tags in b13833-b13876, 34 release objects; only b13836 has 1 asset.
+- Issue states at 19:45Z: #36267/#35929/#35853/#36325/#36345/#36418 closed;
+  #36351, #36375, #36415, #36342, #36379, #36378, #36376, #36365, #36366, #36410,
+  #36330, #36331, #36409 open; #36368 closed 03:09:47Z.
+- Checks after the last edit: `python tools/gate-llamacpp-1231.py` -> gate: OK, exit 0;
+  `python tools/check-docs.py --root .` -> check-docs: ok (357 md, 66 rows), exit 0.
+  At base the gate failed on the missing evidence file.
 
 ## Not done, and why
 
+- No download, build, engine or benchmark: the row is an edit only.
+- The old gate scripts (gate-llamacpp-b13810.py) are not re-run; they assert the
+  declaration still names `b13810` as the copy-paste gate and are superseded by this
+  row (the same as every earlier gate move).
+
 ## What is now fragile
+
+- The gate script accepts any evidence newest tag >= b13876 and asserts the
+  declaration names that same tag; a later tag move needs the declaration and evidence
+  edited together, as here.
