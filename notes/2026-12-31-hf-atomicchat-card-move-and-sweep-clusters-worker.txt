@@ -5,8 +5,50 @@ Started: 2026-12-31 11:56
 
 ## What this turn changed
 
+- NEW `docs/evidence/hf-atomicchat-card-move-and-sweep-clusters.md`: claim-time Hugging Face
+  API readback of the `AtomicChat/Qwen4-35B-A3B-GGUF` card-only revision move
+  (`d6be179a3b6b -> 8e0c58c2d6f9`, still the head at claim time, 221 entries, 1,052,473,529,970 B
+  unchanged, README.md only and net byte-identical to d6be), the 12 other tracked packs
+  unchanged by sha + lastModified (strata-engine/Qwen3.8-Flash-Next-Strata 401 = unverified,
+  third scan), and the 12-31 created-in-window sweep clusters (Qwen4 13, Muse-Glimmer 13,
+  DeepSeek 12, MiniCPM 8, Strata Asystemoffields 4, Xylolabs GLM-5.4-Basalt, Dory2.0 4B CPU
+  ports) with claim-time existence/sha checks of the named examples.
+- `DECLARATION-TEMPLATE.md` §2 gained a dated 2026-12-31 paragraph recording the card move and
+  sweep clusters and that **no pack declaration changed** (nothing downloaded or staged, no
+  pack_revision pin changed); Provenance tail got a 2026-12-31 (HF log) line.
+- `tools/gate-hf-1231.py` unchanged (already at base).
+
 ## What was measured
+
+- Claim-time HF API, 2026-12-31T19:50-19:58Z UTC: AtomicChat sha
+  8e0c58c2d6f9e7d6702cf4b4e00803530802c250, lastModified 2026-12-30T19:28:28Z, gated false,
+  161 files, 221 tree entries, total 1,052,473,529,970 B; commits 8e0c58c2d6 (19:28:28Z) and
+  7b3fe564f4 (15:43:01Z) both "Update the app link in the model card"; tree diffs: d6be->7b3f
+  README.md 58,125 -> 58,158 B (4 link URLs), 7b3f->8e0c README.md reverted to 58,125 B
+  oid f2175671b94b, d6be->8e0c 0 differing paths.
+- Tracked list: 12 repos match sha + lastModified at claim time; strata-engine/Qwen3.8-Flash-
+  Next-Strata HTTP 401 (unverified, not "unchanged").
+- Spot shas: Asystemoffields Qwen4 04e1c28ba599, Qwen3.6 c50feaeba4af, DeepSeek-Coder-V2-Lite
+  e78c15b86154, DeepSeek-V2-Lite 2cc3eb9c59b9; MattBright/Dory2.0-4B-CPU-optimised
+  84d96f0fc6b2; Xylolabs/GLM-5.4-Basalt 001de288d9ba (all 0 downloads).
+- Gates after the last edit: `python tools/gate-hf-1231.py` -> exit 0 ("gate: OK - AtomicChat
+  card move and sweep clusters recorded"); `python tools/check-docs.py --root .` -> exit 0
+  (359 markdown files, 66 rows, ok). Base gate was exit 1 (evidence missing).
 
 ## Not done, and why
 
+- No download, staging, model load or run (edit/readback only, per the row).
+- No row queued: sweep clusters are unmeasured derivatives with 0 downloads, none recommended;
+  Dory2.0 4B CPU ports wait on engine support (#32766, Strata #11173 open).
+- The 1000-cap created sweep was not re-run live (the scan's counts are recorded as a lower
+  bound); only the named examples were existence-checked at claim time.
+
 ## What is now fragile
+
+- `strata-engine/Qwen3.8-Flash-Next-Strata` remained 401 Unauthorized (third scan) - unverified,
+  not unchanged; a refresh needs a working read.
+- The AtomicChat 8e0c tree is byte-identical to d6be at claim time, so the 12-30 card edit was a
+  round-trip; if AtomicChat pushes a third commit the sha moves again while a size check still
+  cannot see it.
+- news §7 sweep counts are from a 1000-row cap and Asystemoffields has already grown to 15 repos
+  by claim time - the "4" is a window count, not the family size.
