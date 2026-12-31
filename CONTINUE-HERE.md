@@ -86,6 +86,14 @@
   1536+2048 holder run (host tier is RAM-only; 3072 adds ~+3.8 tg over 2048 at same protection).
   Commit avail at start 0.86-0.97 GiB with holder (base 1.11-1.45), after long 0.38-1.35; commit limit
   unchanged 26.67; all 9 ready, identical greedy output.
+- **Server recipe in use (2026-12-31): `C:\Users\kevin\local-llm\start-server-qwen4-35b-a3b.cmd`.**
+  llama.cpp b13810 `llama-server.exe`, model alias `qwen4-35b-a3b` (`http://127.0.0.1:8000`):
+  `-ngl 99 -ncmoe 28 -fa on -ctk q8_0 -ctv q8_0 -c 32768 -b 2048 -ub 512 -np 1 -t 16
+  --moe-cache-mib 1536 --moe-cache-host-mib 3072 --jinja`. Guard refuses to start if free VRAM <
+  7,840 MiB or commit available < 1.5 GiB (`QWEN_FORCE=1` overrides; `QWEN_HOST_MIB=2048` swaps the
+  host tier; stop with `stop-llama-server.cmd`). Verified 2026-12-31: starts to 604 MiB VRAM free,
+  `/v1/models` lists `qwen4-35b-a3b`, `system_fingerprint` `b13810-2bbde6cd1`; guard exits 2 with a
+  512 MiB holder (7,362 free). mmproj-F16 was deleted from the model dir (text-only server).
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB
