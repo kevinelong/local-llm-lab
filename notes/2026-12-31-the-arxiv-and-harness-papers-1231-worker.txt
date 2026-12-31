@@ -1,0 +1,12 @@
+# The arXiv/HN/Google Photos block records the 12-31 papers (Dory2.0, GGUFlash, InvariKV, SignoffBench, silent tool failures) and the three HN threads - the-arxiv-and-harness-papers-1231
+
+Task: the-arxiv-and-harness-papers-1231
+Started: 2026-12-31 12:05
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
