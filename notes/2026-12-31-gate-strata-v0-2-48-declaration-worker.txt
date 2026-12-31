@@ -5,8 +5,51 @@ Started: 2026-12-31 11:48
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md section 1b: added the v0.2.48 and v0.2.47 declarations
+  newest-first, plus the intermediate v0.2.46 that 1b had skipped.
+  - v0.2.48: app 0.2.48, Control 0.1.100, 59 assets / 19,521,620,506 B, feed seq 174
+    (generated 12:27:14Z, 77 min before the 13:44:14Z page); engines 0.1.100 for
+    nemochonk/hy4/q4_lite, 0.1.99 for dsv41/glimmer/inkling2/ling32; Windows main
+    strata-engine CUDA13 still 0.1.97 build 233fe3b3d560 (680,746,609 B); HIP main 0.1.98.
+  - v0.2.47: app 0.2.47, Control 0.1.99, every shape engine 0.1.99, main engine still
+    0.1.97, 111 assets / 32,709,093,342 B, feed seq 173.
+  - v0.2.46: app 0.2.46, Control 0.1.98, engines 0.1.97/0.1.98, feed seq 172.
+  - Bump block: #12357 open on the unchanged 0.1.97 Windows main engine (decode -23..-33%,
+    prefill -23..-39%, MTP acceptance -6pp vs 0.1.94); Linux HIP GPU_MAX_HW_QUEUES=8
+    comments do not reach sm_120.
+  - Qwen4 v3.5 hc_attn_up wave #12720/#12743/#12747/#12725 (closed completed 15:22Z as
+    housekeeping pointing at v0.2.48, no reporter retest) and #12767 open (0.1.99
+    re-reads borrowed slots from the mmap'ed GGUF with all 10,240 experts in VRAM).
+  - No-bump decision on this box; RTX 5070 Qwen4 Compact +3.8-11.4% / 4/4 bit-exact
+    recorded as a vendor claim, not our row.
+- DECLARATION-TEMPLATE.md section 11 copy-paste block: strata_release 0.2.45 -> 0.2.48
+  with the per-platform engine comment.
+- docs/evidence/gate-strata-v0-2-48-declaration.md: new evidence file with the live
+  claim-time API/feed reads, component table, issue states, vendor claims, no-bump
+  decision and gate outputs.
+- tools/gate-strata-0248.py: already committed, unchanged.
+
 ## What was measured
+
+- Live GitHub re-check 2026-12-31 after 13:44Z: newest release v0.2.48 (no v0.2.49);
+  v0.2.47/v0.2.46/v0.2.45 list confirmed; feed sequence 174 parsed from the release asset
+  (86,328 B); issue states live: #12357 open, #12767 open, #12720/#12743/#12747/#12725
+  closed completed 15:22Z.
+- python tools/gate-strata-0248.py -> exit 0 ("gate: OK - Strata v0.2.48 / Control
+  0.1.100 declaration recorded").
+- python tools/check-docs.py --root . -> exit 0 (358 markdown files, 66 rows).
+- No download, build, engine start, inference or benchmark.
 
 ## Not done, and why
 
+- No bump on this box: the Windows main engine our q2_0 Flash-Next pack uses did not move
+  (still 0.1.97) and #12357 is open on it; bump stays gated on Kevin.
+- Not edited: docs/PLAN.json (driver-regenerated), docs/RESUME.md (absent in this repo).
+
 ## What is now fragile
+
+- Strata release churn: a v0.2.49 could land at any time and would need a further
+  declaration entry; the carried-forward main engine 0.1.97 is the reason a later release
+  could move the bump decision only if the Windows CUDA main engine build changes.
+- The four Qwen4 v3.5 hc_attn_up issues were closed without a reporter retest on 0.1.100,
+  so "fixed in v0.2.48" is vendor claim only.
