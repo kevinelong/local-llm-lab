@@ -458,6 +458,43 @@ r1 52.18 / 52.34 / 53.37; r2 52.43 / 54.10 / 53.80; r3 53.94 / 53.87 / 53.40.
   h256 109 pp vs 277 r1; short pp mean 208.0 vs base 260.1) - the 28K request is the basis; non-CUDA
   WDDM apps / VRAM taken after server start not tested.
 
+## 1,536 device + 2,560/3,072/2,048 host tier with a 256 MiB holder (15 runs, 2026-12-31)
+
+`results/b13810-hostcache-serve32k-1536-hostmargin-laptop-2026-12-31.json` (15 runs: 5 arms x 3
+interleaved rounds at the 32K q8_0-KV serve recipe, `--moe-cache-mib 1536`, host tier 2,048 / 2,560 /
+3,072, external CUDA holder 0 / 256 / 512 MiB started before the server; 256 MiB = 339 MiB used with
+context, 512 = 595).
+
+| arm | host MiB | holder used MiB | free VRAM at start | 28K pp | 28K tg | short-512 pp / tg | commit avail at start (GiB) | after long (GiB) | commit total (GiB) |
+|---|---:|---:|---:|---:|---:|---:|---|---|---|
+| h2048_h256 | 2,048 | 339 | 265 | 936.5 | 49.65 | 273.9 / 42.7 | 1.18 / 0.53 / 0.58 | 0.78 / 0.98 / 0.99 | 28.69 / 27.90 / 27.86 |
+| h2560_h0 | 2,560 | 0 | 604 | 954.0 | 50.89 | 286.9 / 40.9 | 0.55 / 0.58 / 0.57 | 0.97 / 1.00 / 0.84 | 28.03 / 27.91 / 27.94 |
+| **h2560_h256** | **2,560** | **339** | **265** | **957.5** | **50.88** | 289.2 / 44.2 | **0.88 / 0.81 / 0.90** | **1.38 / 1.27 / 1.26** | 28.75 / 28.69 / 28.68 |
+| **h3072_h256** | **3,072** | **339** | **265** | **957.6** | **53.26** | 284.7 / 45.5 | **0.56 / 0.57 / 0.46** | **0.95 / 1.07 / 0.85** | 28.88 / 28.96 / 28.85 |
+| h2560_h512 | 2,560 | 595 | 65 | **371.3** | 50.60 | 203.2 / 44.8 | 0.69 / 0.61 / 0.61 | 1.13 / 1.07 / 1.07 | 28.75 / 28.69 / 28.76 |
+
+Means of 3 runs (sd, in order of arms: 28K pp 4.6 / 14.7 / 2.1 / 6.8 / 29.7; 28K tg 0.78 / 0.67 / 0.68 /
+0.42 / 0.04). Per-round 28K tg: h2560_h256 50.16 / 50.96 / 51.51; h3072_h256 52.78 / 53.44 / 53.55. All
+15 runs ready (start 3.6-7.6 s), identical greedy output (short 883da2dd87..., long add7e1859d...).
+
+- **2,560 host survives a 256 MiB holder with no penalty:** 28K 957.5 pp / 50.88 tg vs 954.0 / 50.89
+  without the holder; free VRAM at start 265 MiB (339 used), above the ~108 MiB floor. A 512 MiB
+  holder (595 used, 65 free) reproduces the cliff (371.3 pp, decode 50.6 unchanged).
+- **2,560 vs 3,072 at the same 256 MiB holder:** prefill equal (957.5 vs 957.6); decode 50.88 vs 53.26
+  (+2.38 tok/s, +4.7 % for 3,072). RAM margin: commit available at server start 0.81-0.90 GiB at 2,560
+  vs 0.46-0.57 at 3,072 (+0.35 GiB); after the 28K request 1.26-1.38 vs 0.85-1.07 (+0.38); commit limit
+  28.68-28.75 vs 28.85-28.96 (3,072 grew the pagefile ~0.17 GiB more); phys after long 0.75-1.19 vs
+  0.49-1.11.
+- 2,048 host + 256 holder: 936.5 pp / 49.65 tg (2,560 is +2.5 % tg over 2,048); commit start 0.53-1.18
+  (noisy - one round high), after long 0.78-0.99.
+- Pick: **2,560 host** when RAM margin matters (0.8-0.9 GiB commit at start with a 256 MiB GPU app,
+  50.9 tg); **3,072 host** when decode matters (+4.7 %, 53.3 tg) and ~0.5 GiB commit at start is fine;
+  2,048 only as fallback. The server script keeps 3,072 as default and accepts `QWEN_HOST_MIB=2560`.
+- Caveats: commit/physical figures are noisy (other apps vary; commit limit 27.86-28.96 GiB across
+  arms, pagefile growth); holder is a CUDA allocation started before the server (+~83 MiB context);
+  3 rounds single session; short-512 jittery; non-CUDA WDDM apps / VRAM taken after server start not
+  tested.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -471,3 +508,4 @@ r1 52.18 / 52.34 / 53.37; r2 52.43 / 54.10 / 53.80; r3 53.94 / 53.87 / 53.40.
 - Laptop 32K serve 2032+2048 with external VRAM holder: `results/b13810-hostcache-serve32k-2032-vramhold-laptop-2026-12-30.json` (26 runs: 2032 + holders 16-512 MiB, 2040 reference, headroom arms 1536/1280; a 16 MiB holder (99 MiB used) breaks the 2032 fast path; free VRAM at server start >= 108 MiB = fast, <= 100 = cliff in all 26 runs).
 - Laptop 32K serve host-tier sweep at 1536 device: `results/b13810-hostcache-serve32k-1536-hosttier-laptop-2026-12-30.json` (12 runs + 4 probes: host 2048/2560/3072/3584 -> 28K tg 48.77 / 50.32 / 52.10 / 55.26 tok/s, prefill flat ~911-949 pp, VRAM 604 free in all; RAM commit margin shrinks to 0.33-0.79 GiB at 3072/3584).
 - Laptop 32K serve 1536+3072 with external holder: `results/b13810-hostcache-serve32k-1536h3072-hold-laptop-2026-12-30.json` (9 runs: holder 0 / 256 / 512 MiB -> 28K pp 955.5 / 957.2 / 378.8, tg 52.85 / 53.44 / 53.52, free VRAM 604 / 265 / 65; 256 MiB holder costs nothing; 512 MiB holder hits the cliff).
+- Laptop 32K serve 1536 + host 2048/2560/3072 with 256 MiB holder: `results/b13810-hostcache-serve32k-1536-hostmargin-laptop-2026-12-31.json` (15 runs: h2560_h0 954.0 pp / 50.89 tg; h2560_h256 957.5 / 50.88 (265 free); h3072_h256 957.6 / 53.26 (265 free); h2048_h256 936.5 / 49.65; h2560_h512 371.3 / 50.60 (65 free); 2560 has 0.35-0.38 GiB more commit margin at ~4.7 % less decode than 3072).

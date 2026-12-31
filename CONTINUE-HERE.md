@@ -90,10 +90,18 @@
   llama.cpp b13810 `llama-server.exe`, model alias `qwen4-35b-a3b` (`http://127.0.0.1:8000`):
   `-ngl 99 -ncmoe 28 -fa on -ctk q8_0 -ctv q8_0 -c 32768 -b 2048 -ub 512 -np 1 -t 16
   --moe-cache-mib 1536 --moe-cache-host-mib 3072 --jinja`. Guard refuses to start if free VRAM <
-  7,840 MiB or commit available < 1.5 GiB (`QWEN_FORCE=1` overrides; `QWEN_HOST_MIB=2048` swaps the
-  host tier; stop with `stop-llama-server.cmd`). Verified 2026-12-31: starts to 604 MiB VRAM free,
-  `/v1/models` lists `qwen4-35b-a3b`, `system_fingerprint` `b13810-2bbde6cd1`; guard exits 2 with a
-  512 MiB holder (7,362 free). mmproj-F16 was deleted from the model dir (text-only server).
+  7,840 MiB or commit available < 0.5 GiB (`QWEN_FORCE=1` overrides; `QWEN_HOST_MIB=2560` or `2048`
+  swaps the host tier; stop with `stop-llama-server.cmd`). Verified 2026-12-31: starts to 604 MiB VRAM
+  free, `/v1/models` lists `qwen4-35b-a3b`, `system_fingerprint` `b13810-2bbde6cd1`; guard exits 2
+  with a 512 MiB holder (7,362 free). mmproj-F16 was deleted from the model dir (text-only server).
+- **1,536 device + 2,560 host + 256 MiB holder and 2,560 vs 3,072 margin (15 runs, 2026-12-31,
+  `results/b13810-hostcache-serve32k-1536-hostmargin-laptop-2026-12-31.json`):** h2560_h0 954.0 pp /
+  50.89 tg (604 free); **h2560_h256 957.5 pp / 50.88 tg** (339 used, 265 free - no penalty);
+  **h3072_h256 957.6 / 53.26** (265 free, +4.7 % decode); h2048_h256 936.5 / 49.65; h2560_h512
+  371.3 / 50.60 (595 used, 65 free - cliff). RAM: commit avail at start 0.81-0.90 GiB (2560) vs
+  0.46-0.57 (3072), after long 1.26-1.38 vs 0.85-1.07, commit limit 28.68-28.75 vs 28.85-28.96
+  (3072 pagefile +0.17 GiB more). 2560 = RAM margin, 3072 = +2.4 tok/s; all 15 ready, identical
+  greedy output.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

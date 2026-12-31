@@ -1,0 +1,3190 @@
+{
+ "title": "b13810 32K serve: 1536 device + 2560/3072/2048 host tier, with 256 MiB VRAM holder (2026-12-31)",
+ "date": "2026-12-31",
+ "host": {
+  "gpu": "RTX 4060 Laptop 8 GB (8188 MiB), driver 595.79",
+  "ram": "15.65 GiB physical, 16 threads"
+ },
+ "build": {
+  "name": "llama.cpp b13810",
+  "commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+  "binary": "C:/Users/kevin/tools/llama-b13810/llama-server.exe"
+ },
+ "model": "Qwen4-35B-A3B-UD-IQ2_XXS shard 1 (2 shards), 23.9 GB",
+ "recipe": "-c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap --moe-cache-mib 1536 --moe-cache-host-mib {2048,2560,3072}",
+ "method": "Fresh llama-server per run; external CUDA holder (vram_hold.py, ~+83 MiB context: 256 MiB requested = 339 MiB used, 512 = 595) started before the server; two requests per run: short 512-token prompt and 28,214-token prompt, n_predict 128, temperature 0, seed 1234, ignore_eos, cache_prompt false; 3 interleaved rotated rounds per arm; gates (nvidia-smi, GlobalMemoryStatusEx) at holder ready, server start, after short, after long.",
+ "arms": {
+  "c1536h2048_h256": {
+   "n": 3,
+   "dev_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "gpu_used_mib": 339,
+   "free_vram_at_start_mib": 265,
+   "long_pp_mean": 936.49,
+   "long_pp_sd": 4.59,
+   "long_pp_runs": [
+    932.9,
+    941.7,
+    934.9
+   ],
+   "long_tg_mean": 49.65,
+   "long_tg_sd": 0.78,
+   "long_tg_runs": [
+    48.76,
+    50.19,
+    50.01
+   ],
+   "short_pp_mean": 273.95,
+   "short_tg_mean": 42.67,
+   "commit_avail_start_gib": [
+    1.18,
+    0.53,
+    0.58
+   ],
+   "commit_avail_after_short_gib": [
+    0.85,
+    1.19,
+    1.2
+   ],
+   "commit_avail_after_long_gib": [
+    0.78,
+    0.98,
+    0.99
+   ],
+   "phys_avail_start_gib": [
+    0.66,
+    1.91,
+    1.83
+   ],
+   "phys_avail_after_long_gib": [
+    0.97,
+    1.91,
+    1.4
+   ],
+   "commit_total_gib": [
+    28.69,
+    27.9,
+    27.86
+   ],
+   "server_start_s": [
+    7.6,
+    4.6,
+    3.6
+   ],
+   "ready": [
+    true,
+    true,
+    true
+   ],
+   "short_sha": [
+    "883da2dd8796972c"
+   ],
+   "long_sha": [
+    "add7e1859db3455f"
+   ],
+   "cache_readback": [
+    "impl: 5.91 GiB of mmap'd host experts, 0.00 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  2077 slots (33.8%)",
+    "impl:  4 layers, host:   346 slots (33.8%)"
+   ]
+  },
+  "c1536h2560_h0": {
+   "n": 3,
+   "dev_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 0,
+   "gpu_used_mib": 0,
+   "free_vram_at_start_mib": 604,
+   "long_pp_mean": 954.0,
+   "long_pp_sd": 14.73,
+   "long_pp_runs": [
+    937.4,
+    959.2,
+    965.5
+   ],
+   "long_tg_mean": 50.89,
+   "long_tg_sd": 0.67,
+   "long_tg_runs": [
+    50.96,
+    51.52,
+    50.19
+   ],
+   "short_pp_mean": 286.94,
+   "short_tg_mean": 40.88,
+   "commit_avail_start_gib": [
+    0.55,
+    0.58,
+    0.57
+   ],
+   "commit_avail_after_short_gib": [
+    1.14,
+    1.22,
+    1.17
+   ],
+   "commit_avail_after_long_gib": [
+    0.97,
+    1.0,
+    0.84
+   ],
+   "phys_avail_start_gib": [
+    0.48,
+    1.45,
+    1.49
+   ],
+   "phys_avail_after_long_gib": [
+    1.05,
+    0.75,
+    0.67
+   ],
+   "commit_total_gib": [
+    28.03,
+    27.91,
+    27.94
+   ],
+   "server_start_s": [
+    4.6,
+    4.6,
+    4.6
+   ],
+   "ready": [
+    true,
+    true,
+    true
+   ],
+   "short_sha": [
+    "883da2dd8796972c"
+   ],
+   "long_sha": [
+    "add7e1859db3455f"
+   ],
+   "cache_readback": [
+    "impl: 5.91 GiB of mmap'd host experts, 0.76 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, host:   432 slots (42.2%)"
+   ]
+  },
+  "c1536h2560_h256": {
+   "n": 3,
+   "dev_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 256,
+   "gpu_used_mib": 339,
+   "free_vram_at_start_mib": 265,
+   "long_pp_mean": 957.53,
+   "long_pp_sd": 2.11,
+   "long_pp_runs": [
+    957.2,
+    959.8,
+    955.6
+   ],
+   "long_tg_mean": 50.88,
+   "long_tg_sd": 0.68,
+   "long_tg_runs": [
+    50.16,
+    50.96,
+    51.51
+   ],
+   "short_pp_mean": 289.24,
+   "short_tg_mean": 44.22,
+   "commit_avail_start_gib": [
+    0.88,
+    0.81,
+    0.9
+   ],
+   "commit_avail_after_short_gib": [
+    1.51,
+    0.38,
+    0.47
+   ],
+   "commit_avail_after_long_gib": [
+    1.38,
+    1.27,
+    1.26
+   ],
+   "phys_avail_start_gib": [
+    1.3,
+    1.37,
+    1.59
+   ],
+   "phys_avail_after_long_gib": [
+    1.06,
+    1.19,
+    0.75
+   ],
+   "commit_total_gib": [
+    28.75,
+    28.69,
+    28.68
+   ],
+   "server_start_s": [
+    4.6,
+    4.6,
+    3.6
+   ],
+   "ready": [
+    true,
+    true,
+    true
+   ],
+   "short_sha": [
+    "883da2dd8796972c"
+   ],
+   "long_sha": [
+    "add7e1859db3455f"
+   ],
+   "cache_readback": [
+    "impl: 5.91 GiB of mmap'd host experts, 1.51 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, host:   432 slots (42.2%)"
+   ]
+  },
+  "c1536h3072_h256": {
+   "n": 3,
+   "dev_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "gpu_used_mib": 339,
+   "free_vram_at_start_mib": 265,
+   "long_pp_mean": 957.61,
+   "long_pp_sd": 6.8,
+   "long_pp_runs": [
+    965.2,
+    952.1,
+    955.5
+   ],
+   "long_tg_mean": 53.26,
+   "long_tg_sd": 0.42,
+   "long_tg_runs": [
+    52.78,
+    53.44,
+    53.55
+   ],
+   "short_pp_mean": 284.68,
+   "short_tg_mean": 45.53,
+   "commit_avail_start_gib": [
+    0.56,
+    0.57,
+    0.46
+   ],
+   "commit_avail_after_short_gib": [
+    1.18,
+    1.23,
+    1.04
+   ],
+   "commit_avail_after_long_gib": [
+    0.95,
+    1.07,
+    0.85
+   ],
+   "phys_avail_start_gib": [
+    1.02,
+    0.88,
+    0.76
+   ],
+   "phys_avail_after_long_gib": [
+    1.11,
+    0.49,
+    0.63
+   ],
+   "commit_total_gib": [
+    28.88,
+    28.96,
+    28.85
+   ],
+   "server_start_s": [
+    4.6,
+    4.6,
+    4.6
+   ],
+   "ready": [
+    true,
+    true,
+    true
+   ],
+   "short_sha": [
+    "883da2dd8796972c"
+   ],
+   "long_sha": [
+    "add7e1859db3455f"
+   ],
+   "cache_readback": [
+    "impl: 5.91 GiB of mmap'd host experts, 1.10 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  3071.07 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  3116 slots (50.7%)",
+    "impl:  4 layers, host:   519 slots (50.7%)"
+   ]
+  },
+  "c1536h2560_h512": {
+   "n": 3,
+   "dev_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 512,
+   "gpu_used_mib": 595,
+   "free_vram_at_start_mib": 65,
+   "long_pp_mean": 371.3,
+   "long_pp_sd": 29.71,
+   "long_pp_runs": [
+    342.3,
+    401.7,
+    370.0
+   ],
+   "long_tg_mean": 50.6,
+   "long_tg_sd": 0.04,
+   "long_tg_runs": [
+    50.64,
+    50.6,
+    50.57
+   ],
+   "short_pp_mean": 203.2,
+   "short_tg_mean": 44.76,
+   "commit_avail_start_gib": [
+    0.69,
+    0.61,
+    0.61
+   ],
+   "commit_avail_after_short_gib": [
+    1.28,
+    1.23,
+    1.25
+   ],
+   "commit_avail_after_long_gib": [
+    1.13,
+    1.07,
+    1.07
+   ],
+   "phys_avail_start_gib": [
+    1.62,
+    1.53,
+    1.28
+   ],
+   "phys_avail_after_long_gib": [
+    1.2,
+    1.02,
+    1.01
+   ],
+   "commit_total_gib": [
+    28.75,
+    28.69,
+    28.76
+   ],
+   "server_start_s": [
+    4.6,
+    4.6,
+    4.6
+   ],
+   "ready": [
+    true,
+    true,
+    true
+   ],
+   "short_sha": [
+    "883da2dd8796972c"
+   ],
+   "long_sha": [
+    "add7e1859db3455f"
+   ],
+   "cache_readback": [
+    "impl: 5.91 GiB of mmap'd host experts, 1.83 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, host:   432 slots (42.2%)"
+   ]
+  }
+ },
+ "comparison_2560_vs_3072_with_256_holder": {
+  "28k_prefill_pp": {
+   "2560": 957.53,
+   "3072": 957.61
+  },
+  "28k_decode_tg": {
+   "2560": 50.88,
+   "3072": 53.26,
+   "delta_3072_minus_2560": 2.38,
+   "pct": 4.7
+  },
+  "commit_avail_start_gib": {
+   "2560": [
+    0.88,
+    0.81,
+    0.9
+   ],
+   "3072": [
+    0.56,
+    0.57,
+    0.46
+   ]
+  },
+  "commit_avail_after_long_gib": {
+   "2560": [
+    1.38,
+    1.27,
+    1.26
+   ],
+   "3072": [
+    0.95,
+    1.07,
+    0.85
+   ]
+  },
+  "commit_total_gib": {
+   "2560": [
+    28.75,
+    28.69,
+    28.68
+   ],
+   "3072": [
+    28.88,
+    28.96,
+    28.85
+   ]
+  }
+ },
+ "conclusion": [
+  "1536 device + 2560 host survives a 256 MiB holder with no penalty: 28K prefill 957.5 pp / decode 50.88 tok/s vs 954.0 / 50.89 no holder; free VRAM at server start 265 MiB (holder 339 used), above the ~108 MiB floor.",
+  "512 MiB holder (595 used, 65 free) reproduces the cliff (28K prefill 371.3 pp) with decode unchanged (50.6).",
+  "2560 vs 3072 at same 256 MiB holder: prefill equal (957.5 vs 957.6), decode 50.88 vs 53.26 (+2.38 tok/s, +4.7 % for 3072). RAM margin: commit available at server start 0.81-0.90 GiB at 2560 vs 0.46-0.57 at 3072 (+0.35-0.38 GiB); after the 28K request 1.26-1.38 vs 0.85-1.07; commit limit 28.68-28.75 vs 28.85-28.96 (3072 made the pagefile grow ~0.17 GiB more). Phys after long 0.75-1.19 vs 0.49-1.11.",
+  "2048 host + 256 holder: 936.5 pp / 49.65 tg, commit start 0.53-1.18, after long 0.78-0.99 - 2560 gives +2.5 % tg over 2048 at similar-ish margin (noisy).",
+  "Pick: 2560 host when RAM headroom matters (still ~0.8-0.9 GiB commit at start with a 256 MiB GPU app; 50.9 tg); 3072 host when decode matters (+4.7 %, 53.3 tg) and ~0.5 GiB commit at start is acceptable; 2048 only as fallback."
+ ],
+ "caveats": [
+  "Commit/physical figures are noisy: other apps on the machine vary between runs (commit limit 27.86-28.96 GiB across arms, pagefile growth).",
+  "Holder is a CUDA allocation started before the server (~83 MiB context overhead); non-CUDA WDDM apps and VRAM taken after server start not tested.",
+  "3 rounds per arm, one session; short-512 prefill jittery as before - the 28K request is the basis.",
+  "All 15 runs ready (start 3.6-7.6 s), identical greedy output (short sha 883da2dd87..., long sha add7e1859d...) across all arms."
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "arm": "c1536h2048_h256",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 32568,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 6.84,
+    "load_pct": 56,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 9.84,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "45",
+     "sm_mhz": "2250",
+     "power_w": "21.30",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r1_c1536h2048_h256.log",
+   "server_start_s": 7.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.66,
+    "load_pct": 95,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 1.18,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "47",
+     "sm_mhz": "2250",
+     "power_w": "24.17",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.03,
+    "prompt_n": 512,
+    "prompt_ms": 1998.496,
+    "prompt_per_second": 256.19265687797224,
+    "predicted_n": 128,
+    "predicted_ms": 3004.13,
+    "predicted_per_second": 42.275134564749195,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.91,
+    "load_pct": 94,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 0.85,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "55",
+     "sm_mhz": "2550",
+     "power_w": "65.79",
+     "util_pct": "76"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.89,
+    "prompt_n": 28214,
+    "prompt_ms": 30242.97,
+    "prompt_per_second": 932.9110203131504,
+    "predicted_n": 128,
+    "predicted_ms": 2604.655,
+    "predicted_per_second": 48.75885673918426,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.97,
+    "load_pct": 93,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 0.78,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "63",
+     "sm_mhz": "2535",
+     "power_w": "70.84",
+     "util_pct": "84"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 8.61,
+    "load_pct": 45,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.46,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "52",
+     "sm_mhz": "2250",
+     "power_w": "19.46",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.462.427 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.645.327 I print_info: no_alloc              = 0",
+    "0.12.629.998 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.13.810.324 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.14.350.142 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.14.868.217 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.15.391.833 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.15.905.899 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.16.415.393 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.16.932.871 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.17.475.053 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.18.001.785 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.18.524.664 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.19.071.288 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.19.596.455 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 0.00 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2077 slots (33.8%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   346 slots (33.8%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.57 s"
+   ]
+  },
+  {
+   "round": 1,
+   "arm": "c1536h2560_h0",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 0,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 8.6,
+    "load_pct": 45,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.46,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "52",
+     "sm_mhz": "2250",
+     "power_w": "19.35",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r1_c1536h2560_h0.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.48,
+    "load_pct": 96,
+    "commit_total_gib": 28.03,
+    "commit_avail_gib": 0.55,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "22.10",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.8,
+    "prompt_n": 512,
+    "prompt_ms": 1847.106,
+    "prompt_per_second": 277.19037239876866,
+    "predicted_n": 128,
+    "predicted_ms": 3929.896,
+    "predicted_per_second": 32.31637682014995,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.99,
+    "load_pct": 93,
+    "commit_total_gib": 29.04,
+    "commit_avail_gib": 1.14,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "54",
+     "sm_mhz": "2550",
+     "power_w": "28.61",
+     "util_pct": "0"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.64,
+    "prompt_n": 28214,
+    "prompt_ms": 30098.505,
+    "prompt_per_second": 937.388750703731,
+    "predicted_n": 128,
+    "predicted_ms": 2491.931,
+    "predicted_per_second": 50.96449299759905,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.05,
+    "load_pct": 93,
+    "commit_total_gib": 29.04,
+    "commit_avail_gib": 0.97,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "64",
+     "sm_mhz": "2535",
+     "power_w": "76.69",
+     "util_pct": "92"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.53,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.49,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.58",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.462.316 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.645.077 I print_info: no_alloc              = 0",
+    "0.10.369.635 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.11.241.629 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.11.777.753 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.12.324.402 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.12.837.757 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.13.374.315 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.13.902.665 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.14.413.547 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.14.922.344 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.15.441.402 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.15.979.886 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.16.503.023 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.17.017.951 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 0.76 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.55 s"
+   ]
+  },
+  {
+   "round": 1,
+   "arm": "c1536h2560_h256",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 19340,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.4,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.07,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "21.87",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r1_c1536h2560_h256.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.3,
+    "load_pct": 91,
+    "commit_total_gib": 28.75,
+    "commit_avail_gib": 0.88,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.88",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.71,
+    "prompt_n": 512,
+    "prompt_ms": 1779.973,
+    "prompt_per_second": 287.64481258985387,
+    "predicted_n": 128,
+    "predicted_ms": 2912.426,
+    "predicted_per_second": 43.606258150421674,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.36,
+    "load_pct": 91,
+    "commit_total_gib": 29.75,
+    "commit_avail_gib": 1.51,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "68.46",
+     "util_pct": "79"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.05,
+    "prompt_n": 28214,
+    "prompt_ms": 29476.828,
+    "prompt_per_second": 957.1586196452346,
+    "predicted_n": 128,
+    "predicted_ms": 2532.098,
+    "predicted_per_second": 50.15603661469659,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.06,
+    "load_pct": 93,
+    "commit_total_gib": 29.75,
+    "commit_avail_gib": 1.38,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "63",
+     "sm_mhz": "2535",
+     "power_w": "74.29",
+     "util_pct": "88"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.56,
+    "load_pct": 38,
+    "commit_total_gib": 29.75,
+    "commit_avail_gib": 13.7,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.66",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.469.960 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.647.316 I print_info: no_alloc              = 0",
+    "0.09.290.084 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.132.493 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.679.168 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.192.256 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.703.963 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.228.162 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.729.045 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.243.189 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.761.358 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.276.293 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.796.227 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.323.925 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.844.677 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.51 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.55 s"
+   ]
+  },
+  {
+   "round": 1,
+   "arm": "c1536h3072_h256",
+   "cache_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 12284,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.44,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.14,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.84",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "3072"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r1_c1536h3072_h256.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.02,
+    "load_pct": 93,
+    "commit_total_gib": 28.88,
+    "commit_avail_gib": 0.56,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "24.38",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.68,
+    "prompt_n": 512,
+    "prompt_ms": 1807.309,
+    "prompt_per_second": 283.2941129602077,
+    "predicted_n": 128,
+    "predicted_ms": 2858.649,
+    "predicted_per_second": 44.42658052807463,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.41,
+    "load_pct": 90,
+    "commit_total_gib": 29.89,
+    "commit_avail_gib": 1.18,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "67.46",
+     "util_pct": "83"
+    }
+   },
+   "long28214": {
+    "wall_s": 31.68,
+    "prompt_n": 28214,
+    "prompt_ms": 29231.283,
+    "prompt_per_second": 965.1988248343393,
+    "predicted_n": 128,
+    "predicted_ms": 2406.241,
+    "predicted_per_second": 52.779418187953745,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.11,
+    "load_pct": 92,
+    "commit_total_gib": 29.89,
+    "commit_avail_gib": 0.95,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "74.50",
+     "util_pct": "90"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.82,
+    "load_pct": 37,
+    "commit_total_gib": 29.89,
+    "commit_avail_gib": 13.8,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.56",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.463.493 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.643.162 I print_info: no_alloc              = 0",
+    "0.09.272.187 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.062.799 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.615.049 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.135.334 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.638.560 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.133.882 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.643.326 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.155.717 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.663.873 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.175.663 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.711.997 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.231.069 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.743.394 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.10 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  3071.07 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  3116 slots (50.7%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   519 slots (50.7%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.55 s"
+   ]
+  },
+  {
+   "round": 1,
+   "arm": "c1536h2560_h512",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 512,
+   "holder_ready": true,
+   "holder_pid": 11596,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.7,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 9.88,
+    "gpu": {
+     "used_mib": 595,
+     "free_mib": 7362,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.75",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r1_c1536h2560_h512.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.62,
+    "load_pct": 89,
+    "commit_total_gib": 28.75,
+    "commit_avail_gib": 0.69,
+    "gpu": {
+     "used_mib": 7892,
+     "free_mib": 65,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "22.19",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.4,
+    "prompt_n": 512,
+    "prompt_ms": 2515.474,
+    "prompt_per_second": 203.54016777752423,
+    "predicted_n": 128,
+    "predicted_ms": 2860.346,
+    "predicted_per_second": 44.40022291009549,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.44,
+    "load_pct": 90,
+    "commit_total_gib": 29.76,
+    "commit_avail_gib": 1.28,
+    "gpu": {
+     "used_mib": 7880,
+     "free_mib": 77,
+     "temp_c": "60",
+     "sm_mhz": "2535",
+     "power_w": "65.59",
+     "util_pct": "77"
+    }
+   },
+   "long28214": {
+    "wall_s": 84.98,
+    "prompt_n": 28214,
+    "prompt_ms": 82429.322,
+    "prompt_per_second": 342.28111205379076,
+    "predicted_n": 128,
+    "predicted_ms": 2507.723,
+    "predicted_per_second": 50.64355193934897,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.2,
+    "load_pct": 92,
+    "commit_total_gib": 29.76,
+    "commit_avail_gib": 1.13,
+    "gpu": {
+     "used_mib": 7896,
+     "free_mib": 61,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "75.17",
+     "util_pct": "91"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.58,
+    "load_pct": 38,
+    "commit_total_gib": 29.76,
+    "commit_avail_gib": 13.7,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.49",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.469.866 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.653.007 I print_info: no_alloc              = 0",
+    "0.09.973.015 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.11.528.762 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.12.435.568 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.13.302.397 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.14.181.986 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.15.041.642 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.15.896.609 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.16.767.061 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.18.239.809 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.19.706.235 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.21.167.704 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.22.656.078 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.24.087.985 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.83 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.56 s"
+   ]
+  },
+  {
+   "round": 2,
+   "arm": "c1536h2560_h0",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 0,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.57,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.6,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.49",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r2_c1536h2560_h0.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.45,
+    "load_pct": 90,
+    "commit_total_gib": 27.91,
+    "commit_avail_gib": 0.58,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "21.92",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.6,
+    "prompt_n": 512,
+    "prompt_ms": 1781.045,
+    "prompt_per_second": 287.4716809513516,
+    "predicted_n": 128,
+    "predicted_ms": 2806.9,
+    "predicted_per_second": 45.24564466137019,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.07,
+    "load_pct": 93,
+    "commit_total_gib": 28.92,
+    "commit_avail_gib": 1.22,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "59",
+     "sm_mhz": "2535",
+     "power_w": "68.99",
+     "util_pct": "82"
+    }
+   },
+   "long28214": {
+    "wall_s": 31.93,
+    "prompt_n": 28214,
+    "prompt_ms": 29415.276,
+    "prompt_per_second": 959.1614914645029,
+    "predicted_n": 128,
+    "predicted_ms": 2464.944,
+    "predicted_per_second": 51.52246866460252,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.75,
+    "load_pct": 95,
+    "commit_total_gib": 28.92,
+    "commit_avail_gib": 1.0,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "64",
+     "sm_mhz": "2535",
+     "power_w": "73.65",
+     "util_pct": "87"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.31,
+    "load_pct": 40,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.52,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.58",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.479.232 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.660.950 I print_info: no_alloc              = 0",
+    "0.09.199.732 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.078.994 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.611.370 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.117.215 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.626.533 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.126.826 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.626.090 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.133.047 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.644.576 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.156.160 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.711.163 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.224.716 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.732.806 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.69 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.56 s"
+   ]
+  },
+  {
+   "round": 2,
+   "arm": "c1536h2560_h256",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 520,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.2,
+    "load_pct": 41,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.07,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.78",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r2_c1536h2560_h256.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.37,
+    "load_pct": 91,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 0.81,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "22.42",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.76,
+    "prompt_n": 512,
+    "prompt_ms": 1826.005,
+    "prompt_per_second": 280.39353670992136,
+    "predicted_n": 128,
+    "predicted_ms": 2910.1,
+    "predicted_per_second": 43.64111198927872,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.48,
+    "load_pct": 90,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 0.38,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "67.31",
+     "util_pct": "79"
+    }
+   },
+   "long28214": {
+    "wall_s": 31.94,
+    "prompt_n": 28214,
+    "prompt_ms": 29395.614,
+    "prompt_per_second": 959.8030508905173,
+    "predicted_n": 128,
+    "predicted_ms": 2491.936,
+    "predicted_per_second": 50.964390738766966,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.19,
+    "load_pct": 92,
+    "commit_total_gib": 29.76,
+    "commit_avail_gib": 1.27,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "72.64",
+     "util_pct": "90"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.64,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.51,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.48",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.449.733 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.628.906 I print_info: no_alloc              = 0",
+    "0.09.344.696 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.192.856 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.726.862 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.236.939 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.740.883 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.239.747 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.762.439 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.269.755 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.776.918 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.292.605 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.816.839 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.361.313 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.879.545 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.35 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.59 s"
+   ]
+  },
+  {
+   "round": 2,
+   "arm": "c1536h3072_h256",
+   "cache_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 3788,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.52,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.06,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.88",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "3072"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r2_c1536h3072_h256.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.88,
+    "load_pct": 94,
+    "commit_total_gib": 28.96,
+    "commit_avail_gib": 0.57,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "24.81",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.45,
+    "prompt_n": 512,
+    "prompt_ms": 1723.243,
+    "prompt_per_second": 297.1142201070888,
+    "predicted_n": 128,
+    "predicted_ms": 2706.278,
+    "predicted_per_second": 46.927920930517864,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.54,
+    "load_pct": 96,
+    "commit_total_gib": 29.97,
+    "commit_avail_gib": 1.23,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "60",
+     "sm_mhz": "2535",
+     "power_w": "70.11",
+     "util_pct": "84"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.05,
+    "prompt_n": 28214,
+    "prompt_ms": 29633.993,
+    "prompt_per_second": 952.082292791255,
+    "predicted_n": 128,
+    "predicted_ms": 2376.43,
+    "predicted_per_second": 53.44150679801215,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.49,
+    "load_pct": 96,
+    "commit_total_gib": 29.97,
+    "commit_avail_gib": 1.07,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "73.19",
+     "util_pct": "88"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.73,
+    "load_pct": 37,
+    "commit_total_gib": 26.72,
+    "commit_avail_gib": 10.61,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.35",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.447.358 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.624.826 I print_info: no_alloc              = 0",
+    "0.09.068.201 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.09.902.426 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.436.758 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.10.941.978 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.442.745 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.11.943.188 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.438.663 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.12.943.662 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.445.506 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.13.958.677 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.473.496 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.14.990.222 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.605.908 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.11 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  3071.07 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  3116 slots (50.7%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   519 slots (50.7%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.54 s"
+   ]
+  },
+  {
+   "round": 2,
+   "arm": "c1536h2560_h512",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 512,
+   "holder_ready": true,
+   "holder_pid": 20252,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.62,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 9.87,
+    "gpu": {
+     "used_mib": 595,
+     "free_mib": 7362,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.79",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r2_c1536h2560_h512.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.53,
+    "load_pct": 90,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 0.61,
+    "gpu": {
+     "used_mib": 7892,
+     "free_mib": 65,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "22.19",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.41,
+    "prompt_n": 512,
+    "prompt_ms": 2539.714,
+    "prompt_per_second": 201.59750271093517,
+    "predicted_n": 128,
+    "predicted_ms": 2850.594,
+    "predicted_per_second": 44.55211790946027,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.36,
+    "load_pct": 91,
+    "commit_total_gib": 29.7,
+    "commit_avail_gib": 1.23,
+    "gpu": {
+     "used_mib": 7880,
+     "free_mib": 77,
+     "temp_c": "60",
+     "sm_mhz": "2535",
+     "power_w": "68.12",
+     "util_pct": "78"
+    }
+   },
+   "long28214": {
+    "wall_s": 72.79,
+    "prompt_n": 28214,
+    "prompt_ms": 70244.426,
+    "prompt_per_second": 401.65464516714815,
+    "predicted_n": 128,
+    "predicted_ms": 2509.909,
+    "predicted_per_second": 50.59944404358883,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.02,
+    "load_pct": 93,
+    "commit_total_gib": 29.7,
+    "commit_avail_gib": 1.07,
+    "gpu": {
+     "used_mib": 7896,
+     "free_mib": 61,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "74.49",
+     "util_pct": "87"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.63,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.56,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.55",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.444.162 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.620.131 I print_info: no_alloc              = 0",
+    "0.10.033.050 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.11.629.584 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.12.547.625 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.13.432.593 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.14.312.488 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.15.188.256 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.16.056.033 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.16.930.766 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.18.106.246 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.19.311.034 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.20.511.291 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.21.988.599 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.23.183.642 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.74 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.55 s"
+   ]
+  },
+  {
+   "round": 2,
+   "arm": "c1536h2048_h256",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 26024,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.51,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.11,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "21.81",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r2_c1536h2048_h256.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.91,
+    "load_pct": 87,
+    "commit_total_gib": 27.9,
+    "commit_avail_gib": 0.53,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "22.04",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.79,
+    "prompt_n": 512,
+    "prompt_ms": 1792.507,
+    "prompt_per_second": 285.6334731189334,
+    "predicted_n": 128,
+    "predicted_ms": 2983.471,
+    "predicted_per_second": 42.56786809725987,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.87,
+    "load_pct": 88,
+    "commit_total_gib": 28.91,
+    "commit_avail_gib": 1.19,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "59",
+     "sm_mhz": "2550",
+     "power_w": "64.04",
+     "util_pct": "75"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.54,
+    "prompt_n": 28214,
+    "prompt_ms": 29962.089,
+    "prompt_per_second": 941.6566381603099,
+    "predicted_n": 128,
+    "predicted_ms": 2530.329,
+    "predicted_per_second": 50.19110163144792,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.91,
+    "load_pct": 87,
+    "commit_total_gib": 28.91,
+    "commit_avail_gib": 0.98,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "74.12",
+     "util_pct": "89"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.9,
+    "load_pct": 36,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.56,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.42",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.458.553 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.648.444 I print_info: no_alloc              = 0",
+    "0.09.366.420 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.538.584 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.11.068.500 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.581.692 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.12.090.473 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.589.341 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.13.095.751 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.625.386 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.14.137.894 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.649.955 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.15.183.274 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.707.109 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.16.230.950 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 2.16 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2077 slots (33.8%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   346 slots (33.8%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.49 s"
+   ]
+  },
+  {
+   "round": 3,
+   "arm": "c1536h2560_h256",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 10232,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.79,
+    "load_pct": 37,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.15,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.96",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r3_c1536h2560_h256.log",
+   "server_start_s": 3.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.59,
+    "load_pct": 89,
+    "commit_total_gib": 28.68,
+    "commit_avail_gib": 0.9,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "24.49",
+     "util_pct": "16"
+    }
+   },
+   "short512": {
+    "wall_s": 4.52,
+    "prompt_n": 512,
+    "prompt_ms": 1708.514,
+    "prompt_per_second": 299.6756245485843,
+    "predicted_n": 128,
+    "predicted_ms": 2796.158,
+    "predicted_per_second": 45.41946485141398,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.23,
+    "load_pct": 92,
+    "commit_total_gib": 28.68,
+    "commit_avail_gib": 0.47,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "65.01",
+     "util_pct": "77"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.04,
+    "prompt_n": 28214,
+    "prompt_ms": 29523.572,
+    "prompt_per_second": 955.6431721744239,
+    "predicted_n": 128,
+    "predicted_ms": 2465.608,
+    "predicted_per_second": 51.5085934179318,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.75,
+    "load_pct": 95,
+    "commit_total_gib": 29.69,
+    "commit_avail_gib": 1.26,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "74.51",
+     "util_pct": "85"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.53,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.6,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.59",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.469.052 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.650.338 I print_info: no_alloc              = 0",
+    "0.08.131.270 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.08.971.050 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.09.503.062 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.10.006.605 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.10.548.393 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.11.086.165 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.11.595.251 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.12.112.591 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.12.627.361 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.13.151.448 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.13.676.950 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.14.198.209 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.14.704.872 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.92 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.49 s"
+   ]
+  },
+  {
+   "round": 3,
+   "arm": "c1536h3072_h256",
+   "cache_mib": 1536,
+   "host_mib": 3072,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 25396,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.41,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.14,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.82",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "3072"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r3_c1536h3072_h256.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.76,
+    "load_pct": 95,
+    "commit_total_gib": 28.85,
+    "commit_avail_gib": 0.46,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.82",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.7,
+    "prompt_n": 512,
+    "prompt_ms": 1871.149,
+    "prompt_per_second": 273.62866345758675,
+    "predicted_n": 128,
+    "predicted_ms": 2807.491,
+    "predicted_per_second": 45.236120080171226,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.14,
+    "load_pct": 92,
+    "commit_total_gib": 29.86,
+    "commit_avail_gib": 1.04,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "72.31",
+     "util_pct": "86"
+    }
+   },
+   "long28214": {
+    "wall_s": 31.95,
+    "prompt_n": 28214,
+    "prompt_ms": 29526.475,
+    "prompt_per_second": 955.5492147301701,
+    "predicted_n": 128,
+    "predicted_ms": 2371.589,
+    "predicted_per_second": 53.55059413751708,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.63,
+    "load_pct": 95,
+    "commit_total_gib": 29.86,
+    "commit_avail_gib": 0.85,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "74.25",
+     "util_pct": "91"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.63,
+    "load_pct": 38,
+    "commit_total_gib": 29.86,
+    "commit_avail_gib": 13.68,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.48",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.457.841 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.632.960 I print_info: no_alloc              = 0",
+    "0.09.293.401 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.124.812 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.668.486 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.177.019 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.686.866 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.191.433 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.703.304 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.226.059 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.735.907 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.251.229 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.764.097 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.288.279 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.793.371 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 0.97 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  3071.07 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  3116 slots (50.7%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   519 slots (50.7%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.54 s"
+   ]
+  },
+  {
+   "round": 3,
+   "arm": "c1536h2560_h512",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 512,
+   "holder_ready": true,
+   "holder_pid": 31204,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.52,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 9.8,
+    "gpu": {
+     "used_mib": 595,
+     "free_mib": 7362,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "21.79",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r3_c1536h2560_h512.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.28,
+    "load_pct": 91,
+    "commit_total_gib": 28.76,
+    "commit_avail_gib": 0.61,
+    "gpu": {
+     "used_mib": 7892,
+     "free_mib": 65,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "22.21",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.32,
+    "prompt_n": 512,
+    "prompt_ms": 2504.194,
+    "prompt_per_second": 204.45700293188148,
+    "predicted_n": 128,
+    "predicted_ms": 2801.694,
+    "predicted_per_second": 45.32971837752446,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.9,
+    "load_pct": 94,
+    "commit_total_gib": 29.77,
+    "commit_avail_gib": 1.25,
+    "gpu": {
+     "used_mib": 7880,
+     "free_mib": 77,
+     "temp_c": "60",
+     "sm_mhz": "2535",
+     "power_w": "68.45",
+     "util_pct": "80"
+    }
+   },
+   "long28214": {
+    "wall_s": 78.82,
+    "prompt_n": 28214,
+    "prompt_ms": 76260.838,
+    "prompt_per_second": 369.9670858586684,
+    "predicted_n": 128,
+    "predicted_ms": 2511.409,
+    "predicted_per_second": 50.56922229712484,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.01,
+    "load_pct": 93,
+    "commit_total_gib": 29.77,
+    "commit_avail_gib": 1.07,
+    "gpu": {
+     "used_mib": 7896,
+     "free_mib": 61,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "74.24",
+     "util_pct": "93"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.53,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.59,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.56",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.470.280 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.642.996 I print_info: no_alloc              = 0",
+    "0.09.915.124 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.11.589.005 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.12.482.185 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.13.355.400 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.14.259.473 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.15.147.714 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.16.030.252 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.16.903.782 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.18.343.595 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.19.841.632 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.21.331.340 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.22.523.321 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.23.936.070 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.65 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.50 s"
+   ]
+  },
+  {
+   "round": 3,
+   "arm": "c1536h2048_h256",
+   "cache_mib": 1536,
+   "host_mib": 2048,
+   "hold_mib_requested": 256,
+   "holder_ready": true,
+   "holder_pid": 11704,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.42,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.15,
+    "gpu": {
+     "used_mib": 339,
+     "free_mib": 7618,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "21.65",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2048"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r3_c1536h2048_h256.log",
+   "server_start_s": 3.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.83,
+    "load_pct": 88,
+    "commit_total_gib": 27.86,
+    "commit_avail_gib": 0.58,
+    "gpu": {
+     "used_mib": 7692,
+     "free_mib": 265,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "22.02",
+     "util_pct": "15"
+    }
+   },
+   "short512": {
+    "wall_s": 4.78,
+    "prompt_n": 512,
+    "prompt_ms": 1828.421,
+    "prompt_per_second": 280.02303627009314,
+    "predicted_n": 128,
+    "predicted_ms": 2942.254,
+    "predicted_per_second": 43.164186368681975,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.63,
+    "load_pct": 89,
+    "commit_total_gib": 28.87,
+    "commit_avail_gib": 1.2,
+    "gpu": {
+     "used_mib": 7742,
+     "free_mib": 215,
+     "temp_c": "58",
+     "sm_mhz": "2550",
+     "power_w": "70.24",
+     "util_pct": "76"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.75,
+    "prompt_n": 28214,
+    "prompt_ms": 30179.0,
+    "prompt_per_second": 934.8884986248715,
+    "predicted_n": 128,
+    "predicted_ms": 2539.335,
+    "predicted_per_second": 50.013093979329234,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.4,
+    "load_pct": 91,
+    "commit_total_gib": 28.87,
+    "commit_avail_gib": 0.99,
+    "gpu": {
+     "used_mib": 7760,
+     "free_mib": 197,
+     "temp_c": "63",
+     "sm_mhz": "2535",
+     "power_w": "71.58",
+     "util_pct": "81"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.61,
+    "load_pct": 38,
+    "commit_total_gib": 28.87,
+    "commit_avail_gib": 12.78,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.37",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.463.471 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.636.757 I print_info: no_alloc              = 0",
+    "0.08.409.968 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.09.553.082 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.078.668 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.10.590.922 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.106.003 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.11.612.252 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.119.405 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.12.631.287 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.147.527 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.13.660.640 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.214.805 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.14.745.613 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.272.971 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 2.06 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2077 slots (33.8%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   346 slots (33.8%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.48 s"
+   ]
+  },
+  {
+   "round": 3,
+   "arm": "c1536h2560_h0",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "hold_mib_requested": 0,
+   "gates_with_holder": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.61,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.57,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.37",
+     "util_pct": "0"
+    }
+   },
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13810/hostcache-logs\\serve32k-hostmargin_r3_c1536h2560_h0.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.49,
+    "load_pct": 90,
+    "commit_total_gib": 27.94,
+    "commit_avail_gib": 0.57,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "22.24",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.57,
+    "prompt_n": 512,
+    "prompt_ms": 1728.777,
+    "prompt_per_second": 296.1631257241391,
+    "predicted_n": 128,
+    "predicted_ms": 2816.638,
+    "predicted_per_second": 45.08921629261552,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.11,
+    "load_pct": 92,
+    "commit_total_gib": 28.94,
+    "commit_avail_gib": 1.17,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "59",
+     "sm_mhz": "2550",
+     "power_w": "67.15",
+     "util_pct": "76"
+    }
+   },
+   "long28214": {
+    "wall_s": 31.8,
+    "prompt_n": 28214,
+    "prompt_ms": 29223.326,
+    "prompt_per_second": 965.4616315747222,
+    "predicted_n": 128,
+    "predicted_ms": 2530.22,
+    "predicted_per_second": 50.19326382686091,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.67,
+    "load_pct": 95,
+    "commit_total_gib": 28.94,
+    "commit_avail_gib": 0.84,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "70.37",
+     "util_pct": "89"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.36,
+    "load_pct": 40,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 10.5,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "19.36",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.456.156 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.637.624 I print_info: no_alloc              = 0",
+    "0.09.156.726 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.09.986.583 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.534.460 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.051.334 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.571.918 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.073.304 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.577.781 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.087.369 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.598.285 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.119.375 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.648.114 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.168.747 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.672.668 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.76 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.50 s"
+   ]
+  }
+ ]
+}
