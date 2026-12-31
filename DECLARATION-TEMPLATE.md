@@ -229,6 +229,27 @@ no GGUF file present at claim time** (README only, not stageable yet); `intel-ai
 `cd320c8906ab` - **non-GGUF** (24 MXFP4 safetensors shards, 374.8 GB). Neither stageable candidate is downloaded or
 queued by this edit.
 
+**2026-12-31 - no declaration changed: the AtomicChat/Qwen4-35B-A3B-GGUF card-only revision move and the 12-31 sweep
+clusters were recorded, not staged (`docs/evidence/hf-atomicchat-card-move-and-sweep-clusters.md`).** A live Hugging
+Face API read at claim time (**2026-12-31T19:50-19:58Z UTC**) confirms `AtomicChat/Qwen4-35B-A3B-GGUF` moved
+**`d6be179a3b6b -> 8e0c58c2d6f9e7d6702cf4b4e00803530802c250`** (lastModified 2026-12-30T19:28:28Z, ungated, 161
+files, **221 tree entries, total 1,052,473,529,970 B unchanged**); commits `7b3fe564f4` and `8e0c58c2d6` both say
+"Update the app link in the model card" and touch `README.md` only (four link URLs changed from atomic.chat to
+github.com/AtomicBot-ai/Atomic-Chat at `7b3fe564f4`, then reverted at `8e0c58c2d6`), so the tree at `8e0c58c2d6f9`
+is byte-identical to `d6be179a3b6b` across all 221 entries and **no GGUF or other weight changed** - a sha test sees
+the move, a size test does not. Every other tracked pack matched by sha + lastModified at claim time (unsloth
+Qwen4 `e1bd2361e113`, strata-engine Qwen4 `7075570aadec`, ISTA Qwen4 `5b8788d17dd2`, unsloth Inkling `8078d149286e`,
+strata-engine Inkling `5623ceb47d7a`, ggml-org Qwen3.6 `52f9f9b8052f`, ggml-org Qwen3.8 `77ee938bb701`, unsloth
+Qwen3.8 `f5d175de2cf7`, Xylolabs `2b358cf30fb1`, Fermion/paulccg/shurenberg23 Neutrino-2 `1c3d929300a9` /
+`9e3823348611` / `e46a18d06103`); `strata-engine/Qwen3.8-Flash-Next-Strata` returned **401 Unauthorized** again
+(**unverified**, third consecutive scan - not "unchanged"). The created-in-window sweep (new-1000 page, 12-30T08:53Z
+-> 12-31T14:28Z, 1000 cap = lower bound) clusters: **Qwen4 13, Muse-Glimmer 13, DeepSeek 12, MiniCPM 8, Strata 4
+(new `Asystemoffields/*-StrataMoE` family: Qwen4-35B-A3B, Qwen3.6-35B-A3B, DeepSeek-Coder-V2-Lite, DeepSeek-V2-Lite),
+Xylolabs GLM-5.4-Basalt, Dory2.0 4B CPU ports** (MattBright `84d96f0fc6b2`, AegonInfer), plus Gemma 8, Qwen3.8 5,
+NemoChonk 3, Ling 3, Inkling 3, Hy4 3, Cascade 1; all unmeasured derivatives with 0 downloads, none recommended
+(Dory2.0 4B has no installed engine path: llama.cpp `#32766`, Strata `#11173` open), **no download taken** and **no
+pack_revision pin changed**.
+
 
 ## 3. Memory contract
 
@@ -889,3 +910,10 @@ safetensors) - **no declaration made, nothing downloaded** (`docs/evidence/hf-12
 **2026-12-30** moved the llama.cpp build gate to `b13810` (newest stageable, commit `2bbde6cd12`, published `2026-12-29T23:46:57Z`, 36 assets, `#36115`, superseding `b13801`) from a live API re-check at claim time (2026-12-30T08:58Z UTC): newest tag `b13812` (commit `e5a20b0c0a`, tag-only release 404, = `master`, `#36281` OpenVINO), newest release `b13810`; recorded the 12-29 tag/release map for b13801-b13810 (10 tags, 9 release objects, `b13803` absent, `b13807` 1 asset, `b13806` 36 assets after a late release object), the measured flat repack pairs (`b13793` repeats 444.36/47.36 vs 445.17/47.38; `b13810` 436.98/46.25 vs 411.14/46.05 with one 342.70 outlier), the open readbacks (`#33248` at `-ub` <= 32, `#34469`/`#36076` closed-unretested, `#36187`/`#36188`, `#36199`, `#36124`/`#36127`, `#36108`/`#36160`), the `llama_cpp_build_gate_1230` row, the `llama_cpp_gate` copy-paste line, and the b13802-b13812 boundary row - from `NEWS-2026-12-29.md` §1/§13/§14, `results/b13793/repack-repeats.json`, `results/b13810/results.json` and the live API; no run was taken for this edit.
 
 **2026-12-31** moved the llama.cpp build gate to `b13876` (newest tag and newest release, commit `6ea86e8416`, published `2026-12-31T18:47:34Z`, 35 assets, `#36074`, = `master`, superseding `b13810`) from a live API re-check at claim time (2026-12-31T19:45Z UTC): `v1.3.0` released (1 source asset `nightly-tag.txt`, 2026-12-31T14:33:09Z; the `#36418` bump is `b13865`, 35 assets landed 14:33:22Z, tag-only at the 12-31 scan); recorded the 12-31 tag/release map for b13833-b13876 (34 tags, 34 release objects, 35 assets each except `b13836` 1 asset; absent b13834, b13835, b13859-b13862, b13864, b13867, b13872, b13873), the readbacks/VOIDs (`#36267` fixed `b13837`, `#35929` `b13841`, `#35853` `b13843`, `#36325` `b13853`, `#36345` `b13866` master-only at the scan, `#36351` checkpoint erasure VOID on >= `b13842` with `#36375`/`#36415` open, `#36342` timing side channel, `#36379` q8_0 imatrix, `#36378` `-ctki`, `#36376`, `#36365`/`#36366`/`#36368` `/infill`, not ours `#36410`/`#36330`/`#36331`/`#36409`), the `llama_cpp_build_gate_1231` row, the `llama_cpp_gate` copy-paste line and the b13837-b13866 boundary row - from `NEWS-2026-12-31.md` §1/§13/§14 and the live API; no download, build, engine or benchmark was taken for this edit (`docs/evidence/gate-llamacpp-newest-tag-and-its-readbacks.md`).
+
+**2026-12-31 (HF log)** recorded the `AtomicChat/Qwen4-35B-A3B-GGUF` card-only revision move `d6be179a3b6b ->
+8e0c58c2d6f9` (221 entries, 1,052,473,529,970 B unchanged; `README.md` only, net byte-identical to `d6be179a3b6b`)
+and the 12-31 sweep clusters (Qwen4 13, Muse-Glimmer 13, DeepSeek 12, MiniCPM 8, Strata `Asystemoffields/*-StrataMoE`
+4, Xylolabs GLM-5.4-Basalt, Dory2.0 4B CPU ports) in §2 from `NEWS-2026-12-31.md` §7/§14 and a live Hugging Face
+API re-check at claim time (2026-12-31T19:50-19:58Z UTC); no download, no declaration changed
+(`docs/evidence/hf-atomicchat-card-move-and-sweep-clusters.md`).
