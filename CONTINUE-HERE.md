@@ -89,8 +89,8 @@
 - **Server recipe in use (2026-12-31): `C:\Users\kevin\local-llm\start-server-qwen4-35b-a3b.cmd`.**
   llama.cpp b13810 `llama-server.exe`, model alias `qwen4-35b-a3b` (`http://127.0.0.1:8000`):
   `-ngl 99 -ncmoe 28 -fa on -ctk q8_0 -ctv q8_0 -c 32768 -b 2048 -ub 512 -np 1 -t 16
-  --moe-cache-mib 1536 --moe-cache-host-mib 3072 --jinja`. Guard refuses to start if free VRAM <
-  7,840 MiB or commit available < 0.5 GiB (`QWEN_FORCE=1` overrides; `QWEN_HOST_MIB=2560` or `2048`
+  --moe-cache-mib 1536 --moe-cache-host-mib 2560 --jinja`. Guard refuses to start if free VRAM <
+  7,840 MiB or commit available < 0.5 GiB (`QWEN_FORCE=1` overrides; `QWEN_HOST_MIB=3072` or `2048`
   swaps the host tier; stop with `stop-llama-server.cmd`). Verified 2026-12-31: starts to 604 MiB VRAM
   free, `/v1/models` lists `qwen4-35b-a3b`, `system_fingerprint` `b13810-2bbde6cd1`; guard exits 2
   with a 512 MiB holder (7,362 free). mmproj-F16 was deleted from the model dir (text-only server).

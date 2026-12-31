@@ -489,7 +489,7 @@ Means of 3 runs (sd, in order of arms: 28K pp 4.6 / 14.7 / 2.1 / 6.8 / 29.7; 28K
   (noisy - one round high), after long 0.78-0.99.
 - Pick: **2,560 host** when RAM margin matters (0.8-0.9 GiB commit at start with a 256 MiB GPU app,
   50.9 tg); **3,072 host** when decode matters (+4.7 %, 53.3 tg) and ~0.5 GiB commit at start is fine;
-  2,048 only as fallback. The server script keeps 3,072 as default and accepts `QWEN_HOST_MIB=2560`.
+  2,048 only as fallback. The server script defaults to 2,560 and accepts `QWEN_HOST_MIB=3072` (or 2048).
 - Caveats: commit/physical figures are noisy (other apps vary; commit limit 27.86-28.96 GiB across
   arms, pagefile growth); holder is a CUDA allocation started before the server (+~83 MiB context);
   3 rounds single session; short-512 jittery; non-CUDA WDDM apps / VRAM taken after server start not
