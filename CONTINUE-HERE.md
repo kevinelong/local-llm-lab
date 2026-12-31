@@ -71,6 +71,15 @@
   2032 only on an idle GPU. Server logs show identical allocations in every arm; the driver keeps
   ~50-73 MiB free and the server's dedicated VRAM share shrinks with the holder (WDDM paging
   [INFERENCE]). Holders started before the server only; non-CUDA apps not tested.
+- **Host tier at 1536 device (12 runs + 4 probes, 2026-12-30, `results/b13810-hostcache-serve32k-1536-hosttier-laptop-2026-12-30.json`):**
+  1536+2048 is the pick for VRAM headroom (604 free) at 48.77 tg / 918.6 pp (28K); bigger host tiers
+  buy decode: 2560 -> 50.32 (+3.2 %), 3072 -> 52.10 (+6.8 %), 3584 -> 55.26 (+13.3 %, matches the
+  2032+2048 arm's 53.8-55.6) with prefill flat (~911-949 pp) and VRAM free still 604 in all arms. Host
+  tier is pinned RAM: commit avail at start 0.68-2.45 GiB (2048), 0.70-1.88 (2560), 0.33-1.50 (3072),
+  0.73-0.79 (3584); phys after long 0.58-0.71 at 3584 (load 40-48 %); pagefile grew 26.67 -> 27.67 GiB.
+  Probe host slots 33.8 / 42.3 / 50.7 / 59.2 %, short-prompt host hit rate 68.37 -> 69.94 % (saturates
+  at 2560). All 12 ready, identical greedy output. Pick 3584 if RAM can spare ~3 GiB, 3072 as the
+  middle, keep 2048 if RAM margin matters more than 2-6 tok/s.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

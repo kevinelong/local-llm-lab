@@ -385,6 +385,48 @@ is larger than the requested MiB (16 -> 99, 32 -> 115, 64 -> 147, 128 -> 211, 25
   order, machine quiet; all 26 runs ready and producing identical greedy output (short 883da2dd...,
   long add7e185...); free VRAM is nvidia-smi memory.free at server start (8,188 MiB total).
 
+## Host tier at 1536 device: 2,048 vs 2,560 vs 3,072 vs 3,584 MiB (12 runs, 2026-12-30)
+
+`results/b13810-hostcache-serve32k-1536-hosttier-laptop-2026-12-30.json` (12 runs, 4 host tiers x 3
+interleaved rounds, fresh server each; plus 4 `llama-completion` probes for the residual readback). All
+arms: 1,536 MiB device cache, 604 MiB VRAM free, 425 MiB q8_0 KV, 5.91 GiB of mmap'd host experts;
+only `--moe-cache-host-mib H` changes. 28K = 28,214-token request, 128 tokens generated.
+
+| host tier MiB | host cache readback | host slots | host hit rate (512-tok probe) | disk read (probe) | 28K pp | 28K tg | commit avail at start (3 rounds, GiB) | phys avail after long (GiB) |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 2,048 | 2,047.10 MiB | 33.8 % | 68.37 % | 408.95 MiB | 918.6 | 48.77 | 2.45 / 0.68 / 1.12 | 1.01 / 1.16 / 1.79 |
+| 2,560 | 2,559.05 MiB | 42.3 % | 69.94 % | 387.38 MiB | 948.5 | 50.32 | 1.88 / 0.90 / 0.70 | 0.96 / 1.43 / 1.08 |
+| 3,072 | 3,071.07 MiB | 50.7 % | 69.94 % | 387.38 MiB | 930.3 | 52.10 | 1.50 / 0.33 / 0.88 | 0.78 / 0.87 / 0.99 |
+| 3,584 | 3,583.92 MiB | 59.2 % | 69.94 % | 387.38 MiB | 910.6 | 55.26 | 0.76 / 0.79 / 0.73 | 0.66 / 0.71 / 0.58 |
+
+Means of 3 runs. sd: 28K pp 19.3 / 13.3 / 5.1 / 7.5; 28K tg 1.43 / 0.72 / 0.18 / 0.21. Per-round 28K tg
+(2048, 2560, 3072, 3584): r1 48.66 / 49.98 / 52.21 / 55.31; r2 47.40 / 51.15 / 51.90 / 55.44; r3 50.25
+/ 49.82 / 52.20 / 55.04.
+
+- **Yes, 1,536 + 2,048 is the pick for VRAM headroom** (604 MiB free absorbs ~500 MiB of other apps'
+  VRAM, see the holder section) and it still does 48.8 tok/s decode / 918.6 pp prefill at 28K depth.
+- **A bigger host tier buys decode, one-for-one in RAM:** 2,560 -> 50.32 tok/s (+3.2 %, beats 2,048 in
+  2/3 rounds), 3,072 -> 52.10 (+6.8 %, 3/3), 3,584 -> 55.26 (+13.3 %, 3/3) - the last matches the
+  2,032 + 2,048 arm's decode (53.8-55.6) while keeping 604 MiB of VRAM free. 28K prefill is flat across
+  tiers (911-949 pp, within session noise). VRAM free stays 604 MiB in every arm: the host tier is RAM,
+  not VRAM.
+- **RAM cost:** the host tier is pinned, non-pageable RAM (`CUDA_Host MoE host cache size = ..., 0.00 MiB
+  of it pageable`). Commit available at server start fell to 0.68-2.45 GiB at 2,048, 0.70-1.88 at 2,560,
+  0.33-1.50 at 3,072 and 0.73-0.79 at 3,584 GiB; physical available after the 28K request was
+  0.58-0.71 GiB at 3,584 (other apps resident at 40-48 % load); the commit limit grew 26.67 -> 27.67 GiB
+  during the session (pagefile). All 12 runs started in 4.6-10.2 s and completed - tight at 3,584, but
+  no OOM, no thrash-driven slowdown (tg actually rises).
+- **Probes:** host slots grow 33.8 -> 42.3 -> 50.7 -> 59.2 % of host experts; on the 512-token probe the
+  host hit rate saturates at 2,560 (68.37 -> 69.94 %, disk 408.95 -> 387.38 MiB) - the short probe does
+  not show the 28K working set, which keeps improving to 3,584.
+- **Pick:** 1,536 + 3,584 if the box can spare ~3 GiB of pinned RAM for a server (gives 2+2-class
+  decode at 604 MiB VRAM free); 1,536 + 3,072 as the RAM middle (52.1 tg, commit >= 0.33 GiB);
+  1,536 + 2,048 if RAM margin matters more than 2-6 tok/s; 2,560 is only +3 % decode for +512 MiB.
+- Caveats: n = 3 single session with other apps resident (load 40-48 %); prefill differences are within
+  the earlier session spread for 1,536 + 2,048 (935-938 pp / 49.2-49.6 tg in its own session); short-512
+  r1 for 2,048 was cold (27.5 tg vs 39.0 / 38.3); all 12 runs ready with identical greedy output
+  (short 883da2dd..., long add7e185...); >3,584 not tested.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -396,3 +438,4 @@ is larger than the requested MiB (16 -> 99, 32 -> 115, 64 -> 147, 128 -> 211, 25
 - Laptop 32K serve 1.5G-device result: `results/b13810-hostcache-serve32k-15gdev2ghost-laptop-2026-12-30.json` (12 runs, 4 arms, paired rounds, 32K readback).
 - Laptop 32K serve device-cache cliff sweep: `results/b13810-hostcache-serve32k-cliff-laptop-2026-12-30.json` (44 runs: 1280-2048 scan, 1792-2048 fine, 2016-2048 fine, q4_0-KV control; cliff between 2,032 and 2,040 MiB = 108 vs 100 MiB free VRAM).
 - Laptop 32K serve 2032+2048 with external VRAM holder: `results/b13810-hostcache-serve32k-2032-vramhold-laptop-2026-12-30.json` (26 runs: 2032 + holders 16-512 MiB, 2040 reference, headroom arms 1536/1280; a 16 MiB holder (99 MiB used) breaks the 2032 fast path; free VRAM at server start >= 108 MiB = fast, <= 100 = cliff in all 26 runs).
+- Laptop 32K serve host-tier sweep at 1536 device: `results/b13810-hostcache-serve32k-1536-hosttier-laptop-2026-12-30.json` (12 runs + 4 probes: host 2048/2560/3072/3584 -> 28K tg 48.77 / 50.32 / 52.10 / 55.26 tok/s, prefill flat ~911-949 pp, VRAM 604 free in all; RAM commit margin shrinks to 0.33-0.79 GiB at 3072/3584).

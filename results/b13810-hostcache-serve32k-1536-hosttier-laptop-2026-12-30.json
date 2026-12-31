@@ -1,0 +1,780 @@
+{
+ "experiment": "1536 MiB device cache + 2048/2560/3072/3584 MiB host tier at the 32K q8_0-KV serve recipe: does a bigger RAM tier buy decode while keeping the 604 MiB free-VRAM headroom? (llama-server b13810, Qwen4-35B-A3B UD-IQ2_XXS, RTX 4060 Laptop 8 GB, 15.65 GiB RAM)",
+ "date": "2026-12-30 (PST)",
+ "build": {
+  "tag": "b13810",
+  "commit": "2bbde6cd123cb9e344cb7fe4f58746c7f28a204d",
+  "path": "C:/Users/kevin/tools/llama-b13810"
+ },
+ "model": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+ "recipe": {
+  "bin": "llama-server.exe",
+  "base_flags": "-c 32768 -ctk q8_0 -ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap -lv 4",
+  "arm_flags": "--moe-cache-mib 1536 --moe-cache-host-mib H (H = 2048, 2560, 3072, 3584)",
+  "requests": "short: 512-token prompt, n_predict 128; long: 28,214-token prompt, n_predict 128; temperature 0, seed 1234, ignore_eos, cache_prompt false; fresh server per arm per round; interleaved rotated order",
+  "probes": "llama-completion.exe, 512-token prompt, n_predict 33, same flags + --moe-cache-mib 1536 --moe-cache-host-mib H, prints the llama_moe_cache readback at exit"
+ },
+ "sweeps": [
+  {
+   "name": "hosttier_1536",
+   "kv": "q8_0",
+   "device_mib": 1536,
+   "rounds": 3,
+   "arms": {
+    "c1536_h2048": {
+     "device_mib": 1536,
+     "host_mib": 2048,
+     "free_vram_started_mib": 604,
+     "short_pp": [
+      280.97,
+      218.68,
+      259.61
+     ],
+     "short_tg": [
+      27.5,
+      38.28,
+      39.02
+     ],
+     "long_pp": [
+      933.81,
+      896.97,
+      925.07
+     ],
+     "long_tg": [
+      48.66,
+      47.4,
+      50.25
+     ],
+     "commit_avail_started_gib": [
+      2.45,
+      0.68,
+      1.12
+     ],
+     "commit_avail_after_long_gib": [
+      1.81,
+      1.25,
+      1.54
+     ],
+     "phys_avail_after_long_gib": [
+      1.01,
+      1.16,
+      1.79
+     ],
+     "rounds": [
+      {
+       "sweep": "hosttier_1536",
+       "round": 1,
+       "arm": "c1536_h2048",
+       "device_mib": 1536,
+       "host_mib": 2048,
+       "short_pp": 280.97,
+       "short_tg": 27.5,
+       "long_pp": 933.81,
+       "long_tg": 48.66,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 2.45,
+       "commit_avail_after_long_gib": 1.81
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 2,
+       "arm": "c1536_h2048",
+       "device_mib": 1536,
+       "host_mib": 2048,
+       "short_pp": 218.68,
+       "short_tg": 38.28,
+       "long_pp": 896.97,
+       "long_tg": 47.4,
+       "server_start_s": 10.1,
+       "ready": true,
+       "commit_avail_started_gib": 0.68,
+       "commit_avail_after_long_gib": 1.25
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 3,
+       "arm": "c1536_h2048",
+       "device_mib": 1536,
+       "host_mib": 2048,
+       "short_pp": 259.61,
+       "short_tg": 39.02,
+       "long_pp": 925.07,
+       "long_tg": 50.25,
+       "server_start_s": 10.1,
+       "ready": true,
+       "commit_avail_started_gib": 1.12,
+       "commit_avail_after_long_gib": 1.54
+      }
+     ]
+    },
+    "c1536_h2560": {
+     "device_mib": 1536,
+     "host_mib": 2560,
+     "free_vram_started_mib": 604,
+     "short_pp": [
+      212.27,
+      256.58,
+      227.68
+     ],
+     "short_tg": [
+      42.0,
+      42.36,
+      42.65
+     ],
+     "long_pp": [
+      960.57,
+      934.23,
+      950.65
+     ],
+     "long_tg": [
+      49.98,
+      51.15,
+      49.82
+     ],
+     "commit_avail_started_gib": [
+      1.88,
+      0.9,
+      0.7
+     ],
+     "commit_avail_after_long_gib": [
+      1.41,
+      1.43,
+      1.05
+     ],
+     "phys_avail_after_long_gib": [
+      0.96,
+      1.43,
+      1.08
+     ],
+     "rounds": [
+      {
+       "sweep": "hosttier_1536",
+       "round": 1,
+       "arm": "c1536_h2560",
+       "device_mib": 1536,
+       "host_mib": 2560,
+       "short_pp": 212.27,
+       "short_tg": 42.0,
+       "long_pp": 960.57,
+       "long_tg": 49.98,
+       "server_start_s": 6.1,
+       "ready": true,
+       "commit_avail_started_gib": 1.88,
+       "commit_avail_after_long_gib": 1.41
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 2,
+       "arm": "c1536_h2560",
+       "device_mib": 1536,
+       "host_mib": 2560,
+       "short_pp": 256.58,
+       "short_tg": 42.36,
+       "long_pp": 934.23,
+       "long_tg": 51.15,
+       "server_start_s": 10.1,
+       "ready": true,
+       "commit_avail_started_gib": 0.9,
+       "commit_avail_after_long_gib": 1.43
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 3,
+       "arm": "c1536_h2560",
+       "device_mib": 1536,
+       "host_mib": 2560,
+       "short_pp": 227.68,
+       "short_tg": 42.65,
+       "long_pp": 950.65,
+       "long_tg": 49.82,
+       "server_start_s": 10.1,
+       "ready": true,
+       "commit_avail_started_gib": 0.7,
+       "commit_avail_after_long_gib": 1.05
+      }
+     ]
+    },
+    "c1536_h3072": {
+     "device_mib": 1536,
+     "host_mib": 3072,
+     "free_vram_started_mib": 604,
+     "short_pp": [
+      213.15,
+      255.56,
+      226.93
+     ],
+     "short_tg": [
+      39.33,
+      43.2,
+      42.61
+     ],
+     "long_pp": [
+      924.61,
+      931.88,
+      934.51
+     ],
+     "long_tg": [
+      52.21,
+      51.9,
+      52.2
+     ],
+     "commit_avail_started_gib": [
+      1.5,
+      0.33,
+      0.88
+     ],
+     "commit_avail_after_long_gib": [
+      0.91,
+      0.36,
+      1.29
+     ],
+     "phys_avail_after_long_gib": [
+      0.78,
+      0.87,
+      0.99
+     ],
+     "rounds": [
+      {
+       "sweep": "hosttier_1536",
+       "round": 1,
+       "arm": "c1536_h3072",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "short_pp": 213.15,
+       "short_tg": 39.33,
+       "long_pp": 924.61,
+       "long_tg": 52.21,
+       "server_start_s": 4.6,
+       "ready": true,
+       "commit_avail_started_gib": 1.5,
+       "commit_avail_after_long_gib": 0.91
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 2,
+       "arm": "c1536_h3072",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "short_pp": 255.56,
+       "short_tg": 43.2,
+       "long_pp": 931.88,
+       "long_tg": 51.9,
+       "server_start_s": 10.2,
+       "ready": true,
+       "commit_avail_started_gib": 0.33,
+       "commit_avail_after_long_gib": 0.36
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 3,
+       "arm": "c1536_h3072",
+       "device_mib": 1536,
+       "host_mib": 3072,
+       "short_pp": 226.93,
+       "short_tg": 42.61,
+       "long_pp": 934.51,
+       "long_tg": 52.2,
+       "server_start_s": 10.1,
+       "ready": true,
+       "commit_avail_started_gib": 0.88,
+       "commit_avail_after_long_gib": 1.29
+      }
+     ]
+    },
+    "c1536_h3584": {
+     "device_mib": 1536,
+     "host_mib": 3584,
+     "free_vram_started_mib": 604,
+     "short_pp": [
+      215.74,
+      263.74,
+      277.3
+     ],
+     "short_tg": [
+      37.03,
+      41.44,
+      41.98
+     ],
+     "long_pp": [
+      910.35,
+      903.2,
+      918.2
+     ],
+     "long_tg": [
+      55.31,
+      55.44,
+      55.04
+     ],
+     "commit_avail_started_gib": [
+      0.76,
+      0.79,
+      0.73
+     ],
+     "commit_avail_after_long_gib": [
+      1.17,
+      0.65,
+      0.73
+     ],
+     "phys_avail_after_long_gib": [
+      0.66,
+      0.71,
+      0.58
+     ],
+     "rounds": [
+      {
+       "sweep": "hosttier_1536",
+       "round": 1,
+       "arm": "c1536_h3584",
+       "device_mib": 1536,
+       "host_mib": 3584,
+       "short_pp": 215.74,
+       "short_tg": 37.03,
+       "long_pp": 910.35,
+       "long_tg": 55.31,
+       "server_start_s": 10.1,
+       "ready": true,
+       "commit_avail_started_gib": 0.76,
+       "commit_avail_after_long_gib": 1.17
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 2,
+       "arm": "c1536_h3584",
+       "device_mib": 1536,
+       "host_mib": 3584,
+       "short_pp": 263.74,
+       "short_tg": 41.44,
+       "long_pp": 903.2,
+       "long_tg": 55.44,
+       "server_start_s": 10.2,
+       "ready": true,
+       "commit_avail_started_gib": 0.79,
+       "commit_avail_after_long_gib": 0.65
+      },
+      {
+       "sweep": "hosttier_1536",
+       "round": 3,
+       "arm": "c1536_h3584",
+       "device_mib": 1536,
+       "host_mib": 3584,
+       "short_pp": 277.3,
+       "short_tg": 41.98,
+       "long_pp": 918.2,
+       "long_tg": 55.04,
+       "server_start_s": 10.2,
+       "ready": true,
+       "commit_avail_started_gib": 0.73,
+       "commit_avail_after_long_gib": 0.73
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "probes": [
+  {
+   "host_mib": 2048,
+   "exit": 0,
+   "wall_s": 13.6,
+   "pp": 294.88,
+   "tg": 40.17,
+   "host_cache_mib": 2047.1,
+   "memory_available_gib": 1.83,
+   "u8_hits": 6011,
+   "u8_misses": 1527,
+   "u8_hit_rate": 79.74,
+   "u8_uploaded_mib": 1290.6,
+   "host_hit_rate_pct": 68.37,
+   "disk_reads": 1401,
+   "disk_read_mib": 408.95,
+   "host_slots_layers24": 2077,
+   "host_slots_pct": 33.8,
+   "cache_lines": [
+    "impl: 5.91 GiB of mmap'd host experts, 1.83 GiB of memory available, direct I/O on",
+    "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+    "impl:  CUDA_Host MoE host cache size =  2047.10 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  2077 slots (33.8%)",
+    "impl:  4 layers, host:   346 slots (33.8%)",
+    "llama_moe_cache: ubatch <= 8: hits = 6011, misses = 1527 (0 on the CPU), hit rate = 79.74%, uploaded = 1290.60 MiB",
+    "llama_moe_cache: large batches: 2424 experts copied from the cache, 682.81 MiB",
+    "llama_moe_cache: direct I/O: 3801.52 MiB read",
+    "llama_moe_cache: large batches: 207 expert tensors uploaded from the host cache, 57.68 MiB, 6588 from the model files",
+    "llama_moe_cache: device misses: host hits = 1044, host misses = 483, fallback experts = 0, host hit rate = 68.37%; disk: reads = 1401, read = 408.95 MiB",
+    "llama_moe_cache: CUDA0 compute buffer: 6 layers, 516 slots, filled 2 times"
+   ]
+  },
+  {
+   "host_mib": 2560,
+   "exit": 0,
+   "wall_s": 10.9,
+   "pp": 268.2,
+   "tg": 41.22,
+   "host_cache_mib": 2559.05,
+   "memory_available_gib": 1.67,
+   "u8_hits": 6011,
+   "u8_misses": 1527,
+   "u8_hit_rate": 79.74,
+   "u8_uploaded_mib": 1290.6,
+   "host_hit_rate_pct": 69.94,
+   "disk_reads": 1329,
+   "disk_read_mib": 387.38,
+   "host_slots_layers24": 2597,
+   "host_slots_pct": 42.3,
+   "cache_lines": [
+    "impl: 5.91 GiB of mmap'd host experts, 1.67 GiB of memory available, direct I/O on",
+    "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "llama_moe_cache: ubatch <= 8: hits = 6011, misses = 1527 (0 on the CPU), hit rate = 79.74%, uploaded = 1290.60 MiB",
+    "llama_moe_cache: large batches: 2424 experts copied from the cache, 682.81 MiB",
+    "llama_moe_cache: direct I/O: 3779.95 MiB read",
+    "llama_moe_cache: large batches: 207 expert tensors uploaded from the host cache, 57.68 MiB, 6588 from the model files",
+    "llama_moe_cache: device misses: host hits = 1068, host misses = 459, fallback experts = 0, host hit rate = 69.94%; disk: reads = 1329, read = 387.38 MiB",
+    "llama_moe_cache: CUDA0 compute buffer: 6 layers, 516 slots, filled 2 times"
+   ]
+  },
+  {
+   "host_mib": 3072,
+   "exit": 0,
+   "wall_s": 11.7,
+   "pp": 212.19,
+   "tg": 38.18,
+   "host_cache_mib": 3071.07,
+   "memory_available_gib": 1.28,
+   "u8_hits": 6011,
+   "u8_misses": 1527,
+   "u8_hit_rate": 79.74,
+   "u8_uploaded_mib": 1290.6,
+   "host_hit_rate_pct": 69.94,
+   "disk_reads": 1329,
+   "disk_read_mib": 387.38,
+   "host_slots_layers24": 3116,
+   "host_slots_pct": 50.7,
+   "cache_lines": [
+    "impl: 5.91 GiB of mmap'd host experts, 1.28 GiB of memory available, direct I/O on",
+    "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+    "impl:  CUDA_Host MoE host cache size =  3071.07 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  3116 slots (50.7%)",
+    "impl:  4 layers, host:   519 slots (50.7%)",
+    "llama_moe_cache: ubatch <= 8: hits = 6011, misses = 1527 (0 on the CPU), hit rate = 79.74%, uploaded = 1290.60 MiB",
+    "llama_moe_cache: large batches: 2424 experts copied from the cache, 682.81 MiB",
+    "llama_moe_cache: direct I/O: 3779.95 MiB read",
+    "llama_moe_cache: large batches: 207 expert tensors uploaded from the host cache, 57.68 MiB, 6588 from the model files",
+    "llama_moe_cache: device misses: host hits = 1068, host misses = 459, fallback experts = 0, host hit rate = 69.94%; disk: reads = 1329, read = 387.38 MiB",
+    "llama_moe_cache: CUDA0 compute buffer: 6 layers, 516 slots, filled 2 times"
+   ]
+  },
+  {
+   "host_mib": 3584,
+   "exit": 0,
+   "wall_s": 13.6,
+   "pp": 247.85,
+   "tg": 39.52,
+   "host_cache_mib": 3583.92,
+   "memory_available_gib": 0.77,
+   "u8_hits": 6011,
+   "u8_misses": 1527,
+   "u8_hit_rate": 79.74,
+   "u8_uploaded_mib": 1290.6,
+   "host_hit_rate_pct": 69.94,
+   "disk_reads": 1329,
+   "disk_read_mib": 387.38,
+   "host_slots_layers24": 3636,
+   "host_slots_pct": 59.2,
+   "cache_lines": [
+    "impl: 5.91 GiB of mmap'd host experts, 0.77 GiB of memory available, direct I/O on",
+    "moe_cache_reader: reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device",
+    "impl:  CUDA_Host MoE host cache size =  3583.92 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, host:  3636 slots (59.2%)",
+    "impl:  4 layers, host:   606 slots (59.2%)",
+    "llama_moe_cache: ubatch <= 8: hits = 6011, misses = 1527 (0 on the CPU), hit rate = 79.74%, uploaded = 1290.60 MiB",
+    "llama_moe_cache: large batches: 2424 experts copied from the cache, 682.81 MiB",
+    "llama_moe_cache: direct I/O: 3779.95 MiB read",
+    "llama_moe_cache: large batches: 207 expert tensors uploaded from the host cache, 57.68 MiB, 6588 from the model files",
+    "llama_moe_cache: device misses: host hits = 1068, host misses = 459, fallback experts = 0, host hit rate = 69.94%; disk: reads = 1329, read = 387.38 MiB",
+    "llama_moe_cache: CUDA0 compute buffer: 6 layers, 516 slots, filled 2 times"
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "round": 1,
+   "arm": "c1536_h2048",
+   "device_mib": 1536,
+   "host_mib": 2048,
+   "free_vram_started_mib": 604,
+   "short_pp": 280.97,
+   "short_tg": 27.5,
+   "long_pp": 933.81,
+   "long_tg": 48.66,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.04,
+   "commit_avail_gib_started": 2.45,
+   "commit_avail_gib_after_long": 1.81,
+   "phys_avail_gib_after_long": 1.01,
+   "gpu_temp_c_started": "50",
+   "gpu_power_w_started": "22.38"
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h2560",
+   "device_mib": 1536,
+   "host_mib": 2560,
+   "free_vram_started_mib": 604,
+   "short_pp": 212.27,
+   "short_tg": 42.0,
+   "long_pp": 960.57,
+   "long_tg": 49.98,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 6.1,
+   "ready": true,
+   "phys_avail_gib_started": 1.02,
+   "commit_avail_gib_started": 1.88,
+   "commit_avail_gib_after_long": 1.41,
+   "phys_avail_gib_after_long": 0.96,
+   "gpu_temp_c_started": "53",
+   "gpu_power_w_started": "22.20"
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h3072",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "free_vram_started_mib": 604,
+   "short_pp": 213.15,
+   "short_tg": 39.33,
+   "long_pp": 924.61,
+   "long_tg": 52.21,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 4.6,
+   "ready": true,
+   "phys_avail_gib_started": 1.0,
+   "commit_avail_gib_started": 1.5,
+   "commit_avail_gib_after_long": 0.91,
+   "phys_avail_gib_after_long": 0.78,
+   "gpu_temp_c_started": "55",
+   "gpu_power_w_started": "29.18"
+  },
+  {
+   "round": 1,
+   "arm": "c1536_h3584",
+   "device_mib": 1536,
+   "host_mib": 3584,
+   "free_vram_started_mib": 604,
+   "short_pp": 215.74,
+   "short_tg": 37.03,
+   "long_pp": 910.35,
+   "long_tg": 55.31,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.1,
+   "ready": true,
+   "phys_avail_gib_started": 0.53,
+   "commit_avail_gib_started": 0.76,
+   "commit_avail_gib_after_long": 1.17,
+   "phys_avail_gib_after_long": 0.66,
+   "gpu_temp_c_started": "53",
+   "gpu_power_w_started": "23.55"
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h2560",
+   "device_mib": 1536,
+   "host_mib": 2560,
+   "free_vram_started_mib": 604,
+   "short_pp": 256.58,
+   "short_tg": 42.36,
+   "long_pp": 934.23,
+   "long_tg": 51.15,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.1,
+   "ready": true,
+   "phys_avail_gib_started": 1.7,
+   "commit_avail_gib_started": 0.9,
+   "commit_avail_gib_after_long": 1.43,
+   "phys_avail_gib_after_long": 1.43,
+   "gpu_temp_c_started": "54",
+   "gpu_power_w_started": "22.79"
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h3072",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "free_vram_started_mib": 604,
+   "short_pp": 255.56,
+   "short_tg": 43.2,
+   "long_pp": 931.88,
+   "long_tg": 51.9,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.2,
+   "ready": true,
+   "phys_avail_gib_started": 1.18,
+   "commit_avail_gib_started": 0.33,
+   "commit_avail_gib_after_long": 0.36,
+   "phys_avail_gib_after_long": 0.87,
+   "gpu_temp_c_started": "53",
+   "gpu_power_w_started": "21.91"
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h3584",
+   "device_mib": 1536,
+   "host_mib": 3584,
+   "free_vram_started_mib": 604,
+   "short_pp": 263.74,
+   "short_tg": 41.44,
+   "long_pp": 903.2,
+   "long_tg": 55.44,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.2,
+   "ready": true,
+   "phys_avail_gib_started": 0.82,
+   "commit_avail_gib_started": 0.79,
+   "commit_avail_gib_after_long": 0.65,
+   "phys_avail_gib_after_long": 0.71,
+   "gpu_temp_c_started": "53",
+   "gpu_power_w_started": "22.40"
+  },
+  {
+   "round": 2,
+   "arm": "c1536_h2048",
+   "device_mib": 1536,
+   "host_mib": 2048,
+   "free_vram_started_mib": 604,
+   "short_pp": 218.68,
+   "short_tg": 38.28,
+   "long_pp": 896.97,
+   "long_tg": 47.4,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.1,
+   "ready": true,
+   "phys_avail_gib_started": 1.62,
+   "commit_avail_gib_started": 0.68,
+   "commit_avail_gib_after_long": 1.25,
+   "phys_avail_gib_after_long": 1.16,
+   "gpu_temp_c_started": "54",
+   "gpu_power_w_started": "22.19"
+  },
+  {
+   "round": 3,
+   "arm": "c1536_h3072",
+   "device_mib": 1536,
+   "host_mib": 3072,
+   "free_vram_started_mib": 604,
+   "short_pp": 226.93,
+   "short_tg": 42.61,
+   "long_pp": 934.51,
+   "long_tg": 52.2,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.1,
+   "ready": true,
+   "phys_avail_gib_started": 0.8,
+   "commit_avail_gib_started": 0.88,
+   "commit_avail_gib_after_long": 1.29,
+   "phys_avail_gib_after_long": 0.99,
+   "gpu_temp_c_started": "54",
+   "gpu_power_w_started": "21.96"
+  },
+  {
+   "round": 3,
+   "arm": "c1536_h3584",
+   "device_mib": 1536,
+   "host_mib": 3584,
+   "free_vram_started_mib": 604,
+   "short_pp": 277.3,
+   "short_tg": 41.98,
+   "long_pp": 918.2,
+   "long_tg": 55.04,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.2,
+   "ready": true,
+   "phys_avail_gib_started": 1.2,
+   "commit_avail_gib_started": 0.73,
+   "commit_avail_gib_after_long": 0.73,
+   "phys_avail_gib_after_long": 0.58,
+   "gpu_temp_c_started": "54",
+   "gpu_power_w_started": "22.37"
+  },
+  {
+   "round": 3,
+   "arm": "c1536_h2048",
+   "device_mib": 1536,
+   "host_mib": 2048,
+   "free_vram_started_mib": 604,
+   "short_pp": 259.61,
+   "short_tg": 39.02,
+   "long_pp": 925.07,
+   "long_tg": 50.25,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.1,
+   "ready": true,
+   "phys_avail_gib_started": 2.18,
+   "commit_avail_gib_started": 1.12,
+   "commit_avail_gib_after_long": 1.54,
+   "phys_avail_gib_after_long": 1.79,
+   "gpu_temp_c_started": "54",
+   "gpu_power_w_started": "25.39"
+  },
+  {
+   "round": 3,
+   "arm": "c1536_h2560",
+   "device_mib": 1536,
+   "host_mib": 2560,
+   "free_vram_started_mib": 604,
+   "short_pp": 227.68,
+   "short_tg": 42.65,
+   "long_pp": 950.65,
+   "long_tg": 49.82,
+   "long_sha256": "add7e1859db3455f",
+   "short_sha256": "883da2dd8796972c",
+   "server_start_s": 10.1,
+   "ready": true,
+   "phys_avail_gib_started": 1.71,
+   "commit_avail_gib_started": 0.7,
+   "commit_avail_gib_after_long": 1.05,
+   "phys_avail_gib_after_long": 1.08,
+   "gpu_temp_c_started": "54",
+   "gpu_power_w_started": "22.04"
+  }
+ ],
+ "verdict": {
+  "decode_at_28k_tg": {
+   "2048": 48.77,
+   "2560": 50.32,
+   "3072": 52.1,
+   "3584": 55.26
+  },
+  "prefill_28k_pp": {
+   "2048": 918.6,
+   "2560": 948.5,
+   "3072": 930.3,
+   "3584": 910.6
+  },
+  "finding": "Yes, 1536+2048 is the pick for VRAM headroom (604 MiB free absorbs ~500 MiB of other apps) and it holds 48.8 tok/s decode / 918.6 pp prefill at 28K depth. A bigger host tier buys decode linearly: 2560 -> 50.32 tok/s (+3.2 %), 3072 -> 52.10 (+6.8 %), 3584 -> 55.26 (+13.3 %, matching the 2032+2048 arm's 53.8-55.6). 28K prefill stays flat (~911-949 pp, within session noise), VRAM free stays 604 MiB (host tier is RAM, not VRAM). Host tier probes: host cache 2047.10 / 2559.05 / 3071.07 / 3583.92 MiB, host slots 33.8 / 42.3 / 50.7 / 59.2 %, short-prompt host hit rate 68.37 % at 2048 -> 69.94 % at 2560+ (saturates), disk reads 408.95 -> 387.38 MiB.",
+  "ram_cost": "Bigger host tier eats system RAM one-for-one: commit available at server start across 3 rounds 2.45 / 0.68 / 1.12 GiB (2048), 1.88 / 0.90 / 0.70 (2560), 1.50 / 0.33 / 0.88 (3072), 0.76 / 0.79 / 0.73 (3584); after the 28K request 0.65-1.81 GiB; physical after long 0.58-1.79 GiB; commit limit grew 26.67 -> 27.67 GiB during the session (pagefile). All 12 runs ready and fast, but 3584 leaves <0.8 GiB commit before and ~0.6-0.7 GiB physical after on a box with other apps at 40-48 % load - tight, not a crash.",
+  "recommendation": "If other apps are closed and the box can spare ~3 GiB of pinned RAM: 1536+3584 gives 2032+2048-class decode (55.3 tg) with 604 MiB VRAM headroom. 1536+3072 is the safer RAM middle (52.1 tg, commit >= 0.33 GiB). 1536+2560 is only +3 % decode for +512 MiB RAM. Keep 1536+2048 if RAM margin matters more than 2-6 tok/s."
+ },
+ "caveats": [
+  "Host tier is pinned, non-pageable RAM (impl: CUDA_Host MoE host cache size ..., 0.00 MiB of it pageable); other apps' RAM use competes with it at the margin, not with the GPU.",
+  "Host-hit readback comes from a 512-token probe (llama-completion, n=33); it saturates at 2560 for that short prompt (69.94 %), while the 28K decode kept improving to 3584 - the short probe does not show the 28K working set. The server log at exit does not print llama_moe_cache counters.",
+  "2 rounds are n=3, one session, other apps resident (load 40-48 %); prefill differences (~918 vs 949 pp) are within the earlier session spread (session means for 1536+2048 previously 935-938 pp / 49.2-49.6 tg).",
+  "Short-512 r1 for c1536_h2048 was cold (27.5 tg vs 39.0 / 38.3 in r2/r3); short-prompt numbers are jittery and not the basis of the conclusion.",
+  "All 12 runs ready=True and greedy output identical across arms (short 883da2dd..., long add7e185...); no OOM, no fallback, VRAM 604 MiB free in every arm.",
+  "Only 2048-3584 tested; >3584 not run (commit headroom would go below the margin seen at 3584)."
+ ]
+}
