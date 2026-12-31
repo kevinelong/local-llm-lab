@@ -1,0 +1,12 @@
+# The llama.cpp build gate names the newest tag (b13876 at 12-31 18:47Z, v1.3.0 released) and records the 12-31 readbacks, superseding b13810 - gate-llamacpp-newest-tag-and-its-readbacks
+
+Task: gate-llamacpp-newest-tag-and-its-readbacks
+Started: 2026-12-31 11:43
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
