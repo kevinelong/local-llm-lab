@@ -5,6 +5,8 @@ Coordination rule 2027-01-01: laptop testing goes through the GitHub llm repos (
 not ad-hoc chat - this file and `docs/rows/laptop-swarm-single-vs-planner-reviewer-2027-01-01.json`
 are the request, and `results/laptop-swarm-<date>.json` in this repo is the answer.
 
+**Laptop checklist:** `docs/LAPTOP-NEXT-STEPS-SWARM-2027-01-01.md` (prereqs, commands, gates, result shape, ledger command).
+
 `swarm-lab` asks whether the architecture split it measured on the desktop (2026-12-30,
 `single` 15/30 vs `planner_reviewer` 21/30 at 2.91x tokens, MiMo-V2.6-Distill-Qwen-9B Q4_K_M on
 llama.cpp b13810, RTX 5070 12 GB) survives on the laptop's own 35B-A3B 2-bit MoE recipe.

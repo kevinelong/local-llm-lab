@@ -1,3 +1,6 @@
+> **Laptop: blocked swarm row to run** `laptop-swarm-single-vs-planner-reviewer-2027-01-01` ->
+> `docs/LAPTOP-NEXT-STEPS-SWARM-2027-01-01.md` (step-by-step; request `docs/laptop-swarm-request-2027-01-01.md`).
+
 > **Laptop (8 GB VRAM RTX) — what to try:** `docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md`
 > § Recommendations - laptop (8 GB VRAM RTX), "Try in this order (updated 2026-12-29)".
 > Top pick: Qwen4-35B-A3B UD-IQ2_XXS/IQ3 with MoE experts on CPU (`-ot "\.ffn_.*_exps\.=CPU"`),

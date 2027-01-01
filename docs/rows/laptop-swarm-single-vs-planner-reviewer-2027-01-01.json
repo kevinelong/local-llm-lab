@@ -1,16 +1,16 @@
 {
-  "id": "laptop-swarm-single-vs-planner-reviewer-2027-01-01",
-  "title": "The 8 GB RTX 4060 laptop runs the swarm's single and planner_reviewer arms on the frozen 10-task set (Qwen4-35B-A3B UD-IQ2_XXS, -ncmoe 28) and pushes results/laptop-swarm-<date>.json",
-  "acceptance": "python -c \"import glob,sys; fs=glob.glob('results/laptop-swarm-*.json'); sys.exit(0 if fs else 1)\" must exit 0 once the laptop has pushed results/laptop-swarm-<date>.json: the file records the machine (RTX 4060 Laptop 8 GB, 15.65 GiB RAM), the engine (llama.cpp b13762 or newer with build and commit), the model (unsloth/Qwen4-35B-A3B-GGUF UD-IQ2_XXS), the recipe (-ngl 99 -ncmoe 28, 13/41 MoE layers on GPU), and both arms single and planner_reviewer with per-task outcome vectors (n=3 repeats, temperature 0.0, seed 0, max_tokens 1024, slots 4), tokens and wall time; python tools/check-docs.py --root . must exit 0",
-  "note": "Coordination rule 2027-01-01: laptop testing goes through the GitHub llm repos (local-llm-lab), not ad-hoc chat. Request filed from kevinelong/swarm-lab row a5-laptop-8gb-swarm-request: docs/laptop-swarm-request-2027-01-01.md is the full recipe and command, the results path is results/laptop-swarm-<date>.json in this repo. Parked with status blocked on purpose so the desktop loop does not claim it - this is a request for the laptop (RTX 4060 Laptop 8 GB, 15.65 GiB RAM, Qwen4-35B-A3B UD-IQ2_XXS at -ngl 99 -ncmoe 28, 13/41 MoE layers on GPU, llama.cpp b13762+), which reads the doc from the repo and pushes the result; the 12-30 desktop baseline it is read against is single 15/30 vs planner_reviewer 21/30 on MiMo-V2.6-Distill-Qwen-9B Q4_K_M (llama.cpp b13810). No model run on the desktop for this row.",
-  "files": [
-    "docs/laptop-swarm-request-2027-01-01.md",
-    "results/"
-  ],
-  "kind": "none",
-  "size": "medium",
-  "budget": 60,
-  "origin": "manager",
-  "status": "blocked",
-  "position": 67
+ "id": "laptop-swarm-single-vs-planner-reviewer-2027-01-01",
+ "title": "The 8 GB RTX 4060 laptop runs the swarm's single and planner_reviewer arms on the frozen 10-task set (Qwen4-35B-A3B UD-IQ2_XXS, -ncmoe 28) and pushes results/laptop-swarm-<date>.json",
+ "acceptance": "python -c \"import glob,sys; fs=glob.glob('results/laptop-swarm-*.json'); sys.exit(0 if fs else 1)\" must exit 0 once the laptop has pushed results/laptop-swarm-<date>.json: the file records the machine (RTX 4060 Laptop 8 GB, 15.65 GiB RAM), the engine (llama.cpp b13762 or newer with build and commit), the model (unsloth/Qwen4-35B-A3B-GGUF UD-IQ2_XXS), the recipe (-ngl 99 -ncmoe 28, 13/41 MoE layers on GPU), and both arms single and planner_reviewer with per-task outcome vectors (n=3 repeats, temperature 0.0, seed 0, max_tokens 1024, slots 4), tokens and wall time; python tools/check-docs.py --root . must exit 0",
+ "note": "Coordination rule 2027-01-01: laptop testing goes through the GitHub llm repos (local-llm-lab), not ad-hoc chat. Request filed from kevinelong/swarm-lab row a5-laptop-8gb-swarm-request: docs/laptop-swarm-request-2027-01-01.md is the full recipe and command, the results path is results/laptop-swarm-<date>.json in this repo. Parked with status blocked on purpose so the desktop loop does not claim it - this is a request for the laptop (RTX 4060 Laptop 8 GB, 15.65 GiB RAM, Qwen4-35B-A3B UD-IQ2_XXS at -ngl 99 -ncmoe 28, 13/41 MoE layers on GPU, llama.cpp b13762+), which reads the doc from the repo and pushes the result; the 12-30 desktop baseline it is read against is single 15/30 vs planner_reviewer 21/30 on MiMo-V2.6-Distill-Qwen-9B Q4_K_M (llama.cpp b13810). No model run on the desktop for this row. Step-by-step laptop checklist (prereqs, commands, gates, result shape, ledger command): docs/LAPTOP-NEXT-STEPS-SWARM-2027-01-01.md.",
+ "files": [
+  "docs/laptop-swarm-request-2027-01-01.md",
+  "results/"
+ ],
+ "kind": "none",
+ "size": "medium",
+ "budget": 60,
+ "origin": "manager",
+ "status": "blocked",
+ "position": 67
 }
