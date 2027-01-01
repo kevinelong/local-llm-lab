@@ -101,7 +101,10 @@
   371.3 / 50.60 (595 used, 65 free - cliff). RAM: commit avail at start 0.81-0.90 GiB (2560) vs
   0.46-0.57 (3072), after long 1.26-1.38 vs 0.85-1.07, commit limit 28.68-28.75 vs 28.85-28.96
   (3072 pagefile +0.17 GiB more). 2560 = RAM margin, 3072 = +2.4 tok/s; all 15 ready, identical
-  greedy output.
+  greedy output. The four holder tests (1536 device each): (1) 2048 host + 256 MiB holder -> 936.5 pp
+  / 49.65 tg; (2) **2560 host + 256 MiB holder -> 957.5 pp / 50.88 tg, 265 free, commit 0.81-0.90 -
+  default**; (3) 3072 host + 256 MiB holder -> 957.6 / 53.26, commit 0.46-0.57; (4) 2560 host + 512
+  MiB holder (595 used, 65 free) -> **371.3 pp cliff**, tg 50.60. See `four_holder_tests` in the JSON.
 - Other recent-release options assessed in `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`:
   Muse Glimmer 1.5 30B "true8gb" GPTQ (7.496 GiB, fits VRAM alone; self-reported, lower PPL),
   Strata v0.2.45/0.1.97 (RAM cliff, import blocked #12233), Unsloth Studio 12-28 Linux 8 GB

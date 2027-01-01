@@ -495,6 +495,28 @@ Means of 3 runs (sd, in order of arms: 28K pp 4.6 / 14.7 / 2.1 / 6.8 / 29.7; 28K
   3 rounds single session; short-512 jittery; non-CUDA WDDM apps / VRAM taken after server start not
   tested.
 
+### The four holder tests (2026-12-31)
+
+| # | test | host MiB | holder MiB (used) | free VRAM at start | 28K pp | 28K tg | commit avail at start (GiB) | result |
+|---:|---|---:|---:|---:|---:|---:|---|---|
+| 1 | 1536 dev + 2048 host + 256 holder | 2,048 | 256 (339) | 265 | 936.5 | 49.65 | 0.53-1.18 | works; lowest decode of the four |
+| 2 | 1536 dev + 2560 host + 256 holder | 2,560 | 256 (339) | 265 | **957.5** | **50.88** | **0.81-0.90** | works, no penalty - **default** |
+| 3 | 1536 dev + 3072 host + 256 holder | 3,072 | 256 (339) | 265 | 957.6 | **53.26** | 0.46-0.57 | works; +4.7 % decode, ~0.35 GiB less commit |
+| 4 | 1536 dev + 2560 host + 512 holder | 2,560 | 512 (595) | 65 | **371.3** | 50.60 | 0.61-0.69 | **cliff** (prefill 2.6x lower, decode unchanged) |
+
+(The fifth arm of the run, `h2560_h0` = no holder, 954.0 pp / 50.89 tg, 604 free, is the baseline
+control and not one of the four.)
+
+### Recommendation (server recipe, 2026-12-31)
+
+- **Default: `--moe-cache-mib 1536 --moe-cache-host-mib 2560`** (pinned in
+  `C:\Users\kevin\local-llm\start-server-qwen4-35b-a3b.cmd`). Tolerates a 256 MiB GPU app (339 MiB
+  used, 265 MiB free at server start), 28K ~957 pp / ~51 tg, commit available at start ~0.8-0.9 GiB.
+- `set QWEN_HOST_MIB=3072` for +4.7 % decode (53.3 tg) at ~0.5 GiB commit at start.
+- `set QWEN_HOST_MIB=2048` for more RAM margin (~49.7 tg, -2.5 %).
+- Never run with another GPU app holding >= ~595 MiB: free VRAM at server start below ~108 MiB drops
+  28K prefill 2.5-2.7x (371 pp). The script refuses to start below 7,840 MiB free.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.

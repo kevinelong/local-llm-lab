@@ -3186,5 +3186,109 @@
     "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.50 s"
    ]
   }
- ]
+ ],
+ "four_holder_tests": {
+  "note": "The four holder arms of the 2026-12-31 run (1536 MiB device cache, 32K q8_0-KV serve recipe). h2560_h0 (no holder, 954.0 pp / 50.89 tg, 604 free) is the baseline control and not one of the four.",
+  "tests": {
+   "1_1536dev_2048host_256holder": {
+    "host_mib": 2048,
+    "holder_mib_requested": 256,
+    "holder_used_mib": 339,
+    "free_vram_at_start_mib": 265,
+    "long_pp_mean": 936.49,
+    "long_tg_mean": 49.65,
+    "commit_avail_start_gib": [
+     1.18,
+     0.53,
+     0.58
+    ],
+    "commit_avail_after_long_gib": [
+     0.78,
+     0.98,
+     0.99
+    ],
+    "commit_total_gib": [
+     28.69,
+     27.9,
+     27.86
+    ]
+   },
+   "2_1536dev_2560host_256holder": {
+    "host_mib": 2560,
+    "holder_mib_requested": 256,
+    "holder_used_mib": 339,
+    "free_vram_at_start_mib": 265,
+    "long_pp_mean": 957.53,
+    "long_tg_mean": 50.88,
+    "commit_avail_start_gib": [
+     0.88,
+     0.81,
+     0.9
+    ],
+    "commit_avail_after_long_gib": [
+     1.38,
+     1.27,
+     1.26
+    ],
+    "commit_total_gib": [
+     28.75,
+     28.69,
+     28.68
+    ]
+   },
+   "3_1536dev_3072host_256holder": {
+    "host_mib": 3072,
+    "holder_mib_requested": 256,
+    "holder_used_mib": 339,
+    "free_vram_at_start_mib": 265,
+    "long_pp_mean": 957.61,
+    "long_tg_mean": 53.26,
+    "commit_avail_start_gib": [
+     0.56,
+     0.57,
+     0.46
+    ],
+    "commit_avail_after_long_gib": [
+     0.95,
+     1.07,
+     0.85
+    ],
+    "commit_total_gib": [
+     28.88,
+     28.96,
+     28.85
+    ]
+   },
+   "4_1536dev_2560host_512holder": {
+    "host_mib": 2560,
+    "holder_mib_requested": 512,
+    "holder_used_mib": 595,
+    "free_vram_at_start_mib": 65,
+    "long_pp_mean": 371.3,
+    "long_tg_mean": 50.6,
+    "commit_avail_start_gib": [
+     0.69,
+     0.61,
+     0.61
+    ],
+    "commit_avail_after_long_gib": [
+     1.13,
+     1.07,
+     1.07
+    ],
+    "commit_total_gib": [
+     28.75,
+     28.69,
+     28.76
+    ]
+   }
+  },
+  "verdict": {
+   "1_1536dev_2048host_256holder": "works, no cliff; 28K 936.5 pp / 49.65 tg; lowest decode of the holder arms; commit start 0.53-1.18 GiB (noisy)",
+   "2_1536dev_2560host_256holder": "works, no penalty (same as no-holder baseline 954.0 / 50.89); 28K 957.5 pp / 50.88 tg; commit start 0.81-0.90 GiB - DEFAULT pick",
+   "3_1536dev_3072host_256holder": "works; 28K 957.6 pp / 53.26 tg (+4.7 % decode over 2560); commit start 0.46-0.57 GiB (~0.35 GiB less margin) - pick when decode matters (QWEN_HOST_MIB=3072)",
+   "4_1536dev_2560host_512holder": "cliff: free VRAM at start 65 MiB (< ~108 MiB floor); 28K prefill 371.3 pp (2.6x below the other arms), decode 50.60 unchanged"
+  },
+  "recommendation": "Default server script: 1536 device + 2560 host (256 MiB of other GPU apps tolerated, 265 MiB free at start, ~957 pp / ~51 tg at 28K, commit start ~0.85 GiB). For +4.7 % decode set QWEN_HOST_MIB=3072 (~0.5 GiB commit at start). For more RAM margin set QWEN_HOST_MIB=2048 (~49.7 tg). Never let other GPU apps hold >= ~595 MiB: free VRAM at server start below ~108 MiB drops 28K prefill 2.5-2.7x."
+ }
 }
