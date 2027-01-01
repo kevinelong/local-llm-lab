@@ -1,0 +1,12 @@
+# The 8 GB RTX 4060 laptop runs the swarm's single and planner_reviewer arms on the frozen 10-task set (Qwen4-35B-A3B UD-IQ2_XXS, -ncmoe 28) and pushes results/laptop-swarm-<date>.json - laptop-swarm-single-vs-planner-reviewer-2027-01-01
+
+Task: laptop-swarm-single-vs-planner-reviewer-2027-01-01
+Started: 2027-01-01 08:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
