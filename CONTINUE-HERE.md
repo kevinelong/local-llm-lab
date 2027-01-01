@@ -4,6 +4,33 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2027-01-01 laptop: Muse Glimmer 1.5 30B True-8GB GPTQ measured on the 8 GB card
+
+- **Fits fully, 32K q8_0 KV:** `verycoololiver/Muse-Glimmer-1.5-30B-8GB-GGUF` file
+  `muse-glimmer-1.5-30b-true8gb-gptq.gguf` (8,048,719,488 B, revision `a67d1fb4ba42`, sha256
+  `99db6615...e70f` verified; Apache-2.0) at `C:/Users/kevin/models/muse-glimmer-1.5-30b-true8gb/`;
+  llama.cpp b13810, vendor 8 GB flags `-ngl 99 -ot "^token_embd\.weight=CPU" -fit off -b 256
+  -ub 256 -fa on -t 16 --jinja`. **53/53 layers on GPU** (CUDA0 model buffer 7,112.25 MiB;
+  CPU-mapped `token_embd` 551.09 MiB); VRAM **7,571/386 MiB** at start and **7,577/380** after the
+  28K request (71 C, 105 W, 2,265-2,325 MHz, no throttle); 16K f16 7,577/380; 16K q8_0 7,451/506.
+- **Speed:** llama-bench (3 reps) **685.68 pp512 / 26.45 tg128** (vs Qwen4 b13762 first-party
+  259.49/35.34 at different flags). 32K q8_0 serve on the same two prompts as the Qwen4 runs:
+  **28K 726.1 pp / 22.21 tg**, short-512 warm 625.7 pp / 23.9 tg (first request 278.5 pp; 16K q8
+  short warm 637.2/25.1, 16K f16 635.7/25.5). vs Qwen4 1536+2560 (`c1536h2560_h0`: 954.0 pp /
+  50.89 tg at 28K): **-23.9 % prefill / -56.4 % decode at 28K**, -41.5 % short tg, +118 % warm
+  short-512 prefill. Qwen4 3072 host 53.26 tg at depth.
+- **RAM:** no pinned MoE host tier - physical avail 1.86-2.30 GiB at server start, 0.85-1.02 GiB
+  after 28K; commit avail **4.16-4.40 GiB at start**, 2.28-2.85 GiB after; commit limit constant
+  26.67 GiB (Qwen4 1536+2560 pins 2.5 GiB: 0.55-0.90 GiB commit at start). Chat sanity with
+  `--jinja` -> "OK" (369 chars reasoning, default effort; 93 completion / 157 prompt tokens,
+  4.46 s, finish stop). Quality vendor self-reported PPL 9.7481 vs 7.7821 UD-IQ2_XXS reference;
+  not scored on the desktop; mmproj (vision) not downloaded; strict greedy raw output identical
+  across rounds.
+- **Verdict:** real fully-on-card 8 GB fallback that returns ~2.5 GiB RAM - slower at depth than
+  our pinned Qwen4 host-cache recipe and lower vendor quality. Result
+  `results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json`; raw
+  `C:/Users/kevin/tools/llama-b13810/hostcache-logs/muse-glimmer-raw.json`.
+
 ## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (measured)
 
 - **Main RAM on this box: 15.65 GiB physical (16 GB), 7.51 GiB available at idle (52 % load),

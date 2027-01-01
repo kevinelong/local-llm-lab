@@ -52,7 +52,8 @@ before the 8 GB card.**
     32K q8_0 KV inside 8 GB with `-ngl 99 -ot "^token_embd\.weight=CPU" -fit off -b 256 -ub 256
     -fa on`; T4 decode 8.6-9.3 tok/s; self-reported PPL 9.75 vs 7.78 for UD-IQ2_XXS at 12 GB+).
     Fits the card alone and leaves the 16 GB RAM free - the opposite trade to MoE offload; one
-    self-reported source, lower quality reference; not measured here.
+    self-reported source, lower quality reference. **Measured on the laptop 2027-01-01** - see
+    "Muse Glimmer 1.5 30B True-8GB GPTQ on the laptop" below (`results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json`).
   - **Strata v0.2.45 / engines 0.1.97** (shipped 12-29): has the 8 GB tuning recipe
     (`STRATA_RAM_KEEP_GIB=0`, `STRATA_RESIDENT_HEADROOM_GIB=2`, `--vram-reserve-mib 640`,
     `--kv-resident`, `--prefill 4096`) but the third-party 8 GB numbers show a RAM cliff
@@ -517,6 +518,55 @@ control and not one of the four.)
 - Never run with another GPU app holding >= ~595 MiB: free VRAM at server start below ~108 MiB drops
   28K prefill 2.5-2.7x (371 pp). The script refuses to start below 7,840 MiB free.
 
+## Muse Glimmer 1.5 30B True-8GB GPTQ on the laptop (2027-01-01)
+
+`verycoololiver/Muse-Glimmer-1.5-30B-8GB-GGUF` file `muse-glimmer-1.5-30b-true8gb-gptq.gguf`
+(8,048,719,488 B, revision `a67d1fb4ba42`, sha256 `99db6615...e70f` verified; Apache-2.0, base
+`meta-models/Muse-Glimmer-1.5-30B`) downloaded to
+`C:/Users/kevin/models/muse-glimmer-1.5-30b-true8gb/` (8.0 GB; C: free after download 144 GB).
+Tested with **llama.cpp b13810**, the vendor's 8 GB flags `-ngl 99 -ot "^token_embd\.weight=CPU"
+-fit off -b 256 -ub 256 -fa on -t 16 --jinja`, and the same two `/completion` prompts as the
+Qwen4 32K runs (n_predict 128, temp 0, seed 1234, ignore_eos, cache_prompt off); 2 rounds x 3
+configs + llama-bench (pp512/tg128, 3 reps) + a chat sanity. Raw: `muse-glimmer-raw.json`,
+`muse-glimmer-run.py` in `C:/Users/kevin/tools/llama-b13810/`.
+
+| config | KV / ctx | VRAM used / free at start (MiB) | short-512 pp (r1 / r2) | short-512 tg | 28K pp | 28K tg |
+|---|---|---|---:|---:|---:|---:|
+| **c32k_q8** | q8_0 KV, 32,768 | **7,571 / 386** | 278.5 / **625.7** | 23.9 | **726.1** (720.4 / 731.8) | **22.21** (22.18 / 22.24) |
+| c16k_f16 | f16 KV, 16,384 | 7,577 / 380 | 392.8 / 635.7 | 25.5 | - | - |
+| c16k_q8 | q8_0 KV, 16,384 | 7,451 / 506 | 569.9 / 637.2 | 24.9 | - | - |
+
+- **Fits the 8 GB card fully:** 53/53 layers on GPU, CUDA0 model buffer 7,112.25 MiB, CPU-mapped
+  `token_embd` 551.09 MiB; 32K q8_0 KV peak 7,577 MiB used / 380 MiB free after the 28K request
+  (71 C, 105 W, 2,265-2,325 MHz, 98 % util, no throttle across rounds; server start 3.5-9.1 s,
+  8.6-15.6 s for the 16K f16 arm). 16K f16 fits at 7,577/380; 16K q8_0 at 7,451/506. Compare the
+  vendor T4 row (32K q8_0: 7,603 MiB peak, 295.4 pp / 8.60 tg).
+- **llama-bench (3 reps, vendor flags): pp512 685.68 +/- 67.98, tg128 26.45 +/- 1.39 tok/s**
+  (model 8,035,595,776 B / 27.85 B params). Qwen4 first-party b13762 llama-bench (different flags
+  `-b 2048 -ub 512 -ncmoe 28`): 259.49 pp512 / 35.34 tg128.
+- **RAM is the point:** no pinned MoE host tier - physical available 1.86-2.30 GiB at server start
+  and 0.85-1.02 GiB after the 28K request (load 85-94 %), commit available **4.16-4.40 GiB at start**
+  / 2.28-2.85 GiB after the 28K request, commit limit constant 26.67 GiB (no pagefile growth).
+  Qwen4 1536+2560 pins 2.5 GiB: commit 0.55-0.58 GiB at start (no holder) / 0.81-0.90 (256 MiB holder).
+- **Against Qwen4 1536+2560 on the same 32K q8_0-KV recipe and prompts** (`c1536h2560_h0` from
+  2026-12-31: 28K 954.0 pp / 50.89 tg, short 286.9 pp / 40.88 tg, 7,353/604): Muse Glimmer is
+  **-23.9 % prefill and -56.4 % decode at 28K depth** (726.1 pp / 22.21 tg), **-41.5 % short-512
+  decode** (23.9 vs 40.88), but **+118 % warm short-512 prefill** (625.7 vs 286.9; first request after
+  load is slow, 278.5 pp). Qwen4 `QWEN_HOST_MIB=3072` is faster still (53.26 tg at depth).
+- **Chat sanity:** `/v1/chat/completions` "Reply with exactly: OK" -> content `OK`, 369 chars of
+  reasoning (default reasoning effort; 93 completion tokens incl. reasoning for 157 prompt tokens),
+  finish `stop`, 4.46 s wall; `--jinja` works. Vendor default sampling is temp 1.0 / top-p .95 /
+  top-k 64; our throughput runs used greedy.
+- **Quality caveat:** vendor self-reported WikiText-2 PPL 9.7481 / median KLD 0.1451 / top-1
+  76.61 % vs 7.7821 for `UD-IQ2_XXS` reference (12 GB+ tier) - lower quality, not scored on the
+  desktop here. mmproj (2.06 GB) not downloaded; vision, LoRA, >32K context not tested.
+- **Verdict:** a real fully-on-card 8 GB option that returns ~2.5 GiB RAM and ~3.5 GiB commit
+  headroom, at the cost of ~2.3x slower decode at 28K depth than our Qwen4 host-cache recipe and
+  lower vendor-reported quality. Keep our pinned Qwen4 recipe as default; Muse Glimmer is the
+  fallback when other apps need RAM (or the card almost alone at 380-386 MiB free).
+- Raw: `C:/Users/kevin/tools/llama-b13810/hostcache-logs/muse-glimmer-raw.json`; result row
+  `results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json`.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -531,3 +581,4 @@ control and not one of the four.)
 - Laptop 32K serve host-tier sweep at 1536 device: `results/b13810-hostcache-serve32k-1536-hosttier-laptop-2026-12-30.json` (12 runs + 4 probes: host 2048/2560/3072/3584 -> 28K tg 48.77 / 50.32 / 52.10 / 55.26 tok/s, prefill flat ~911-949 pp, VRAM 604 free in all; RAM commit margin shrinks to 0.33-0.79 GiB at 3072/3584).
 - Laptop 32K serve 1536+3072 with external holder: `results/b13810-hostcache-serve32k-1536h3072-hold-laptop-2026-12-30.json` (9 runs: holder 0 / 256 / 512 MiB -> 28K pp 955.5 / 957.2 / 378.8, tg 52.85 / 53.44 / 53.52, free VRAM 604 / 265 / 65; 256 MiB holder costs nothing; 512 MiB holder hits the cliff).
 - Laptop 32K serve 1536 + host 2048/2560/3072 with 256 MiB holder: `results/b13810-hostcache-serve32k-1536-hostmargin-laptop-2026-12-31.json` (15 runs: h2560_h0 954.0 pp / 50.89 tg; h2560_h256 957.5 / 50.88 (265 free); h3072_h256 957.6 / 53.26 (265 free); h2048_h256 936.5 / 49.65; h2560_h512 371.3 / 50.60 (65 free); 2560 has 0.35-0.38 GiB more commit margin at ~4.7 % less decode than 3072).
+- Laptop Muse Glimmer 1.5 30B True-8GB GPTQ: `results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json` (6 server runs over 3 configs + llama-bench: 32K q8_0 7,571/386 MiB VRAM, 28K 726.1 pp / 22.21 tg, bench 685.7 pp512 / 26.45 tg128, commit 4.16-4.40 GiB at start).
