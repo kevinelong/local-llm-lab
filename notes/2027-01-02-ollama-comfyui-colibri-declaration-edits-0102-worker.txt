@@ -1,0 +1,12 @@
+# The Ollama, ComfyUI and Colibri blocks record the 01-02 items: Ollama tool-call chunk flush and retry policy, ComfyUI PyAV 19.2.0 exclude and FastTokenizer TypeError, Colibri #3727/#3726 - ollama-comfyui-colibri-declaration-edits-0102
+
+Task: ollama-comfyui-colibri-declaration-edits-0102
+Started: 2027-01-02 08:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
