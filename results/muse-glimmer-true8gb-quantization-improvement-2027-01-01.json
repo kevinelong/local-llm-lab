@@ -1,0 +1,65 @@
+{
+  "model": "Muse-Glimmer-1.5-30B-True8GB",
+  "outcome": "blocked",
+  "baseline": {
+    "path": "C:/Users/kevin/models/muse-glimmer-1.5-30b-true8gb/muse-glimmer-1.5-30b-true8gb-gptq.gguf",
+    "bytes": 8048719488,
+    "sha256": "99db661508e49ec7678f360c60a3182c314bd2d796bfbb61c6d107652e0be70f",
+    "engine": "llama.cpp b13810 build 13810 commit 2bbde6cd1",
+    "wikitext2": {
+      "ppl": 5.916655,
+      "mean_kld": 0.309277,
+      "median_kld": 0.061207,
+      "top1": 87.451,
+      "protocol": "1x512 chunk of wikitext-2-raw/wiki.test.raw against Unsloth Q8_0 gold logits; PPL(Q)=5.916655, PPL(gold)=4.486658",
+      "ppl_20x512": 9.7846,
+      "ppl_20x512_protocol": "llama-perplexity -c 512 -b 512 -ub 512 -t 1 --chunks 20 on wiki.test.raw; final estimate 9.7846 +/- 0.37100 (vendor reference 9.7481)"
+    },
+    "holdout": {
+      "ppl": 13.687710,
+      "mean_kld": 0.482193,
+      "median_kld": 0.313285,
+      "top1": 69.412,
+      "protocol": "1x512 chunk of holdout-multidomain.txt (code/math/prose, sha256 c66e4b634c7eb8a0373185f7134119306a0fc19fb9ca018dac180a39805c11a7) against Q8_0 gold logits; PPL(Q)=13.687710, PPL(gold)=9.654786",
+      "note": "Small local holdout, not the vendor's 65,536-token set; 64k gold logits would take ~2.6 h on this laptop (74 s per 512-token chunk on Q8_0)."
+    },
+    "battery": {"passed": 30, "possible": 30},
+    "fit32k": {
+      "context": 32768,
+      "kv": "q8_0",
+      "vram_used_mib": 7577,
+      "vram_free_mib": 380,
+      "note": "measured in the 2027-01-01 laptop row with vendor flags; server start 7,571/386 MiB, after 28K request 7,577/380"
+    },
+    "speed": {"pp512": 685.68, "tg128": 26.45, "long_pp": 726.08, "long_tg": 22.21}
+  },
+  "blocked_reason": "No local host can run llama.cpp b13810 --dkl-probe/measured scoring on the high-precision source: llama-imatrix --dkl-probe forces non-mmap full residency and the official BF16 is 55.49 GiB safetensors / 51.9 GiB GGUF, Unsloth Q8_0 is 27.58 GiB, while this laptop has 15.65 GiB physical RAM + 8 GB VRAM. The only locally buildable candidate (from Unsloth Q8_0 via baseline-model imatrix and --target-scoring estimated) was worse than baseline on WikiText-2 (20x512 PPL 10.4039 vs 9.7846; 1x512 KLD 0.3877 vs 0.3093, top-1 81.96% vs 87.45%), so it is not accepted. Building a genuinely improved quant needs the desktop (64 GB RAM, RTX 5070 12 GB) or a cloud/TPU host for BF16 + dkl-probe.",
+  "tried": [
+    "Ran the 30-task battery on the current True-8GB file on the RTX 4060 Laptop (llama.cpp b13810, vendor flags + --reasoning-effort low): 30/30, all finish=stop",
+    "Measured WikiText-2 test 20x512 PPL with llama-perplexity on the current file: 9.7846 +/- 0.37100 (vendor reference 9.7481)",
+    "Downloaded Unsloth Muse-Glimmer-1.5-30B-Q8_0.gguf (29,612,982,336 B, sha256 3ecb6a111c87cd1ebf51898b2f5472d2d4faeb639ca9dfa058d34fac19a3e77f, rev 3fd47b689ebdc2e160b537717cae869a85e1811a) as a higher-precision source and reference; checked official meta-models BF16 is 55.49 GiB (12 safetensors)",
+    "Computed an importance matrix on the baseline model (64 chunks of WikiText-2 train, 25,600 tokens; imatrix sha256 2e0473cfe229bf11b6596157ac46cbdbd5cd56704f9bde9f2d4d76dc8abf1846)",
+    "Built candidate1 from Q8_0 with llama-quantize --allow-requantize --imatrix imatrix.gguf --target-size 8048719488 --target-scoring estimated --max-buffer-size 1024: 8,048,670,752 B, 2.3078 BPW, sha256 fe4fd59bc6ffc69b0dc49299eadcf83f48f130100acdfeabd20da37cc9b755f9",
+    "Evaluated candidate1 on WikiText-2 20x512: PPL 10.4039 +/- 0.40035 (worse than baseline 9.7846); 1x512 KLD vs Q8_0 gold: mean 0.387732 / median 0.119691 / top-1 81.961% (worse than baseline 0.309277 / 0.061207 / 87.451%)",
+    "Generated Q8_0 gold logits for one 512-token WikiText-2 chunk and one 512-token local multi-domain holdout chunk (74 s per chunk on this laptop); did not attempt the 64k-token holdout (would be ~2.6 h)",
+    "Could not run llama-imatrix --dkl-probe or --target-scoring measured locally: dkl-probe loads the model without mmap and keeps every tensor resident (source code: tools/imatrix/imatrix.cpp probe_tensors / load_mode none), which exceeds 15.65 GiB RAM + 8 GB VRAM for BF16/Q8_0"
+  ],
+  "experiments": [
+    {
+      "name": "candidate1_q8source_estimated_target_size",
+      "path": "C:/Users/kevin/AppData/Local/Temp/muse-calib/candidate1.gguf",
+      "bytes": 8048670752,
+      "sha256": "fe4fd59bc6ffc69b0dc49299eadcf83f48f130100acdfeabd20da37cc9b755f9",
+      "built_from": "unsloth/Muse-Glimmer-1.5-30B-GGUF Muse-Glimmer-1.5-30B-Q8_0.gguf (rev 3fd47b689ebdc2e160b537717cae869a85e1811a, sha256 3ecb6a111c87cd1ebf51898b2f5472d2d4faeb639ca9dfa058d34fac19a3e77f)",
+      "source_quantization": "Q8_0",
+      "requantized_from_existing": false,
+      "allow_requantize_used": true,
+      "imatrix": "C:/Users/kevin/AppData/Local/Temp/muse-calib/imatrix.gguf (sha256 2e0473cfe229bf11b6596157ac46cbdbd5cd56704f9bde9f2d4d76dc8abf1846; computed on the baseline model, 64 chunks WikiText-2 train)",
+      "quantize_command": "llama-quantize.exe --allow-requantize --imatrix imatrix.gguf --target-size 8048719488 --target-scoring estimated --max-buffer-size 1024 Muse-Glimmer-1.5-30B-Q8_0.gguf candidate1.gguf",
+      "quantize_size": {"model_size_mib": 28228.61, "bpw_source": 8.5012, "quant_size_mib": 7663.28, "bpw": 2.3078},
+      "wikitext2": {"ppl": 10.4039, "ppl_sd": 0.40035, "ppl_protocol": "20x512 wiki.test.raw", "chunk1_ppl": 5.993380, "chunk1_mean_kld": 0.387732, "chunk1_median_kld": 0.119691, "chunk1_top1": 81.961},
+      "holdout": {"chunk1_ppl": 14.305955, "chunk1_mean_kld": 0.446055, "chunk1_median_kld": 0.267350, "chunk1_top1": 72.549, "protocol": "1x512 holdout-multidomain.txt vs Unsloth Q8_0 gold logits"},
+      "verdict": "not accepted: worse WikiText-2 PPL and KLD/top-1 than baseline; holdout chunk1 mean KLD slightly better but the 20x512 PPL is worse; no 30/30 battery was run on this rejected candidate"
+    }
+  ]
+}

@@ -35,8 +35,8 @@
   `C:/Users/kevin/tools/llama-b13810/hostcache-logs/muse-glimmer-raw.json`.
 - **Quantization improvement plan + task for Claude (2027-01-01):**
   `docs/MUSE-GLIMMER-QUANT-IMPROVEMENT-PLAN-2027-01-01.md` (row
-  `docs/rows/muse-glimmer-true8gb-quantization-improvement.json`, pending, gate
-  `tools/gate-muse-glimmer-quant-improvement.py`, budget 240). The current file is 27.855B params
+  `docs/rows/muse-glimmer-true8gb-quantization-improvement.json`, blocked 2027-01-01 after a
+  local attempt, gate `tools/gate-muse-glimmer-quant-improvement.py`, budget 240). The current file is 27.855B params
   at 2.308 bpw (IQ2_XXS 22.86B/5.489 GiB; Q3_K token_embd+output 2.69B/1.076 GiB; Q4_K
   103/1.026B/0.537 GiB; IQ2_XS 22/1.234B/0.332 GiB; Q8_0 26/0.044 GiB; F32 313/0.001 GiB) and
   vendor-built with TPU full-Hessian block-256 GPTQ. The task: evaluate the baseline first
@@ -49,6 +49,16 @@
   8,048,719,488 B, new sha256, no requantize from existing, quality no regression + strict
   improvement on both eval sets, battery >= baseline (possible 30), 32K q8_0 fit <= 8,000 MiB
   used and >= 100 MiB free, speed >= 95% baseline; or blocked with reason/tried + baseline.
+  **Run 2027-01-01 outcome: blocked** - baseline 30/30 battery, WikiText-2 20x512 PPL 9.7846
+  (vendor 9.7481), 32K q8_0 fit 7,577/380 MiB, 28K 726.08 pp / 22.21 tg; KLD on 1x512 vs
+  Unsloth Q8_0 gold 0.3093/0.0612/87.45% (wiki) and 0.4822/0.3133/69.41% (local holdout).
+  `--dkl-probe` needs non-mmap full residency (BF16 55.49 GiB / Q8_0 27.58 GiB > 15.65 GiB RAM +
+  8 GB VRAM), so measured scoring could not run locally. A candidate built from Unsloth Q8_0
+  with baseline-model imatrix + `--target-scoring estimated` (8,048,670,752 B, sha256
+  `fe4fd59b...`) was worse (WikiText-2 PPL 10.4039, KLD 0.3877/0.1197/81.96%) and rejected;
+  evidence `docs/evidence/muse-glimmer-true8gb-quantization-improvement.md`, result
+  `results/muse-glimmer-true8gb-quantization-improvement-2027-01-01.json`. Needs desktop/TPU for
+  the real BF16 + dkl-probe run.
 
 ## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (measured)
 

@@ -14,6 +14,6 @@
   "size": "long",
   "budget": 240,
   "origin": "manager",
-  "status": "pending",
+  "status": "blocked",
   "position": 68
 }
