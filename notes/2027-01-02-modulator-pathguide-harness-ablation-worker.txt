@@ -1,0 +1,12 @@
+# The Modulator/PathGuide harness layer is installed in one agent (Pi) and ablated on the frozen coding battery: same model, two harness configs, paired per task, tokens + wall per verified outcome - modulator-pathguide-harness-ablation
+
+Task: modulator-pathguide-harness-ablation
+Started: 2027-01-02 10:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
