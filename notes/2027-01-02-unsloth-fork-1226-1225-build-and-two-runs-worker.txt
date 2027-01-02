@@ -1,0 +1,12 @@
+# The unslothai/llama.cpp fork is built at the #1226 and #1225 commits on sanction and two short runs read back Qwen4 gate-F16 KLD and the CPU-expert Q4_K arm - unsloth-fork-1226-1225-build-and-two-runs
+
+Task: unsloth-fork-1226-1225-build-and-two-runs
+Started: 2027-01-02 11:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
