@@ -1,0 +1,190 @@
+{
+ "server_args": "-ngl 0 -np 2 -n 8 -c 4096 (CPU-only build path)",
+ "tests": [
+  {
+   "case": "tiny-1tok",
+   "a_tokens": 1,
+   "b_tokens": 1,
+   "a_solo1": {
+    "id": 11,
+    "token": ",",
+    "logprob": -1.256331205368042,
+    "prompt_tokens": 1
+   },
+   "a_solo2": {
+    "id": 11,
+    "token": ",",
+    "logprob": -1.256331205368042,
+    "prompt_tokens": 1
+   },
+   "a_paired": {
+    "id": 11,
+    "token": ",",
+    "logprob": -1.201412320137024,
+    "prompt_tokens": 1
+   },
+   "b_solo": {
+    "id": 11,
+    "token": ",",
+    "logprob": -2.07047963142395,
+    "prompt_tokens": 1
+   },
+   "b_paired": {
+    "id": 11,
+    "token": ",",
+    "logprob": -2.027194023132324,
+    "prompt_tokens": 1
+   },
+   "a_changed_lp": true,
+   "b_changed_lp": true
+  },
+  {
+   "case": "L96-diff",
+   "a_tokens": 105,
+   "b_tokens": 103,
+   "a_solo1": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.31669726967811584,
+    "prompt_tokens": 105
+   },
+   "a_solo2": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.31669726967811584,
+    "prompt_tokens": 105
+   },
+   "a_paired": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.23040321469306946,
+    "prompt_tokens": 105
+   },
+   "b_solo": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.3746260106563568,
+    "prompt_tokens": 103
+   },
+   "b_paired": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.30459359288215637,
+    "prompt_tokens": 103
+   },
+   "a_changed_lp": true,
+   "b_changed_lp": true
+  },
+  {
+   "case": "L96-same",
+   "a_tokens": 105,
+   "b_tokens": 105,
+   "a_solo1": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.31669726967811584,
+    "prompt_tokens": 105
+   },
+   "a_solo2": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.31669726967811584,
+    "prompt_tokens": 105
+   },
+   "a_paired": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.25714725255966187,
+    "prompt_tokens": 105
+   },
+   "b_solo": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.31669726967811584,
+    "prompt_tokens": 105
+   },
+   "b_paired": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.28166377544403076,
+    "prompt_tokens": 105
+   },
+   "a_changed_lp": true,
+   "b_changed_lp": true
+  },
+  {
+   "case": "L160-diff",
+   "a_tokens": 172,
+   "b_tokens": 174,
+   "a_solo1": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.9113377928733826,
+    "prompt_tokens": 172
+   },
+   "a_solo2": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.9113377928733826,
+    "prompt_tokens": 172
+   },
+   "a_paired": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.6912911534309387,
+    "prompt_tokens": 172
+   },
+   "b_solo": {
+    "id": 18,
+    "token": "3",
+    "logprob": -0.47443869709968567,
+    "prompt_tokens": 174
+   },
+   "b_paired": {
+    "id": 18,
+    "token": "3",
+    "logprob": -0.40220898389816284,
+    "prompt_tokens": 174
+   },
+   "a_changed_lp": true,
+   "b_changed_lp": true
+  },
+  {
+   "case": "L160-same",
+   "a_tokens": 172,
+   "b_tokens": 172,
+   "a_solo1": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.9113377928733826,
+    "prompt_tokens": 172
+   },
+   "a_solo2": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.9113377928733826,
+    "prompt_tokens": 172
+   },
+   "a_paired": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.8319426774978638,
+    "prompt_tokens": 172
+   },
+   "b_solo": {
+    "id": 17,
+    "token": "2",
+    "logprob": -0.9113377928733826,
+    "prompt_tokens": 172
+   },
+   "b_paired": {
+    "id": 5561,
+    "token": " Item",
+    "logprob": -0.673311710357666,
+    "prompt_tokens": 172
+   },
+   "a_changed_lp": true,
+   "b_changed_lp": true
+  }
+ ]
+}

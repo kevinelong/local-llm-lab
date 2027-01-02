@@ -1,0 +1,1 @@
+{"error":{"code":500,"message":"\n------------\nWhile executing CallExpression at line 96, column 24 in source:\n... not boolean -%}↵    {{- raise_exception('Unexpected enable_thinking ' ~ enable_...\n                                           ^\nError: Jinja Exception: Unexpected enable_thinking 0. Expected true, false or none.","type":"server_error"}}

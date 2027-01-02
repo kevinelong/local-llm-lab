@@ -1,0 +1,443 @@
+{
+ "base": "http://127.0.0.1:8382",
+ "model": "Qwen4-35B-A3B-Q4_K_M",
+ "server_args": "--cpu-moe -np 2 -n 8 -c 4096",
+ "ceiling": {
+  "max_tokens_24_only": {
+   "status": 200,
+   "wall_s": 2.18,
+   "completion_tokens": 24,
+   "finish_reason": "length",
+   "content_len": 24
+  },
+  "max_tokens_4_plus_n_predict_24": {
+   "status": 200,
+   "wall_s": 0.6,
+   "completion_tokens": 24,
+   "finish_reason": "length",
+   "content_len": 24
+  },
+  "no_limit_param": {
+   "status": 200,
+   "wall_s": 0.25,
+   "completion_tokens": 8,
+   "finish_reason": "length",
+   "content_len": 8
+  }
+ },
+ "crossslot": {
+  "solo_repeat": {
+   "a_tokens": 105,
+   "run1": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.3336336314678192,
+    "top": [
+     [
+      16,
+      -0.3336336314678192
+     ]
+    ],
+    "tokens_cached": 105,
+    "prompt_tokens": 105
+   },
+   "run2": {
+    "id": 16,
+    "token": "1",
+    "logprob": -0.3336336314678192,
+    "top": [
+     [
+      16,
+      -0.3336336314678192
+     ]
+    ],
+    "tokens_cached": 105,
+    "prompt_tokens": 105
+   }
+  },
+  "pairs": [
+   {
+    "length_target": 96,
+    "a_tokens": 105,
+    "b_tokens": 103,
+    "a_solo": {
+     "id": 16,
+     "token": "1",
+     "logprob": -0.3336336314678192,
+     "top": [
+      [
+       16,
+       -0.3336336314678192
+      ]
+     ],
+     "tokens_cached": 105,
+     "prompt_tokens": 105
+    },
+    "b_solo": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.3247418701648712,
+     "top": [
+      [
+       17,
+       -0.3247418701648712
+      ]
+     ],
+     "tokens_cached": 103,
+     "prompt_tokens": 103
+    },
+    "a_paired_status": 200,
+    "a_paired": {
+     "id": 16,
+     "token": "1",
+     "logprob": -0.3442802429199219,
+     "top": [
+      [
+       16,
+       -0.3442802429199219
+      ]
+     ],
+     "tokens_cached": 105,
+     "prompt_tokens": 105
+    },
+    "b_paired_status": 200,
+    "b_paired": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.36787861585617065,
+     "top": [
+      [
+       17,
+       -0.36787861585617065
+      ]
+     ],
+     "tokens_cached": 103,
+     "prompt_tokens": 103
+    },
+    "a_changed_lp": true,
+    "a_changed_token": false,
+    "b_changed_lp": true
+   },
+   {
+    "length_target": 96,
+    "a_tokens": 105,
+    "a_solo": {
+     "id": 16,
+     "token": "1",
+     "logprob": -0.3336336314678192,
+     "top": [
+      [
+       16,
+       -0.3336336314678192
+      ]
+     ],
+     "tokens_cached": 105,
+     "prompt_tokens": 105
+    },
+    "a_paired": {
+     "id": 16,
+     "token": "1",
+     "logprob": -0.2184988409280777,
+     "top": [
+      [
+       16,
+       -0.2184988409280777
+      ]
+     ],
+     "tokens_cached": 105,
+     "prompt_tokens": 105
+    },
+    "a_paired_status": 200,
+    "a_changed_lp": true,
+    "a_changed_token": false
+   },
+   {
+    "length_target": 128,
+    "a_tokens": 132,
+    "b_tokens": 134,
+    "a_solo": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.34116145968437195,
+     "top": [
+      [
+       17,
+       -0.34116145968437195
+      ]
+     ],
+     "tokens_cached": 132,
+     "prompt_tokens": 132
+    },
+    "b_solo": {
+     "id": 18,
+     "token": "3",
+     "logprob": -0.8067663908004761,
+     "top": [
+      [
+       18,
+       -0.8067663908004761
+      ]
+     ],
+     "tokens_cached": 134,
+     "prompt_tokens": 134
+    },
+    "a_paired_status": 200,
+    "a_paired": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.33588066697120667,
+     "top": [
+      [
+       17,
+       -0.33588066697120667
+      ]
+     ],
+     "tokens_cached": 132,
+     "prompt_tokens": 132
+    },
+    "b_paired_status": 200,
+    "b_paired": {
+     "id": 18,
+     "token": "3",
+     "logprob": -0.9918097853660583,
+     "top": [
+      [
+       18,
+       -0.9918097853660583
+      ]
+     ],
+     "tokens_cached": 134,
+     "prompt_tokens": 134
+    },
+    "a_changed_lp": true,
+    "a_changed_token": false,
+    "b_changed_lp": true
+   },
+   {
+    "length_target": 128,
+    "a_tokens": 132,
+    "a_solo": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.34116145968437195,
+     "top": [
+      [
+       17,
+       -0.34116145968437195
+      ]
+     ],
+     "tokens_cached": 132,
+     "prompt_tokens": 132
+    },
+    "a_paired": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.33133503794670105,
+     "top": [
+      [
+       17,
+       -0.33133503794670105
+      ]
+     ],
+     "tokens_cached": 132,
+     "prompt_tokens": 132
+    },
+    "a_paired_status": 200,
+    "a_changed_lp": true,
+    "a_changed_token": false
+   },
+   {
+    "length_target": 160,
+    "a_tokens": 172,
+    "b_tokens": 174,
+    "a_solo": {
+     "id": 5561,
+     "token": " Item",
+     "logprob": -0.8462017774581909,
+     "top": [
+      [
+       5561,
+       -0.8462017774581909
+      ]
+     ],
+     "tokens_cached": 172,
+     "prompt_tokens": 172
+    },
+    "b_solo": {
+     "id": 18,
+     "token": "3",
+     "logprob": -0.4625221788883209,
+     "top": [
+      [
+       18,
+       -0.4625221788883209
+      ]
+     ],
+     "tokens_cached": 174,
+     "prompt_tokens": 174
+    },
+    "a_paired_status": 200,
+    "a_paired": {
+     "id": 5561,
+     "token": " Item",
+     "logprob": -0.9177554845809937,
+     "top": [
+      [
+       5561,
+       -0.9177554845809937
+      ]
+     ],
+     "tokens_cached": 172,
+     "prompt_tokens": 172
+    },
+    "b_paired_status": 200,
+    "b_paired": {
+     "id": 18,
+     "token": "3",
+     "logprob": -0.44954001903533936,
+     "top": [
+      [
+       18,
+       -0.44954001903533936
+      ]
+     ],
+     "tokens_cached": 174,
+     "prompt_tokens": 174
+    },
+    "a_changed_lp": true,
+    "a_changed_token": false,
+    "b_changed_lp": true
+   },
+   {
+    "length_target": 160,
+    "a_tokens": 172,
+    "a_solo": {
+     "id": 5561,
+     "token": " Item",
+     "logprob": -0.8462017774581909,
+     "top": [
+      [
+       5561,
+       -0.8462017774581909
+      ]
+     ],
+     "tokens_cached": 172,
+     "prompt_tokens": 172
+    },
+    "a_paired": {
+     "id": 5561,
+     "token": " Item",
+     "logprob": -0.8417708277702332,
+     "top": [
+      [
+       5561,
+       -0.8417708277702332
+      ]
+     ],
+     "tokens_cached": 172,
+     "prompt_tokens": 172
+    },
+    "a_paired_status": 200,
+    "a_changed_lp": true,
+    "a_changed_token": false
+   },
+   {
+    "length_target": 192,
+    "a_tokens": 208,
+    "b_tokens": 194,
+    "a_solo": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.5133163928985596,
+     "top": [
+      [
+       17,
+       -0.5133163928985596
+      ]
+     ],
+     "tokens_cached": 208,
+     "prompt_tokens": 208
+    },
+    "b_solo": {
+     "id": 18,
+     "token": "3",
+     "logprob": -0.5275958180427551,
+     "top": [
+      [
+       18,
+       -0.5275958180427551
+      ]
+     ],
+     "tokens_cached": 194,
+     "prompt_tokens": 194
+    },
+    "a_paired_status": 200,
+    "a_paired": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.5289846062660217,
+     "top": [
+      [
+       17,
+       -0.5289846062660217
+      ]
+     ],
+     "tokens_cached": 208,
+     "prompt_tokens": 208
+    },
+    "b_paired_status": 200,
+    "b_paired": {
+     "id": 18,
+     "token": "3",
+     "logprob": -0.3172544836997986,
+     "top": [
+      [
+       18,
+       -0.3172544836997986
+      ]
+     ],
+     "tokens_cached": 194,
+     "prompt_tokens": 194
+    },
+    "a_changed_lp": true,
+    "a_changed_token": false,
+    "b_changed_lp": true
+   },
+   {
+    "length_target": 192,
+    "a_tokens": 208,
+    "a_solo": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.5133163928985596,
+     "top": [
+      [
+       17,
+       -0.5133163928985596
+      ]
+     ],
+     "tokens_cached": 208,
+     "prompt_tokens": 208
+    },
+    "a_paired": {
+     "id": 17,
+     "token": "2",
+     "logprob": -0.39517709612846375,
+     "top": [
+      [
+       17,
+       -0.39517709612846375
+      ]
+     ],
+     "tokens_cached": 208,
+     "prompt_tokens": 208
+    },
+    "a_paired_status": 200,
+    "a_changed_lp": true,
+    "a_changed_token": false
+   }
+  ],
+  "pairs_tested": 8,
+  "pairs_a_changed": 8
+ }
+}

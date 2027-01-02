@@ -1,0 +1,38 @@
+[
+  {
+    "sha": "d1cfc7eb8a067d540099d507fa5ce52e263942c6",
+    "filename": "ggml/src/ggml-cpu/tiled/tiled.cpp",
+    "status": "modified",
+    "additions": 3,
+    "deletions": 2,
+    "changes": 5,
+    "blob_url": "https://github.com/ggml-org/llama.cpp/blob/388d629c81cd10ab0e4497e11f36856bdcf6075b/ggml%2Fsrc%2Fggml-cpu%2Ftiled%2Ftiled.cpp",
+    "raw_url": "https://github.com/ggml-org/llama.cpp/raw/388d629c81cd10ab0e4497e11f36856bdcf6075b/ggml%2Fsrc%2Fggml-cpu%2Ftiled%2Ftiled.cpp",
+    "contents_url": "https://api.github.com/repos/ggml-org/llama.cpp/contents/ggml%2Fsrc%2Fggml-cpu%2Ftiled%2Ftiled.cpp?ref=388d629c81cd10ab0e4497e11f36856bdcf6075b",
+    "patch": "@@ -1241,8 +1241,9 @@ bool ggml_compute_forward_mul_mat_id_tiled(\n     if (!ggml_tiled_supported(dst)) {\n         return false;\n     }\n-    // profitability is per expert: the rows routed to this expert\n-    if (!ggml_tiled_min_batch(cne1)) {\n+    // use the average, cne1 depends on the other sequences in the batch\n+    const int64_t avg_rows = dst->src[2]->ne[0] * dst->src[2]->ne[1] / dst->src[0]->ne[2];\n+    if (!ggml_tiled_min_batch(avg_rows)) {\n         return false;\n     }\n     return ggml_tiled_matmul_type_dispatch(params, dst, expert_rows, cur_a, cne1, scratch);"
+  },
+  {
+    "sha": "626d9b5f9f22a5565919257abfcb44e83ebcc0e4",
+    "filename": "tests/CMakeLists.txt",
+    "status": "modified",
+    "additions": 1,
+    "deletions": 0,
+    "changes": 1,
+    "blob_url": "https://github.com/ggml-org/llama.cpp/blob/388d629c81cd10ab0e4497e11f36856bdcf6075b/tests%2FCMakeLists.txt",
+    "raw_url": "https://github.com/ggml-org/llama.cpp/raw/388d629c81cd10ab0e4497e11f36856bdcf6075b/tests%2FCMakeLists.txt",
+    "contents_url": "https://api.github.com/repos/ggml-org/llama.cpp/contents/tests%2FCMakeLists.txt?ref=388d629c81cd10ab0e4497e11f36856bdcf6075b",
+    "patch": "@@ -401,6 +401,7 @@ else()\n endif()\n \n llama_build_and_test(test-tiled-mulmat.cpp  LABEL \"main behavior backend\"  LINK ggml)\n+llama_test(test-tiled-mulmat NAME test-tiled-mulmat-isolation LABEL \"main behavior backend\" ARGS --isolation)\n llama_build_and_test(test-model-load-cancel.cpp LABEL \"model behavior\")\n llama_build_and_test(test-autorelease.cpp       LABEL \"model behavior\")\n llama_build_and_test(test-backend-sampler.cpp   LABEL \"model behavior backend\")"
+  },
+  {
+    "sha": "8c6151805e4aee2941f1663c4689cb1daa761a38",
+    "filename": "tests/test-tiled-mulmat.cpp",
+    "status": "modified",
+    "additions": 48,
+    "deletions": 2,
+    "changes": 50,
+    "blob_url": "https://github.com/ggml-org/llama.cpp/blob/388d629c81cd10ab0e4497e11f36856bdcf6075b/tests%2Ftest-tiled-mulmat.cpp",
+    "raw_url": "https://github.com/ggml-org/llama.cpp/raw/388d629c81cd10ab0e4497e11f36856bdcf6075b/tests%2Ftest-tiled-mulmat.cpp",
+    "contents_url": "https://api.github.com/repos/ggml-org/llama.cpp/contents/tests%2Ftest-tiled-mulmat.cpp?ref=388d629c81cd10ab0e4497e11f36856bdcf6075b",
+    "patch": "@@ -330,6 +330,44 @@ static void test_mul_mat_id(ggml_backend_t backend, int64_t K, int64_t R, int64_\n     free(as_ref); free(b_ref); free(ids); free(dst_ref); free(dst_tiled);\n }\n \n+// the output of a row must not depend on how many other rows go to the same expert\n+static void test_mul_mat_id_isolation(ggml_backend_t backend) {\n+    const int64_t K = 512, R = 256, n_experts = 4, batch = 16;\n+    float * a = gen_rand_f32(K * R * n_experts);\n+    float * b = gen_rand_f32(K * batch);\n+\n+    struct ggml_init_params ip = { 1024*1024, nullptr, true };\n+    struct ggml_context * ctx = ggml_init(ip);\n+    struct ggml_tensor * src0  = ggml_new_tensor_3d(ctx, GGML_TYPE_Q5_K, K, R, n_experts);\n+    struct ggml_tensor * src1  = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, K, 1, batch);\n+    struct ggml_tensor * ids_t = ggml_new_tensor_2d(ctx, GGML_TYPE_I32, 1, batch);\n+    struct ggml_tensor * dst   = ggml_mul_mat_id(ctx, src0, src1, ids_t);\n+    struct ggml_cgraph * gf    = ggml_new_graph(ctx);\n+    ggml_build_forward_expand(gf, dst);\n+    ggml_backend_buffer_t buf = ggml_backend_alloc_ctx_tensors(ctx, backend);\n+    fill_tensor(src0, a, R * n_experts, K, GGML_TYPE_Q5_K);\n+    fill_tensor(src1, b, batch, K, GGML_TYPE_F32);\n+\n+    float row0[2][R];\n+    for (int i = 0; i < 2; i++) {\n+        int32_t ids[batch];\n+        for (int64_t j = 0; j < batch; j++) {\n+            ids[j] = j < 7 + i ? 0 : 1; // 7, then 8 rows on expert 0\n+        }\n+        ggml_backend_tensor_set(ids_t, ids, 0, sizeof(ids));\n+        ggml_backend_graph_compute(backend, gf);\n+        ggml_backend_tensor_get(dst, row0[i], 0, sizeof(row0[i]));\n+    }\n+\n+    const bool ok = memcmp(row0[0], row0[1], sizeof(row0[0])) == 0;\n+    printf(\"TEST mul_mat_id isolation: %s\\n\", ok ? \"PASS\" : \"FAIL\");\n+    n_failed += !ok;\n+\n+    ggml_backend_buffer_free(buf);\n+    ggml_free(ctx);\n+    free(a); free(b);\n+}\n+\n static double time_graph_compute(ggml_backend_t backend, struct ggml_cgraph * gf) {\n #if defined(_WIN32)\n     // high-res timer; clock_gettime is not portable across Windows toolchains\n@@ -653,11 +691,14 @@ static void print_mmid_table(int64_t K, int64_t R, int64_t n_experts, int64_t k,\n int main(int argc, char ** argv) {\n     bool run_bench = false;\n     bool run_fuzz = false;\n+    bool run_isolation = false;\n     for (int i = 1; i < argc; ++i) {\n         if (strcmp(argv[i], \"--bench\") == 0) {\n             run_bench = true;\n         } else if (strcmp(argv[i], \"--fuzz\") == 0) {\n             run_fuzz = true;\n+        } else if (strcmp(argv[i], \"--isolation\") == 0) {\n+            run_isolation = true;\n         } else {\n             fprintf(stderr, \"error: unknown argument: %s\\n\", argv[i]);\n             return 1;\n@@ -667,10 +708,10 @@ int main(int argc, char ** argv) {\n     // Enable tiled MM, also force tiled MM even when unprofitable for benchmarks\n #if defined(_WIN32)\n     _putenv(\"GGML_CPU_TILED_MM=1\");\n-    _putenv(\"GGML_CPU_TILED_MM_FORCE=1\");\n+    _putenv(run_isolation ? \"GGML_CPU_TILED_MM_FORCE=0\" : \"GGML_CPU_TILED_MM_FORCE=1\");\n #else\n     setenv(\"GGML_CPU_TILED_MM\", \"1\", 1);\n-    setenv(\"GGML_CPU_TILED_MM_FORCE\", \"1\", 1);\n+    setenv(\"GGML_CPU_TILED_MM_FORCE\", run_isolation ? \"0\" : \"1\", 1);\n #endif\n \n     ggml_backend_load_all();\n@@ -680,6 +721,11 @@ int main(int argc, char ** argv) {\n         return 1;\n     }\n     cpu_set_n_threads(backend, 8);\n+    if (run_isolation) {\n+        test_mul_mat_id_isolation(backend);\n+        ggml_backend_free(backend);\n+        return n_failed ? 1 : 0;\n+    }\n     // base case, smoke each quant type\n     test_matmul(backend, 256, 512, 256, GGML_TYPE_Q6_K);\n     test_matmul(backend, 256, 512, 256, GGML_TYPE_Q5_K);"
+  }
+]

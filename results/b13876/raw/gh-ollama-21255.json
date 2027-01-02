@@ -1,0 +1,87 @@
+{
+  "url": "https://api.github.com/repos/ollama/ollama/issues/21255",
+  "repository_url": "https://api.github.com/repos/ollama/ollama",
+  "labels_url": "https://api.github.com/repos/ollama/ollama/issues/21255/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ollama/ollama/issues/21255/comments",
+  "events_url": "https://api.github.com/repos/ollama/ollama/issues/21255/events",
+  "html_url": "https://github.com/ollama/ollama/issues/21255",
+  "id": 7449069803,
+  "node_id": "I_kwDOJ0Z1Ps8AAAABu__I6w",
+  "number": 21255,
+  "title": "model/parsers: LagunaParser flushes <tool_call> as plain text when a non-final chunk ends with '<'",
+  "user": {
+    "login": "nakanoh",
+    "id": 548145,
+    "node_id": "MDQ6VXNlcjU0ODE0NQ==",
+    "avatar_url": "https://avatars.githubusercontent.com/u/548145?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/nakanoh",
+    "html_url": "https://github.com/nakanoh",
+    "followers_url": "https://api.github.com/users/nakanoh/followers",
+    "following_url": "https://api.github.com/users/nakanoh/following{/other_user}",
+    "gists_url": "https://api.github.com/users/nakanoh/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/nakanoh/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/nakanoh/subscriptions",
+    "organizations_url": "https://api.github.com/users/nakanoh/orgs",
+    "repos_url": "https://api.github.com/users/nakanoh/repos",
+    "events_url": "https://api.github.com/users/nakanoh/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/nakanoh/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2027-01-02T13:10:53Z",
+  "updated_at": "2027-01-02T13:10:53Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### Describe the bug\n\nIn `model/parsers/laguna.go`, `LagunaParser.consumeContent` checks `overlap(acc, lagunaThinkingOpenTag)` and flushes `acc[:len(acc)-overlapLen]` as plain text `content` **before** checking for complete `<tool_call>`, `</think>`, `<user>`, or standalone JSON tool calls (lines 236–244):\n\n```go\n\tif p.thinkingEnabled || p.thinkingSuppressed {\n\t\tif idx := strings.Index(acc, lagunaThinkingOpenTag); idx != -1 {\n\t\t\t...\n\t\t}\n\t\tif !done {\n\t\t\toverlapLen := overlap(acc, lagunaThinkingOpenTag)\n\t\t\tif overlapLen > 0 && overlapLen < len(acc) {\n\t\t\t\tcontent := acc[:len(acc)-overlapLen]\n\t\t\t\tp.buffer.Reset()\n\t\t\t\tp.buffer.WriteString(acc[len(acc)-overlapLen:])\n\t\t\t\treturn content != \"\", content, nil, nil\n\t\t\t}\n\t\t}\n\t}\n```\n\nBecause `Init` sets `p.thinkingSuppressed = !p.thinkingEnabled`, `p.thinkingEnabled || p.thinkingSuppressed` is always `true`. Since `\"<\"` is a prefix of `\"<think>\"`, any non-final chunk in content state that contains `<tool_call>` and ends with `\"<\"` (for example, `\"<tool_call>get_weather\\n<\"` followed by `\"arg_key>location</arg_key>\\n<arg_value>Paris</arg_value>\\n</tool_call>\"`) prematurely flushes the `<tool_call>` tag into `content`, dropping the tool call and leaking raw markup.\n\nThe bottom of `consumeContent` (lines 309–321) already computes `overlap(acc, lagunaThinkingOpenTag)` after full-tag matching, so the early flush block at lines 236–244 is redundant and misplaced.\n\n### Expected behavior\n\nComplete `<tool_call>` tags in the buffer should be matched before holding back or flushing trailing partial-tag overlaps, so the chunk sequence above parses the `get_weather` tool call with `location = \"Paris\"` and returns empty `content`.\n\nA minimal fix with a regression test is already verified locally; opening the linked PR now.\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ollama/ollama/issues/21255/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ollama/ollama/issues/21255/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

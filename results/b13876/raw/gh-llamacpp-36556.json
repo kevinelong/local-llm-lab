@@ -1,0 +1,99 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36556",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36556/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36556/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36556/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/pull/36556",
+  "id": 7443038582,
+  "node_id": "PR_kwDOJH_K4M8AAAABcPgXvw",
+  "number": 36556,
+  "title": "ggml-cpu : use average rows per expert for tiled MUL_MAT_ID",
+  "user": {
+    "login": "adilalperenciftci",
+    "id": 134228585,
+    "node_id": "U_kgDOCAAqaQ",
+    "avatar_url": "https://avatars.githubusercontent.com/u/134228585?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/adilalperenciftci",
+    "html_url": "https://github.com/adilalperenciftci",
+    "followers_url": "https://api.github.com/users/adilalperenciftci/followers",
+    "following_url": "https://api.github.com/users/adilalperenciftci/following{/other_user}",
+    "gists_url": "https://api.github.com/users/adilalperenciftci/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/adilalperenciftci/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/adilalperenciftci/subscriptions",
+    "organizations_url": "https://api.github.com/users/adilalperenciftci/orgs",
+    "repos_url": "https://api.github.com/users/adilalperenciftci/repos",
+    "events_url": "https://api.github.com/users/adilalperenciftci/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/adilalperenciftci/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 5322060471,
+      "node_id": "LA_kwDOJH_K4M8AAAABPTgytw",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/testing",
+      "name": "testing",
+      "color": "ADC44A",
+      "default": false,
+      "description": "Everything test related",
+      "archived_at": null,
+      "archived_by": null
+    },
+    {
+      "id": 6936698676,
+      "node_id": "LA_kwDOJH_K4M8AAAABnXWfNA",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/ggml",
+      "name": "ggml",
+      "color": "062CC3",
+      "default": false,
+      "description": "changes relating to the ggml tensor library for machine learning",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2027-01-02T04:50:19Z",
+  "updated_at": "2027-01-02T06:25:27Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "active_lock_reason": null,
+  "draft": false,
+  "pull_request": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/pulls/36556",
+    "html_url": "https://github.com/ggml-org/llama.cpp/pull/36556",
+    "diff_url": "https://github.com/ggml-org/llama.cpp/pull/36556.diff",
+    "patch_url": "https://github.com/ggml-org/llama.cpp/pull/36556.patch",
+    "merged_at": null
+  },
+  "body": "### Name and Version\n\ncommit 2dfe4b4aae1dbb0a23d72d780fe470e8ea7968ee, built from source\nMSVC 19.44 and Clang 23.1.7, Windows x64, Release, GGML_NATIVE=ON, CPU only\nSame check is still there on master af9545a\n\n### Operating systems\n\nWindows\n\n### Which llama.cpp modules do you know to be affected?\n\nlibllama (core library), llama-server\n\n### Problem description & steps to reproduce\n\nSlot 0's logprobs change depending on slot 1's prompt when two `llama-server` slots share a CPU batch on an MoE model. `ggml_tiled_min_batch(cne1)` in `ggml/src/ggml-cpu/tiled/tiled.cpp` causes this: at 8 routed rows for an expert, `ggml` switches to the tiled path, and slot 1 adds to that count.\n\nI tested Granite 3.1 1B A400M (Q5_K_M) on 24 prompt pairs. Both MSVC and Clang builds differed in 24/24 pairs unpatched, and changing the check to average rows per expert dropped both to 0/24. Default server settings on unpatched MSVC gave 24/24 too. With the patch, 16-64 token prompts are about 8-19% slower, and 128 tokens and up stay under 5% (16-token runs were noisy). The reply text changed in 17/24 pairs on MSVC and 12/24 on Clang (0/24 on both with the patch): on the same prompt, output went from \"her her her\" to \"she she she\".\n\nThis only tells two known prompts apart. I haven't tested other models, GPU backends, or real traffic, and at 64 tokens repeated runs with the same input did not stay constant. #35857 is about timing, and here the logprobs themselves change. The zip below has the repro script and patches.\n\n<details>\n<summary>Commands</summary>\n\n```powershell\ngit clone https://github.com/ggml-org/llama.cpp.git llama.cpp\ngit -C .\\llama.cpp checkout 2dfe4b4aae1dbb0a23d72d780fe470e8ea7968ee\npy -3.13 -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install -r .\\llama.cpp\\requirements\\requirements-convert_hf_to_gguf.txt huggingface_hub\n& .\\.venv\\Scripts\\hf.exe download ibm-granite/granite-3.1-1b-a400m-base --revision 408b6e90baab8cf24f4aa9f8e19703ffa0a53b29 --local-dir .\\granite\n& .\\.venv\\Scripts\\python.exe .\\llama.cpp\\convert_hf_to_gguf.py .\\granite --outtype f16 --outfile .\\granite-f16.gguf\ncmake -S .\\llama.cpp -B .\\build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_EXAMPLES=ON -DGGML_NATIVE=ON\ncmake --build .\\build --config Release --target llama-server llama-quantize -j 8\n& .\\build\\bin\\llama-quantize.exe .\\granite-f16.gguf .\\granite-q5-k-m.gguf Q5_K_M 8\n& .\\build\\bin\\llama-server.exe --offline -m .\\granite-q5-k-m.gguf --host 127.0.0.1 --port 8080 --threads 8 --threads-batch 8 --threads-http 2\n\n# second terminal\npython proof_two_requests.py --url http://127.0.0.1:8080\n\n# patched build\ngit -C .\\llama.cpp apply ..\\repro-2dfe4b4.patch\ncmake --build .\\build --config Release --target llama-server -j 8\n```\n\n</details>\n\n[llama-slot-logprobs-repro.zip](https://github.com/user-attachments/files/37093655/llama-slot-logprobs-repro.zip)\n\n### Relevant log output\n\n```console\nunpatched:\nprompt A in slot 1: same slot 0 logprobs in 10/10 runs\nprompt B in slot 1: same slot 0 logprobs in 10/10 runs\nslot 0 logprobs, A vs B: different\n\npatched:\nprompt A in slot 1: same slot 0 logprobs in 10/10 runs\nprompt B in slot 1: same slot 0 logprobs in 10/10 runs\nslot 0 logprobs, A vs B: same\n```",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36556/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36556/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null
+}

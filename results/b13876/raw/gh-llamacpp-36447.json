@@ -1,0 +1,97 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36447",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36447/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36447/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36447/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/issues/36447",
+  "id": 7416505291,
+  "node_id": "I_kwDOJH_K4M8AAAABug7jyw",
+  "number": 36447,
+  "title": "Security Report: Unfiltered Client JSON Passthrough in `oaicompat_chat_params_parse` Allows Operator-Default Overrides (`sec-passthrough-llama-params`)",
+  "user": {
+    "login": "CarlosAndresRamirez",
+    "id": 12427869,
+    "node_id": "MDQ6VXNlcjEyNDI3ODY5",
+    "avatar_url": "https://avatars.githubusercontent.com/u/12427869?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/CarlosAndresRamirez",
+    "html_url": "https://github.com/CarlosAndresRamirez",
+    "followers_url": "https://api.github.com/users/CarlosAndresRamirez/followers",
+    "following_url": "https://api.github.com/users/CarlosAndresRamirez/following{/other_user}",
+    "gists_url": "https://api.github.com/users/CarlosAndresRamirez/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/CarlosAndresRamirez/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/CarlosAndresRamirez/subscriptions",
+    "organizations_url": "https://api.github.com/users/CarlosAndresRamirez/orgs",
+    "repos_url": "https://api.github.com/users/CarlosAndresRamirez/repos",
+    "events_url": "https://api.github.com/users/CarlosAndresRamirez/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/CarlosAndresRamirez/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 6140422687,
+      "node_id": "LA_kwDOJH_K4M8AAAABbf9qHw",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/bug-unconfirmed",
+      "name": "bug-unconfirmed",
+      "color": "FEF2C0",
+      "default": false,
+      "description": "",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 1,
+  "created_at": "2026-12-31T18:53:51Z",
+  "updated_at": "2027-01-01T07:24:31Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "**Note:** This has been discovered as part of academic research. Manually triaged, PoC attached.\n\n### Name and Version\n\n- **Repository / Version:** `llama.cpp` `1.2.0-dev` (commit `7b923e60a`, `ggml` `1.3.0`)\n\n### Operating systems\n\nLinux\n\n### GGML backends\n\nCPU\n\n### Hardware\n\nx86-64\n\n### Relevant log output\n\n\n## Environment\n- **Repository / Version:** `llama.cpp` `1.2.0-dev` (commit `7b923e60a`, `ggml` `1.3.0`)\n- **OS / Kernel:** Linux `x86_64` (`6.12.9_1 #1 SMP PREEMPT_DYNAMIC`)\n- **Compiler / Build:** `g++ (GCC) 14.2.1 20250405`, `cmake 4.2.2`, `Release` build\n- **Affected GGML Backends:** **All backends** (CPU, CUDA, Metal, Vulkan, ROCm, SYCL, etc.) — the issue is in HTTP/JSON request parsing and task parameter evaluation in `tools/server/` prior to backend execution.\n- **GGML Backends Tested:** CPU (`ggml-cpu`, `-march=native`)\n- **Models Used:** `llama.cpp/models/ggml-vocab-llama-bpe.gguf` (`vocab_only = true`, 128,256-token Llama BPE vocab; no full weights required to reproduce parameter parsing and schema evaluation).\n\n---\n\n## Problem Description\n\nIn `tools/server/server-common.cpp` (`oaicompat_chat_params_parse`, lines 1743–1760), all unmapped keys from a client-supplied OpenAI-compatible JSON request `body` are copied directly into `llama_params` without an allowlist:\n\n```cpp\nfor (const auto & item : body.items()) {\n    // Exception: if \"n_predict\" is present, we overwrite the value specified earlier by \"max_tokens\"\n    if (!llama_params.contains(item.key()) || item.key() == \"n_predict\") {\n        llama_params[item.key()] = item.value();\n    }\n}\n```\n\nOnly `grammar_lazy`, `grammar_triggers`, and `preserved_tokens` (and conditionally `grammar`/`json_schema` when the chat session defines a grammar) are erased afterward.\n\nDownstream, `handle_completions_impl()` (`tools/server/server-context.cpp:5391-5400`) passes `llama_params` directly into `server_schema::eval_llama_cmpl_schema()` (`tools/server/server-schema.cpp:493-522`) and reads `id_slot` directly from `data`. In `launch_slot_with_task()` (`tools/server/server-context.cpp:2104`), per-request `task.params.n_predict` unconditionally overrides operator CLI defaults:\n\n```cpp\nslot.n_predict_max = task.params.n_predict != -1 ? task.params.n_predict : params_base.n_predict;\n```\n\nNo fail-closed allowlist or operator ceiling exists on OpenAI-compatible endpoints. The same passthrough loop also exists in `oaicompat_completion_params_parse` (`tools/server/server-common.cpp:1307-1308`).\n\n---\n\n## Impact and Scope\n\n### Affected Endpoints\nAll endpoints routed through `oaicompat_chat_params_parse` and `handle_completions_impl`:\n- `/v1/chat/completions` (`post_chat_completions`)\n- `/v1/responses` (`post_responses_oai`)\n- `/v1/messages` (`post_anthropic_messages`)\n- `/v1/audio/transcriptions` (`post_transcriptions_oai`)\n- `/v1/completions` (via `oaicompat_completion_params_parse`)\n\n### Security & Operational Impact\n- **Worst-Case Impact (Slot Exhaustion / DoS):** Any client able to reach an OAI endpoint can bypass an operator-configured `--n-predict` ceiling by sending `\"n_predict\": 2147483647` together with `\"ignore_eos\": true`. Because `slot.n_predict_max` takes the client value and EOG tokens are suppressed via `logit_bias`, a single request can hold a server slot indefinitely until context/timeout exhaustion.\n- **Multi-Tenant Interference & Cache Eviction:** Clients can pin specific slots (`\"id_slot\": 0`), disable/alter KV cache reuse (`\"cache_prompt\": false`, `\"n_cache_reuse\"`), or override loaded LoRA adapter scales (`\"lora\"`), which triggers `slot.prompt.clear()` and evicts other tenants' cached KV state.\n- **Debug / Internal Information Exposure:** Clients can pass `\"verbose\": true` (and `\"return_tokens\": true`) to receive the `__verbose` response object containing the rendered prompt and internal generation metadata even when the server was started with default verbosity (`0`).\n- **Sampling & Backend Execution Override:** Clients can alter internal execution modes (`\"backend_sampling\": true`, `\"mirostat\"`, `\"samplers\"`, `\"logit_bias\"`, `\"reasoning_control\"`).\n- **Non-Impact (Verified Mitigations):** Does **not** bypass API-key authentication (`middleware_validate_api_key` in `tools/server/server-http.cpp:347-375` runs before route handlers). `n_cmpl` is hard-clamped to `[1, params_base.n_parallel]`, and `dry_sequence_breakers` is capped at `LLAMA_DRY_MAX_SEQ_BREAKERS`. Unknown keys are silently ignored rather than rejected with `400`.\n\n---\n\n## Reproduction Steps\n\nFrom the workspace root (full build & compile instructions in `README.md`):\n\n1. Build `llama-server` / `libserver-context.a` in `llama.cpp/build-verify`.\n2. Compile `verify_passthrough.cpp` linking `libserver-context.a`, `libllama-common.so`, `libllama.so`, and `libggml*.so`.\n3. Run the harness against the in-repo vocab-only GGUF:\n   ```bash\n   ./sec-passthrough-llama-params/verify_passthrough \\\n     llama.cpp/models/ggml-vocab-llama-bpe.gguf\n   ```\n\nThe harness sets operator defaults (`n_predict = 8`, `verbosity = 0`, `mirostat = 0`, `backend_sampling = false`, `ignore_eos = false`, `cache_prompt = true`) and submits an OAI `/v1/chat/completions`-style payload with `\"max_tokens\": 8` plus `llama.cpp`-specific overrides (`n_predict: 1000`, `ignore_eos: true`, `mirostat: 2`, `backend_sampling: true`, `verbose: true`, `id_slot: 0`, `cache_prompt: false`, `return_tokens: true`, `grammar_lazy: true`, `unknown_key: \"should_be_ignored\"`).\n\n---\n\n## Output Obtained During Triage\n\nCaptured in `verify_passthrough_output.json`:\n\n```json\n{\n  \"vocab_model\": \"llama.cpp/models/ggml-vocab-llama-bpe.gguf\",\n  \"operator_defaults\": {\n    \"n_predict\": 8,\n    \"verbosity\": 0,\n    \"mirostat\": 0,\n    \"backend_sampling\": false,\n    \"ignore_eos\": false,\n    \"cache_prompt\": true\n  },\n  \"passthrough_keys_in_llama_params\": {\n    \"n_predict_present\": true,\n    \"n_predict_value\": 1000,\n    \"ignore_eos_present\": true,\n    \"mirostat_present\": true,\n    \"backend_sampling_present\": true,\n    \"verbose_present\": true,\n    \"id_slot_present\": true,\n    \"cache_prompt_present\": true,\n    \"return_tokens_present\": true,\n    \"grammar_lazy_erased\": true,\n    \"unknown_key_passed_through\": true\n  },\n  \"effective_task_params_after_schema_and_session\": {\n    \"task_n_predict\": 1000,\n    \"slot_n_predict_max\": 1000,\n    \"ignore_eos\": true,\n    \"logit_bias_eog_added\": true,\n    \"mirostat\": 2,\n    \"backend_sampling\": true,\n    \"verbose\": true,\n    \"id_slot\": 0,\n    \"cache_prompt\": false,\n    \"return_tokens\": true\n  }\n}\n```\n\n---\n\n## Proposed Fix\n\nBecause existing unit tests (e.g., `test_verbose_debug` and `id_slot: 0` in `tools/server/tests/unit/test_chat_completion.py`) rely on `llama.cpp` extensions on OAI endpoints, remediation should combine backward-compatible defense-in-depth with an opt-in strict mode:\n\n1. **Enforce Operator `n_predict` Ceiling (`launch_slot_with_task` / `eval_llama_cmpl_schema`):**\n   When `params_base.n_predict > 0`, clamp per-request `n_predict` (including `max_tokens` / `max_completion_tokens`) to `std::min(task.params.n_predict, params_base.n_predict)` instead of allowing client requests to exceed the operator's `--n-predict` limit.\n2. **Add Fail-Closed Strict OAI Mode (e.g., `--oai-strict-params`):**\n   Replace the `body.items()` passthrough loop in `oaicompat_chat_params_parse` (and `oaicompat_completion_params_parse`) with an explicit allowlist of OpenAI-compatible fields when enabled, returning HTTP `400` (`ERROR_TYPE_INVALID_REQUEST`) on unknown or `llama.cpp`-internal keys.\n3. **Gate Sensitive Per-Request Overrides:**\n   Restrict `verbose`, `id_slot`, `ignore_eos`, `lora`, and `backend_sampling` on OAI endpoints behind explicit operator opt-in flags in multi-tenant deployments.\n4. **Regression Tests:**\n   Add tests in `tools/server/tests/unit/test_security.py` verifying `--n-predict` ceiling enforcement under `n_predict` + `ignore_eos`, and `400` rejection of non-allowlisted keys in strict mode.\n\n---\n**Research Context:** Reported as part of ongoing research on software quality and security, applying a human–agent psychology and oversight framework to defect prediction.\n\nCarlos Andres Ramirez — [Cybersecurity and human–agent psychology Researcher](https://carlos.engineer/)\n\n---\n\n[sec-passthrough-llama-params.tar.gz](https://github.com/user-attachments/files/37061792/sec-passthrough-llama-params.tar.gz)",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36447/reactions",
+    "total_count": 1,
+    "+1": 1,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36447/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

@@ -5,8 +5,76 @@ Started: 2027-01-02 10:29
 
 ## What this turn changed
 
+- results/tool-probes-b13876.json: 11 probe items on build b13876 with model
+  Qwen4-35B-A3B-Q4_K_M, each with an outcome and evidence paths.
+- results/b13876/probe_main.py, results/b13876/probe_crossslot.py: probe drivers.
+- results/b13876/raw/probes/*: raw HTTP/SSE/log evidence; results/b13876/raw/*:
+  fetched GitHub issue bodies and b13876 source slices (server-common.cpp,
+  tiled.cpp, llguidance.cpp, sampling.cpp, PR #36556 diff).
+- docs/evidence/tool-call-grammar-determinism-probes-b13876.md: verdict, table,
+  commands, caveat.
+- tools/gate-tool-probes-13876.py unchanged (already present at base); exit 0.
+
 ## What was measured
+
+Build b13876 (commit 6ea86e841; llama-b13876-bin-win-cuda-13.5-x64.zip sha256
+83a8d1fc...) with Qwen4-35B-A3B-Q4_K_M on RTX 5070, Windows 10.0.26300.
+
+Observed on b13876:
+- #36476: 1e-5 -> {"lr":1e-0}; 175928847299117063 -> {"user_id":1759288472991170}.
+- #36597: logit_bias forcing <|im_end|> (id 248046) at the first position while
+  the prompt is inside an open think block -> HTTP 200, finish_reason stop,
+  content "", no reasoning_content, 1 token; control has reasoning + content.
+  Same with reasoning_budget_tokens 131072.
+- #36442: enable_thinking null -> 200 thinking ON; "yes" -> 400; 1/0/[] -> 500
+  from Jinja; {} -> 500 filter error. reasoning_effort none + kwarg
+  enable_thinking true -> "Reasoning effort is set to high", thinking ON.
+- #36447: verbose true returns __verbose + prompt at operator verbosity 0;
+  n_predict 24 overrides max_tokens 4; operator -n 8 bypassed (max_tokens 24 ->
+  24 tokens, n_predict 24 -> 24 tokens, no limit -> 8 tokens).
+- #36503: Qwen4-35B-A3B-Q4_K_M shard 3 blk.1.ple_conv1d.weight is BF16; b13876
+  CUDA logs "direct depthwise conv not supported, set to disabled".
+- #36555: --cpu-moe -np 2, slot 0 first-token logprob changed in 8/8 paired
+  trials vs identical solo (solo repeat bit-identical); log shows both slots in
+  one batch. -ngl 0 CPU-only also 5/5, including 1-token prompts (below the
+  8-row tiled threshold) -> dependency is broader than #36555's tiled mechanism;
+  #36556 open, unpatched in b13876.
+
+Not applicable:
+- #36587: CUDA-only release, no ggml-vulkan.dll, --list-devices CUDA0 only.
+- #36481: LLAMA_LLGUIDANCE=OFF build; %llguidance grammar -> HTTP 400.
+- #21255 / #21259: Ollama-only (LagunaParser / agent retry); installed Ollama
+  0.40.22; equivalent streaming tool-call probe on b13876 clean (23 SSE chunks,
+  8 arg deltas, no markup leak).
+
+Gates: python tools/gate-tool-probes-13876.py -> exit 0;
+python tools/check-docs.py --root . -> exit 0.
+Gates/memory: 33.15 GiB physical free, commit 3.95 used of 8.5 pagefile +
+63.46 RAM, GPU 1332 MiB idle, Ollama idle (ps empty), one llama-server at a time,
+no download; servers stopped after probes.
 
 ## Not done, and why
 
+- Natural (unforced) #36597 reproduction on Qwen3.8-27B not attempted: the
+  report needed 16K-33K generated tokens (7/9 requests); Qwen3.8-27B Q4_K_M on
+  this 12 GB card ran at ~0.7 tok/s, so the deterministic logit_bias probe was
+  used instead. Qwen4-35B-A3B was used for the EOG probe.
+- 24-pair cross-slot sweep as in #36555 not run; 8 paired trials on 4 prompt
+  sizes plus 5 CPU-only cases were enough to observe it. The CPU-only 1-token
+  case shows an extra batch-shape dependency not explained by #36556.
+- no LLGuidance-ON build and no Vulkan build available without a download/build
+  (out of scope for "no download").
+
 ## What is now fragile
+
+- #36555/#36556: cross-slot logprob differences on b13876 appear even at 1
+  token/slot, so any determinism claim needs -np 1 or a fixed slot batch; do not
+  attribute the full effect to the tiled MoE threshold alone.
+- #36597: an empty content with finish_reason stop is still what the server
+  emits when EOG lands before the think close tag; treat empty content as a
+  failure in harness/agent parsers.
+- #36447: OAI endpoints accept llama.cpp-internal keys (verbose, n_predict,
+  id_slot, ignore_eos, ...) from any client; do not expose llama-server OAI
+  endpoints without an operator ceiling/proxy.
+- #36503: our Qwen4-35B-A3B-Q4_K_M pack has BF16 ple_conv1d, so CUDA runs log
+  the disabled direct-depthwise-conv warning on every start.

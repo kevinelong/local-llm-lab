@@ -1,0 +1,78 @@
+{
+  "url": "https://api.github.com/repos/ollama/ollama/issues/21259",
+  "repository_url": "https://api.github.com/repos/ollama/ollama",
+  "labels_url": "https://api.github.com/repos/ollama/ollama/issues/21259/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ollama/ollama/issues/21259/comments",
+  "events_url": "https://api.github.com/repos/ollama/ollama/issues/21259/events",
+  "html_url": "https://github.com/ollama/ollama/pull/21259",
+  "id": 7449922396,
+  "node_id": "PR_kwDOJ0Z1Ps8AAAABcU0kZA",
+  "number": 21259,
+  "title": "agent: stop retrying malformed tool calls after two corrections",
+  "user": {
+    "login": "Crpdim",
+    "id": 68361516,
+    "node_id": "MDQ6VXNlcjY4MzYxNTE2",
+    "avatar_url": "https://avatars.githubusercontent.com/u/68361516?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Crpdim",
+    "html_url": "https://github.com/Crpdim",
+    "followers_url": "https://api.github.com/users/Crpdim/followers",
+    "following_url": "https://api.github.com/users/Crpdim/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Crpdim/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Crpdim/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Crpdim/subscriptions",
+    "organizations_url": "https://api.github.com/users/Crpdim/orgs",
+    "repos_url": "https://api.github.com/users/Crpdim/repos",
+    "events_url": "https://api.github.com/users/Crpdim/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Crpdim/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2027-01-02T14:11:19Z",
+  "updated_at": "2027-01-02T14:11:19Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "active_lock_reason": null,
+  "draft": false,
+  "pull_request": {
+    "url": "https://api.github.com/repos/ollama/ollama/pulls/21259",
+    "html_url": "https://github.com/ollama/ollama/pull/21259",
+    "diff_url": "https://github.com/ollama/ollama/pull/21259.diff",
+    "patch_url": "https://github.com/ollama/ollama/pull/21259.patch",
+    "merged_at": null
+  },
+  "body": "When a model keeps returning malformed tool calls, the agent asks it to correct the response twice. The next parse error still looks like a transient HTTP 500, so the agent can resend the same request three more times without giving the model any new information.\n\nKeep recognized tool-call parse errors out of the transient retry path. The third failure now reaches the caller. Rate limits and other server errors keep their retry budget.\n\nThe regression test uses parser errors from LFM2 and DeepSeek V4.1. On main, a fourth scripted response hides the error. With this change, both cases stop after three requests and emit no transient retry events.\n\nTested with `go test ./agent`, `go test -race ./agent` and `go vet ./agent`.\n\nDeveloped and tested with OpenAI Codex.\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ollama/ollama/issues/21259/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ollama/ollama/issues/21259/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null
+}
