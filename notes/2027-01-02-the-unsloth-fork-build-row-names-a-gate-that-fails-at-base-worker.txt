@@ -5,8 +5,32 @@ Started: 2027-01-02 09:14
 
 ## What this turn changed
 
+- Wrote `tools/gate-unsloth-fork-1226-1225-build.py`: fails until
+  `docs/evidence/unsloth-fork-1226-1225-build-and-two-runs.md` exists and
+  records fork commits eb281433431a (#1226) / df6cf77a2d21 (#1225), env
+  controls GGML_CUDA_SRC1_F16=0, GGML_CPU_SRC1_F16=0, GGML_CPU_DOT_ROWS=0,
+  LLAMA_MOE_CPU_MISS=1, the Qwen4-35B-A3B Q4_K_M pack name + 64-hex sha256,
+  and the readback terms (KLD, pp512, tg128, verdict).
+- `docs/rows/unsloth-fork-1226-1225-build-and-two-runs.json` acceptance now
+  opens with `python tools/gate-unsloth-fork-1226-1225-build.py must exit 0:
+  ...` and keeps the check-docs clause second.
+
 ## What was measured
+
+- `python tools/gate-unsloth-fork-1226-1225-build.py` at base: exit 1,
+  `gate: FAIL - docs/evidence/unsloth-fork-1226-1225-build-and-two-runs.md is missing`.
+- `python tools/check-row-acceptance-gate.py --row unsloth-fork-1226-1225-build-and-two-runs`: exit 0 (was exit 1 before the fix, naming check-docs.py).
+- `python tools/check-docs.py --root .`: exit 0 (375 markdown, 77 rows).
+- Planted fixtures (deleted at once): complete evidence -> gate exit 0;
+  commits-only evidence -> gate exit 1 listing the missing controls/terms.
 
 ## Not done, and why
 
+- No fork build or inference: this row is the acceptance-gate repair only;
+  the fork build row stays pending and gated on sanction.
+
 ## What is now fragile
+
+- The gate reads fixed paths under the repo root and matches lowercase
+  tokens; evidence wording must keep those exact switch strings and a full
+  sha256 hex digest for the staged pack.
