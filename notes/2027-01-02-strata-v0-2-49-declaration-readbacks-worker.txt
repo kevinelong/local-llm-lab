@@ -1,0 +1,12 @@
+# The Strata declaration (section 1b) records v0.2.49 with its in-window readbacks: Qwen4 long-context peaks, WDDM repack, ncx page-file, hy4 temp-0 variance, #12357 as the bump block - strata-v0-2-49-declaration-readbacks
+
+Task: strata-v0-2-49-declaration-readbacks
+Started: 2027-01-02 08:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
