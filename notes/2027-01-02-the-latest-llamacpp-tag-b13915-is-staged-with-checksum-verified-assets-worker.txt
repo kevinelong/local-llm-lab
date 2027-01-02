@@ -1,0 +1,12 @@
+# The latest stageable llama.cpp tag (>= b13915, the first carrying #36394 fused radix TOP_K) is staged under ai_bench with checksum-verified Windows CUDA assets - the-latest-llamacpp-tag-b13915-is-staged-with-checksum-verified-assets
+
+Task: the-latest-llamacpp-tag-b13915-is-staged-with-checksum-verified-assets
+Started: 2027-01-02 07:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
