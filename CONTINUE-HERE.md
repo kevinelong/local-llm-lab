@@ -65,6 +65,39 @@
   `results/muse-glimmer-true8gb-quantization-improvement-2027-01-01.json`. Needs desktop/TPU for
   the real BF16 + dkl-probe run.
 
+## 2027-01-02 desktop: Muse Glimmer 1.5 30B True-8GB quant improvement attempted on the RTX 5070, blocked
+
+- **Desktop baseline re-measured (llama.cpp b13876 commit `6ea86e841`, RTX 5070 12 GB, Windows)
+  against Unsloth Q8_0 gold logits (29,612,982,336 B, sha256 `3ecb6a11...`; gold WikiText-2
+  7.4042, gold holdout 3.0808):** WikiText-2 20x512 **PPL 9.8937 +/- 0.3772, mean KLD
+  0.382276, median KLD 0.144715, same top-p 76.863 %** (reproduces vendor 9.7481/0.3851/
+  0.1451/76.61 %); new disjoint multi-domain holdout 108x512 (`holdout-multidomain-20270102.txt`
+  sha256 `2aba2836...`, 55,296 tokens) **PPL 4.1871, mean KLD 0.344879, median KLD 0.095971,
+  top-p 80.850 %**. 32K q8_0 fit **9,307 used / 2,637 free MiB** (12,227 card; 9,317/2,627 after
+  28,701-token request); llama-bench **1,665.22 pp512 / 60.67 tg128**; 28K **1,484.19 pp /
+  46.21 tg**; 30-task battery **29/30** on desktop (`no_invention` run 1; laptop 2027-01-01 was
+  30/30).
+- **Six candidates from Unsloth Q8_0 (never from the GPTQ file) with Q8_0 imatrix over 81,920
+  mixed tokens** (`imatrix-q8-mixed-20270102.gguf` sha256 `20e91428...`) - all rejected on
+  WikiText-2: estimated scoring + sub-2-bit allowed (candA 8,048,670,784 B, PPL 10.501,
+  IQ1_S on all 52 attn_gate); vendor's exact type mix by 418 anchored overrides (candC
+  8,048,734,016 B, PPL 10.475, KLD 0.459/0.219/73.53 %, holdout 4.075/0.323/0.107/81.39 %);
+  vendor mix + diverse imatrix (candD PPL 10.508); **candE estimated scoring with
+  `--target-exclude IQ1_S,IQ1_M,Q1_0,TQ1_0,TQ2_0,PTQ1_0,Q2_0,Q2_K`** (8,048,687,424 B, sha256
+  `03be7bc1...`; best: WikiText-2 10.203/0.4027/0.1956/75.16 % - still worse on all four;
+  holdout **3.787/0.2380/0.0651/83.87 %** - better on all four); E + Q4_K output head +
+  ffn_down IQ2_XXS (candF 10.338/0.4410); E + baseline-precision K/V + 8 ffn_down IQ2_XXS
+  (candG 10.238/0.4036/0.1893/75.55 %, holdout 3.781/0.2341/0.0627/84.06 %).
+- **Why blocked:** llama.cpp imatrix-only quantize cannot beat the vendor full-Hessian GPTQ
+  file on WikiText-2 at the same byte budget (same type mix: 10.475 vs 9.894 = 5.9 % PPL
+  quantizer gap; best allocation narrows to +3.1 % PPL but median KLD still 0.196 vs 0.145).
+  `llama-imatrix --dkl-probe` skips every tensor whose source type is not F32/F16/BF16 (so
+  nothing is probed on Q8_0) and forces non-mmap full residency of a BF16/F16 source (51.9 GiB
+  vs ~15 GiB free commit, 63.46 GiB RAM) - `--target-scoring measured` infeasible here.
+  Outcome `blocked` written to result/evidence; gate exits 0; candidate E kept at
+  `D:/models/muse-glimmer-1.5-30b-improved/candE.gguf`; A/C/D/F/G deleted after recording.
+  **A resume needs a host with 96+ GB RAM for BF16 + dkl-probe, or a GPTQ/Hessian quantizer.**
+
 ## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (measured)
 
 - **Main RAM on this box: 15.65 GiB physical (16 GB), 7.51 GiB available at idle (52 % load),
