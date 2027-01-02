@@ -1,0 +1,12 @@
+# unslothai/llama.cpp #1226 (Qwen4 gate F16) and #1225 (CPU-expert Q4_K kernels) readbacks are recorded in the declaration with the fork build gated on sanction - unsloth-fork-readbacks-1226-1225
+
+Task: unsloth-fork-readbacks-1226-1225
+Started: 2027-01-02 08:01
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
