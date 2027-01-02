@@ -1,0 +1,12 @@
+# Isolate the intermittent CUDA 804 crash on -lm dio with --moe-cache-fit: why the context output buffer lands on CPU instead of CUDA_Host, and whether it is b13917-specific or Windows driver state - the-b13917-dio-crash-under-moe-cache-fit-is-isolated
+
+Task: the-b13917-dio-crash-under-moe-cache-fit-is-isolated
+Started: 2027-01-02 09:59
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
