@@ -1,5 +1,10 @@
 > **Laptop: blocked swarm row to run** `laptop-swarm-single-vs-planner-reviewer-2027-01-01` ->
 > `docs/LAPTOP-NEXT-STEPS-SWARM-2027-01-01.md` (step-by-step; request `docs/laptop-swarm-request-2027-01-01.md`).
+>
+> **Laptop: research notes, 2027-01-02** -> `docs/LAPTOP-RESEARCH-NOTES-2027-01-02.md` (b13895 to use;
+> `--moe-cache-fit` #36504 OOM at ~30K; stay Strata 0.1.97 for Qwen4-35B-A3B on the 8 GB 4060; no-download probes).
+> **AGENTS.md was rotated 2027-01-02**: entries before 2026-12-20 live in `docs/AGENTS-ARCHIVE-2026.md`
+> (1.44 MB -> 106 KB; it is loaded into every omp session here and had pushed the daily scan past 1M tokens).
 
 > **Laptop (8 GB VRAM RTX) — what to try:** `docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md`
 > § Recommendations - laptop (8 GB VRAM RTX), "Try in this order (updated 2026-12-29)".
