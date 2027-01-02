@@ -567,6 +567,46 @@ configs + llama-bench (pp512/tg128, 3 reps) + a chat sanity. Raw: `muse-glimmer-
 - Raw: `C:/Users/kevin/tools/llama-b13810/hostcache-logs/muse-glimmer-raw.json`; result row
   `results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json`.
 
+## b13917 vs b13810 at the pinned 32K recipe (2027-01-02)
+
+`b13917` (release 2027-01-02T15:23:24Z, commit `0ef1b2fa3`; both Windows CUDA 13.5 zips fetched and
+sha256-verified to the release digests: `f4aeb55a...` 231,858,124 B and `c2bf4cc2...` 426,314,199 B;
+extracted to `C:/Users/kevin/tools/llama-b13917/bin/`, `llama-cli --version` = build 13917) run on the
+pinned laptop recipe `--moe-cache-mib 1536 --moe-cache-host-mib 2560 -c 32768 -ctk q8_0 -ctv q8_0
+-b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap --jinja` against the same-session
+b13810 control. 2 builds x 3 interleaved rotated fresh-server rounds = 6 runs, one server at a time,
+short-512 + 28,214-token `/completion` requests (n_predict 128, temp 0, seed 1234, ignore_eos,
+cache_prompt off), 278 s total.
+
+| build | VRAM start used/free | short-512 pp | short-512 tg | 28K pp | 28K tg | start s |
+|---|---:|---:|---:|---:|---:|---:|
+| b13810 | 7,353 / 604 | 259.71 (sd 44.38) | 44.27 (sd 0.97) | 950.16 (sd 8.22) | 50.72 (sd 0.36) | 4.6-9.9 |
+| **b13917** | 7,353 / 604 | 252.15 (sd 35.79) | **50.10** (sd 2.49) | **1094.52** (sd 8.94) | **56.96** (sd 0.36) | 4.6-6.2 |
+| delta | same | -2.9 % (noise) | **+13.2 %** | **+15.2 %** | **+12.3 %** | |
+
+- **b13917 wins at depth on every round:** 28K prefill +15.19 % (950.16 -> 1094.52 tok/s) and decode
+  +12.30 % (50.72 -> 56.96 tok/s); short-512 decode +13.17 % (44.27 -> 50.10); short prompt eval is
+  noise (-2.9 %, ranges overlap).
+- **Fit is identical:** 7,353/604 MiB at start; CUDA0 model 5,018.82 MiB; KV 340 + 85 MiB; CUDA0
+  MoE cache 1,535.09 MiB; CUDA_Host cache 2,559.05 MiB; 5.91 GiB mmap host experts; warmup
+  1,815/1,815 slots in 0.56-0.60 s; no OOM/fallback/CUDA errors.
+- **Numerics drift, not a prompt bug:** b13810 short512 hash `883da2dd8796...` / long28214
+  `add7e1859db3...`; b13917 both requests `add7e1859db3...` (stable over rounds). The two prompts
+  are the same repeated filler (short is a prefix of long), so greedy output on the short prompt
+  moved to the long-prompt continuation under b13917's numerics changes (#36325 FA F16 accumulator
+  overflow, #34914, #36372). Chat smoke with `--jinja`: "Reply with exactly: OK" -> `OK` with
+  reasoning, finish stop, 16 completion / 27 prompt tokens.
+- **RAM after 28K:** b13917 physical available 1.07-1.19 GiB, commit available 1.11 GiB, commit
+  total 28.69-28.70 GiB; b13810 0.77-0.93 GiB, 1.21-1.26 GiB, 27.67-27.68 GiB (pagefile ~1 GiB
+  larger in the b13917 rounds; not a build allocation difference).
+- **Verdict:** b13917 is a straight-speed win for the pinned recipe with the same 604 MiB VRAM
+  headroom (+15 % prefill, +12 % decode at 28K). Not yet moved into the start script; the script
+  still points at b13810. Not re-tested: external VRAM holder / free-VRAM cliff, long multi-turn
+  sessions, `--moe-cache-fit`, KV q4_0.
+- Raw runs: `C:/Users/kevin/tools/llama-b13917/hostcache-logs/serve32k-build-ab-raw.json`;
+  script `C:/Users/kevin/tools/llama-b13917/serve32k-build-ab-run.py`; result
+  `results/b13917-hostcache-serve32k-ab-laptop-2027-01-02.json`.
+
 ## Files
 
 - This note: `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`.
@@ -582,3 +622,4 @@ configs + llama-bench (pp512/tg128, 3 reps) + a chat sanity. Raw: `muse-glimmer-
 - Laptop 32K serve 1536+3072 with external holder: `results/b13810-hostcache-serve32k-1536h3072-hold-laptop-2026-12-30.json` (9 runs: holder 0 / 256 / 512 MiB -> 28K pp 955.5 / 957.2 / 378.8, tg 52.85 / 53.44 / 53.52, free VRAM 604 / 265 / 65; 256 MiB holder costs nothing; 512 MiB holder hits the cliff).
 - Laptop 32K serve 1536 + host 2048/2560/3072 with 256 MiB holder: `results/b13810-hostcache-serve32k-1536-hostmargin-laptop-2026-12-31.json` (15 runs: h2560_h0 954.0 pp / 50.89 tg; h2560_h256 957.5 / 50.88 (265 free); h3072_h256 957.6 / 53.26 (265 free); h2048_h256 936.5 / 49.65; h2560_h512 371.3 / 50.60 (65 free); 2560 has 0.35-0.38 GiB more commit margin at ~4.7 % less decode than 3072).
 - Laptop Muse Glimmer 1.5 30B True-8GB GPTQ: `results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json` (6 server runs over 3 configs + llama-bench: 32K q8_0 7,571/386 MiB VRAM, 28K 726.1 pp / 22.21 tg, bench 685.7 pp512 / 26.45 tg128, commit 4.16-4.40 GiB at start).
+- Laptop b13917 vs b13810 at the pinned 32K recipe: `results/b13917-hostcache-serve32k-ab-laptop-2027-01-02.json` (6 interleaved runs: b13917 28K +15.2 % prefill / +12.3 % decode, same 7,353/604 MiB VRAM and cache allocation).

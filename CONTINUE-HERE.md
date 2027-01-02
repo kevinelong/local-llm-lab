@@ -12,6 +12,22 @@
 > then NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S on Strata 0.2.44. Third-party claims only;
 > record the laptop's own GPU/RAM first.
 
+## 2027-01-02 laptop: b13917 vs b13810 at the pinned 32K recipe
+
+- **b13917 is a straight-speed win on the pinned recipe** (`--moe-cache-mib 1536 --moe-cache-host-mib
+  2560 -c 32768 -ctk/ctv q8_0 -b 2048 -ub 512 -fa on -ngl 99 -ncmoe 28 -t 16 -np 1 -lm mmap --jinja`):
+  2 builds x 3 interleaved rotated fresh-server rounds, short-512 + 28K requests.
+  **28K prefill 950.16 -> 1094.52 tok/s (+15.2 %), 28K decode 50.72 -> 56.96 tok/s (+12.3 %)**,
+  short-512 decode 44.27 -> 50.10 (+13.2 %), short pp noise (-2.9 %). Same fit: 7,353/604 MiB VRAM,
+  CUDA0 model 5,018.82, KV 340+85, MoE cache 1,535.09 / host 2,559.05 MiB, warmup 1,815/1,815 slots,
+  no errors. b13917 staged at `C:/Users/kevin/tools/llama-b13917/bin/` (release 2027-01-02T15:23:24Z,
+  commit 0ef1b2fa3, both CUDA 13.5 zips sha256-verified). Output hashes drift on the short filler
+  prompt (b13917 both requests `add7e1859db3...`, b13810 short `883da2dd8796...`), chat smoke -> `OK`.
+  Result `results/b13917-hostcache-serve32k-ab-laptop-2027-01-02.json`; section in
+  `docs/LAPTOP-8GB-HOST-CACHE-AND-RAM-2026-12-29.md`. The start script still points at b13810.
+- Caveats: not re-tested on b13917: external VRAM holder / free-VRAM cliff, long multi-turn session,
+  `--moe-cache-fit`, KV q4_0.
+
 ## 2027-01-01 laptop: Muse Glimmer 1.5 30B True-8GB GPTQ measured on the 8 GB card
 
 - **Fits fully, 32K q8_0 KV:** `verycoololiver/Muse-Glimmer-1.5-30B-8GB-GGUF` file

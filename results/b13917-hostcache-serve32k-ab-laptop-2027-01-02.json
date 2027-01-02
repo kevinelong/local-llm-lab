@@ -1,0 +1,1303 @@
+{
+ "title": "llama.cpp b13917 vs b13810 at the pinned laptop 32K serve recipe (1536 device + 2560 host)",
+ "date": "2027-01-02",
+ "host": "laptop RTX 4060 Laptop 8 GB (8,188 MiB), 15.65 GiB RAM, driver 595.79, native Windows",
+ "build": {
+  "b13810": "C:/Users/kevin/tools/llama-b13810/llama-server.exe (build 13810, commit 2bbde6cd1)",
+  "b13917": "C:/Users/kevin/tools/llama-b13917/bin/llama-server.exe (build 13917, commit 0ef1b2fa3)",
+  "b13917_release": {
+   "tag": "b13917",
+   "published_at": "2027-01-02T15:23:24Z",
+   "target_commitish": "0ef1b2fa3ecc28d46507f290e1ebeef3b2c6360a",
+   "assets": [
+    {
+     "name": "llama-b13917-bin-win-cuda-13.5-x64.zip",
+     "size": 231858124,
+     "sha256": "f4aeb55af4e3c9d22eab19b45cc3c03068a50e39a61e1a6d6c7ea8892c45f091"
+    },
+    {
+     "name": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+     "size": 426314199,
+     "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
+    }
+   ]
+  }
+ },
+ "model": "C:/Users/kevin/models/qwen4-35b-a3b-ud-iq2-xxs/UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+ "recipe": [
+  "-c 32768",
+  "-ctk q8_0",
+  "-ctv q8_0",
+  "-b 2048",
+  "-ub 512",
+  "-fa on",
+  "-ngl 99",
+  "-ncmoe 28",
+  "-t 16",
+  "-np 1",
+  "-lm mmap",
+  "--jinja",
+  "--moe-cache-mib 1536",
+  "--moe-cache-host-mib 2560",
+  "--host 127.0.0.1",
+  "--port 8099",
+  "--no-webui"
+ ],
+ "method": "2 builds x 3 interleaved rotated fresh-server rounds (b13810/b13917 order rotated each round), one llama-server at a time, each serving the short-512 prompt then the 28,214-token prompt (n_predict 128, temperature 0, seed 1234, ignore_eos true, cache_prompt false) via /completion; 6 runs, 278 s.",
+ "arms": {
+  "b13810": {
+   "short512": {
+    "prompt_per_second": {
+     "mean": 259.71,
+     "sd": 44.38,
+     "min": 208.58,
+     "max": 288.14,
+     "n": 3
+    },
+    "predicted_per_second": {
+     "mean": 44.27,
+     "sd": 0.97,
+     "min": 43.53,
+     "max": 45.36,
+     "n": 3
+    },
+    "prompt_n": [
+     512,
+     512,
+     512
+    ],
+    "predicted_n": [
+     128,
+     128,
+     128
+    ],
+    "content_sha256": [
+     "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406"
+    ],
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin"
+   },
+   "long28214": {
+    "prompt_per_second": {
+     "mean": 950.16,
+     "sd": 8.22,
+     "min": 941.87,
+     "max": 958.32,
+     "n": 3
+    },
+    "predicted_per_second": {
+     "mean": 50.72,
+     "sd": 0.36,
+     "min": 50.46,
+     "max": 51.13,
+     "n": 3
+    },
+    "prompt_n": [
+     28214,
+     28214,
+     28214
+    ],
+    "predicted_n": [
+     128,
+     128,
+     128
+    ],
+    "content_sha256": [
+     "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+    ],
+    "content_head": null
+   },
+   "server_start_s": [
+    9.9,
+    4.6,
+    4.6
+   ],
+   "gpu_started": {
+    "used_mib": 7353,
+    "free_mib": 604,
+    "temp_c": "51",
+    "sm_mhz": "2250",
+    "power_w": "22.97",
+    "util_pct": "25"
+   },
+   "gates_started_mem": {
+    "phys_avail_gib": 0.47,
+    "commit_avail_gib": 0.69,
+    "commit_total_gib": 26.67
+   },
+   "gates_after_long": [
+    {
+     "phys_avail_gib": 0.91,
+     "commit_avail_gib": 1.21,
+     "commit_total_gib": 27.68
+    },
+    {
+     "phys_avail_gib": 0.93,
+     "commit_avail_gib": 1.26,
+     "commit_total_gib": 27.68
+    },
+    {
+     "phys_avail_gib": 0.77,
+     "commit_avail_gib": 1.23,
+     "commit_total_gib": 27.67
+    }
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 0.00 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.60 s"
+   ],
+   "error_lines": [
+    "0.01.835.398 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.02.026.653 I print_info: no_alloc              = 0",
+    "0.14.430.395 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.15.288.350 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.15.842.252 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.16.371.383 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.16.888.015 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.17.387.963 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.17.904.147 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.18.419.964 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.18.947.827 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.19.476.616 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.20.035.969 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.20.560.121 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.21.091.032 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ]
+  },
+  "b13917": {
+   "short512": {
+    "prompt_per_second": {
+     "mean": 252.15,
+     "sd": 35.79,
+     "min": 210.82,
+     "max": 273.12,
+     "n": 3
+    },
+    "predicted_per_second": {
+     "mean": 50.1,
+     "sd": 2.49,
+     "min": 47.22,
+     "max": 51.67,
+     "n": 3
+    },
+    "prompt_n": [
+     512,
+     512,
+     512
+    ],
+    "predicted_n": [
+     128,
+     128,
+     128
+    ],
+    "content_sha256": [
+     "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+    ],
+    "content_head": "\n\nThe quick brown fox jumps over the lazy dog near the river bank while counting stones in the meadow. The quick brown fox jumps over the lazy dog near the river bank while counting stones in the mead"
+   },
+   "long28214": {
+    "prompt_per_second": {
+     "mean": 1094.52,
+     "sd": 8.94,
+     "min": 1087.53,
+     "max": 1104.6,
+     "n": 3
+    },
+    "predicted_per_second": {
+     "mean": 56.96,
+     "sd": 0.36,
+     "min": 56.63,
+     "max": 57.35,
+     "n": 3
+    },
+    "prompt_n": [
+     28214,
+     28214,
+     28214
+    ],
+    "predicted_n": [
+     128,
+     128,
+     128
+    ],
+    "content_sha256": [
+     "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a"
+    ],
+    "content_head": null
+   },
+   "server_start_s": [
+    6.2,
+    4.6,
+    4.6
+   ],
+   "gpu_started": {
+    "used_mib": 7353,
+    "free_mib": 604,
+    "temp_c": "54",
+    "sm_mhz": "2250",
+    "power_w": "22.44",
+    "util_pct": "0"
+   },
+   "gates_started_mem": {
+    "phys_avail_gib": 0.97,
+    "commit_avail_gib": 0.56,
+    "commit_total_gib": 26.67
+   },
+   "gates_after_long": [
+    {
+     "phys_avail_gib": 1.07,
+     "commit_avail_gib": 1.11,
+     "commit_total_gib": 28.7
+    },
+    {
+     "phys_avail_gib": 1.19,
+     "commit_avail_gib": 1.11,
+     "commit_total_gib": 28.69
+    },
+    {
+     "phys_avail_gib": 1.09,
+     "commit_avail_gib": 1.07,
+     "commit_total_gib": 28.7
+    }
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.14 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.56 s"
+   ],
+   "error_lines": [
+    "0.01.970.975 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.02.160.270 I print_info: no_alloc              = 0",
+    "0.11.304.050 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.39.579.878 I slot print_timing: id  0 | task 130 |   graph reallocs =          0    /     0        (same size) / (changed size)"
+   ]
+  }
+ },
+ "comparison": {
+  "short512_prompt_per_second": {
+   "b13810": 259.71,
+   "b13917": 252.15,
+   "delta_pct": -2.91
+  },
+  "short512_predicted_per_second": {
+   "b13810": 44.27,
+   "b13917": 50.1,
+   "delta_pct": 13.17
+  },
+  "long28214_prompt_per_second": {
+   "b13810": 950.16,
+   "b13917": 1094.52,
+   "delta_pct": 15.19
+  },
+  "long28214_predicted_per_second": {
+   "b13810": 50.72,
+   "b13917": 56.96,
+   "delta_pct": 12.3
+  }
+ },
+ "observations": [
+  "b13917 is faster on both depth metrics: 28K prefill 950.16 -> 1094.52 tok/s (+15.19%), 28K decode 50.72 -> 56.96 tok/s (+12.30%), every round.",
+  "Short-512 decode 44.27 -> 50.10 tok/s (+13.2%); short-512 prefill 259.71 -> 252.15 tok/s (-2.9%, noisy, ranges overlap 208-288 vs 211-273).",
+  "Allocation and fit are unchanged: 7,353 used / 604 free MiB at server start, CUDA0 model buffer 5,018.82 MiB, KV 340+85 MiB, CUDA0 MoE cache 1,535.09 MiB, CUDA_Host cache 2,559.05 MiB, 5.91 GiB mmap host experts, warmup 1,815/1,815 slots in 0.56-0.60 s, 0 OOM/fallback/error lines.",
+  "Output identity: b13810 short512 content sha256 883da2dd8796... and long28214 add7e1859db3... (both stable over 3 rounds); b13917 short512 and long28214 both add7e1859db3... (stable over 3 rounds). The two prompts are the same repeated filler text (short is a prefix of long), so this is greedy numerics drift on the short prompt, not a prompt-ignoring bug; chat smoke returns OK.",
+  "RAM after the 28K request: b13917 physical avail 1.07-1.19 GiB, commit avail 1.11 GiB, commit total 28.69-28.70 GiB vs b13810 0.77-0.93 GiB, 1.21-1.26 GiB, 27.67-27.68 GiB; pagefile grew ~1 GiB more in b13917 rounds (system state, not a build allocation difference).",
+  "Chat smoke (b13917, same flags): /v1/chat/completions \"Reply with exactly: OK\", max_tokens 256, temperature 0, reasoning_effort low -> content OK, reasoning \"The user wants me to reply with exactly \"OK\". Simple.\", finish stop, 16 completion / 27 prompt tokens."
+ ],
+ "caveats": [
+  "One laptop, 3 rounds per build, 6 runs total; interleaved and rotated, but still short-session measurements.",
+  "No external VRAM holder and no other heavy GPU app in this session; the free-VRAM cliff and holder behavior were not re-tested on b13917.",
+  "b13917 carries numerics changes (#36325 FA F16 accumulator overflow, #34914, #36372) so greedy outputs can differ from b13810; do not compare output hashes across builds.",
+  "Only /completion short-512 + long-28K and one chat smoke were run; no long multi-turn session, no --moe-cache-fit, no KV q4_0."
+ ],
+ "raw_runs": [
+  {
+   "round": 1,
+   "build": "b13810",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--jinja",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13917/hostcache-logs\\serve32k-build-ab_r1_b13810.log",
+   "server_start_s": 9.9,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.47,
+    "load_pct": 97,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.69,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "51",
+     "sm_mhz": "2250",
+     "power_w": "22.97",
+     "util_pct": "25"
+    }
+   },
+   "short512": {
+    "wall_s": 5.39,
+    "prompt_n": 512,
+    "prompt_ms": 2454.73,
+    "prompt_per_second": 208.57691069893633,
+    "predicted_n": 128,
+    "predicted_ms": 2917.774,
+    "predicted_per_second": 43.5263320599882,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.94,
+    "load_pct": 93,
+    "commit_total_gib": 27.68,
+    "commit_avail_gib": 1.36,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "58",
+     "sm_mhz": "2550",
+     "power_w": "66.21",
+     "util_pct": "75"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.51,
+    "prompt_n": 28214,
+    "prompt_ms": 29955.175,
+    "prompt_per_second": 941.8739833768288,
+    "predicted_n": 128,
+    "predicted_ms": 2510.67,
+    "predicted_per_second": 50.584107031190875,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.91,
+    "load_pct": 94,
+    "commit_total_gib": 27.68,
+    "commit_avail_gib": 1.21,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "64",
+     "sm_mhz": "2535",
+     "power_w": "73.69",
+     "util_pct": "84"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.03,
+    "load_pct": 42,
+    "commit_total_gib": 27.68,
+    "commit_avail_gib": 13.1,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.70",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.01.835.398 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.02.026.653 I print_info: no_alloc              = 0",
+    "0.14.430.395 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.15.288.350 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.15.842.252 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.16.371.383 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.16.888.015 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.17.387.963 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.17.904.147 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.18.419.964 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.18.947.827 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.19.476.616 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.20.035.969 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.20.560.121 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.21.091.032 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 0.00 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.60 s"
+   ],
+   "version_line": null
+  },
+  {
+   "round": 1,
+   "build": "b13917",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--jinja",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13917/hostcache-logs\\serve32k-build-ab_r1_b13917.log",
+   "server_start_s": 6.2,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.97,
+    "load_pct": 93,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.56,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "22.44",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 5.14,
+    "prompt_n": 512,
+    "prompt_ms": 2428.612,
+    "prompt_per_second": 210.82000747752213,
+    "predicted_n": 128,
+    "predicted_ms": 2689.389,
+    "predicted_per_second": 47.22262194126621,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": "\n\nThe quick brown fox jumps over the lazy dog near the river bank while counting stones in the meadow. The quick brown fox jumps over the lazy dog near the river bank while counting stones in the mead",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.0,
+    "load_pct": 93,
+    "commit_total_gib": 27.69,
+    "commit_avail_gib": 0.42,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "74.21",
+     "util_pct": "88"
+    }
+   },
+   "long28214": {
+    "wall_s": 28.23,
+    "prompt_n": 28214,
+    "prompt_ms": 25943.151,
+    "prompt_per_second": 1087.531734290873,
+    "predicted_n": 128,
+    "predicted_ms": 2242.766,
+    "predicted_per_second": 56.62650494969158,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.07,
+    "load_pct": 93,
+    "commit_total_gib": 28.7,
+    "commit_avail_gib": 1.11,
+    "gpu": {
+     "used_mib": 7419,
+     "free_mib": 538,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "75.51",
+     "util_pct": "91"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.54,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 12.09,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "19.73",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.01.970.975 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.02.160.270 I print_info: no_alloc              = 0",
+    "0.11.304.050 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.39.579.878 I slot print_timing: id  0 | task 130 |   graph reallocs =          0    /     0        (same size) / (changed size)"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.14 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.56 s"
+   ],
+   "version_line": null
+  },
+  {
+   "round": 2,
+   "build": "b13917",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--jinja",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13917/hostcache-logs\\serve32k-build-ab_r2_b13917.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.44,
+    "load_pct": 90,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.59,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "22.57",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.34,
+    "prompt_n": 512,
+    "prompt_ms": 1874.636,
+    "prompt_per_second": 273.11968830215574,
+    "predicted_n": 128,
+    "predicted_ms": 2457.705,
+    "predicted_per_second": 51.67422453060884,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": "\n\nThe quick brown fox jumps over the lazy dog near the river bank while counting stones in the meadow. The quick brown fox jumps over the lazy dog near the river bank while counting stones in the mead",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.31,
+    "load_pct": 91,
+    "commit_total_gib": 27.67,
+    "commit_avail_gib": 0.55,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "71.59",
+     "util_pct": "81"
+    }
+   },
+   "long28214": {
+    "wall_s": 28.12,
+    "prompt_n": 28214,
+    "prompt_ms": 25850.727,
+    "prompt_per_second": 1091.4199821150098,
+    "predicted_n": 128,
+    "predicted_ms": 2232.166,
+    "predicted_per_second": 56.89541010838799,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.19,
+    "load_pct": 92,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 1.11,
+    "gpu": {
+     "used_mib": 7419,
+     "free_mib": 538,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "76.38",
+     "util_pct": "93"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.81,
+    "load_pct": 37,
+    "commit_total_gib": 28.69,
+    "commit_avail_gib": 14.16,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "19.81",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.460.052 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.644.546 I print_info: no_alloc              = 0",
+    "0.08.948.322 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.37.109.973 I slot print_timing: id  0 | task 130 |   graph reallocs =          0    /     0        (same size) / (changed size)"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.68 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.55 s"
+   ],
+   "version_line": null
+  },
+  {
+   "round": 2,
+   "build": "b13810",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--jinja",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13917/hostcache-logs\\serve32k-build-ab_r2_b13810.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.66,
+    "load_pct": 89,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.86,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "22.90",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.64,
+    "prompt_n": 512,
+    "prompt_ms": 1812.913,
+    "prompt_per_second": 282.4184061783439,
+    "predicted_n": 128,
+    "predicted_ms": 2799.587,
+    "predicted_per_second": 45.363834022661194,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.3,
+    "load_pct": 91,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.46,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "62",
+     "sm_mhz": "2535",
+     "power_w": "68.35",
+     "util_pct": "83"
+    }
+   },
+   "long28214": {
+    "wall_s": 32.25,
+    "prompt_n": 28214,
+    "prompt_ms": 29690.211,
+    "prompt_per_second": 950.2795382626282,
+    "predicted_n": 128,
+    "predicted_ms": 2517.008,
+    "predicted_per_second": 50.45673275571632,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.93,
+    "load_pct": 94,
+    "commit_total_gib": 27.68,
+    "commit_avail_gib": 1.26,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "64",
+     "sm_mhz": "2535",
+     "power_w": "74.26",
+     "util_pct": "87"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.61,
+    "load_pct": 38,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 12.09,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.61",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.542.601 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.740.131 I print_info: no_alloc              = 0",
+    "0.09.187.950 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.034.067 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.574.286 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.080.237 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.585.247 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.079.876 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.589.602 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.097.315 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.615.815 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.139.358 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.659.020 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.172.899 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.698.319 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.92 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.56 s"
+   ],
+   "version_line": null
+  },
+  {
+   "round": 3,
+   "build": "b13810",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--jinja",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13917/hostcache-logs\\serve32k-build-ab_r3_b13810.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.42,
+    "load_pct": 90,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.81,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "22.62",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.68,
+    "prompt_n": 512,
+    "prompt_ms": 1776.933,
+    "prompt_per_second": 288.13691906222687,
+    "predicted_n": 128,
+    "predicted_ms": 2892.349,
+    "predicted_per_second": 43.908947364235786,
+    "content_sha256": "883da2dd8796972c03049306273e99c8667f518cc2dbed19e74706ce50204406",
+    "content_head": "\n\nThis is the most boring thing I've ever read.\n  I'm sorry. I'm not a good writer.\n    I'm not saying you're a bad writer, I'm saying this is the most boring thing I've ever read.\n      I'm not sayin",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.86,
+    "load_pct": 94,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.31,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "67.61",
+     "util_pct": "78"
+    }
+   },
+   "long28214": {
+    "wall_s": 31.98,
+    "prompt_n": 28214,
+    "prompt_ms": 29441.057,
+    "prompt_per_second": 958.3215711310909,
+    "predicted_n": 128,
+    "predicted_ms": 2483.811,
+    "predicted_per_second": 51.13110458082358,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 0.77,
+    "load_pct": 95,
+    "commit_total_gib": 27.67,
+    "commit_avail_gib": 1.23,
+    "gpu": {
+     "used_mib": 7421,
+     "free_mib": 536,
+     "temp_c": "64",
+     "sm_mhz": "2535",
+     "power_w": "74.70",
+     "util_pct": "89"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.43,
+    "load_pct": 39,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 12.1,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.88",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.546.452 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.737.226 I print_info: no_alloc              = 0",
+    "0.09.262.269 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.10.117.823 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 1, n_diff = 0",
+    "0.10.667.207 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 2, n_diff = 0",
+    "0.11.170.791 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 3, n_diff = 0",
+    "0.11.680.934 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 4, n_diff = 0",
+    "0.12.179.775 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 5, n_diff = 0",
+    "0.12.684.924 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 6, n_diff = 0",
+    "0.13.190.651 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 7, n_diff = 0",
+    "0.13.702.619 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 8, n_diff = 0",
+    "0.14.203.864 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 9, n_diff = 0",
+    "0.14.718.075 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 10, n_diff = 0",
+    "0.15.228.928 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 11, n_diff = 0",
+    "0.15.743.408 I sched_graph_realloc: graph reallocation: nodes = 5957 (changed = 0), splits = 86, n_same = 12, n_diff = 0"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.73 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.56 s"
+   ],
+   "version_line": null
+  },
+  {
+   "round": 3,
+   "build": "b13917",
+   "cache_mib": 1536,
+   "host_mib": 2560,
+   "server_args": [
+    "-c",
+    "32768",
+    "-ctk",
+    "q8_0",
+    "-ctv",
+    "q8_0",
+    "-b",
+    "2048",
+    "-ub",
+    "512",
+    "-fa",
+    "on",
+    "-ngl",
+    "99",
+    "-ncmoe",
+    "28",
+    "-t",
+    "16",
+    "-np",
+    "1",
+    "-lm",
+    "mmap",
+    "-lv",
+    "4",
+    "--jinja",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8099",
+    "--no-webui",
+    "--moe-cache-mib",
+    "1536",
+    "--moe-cache-host-mib",
+    "2560"
+   ],
+   "log": "C:/Users/kevin/tools/llama-b13917/hostcache-logs\\serve32k-build-ab_r3_b13917.log",
+   "server_start_s": 4.6,
+   "ready": true,
+   "gates_started": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.35,
+    "load_pct": 91,
+    "commit_total_gib": 26.67,
+    "commit_avail_gib": 0.6,
+    "gpu": {
+     "used_mib": 7353,
+     "free_mib": 604,
+     "temp_c": "54",
+     "sm_mhz": "2250",
+     "power_w": "22.75",
+     "util_pct": "0"
+    }
+   },
+   "short512": {
+    "wall_s": 4.36,
+    "prompt_n": 512,
+    "prompt_ms": 1878.896,
+    "prompt_per_second": 272.500447071046,
+    "predicted_n": 128,
+    "predicted_ms": 2470.986,
+    "predicted_per_second": 51.39648707034358,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": "\n\nThe quick brown fox jumps over the lazy dog near the river bank while counting stones in the meadow. The quick brown fox jumps over the lazy dog near the river bank while counting stones in the mead",
+    "finish": "limit"
+   },
+   "gates_after_short512": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.41,
+    "load_pct": 91,
+    "commit_total_gib": 27.68,
+    "commit_avail_gib": 0.5,
+    "gpu": {
+     "used_mib": 7403,
+     "free_mib": 554,
+     "temp_c": "61",
+     "sm_mhz": "2535",
+     "power_w": "71.70",
+     "util_pct": "80"
+    }
+   },
+   "long28214": {
+    "wall_s": 27.8,
+    "prompt_n": 28214,
+    "prompt_ms": 25542.364,
+    "prompt_per_second": 1104.5962699458828,
+    "predicted_n": 128,
+    "predicted_ms": 2214.548,
+    "predicted_per_second": 57.34804574116254,
+    "content_sha256": "add7e1859db3455f1f5fb0889ab76503d2f870891e4198557e552f0592d5477a",
+    "content_head": null,
+    "finish": "limit"
+   },
+   "gates_after_long28214": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 1.09,
+    "load_pct": 93,
+    "commit_total_gib": 28.7,
+    "commit_avail_gib": 1.07,
+    "gpu": {
+     "used_mib": 7419,
+     "free_mib": 538,
+     "temp_c": "65",
+     "sm_mhz": "2535",
+     "power_w": "75.75",
+     "util_pct": "90"
+    }
+   },
+   "server_exit": 1,
+   "gates_after_all": {
+    "phys_total_gib": 15.65,
+    "phys_avail_gib": 9.66,
+    "load_pct": 38,
+    "commit_total_gib": 28.7,
+    "commit_avail_gib": 14.07,
+    "gpu": {
+     "used_mib": 0,
+     "free_mib": 7956,
+     "temp_c": "53",
+     "sm_mhz": "2250",
+     "power_w": "19.66",
+     "util_pct": "0"
+    }
+   },
+   "error_lines": [
+    "0.00.536.282 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort",
+    "0.00.714.878 I print_info: no_alloc              = 0",
+    "0.08.936.101 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)",
+    "0.36.767.275 I slot print_timing: id  0 | task 130 |   graph reallocs =          0    /     0        (same size) / (changed size)"
+   ],
+   "cache_lines": [
+    "load_tensors:   CPU_Mapped model buffer size =  3952.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =  2104.00 MiB",
+    "load_tensors:   CPU_Mapped model buffer size =   272.81 MiB",
+    "load_tensors:        CUDA0 model buffer size =  5018.82 MiB",
+    "load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =   340.00 MiB",
+    "llama_kv_cache:      CUDA0 KV buffer size =    85.00 MiB",
+    "impl: 5.91 GiB of mmap'd host experts, 1.58 GiB of memory available, direct I/O on",
+    "impl:      CUDA0 MoE cache size =  1535.09 MiB for 6056.00 MiB of host experts, 0% of the misses on the CPU",
+    "impl:  CUDA_Host MoE host cache size =  2559.05 MiB, 0.00 MiB of it pageable",
+    "impl: 24 layers, iq2_xs:  1557 slots (25.3%, 8.1 tokens worth)",
+    "impl: 24 layers, host:  2597 slots (42.3%)",
+    "impl:  4 layers, iq2_s:   258 slots (25.2%, 8.1 tokens worth)",
+    "impl:  4 layers, host:   432 slots (42.2%)",
+    "borrow_create: CUDA0: the MoE cache does not use the compute buffer: 94.17 MiB are free during generation and one layer needs 208.15 MiB",
+    "warmup: populated 1815/1815 MoE cache slots, 1.50 GiB in 0.51 s"
+   ],
+   "version_line": null
+  }
+ ]
+}
