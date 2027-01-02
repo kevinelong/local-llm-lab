@@ -1,12 +1,67 @@
-# The Modulator/PathGuide harness layer is installed in one agent (Pi) and ablated on the frozen coding battery: same model, two harness configs, paired per task, tokens + wall per verified outcome - modulator-pathguide-harness-ablation
+# The Modulator/PathGuide harness layer is installed in one agent (Pi) and ablated on the frozen coding battery - modulator-pathguide-harness-ablation
 
 Task: modulator-pathguide-harness-ablation
 Started: 2027-01-02 10:59
 
 ## What this turn changed
 
+- Installed Pi 1.12.0 (`@earendil-works/pi-coding-agent`) globally and
+  Modulator/PathGuide (`@pathguided/modulator` 0.1.0, Apache-2.0) into Pi with
+  `pi install git:github.com/PathGuided/modulator`; installed revision
+  80b2b6f9fece6f405a2f0c5a069dfae5305831cb (2027-01-01T19:21:56-0500).
+- results/modulator-ablation/runner.py: paired ablation runner (plain Pi vs
+  Pi+Modulator build role) on the frozen coding battery, with the two verifier
+  toggles (mutation_check, requirement_test_checklist) and llama-server token
+  counters as the token measure.
+- results/modulator-ablation/runs.jsonl: 20 per-arm records (10 tasks x 2 arms).
+- results/modulator-ablation/summary.py + results/modulator-ablation.json:
+  paired table, aggregate, toggles, mechanisms, verdict.
+- docs/evidence/modulator-pathguide-harness-ablation.md: claim, install
+  revision, paired numbers, verdict, limitations.
+
 ## What was measured
+
+- Model Qwen3-Coder-30B-A3B-Instruct.i1-IQ4_XS on staged llama.cpp b13917
+  (-ngl 99 -ncmoe 28 -c 16384 -fa on -t 16 --jinja --metrics, temp 0), 16K
+  context. Gates at claim time: 32.78 GiB physical free, 16.11 GiB commit free.
+- 10 paired tasks (events, ledger, paths, ledger2, repo, longctx, repo2, perf,
+  graph, intervals), one try per task, no timeouts. Verified (all hidden checks):
+  plain 2/10, modulator 3/10; paired wins 2 modulator / 1 plain / 7 ties;
+  sign test p=1.0. Hidden checks 646/669 vs 660/669 (+14).
+- Tokens 1,013,033 vs 2,249,545 = 2.22x; wall 841.3 s vs 1,171.1 s = 1.39x.
+  The 2.22x token multiplier sits inside the video's 1.5-3x claim; the 12-21
+  point verified lift did not reproduce (n=10, one try).
+- Toggles: mutation_check ok 7/10 both arms; requirement_test_checklist ok
+  1/10 treatment vs 0/10 plain; verified_with_toggles 0/10 treatment vs 2/10
+  plain (toggles off).
+- Modulator records: 9 edit-mismatch selected, 70 limit-command-time and 23
+  limit-test-time changes, 35 batch-calls selected, 2 isolated review sessions
+  (graph, perf). 8/10 treatment builds stopped at the 8192-token output limit,
+  so fresh-session review ran only on 2/10.
 
 ## Not done, and why
 
+- `scripts/plan-status.ps1` is absent from both this worktree and the main tree
+  (only scripts/register-harvest-task.ps1 exists), so the briefed
+  `-Set ... -Note` one-liner could not be recorded; the one-line result is:
+  plain 2/10 vs modulator 3/10 verified (wins 2/1, 7 ties, p=1.0), 660 vs
+  646/669 checks, 2.22x tokens, 1.39x wall, toggles mutation 7/10 both and
+  checklist 1/10 vs 0/10; gates exit 0. Row status left alone for the driver.
+
+- longctx2 omitted (wall budget); longctx itself ran at 16K context instead of
+  the frozen 131K protocol and is void in both arms (15/40 = starter, 3 turns).
+- One try per task, not the video's x3; no multi-arm pricing of each mechanism
+  separately beyond the two recorded verifier toggles.
+- No model download, no engine build, no Strata/Ollama/ComfyUI work.
+
 ## What is now fragile
+
+- Modulator on Windows is undocumented by its authors and its fresh-session
+  review did not complete when the reply hit the 8192-token cap (8/10 runs);
+  raise Pi maxTokens before re-running the treatment.
+- The requirement->test checklist was a static appended system-prompt rule
+  because the frozen specs are too short (394-929 chars) for Modulator's own
+  matrix gate (>= 4,000 chars, 5+ requirements); do not read its 1/10 as the
+  matrix engine's compliance.
+- llama-server is stopped after this turn; the 16.4 GB model map leaves ~1.9 GiB
+  commit free while loaded.
