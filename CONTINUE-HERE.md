@@ -97,6 +97,9 @@
   Outcome `blocked` written to result/evidence; gate exits 0; candidate E kept at
   `D:/models/muse-glimmer-1.5-30b-improved/candE.gguf`; A/C/D/F/G deleted after recording.
   **A resume needs a host with 96+ GB RAM for BF16 + dkl-probe, or a GPTQ/Hessian quantizer.**
+- **CLOSED 2027-01-02:** row marked done at `ff1e1d5bc7`; the negative result is folded into
+  `docs/PROCESS-AND-RECOMMENDATIONS-2026-12-28.md` ("Muse Glimmer 1.5 30B True-8GB: measured, no
+  improvement found"): keep the vendor True-8GB GPTQ file as-is on the 8 GB laptop.
 
 ## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (measured)
 

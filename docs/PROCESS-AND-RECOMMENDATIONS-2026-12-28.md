@@ -134,6 +134,26 @@ machine is the Realtek PCIE Card Reader / SD card (92.6 MB/s)**.
   miss, answered "Twelve" where the scorer requires digits). Same-JSON desktop comparisons:
   b13759 Q4_K_M `-ncmoe 40` 36.95 tg128 / 289.23 pp512; IQ2_XXS b12994 126.04 tg128.
 
+### Muse Glimmer 1.5 30B True-8GB: measured, no improvement found (2027-01-02)
+
+The vendor's 8 GB file (`verycoololiver/Muse-Glimmer-1.5-30B-8GB-GGUF` rev `a67d1fb4`,
+`muse-glimmer-1.5-30b-true8gb-gptq.gguf`, 8,048,719,488 B, 27.855B params, 2.308 bpw) is a
+full-Hessian GPTQ quant, not an imatrix quant. We tried to beat it at the same byte budget
+from Unsloth's Q8_0 source (27.58 GiB) with llama.cpp b13876's imatrix quantizer
+(`--target-scoring estimated`, six candidates including the vendor's exact per-tensor type
+mix, 81,920-token mixed imatrix): **all six regressed on WikiText-2** (baseline 9.894 ->
+best candidate 10.203; the same candidate improved the multi-domain holdout 4.187 -> 3.787,
+but the gate requires no regression on both sets). The `--target-scoring measured` lever
+(`llama-imatrix --dkl-probe`) cannot run here: it probes nothing on a Q8_0 source and forces
+non-mmap full residency of the 51.9 GiB BF16/F16 model, which exceeds this box's commit
+headroom and 63.46 GiB RAM. **Recommendation: keep the vendor True-8GB GPTQ file as-is on the
+8 GB laptop** (30/30 battery on the laptop; desktop b13876 29/30, WikiText-2 PPL 9.894, KLD
+0.382/0.145/top-1 76.86 %, holdout 4.187; 32K q8_0 fit 9,307/2,637 MiB on the 12 GB card,
+7,571/386 MiB on the 8 GB card). Only a GPTQ/scale-distillation rebuild on a 96+ GB host or
+the official BF16 source is likely to improve it. Evidence:
+`docs/evidence/muse-glimmer-true8gb-quantization-improvement.md`,
+`results/muse-glimmer-true8gb-quantization-improvement-2027-01-01.json`.
+
 ### Try in this order (updated 2026-12-29 from the 12-28/29 research)
 
 1. **Qwen4-35B-A3B UD-IQ2_XXS / IQ3, MoE experts on CPU** (or Strata 0.1.75.1 + Control
