@@ -41,6 +41,13 @@ Started: 2027-01-02 10:59
 
 ## Not done, and why
 
+- `scripts/plan-status.ps1` is absent from both this worktree and the main tree
+  (only scripts/register-harvest-task.ps1 exists), so the briefed
+  `-Set ... -Note` one-liner could not be recorded; the one-line result is:
+  plain 2/10 vs modulator 3/10 verified (wins 2/1, 7 ties, p=1.0), 660 vs
+  646/669 checks, 2.22x tokens, 1.39x wall, toggles mutation 7/10 both and
+  checklist 1/10 vs 0/10; gates exit 0. Row status left alone for the driver.
+
 - longctx2 omitted (wall budget); longctx itself ran at 16K context instead of
   the frozen 131K protocol and is void in both arms (15/40 = starter, 3 turns).
 - One try per task, not the video's x3; no multi-arm pricing of each mechanism
