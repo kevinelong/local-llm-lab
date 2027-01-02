@@ -1,0 +1,16 @@
+{
+ "id": "the-b13917-dio-crash-under-moe-cache-fit-is-isolated",
+ "title": "Isolate the intermittent CUDA 804 crash on -lm dio with --moe-cache-fit: why the context output buffer lands on CPU instead of CUDA_Host, and whether it is b13917-specific or Windows driver state",
+ "acceptance": "python tools/gate-dio-crash-is-isolated.py must exit 0: results/dio-crash/readbacks.json records at least 3 runs each of the same --moe-cache-fit -cmoe -c 32768 ~30K-prompt command on b13917 and b13876 with -lm dio (plus 2 with -lm mmap as control), the output-buffer device (CPU vs CUDA_Host) and the exit code of every run, and docs/evidence/the-b13917-dio-crash-under-moe-cache-fit-is-isolated.md names the builds, the CUDA error text and the verdict; python tools/check-docs.py --root . must exit 0",
+ "note": "Found while measuring the-b13915-build-readbacks-are-measured (2027-01-02, b13917 on the Qwen4 Q4_K_M pack). The --moe-cache-fit -cmoe -c 32768 command picked -ub 2048, --moe-cache-mib 4352, -lm dio; 7 of 9 -lm dio runs died in 13-17 s with 'CUDA error: shared object initialization failed' at cudaFuncSetAttribute(MaxDynamicSharedMemorySize) in launch_mul_mat_q_impl (mmq.cuh:1026), while every run that placed the llama_context output buffer on CUDA_Host completed (fit auto 1341.80 t/s prefill, 47.72 decode) and every crashing run printed 'CPU output buffer size' with tg graph splits = 42 instead of CUDA_Host with splits = 2 and the borrowed-bank init_dev: 13 layers line. Both -lm mmap controls completed (fit auto 1492.87 / 25.25; explicit -ub 512 765.44 / 31.23 over 30000 tokens), and the same auto-fit command on b13876 completed once with the identical fit line (1319.80 / 49.00). Error class matches closed-stale #28112 (sm_121) and open #35599 (sm_120 fattn). Open questions: is the CPU vs CUDA_Host output-buffer placement the trigger (and what decides it), does b13917 fail more often than b13876, and is pinned-memory/commit pressure (17,795 MiB pinned, commit free 15.9-18 GiB) involved.",
+ "files": [
+  "tools/gate-dio-crash-is-isolated.py",
+  "docs/evidence/the-b13917-dio-crash-under-moe-cache-fit-is-isolated.md",
+  "results/"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 30,
+ "origin": "worker",
+ "status": "pending"
+}

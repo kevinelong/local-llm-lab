@@ -1,0 +1,1 @@
+C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt
