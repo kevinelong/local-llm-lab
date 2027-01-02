@@ -5,8 +5,75 @@ Started: 2027-01-02 08:59
 
 ## What this turn changed
 
+- NEW `docs/evidence/ollama-comfyui-colibri-declaration-edits-0102.md`: the Ollama, ComfyUI
+  and Colibri blocks with the 01-02 items, claim-time verified over the GitHub API at
+  2027-01-02 17:00-17:05Z UTC.
+  - Ollama (release v0.40.26 unchanged, pin 0.40.6, host 0.40.22): #21255 issue open +
+    #21256 PR open unmerged (LagunaParser flushes `<tool_call>` as plain text when a
+    non-final chunk ends with `<`, because the think-open-tag overlap flush at
+    model/parsers/laguna.go 236-244 runs before full-tag matching; regression
+    TestLagunaParserToolCallChunkEndingWithThinkPrefix); #21259 PR open unmerged
+    (malformed tool-call retry: two corrections then three more transient resends; the fix
+    makes the third failure reach the caller = three requests total, not two); #21260 PR
+    open (follow-up after context recovery); #21261 PR open (vision continuation keeps the
+    current user's images); #21247 PR open (recoverContext slice-bounds panic after
+    interjection + compaction); #21248 PR open (synthetic compaction tool calls matched by
+    sentinel CompactionToolCallID not name "summary"); #21257 PR open (Modelfile escaped
+    triple quotes).
+  - ComfyUI (v0.50.0 unchanged, 5 assets): #18817 PR open unmerged (exclude PyAV 19.2.0,
+    MemoryError on MP3 flush at 192/320 kbit/s, audio_input_to_mp3 uses 320; requirements.txt
+    `av>=17.1.0` resolves 19.2.0; 19.1.0 works; WAV/AAC/H.264 unaffected); #18816 issue open
+    (FastTokenizer `truncation` TypeError report is malformed - title ends `is:issue`, body
+    is the unfilled template, no model/version/stack; recorded as unverified, not a defect);
+    #18819 issue open feature request (validate models and python dependencies separately);
+    #18815 PR open unmerged (VideoRebirth Bach 1.0 Pro partner/API nodes, 2 new files
+    +588, checklist-only body).
+  - Colibri (v2.5.0 unchanged, 95 assets): #3727 PR open unmerged (refused POST keeps its
+    403 when a body came with it; Origin/Host + /agents /models /app; Windows
+    ConnectionAbortedError WinError 10053 in 4/13 runs on dev; bodies >1 MiB or unclear
+    length stay unread); #3726 PR open unmerged (UI markdown numbered lists restarting at 1,
+    escaped pipe splitting a table cell; old dashboard #2384/#2366 had both rules); #3725
+    remains the newest engine PR, open.
+  - Each block carries lift-ready text for DECLARATION-TEMPLATE sections 1c/1d/6/11 and the
+    proposed section-12 VOID boundaries; DECLARATION-TEMPLATE.md NOT edited (outside this
+    row's declared files).
+- `tools/gate-ollama-comfyui-colibri-0102.py` strengthened from the base stub: per-block
+  token checks (whitespace-normalized), release pins v0.40.26 / 0.40.6 / v0.50.0 / v2.5.0,
+  asset counts, claim-time refresh, no-download/0 B, plan-status absence and the
+  DECLARATION-TEMPLATE.md not-edited note.
+
 ## What was measured
+
+- Live GitHub API, 2027-01-02 17:00-17:05Z UTC: releases/latest (ollama v0.40.26
+  12-24T04:43:37Z 16 assets; Comfy-Org/ComfyUI v0.50.0 12-23T23:44:35Z 5 assets;
+  JustVugg/colibri v2.5.0 12-28T15:20:13Z 95 assets - none newer); states, created/updated
+  times, comment counts and bodies for 19 named items; PR merge states (all null), heads,
+  commit/file/additions/deletions counts and file lists; main heads (ollama 400c778049
+  01-02T06:26:36Z #21242 b13895 bump; ComfyUI 756a14f758 01-02T00:36:06Z #18809; colibri
+  250de8cee0 2026-12-28); commits since 2027-01-02T00:00Z (ollama 2, ComfyUI 1, colibri 0;
+  zero in the 09:05-14:40Z scan window).
+- Host `ollama --version` read 0.40.22 (host binary, not the 0.40.6 pin).
+- Gates after the last edit: `python tools/gate-ollama-comfyui-colibri-0102.py` exit 0
+  ("gate: OK - Ollama, ComfyUI and Colibri 01-02 blocks recorded"); `python tools/check-docs.py
+  --root .` exit 0 (375 markdown files, 76 rows, ok). Base gate exited 1 (evidence missing).
+  The strengthened gate was seen failing on a missing block detail ("python dependencies")
+  before the whitespace normalization fix. No download (0 B), no install, no engine, no run.
 
 ## Not done, and why
 
+- `DECLARATION-TEMPLATE.md` not edited: outside the row's declared files (gate + evidence
+  only); the block text is ready to lift in a template-edit row.
+- `scripts/plan-status.ps1` is absent from this worktree and from
+  C:/Users/kevin/local-llm-lab/scripts/ (only register-harvest-task.ps1), so the brief's
+  status command could not be run; plan-state.db untouched. Same as the 12-31 and 01-02
+  rows.
+- No model staged, no Colibri source build, no ComfyUI run (all gated).
+
 ## What is now fragile
+
+- States are a 17:00-17:05Z snapshot; all 01-02 PRs are open and unmerged, so a later merge
+  changes the retry/tool-call/VOID readbacks and the pinned evidence would need a refresh.
+- `#18816` has only an error string; it cannot be turned into a test target until a real
+  report with build and stack exists.
+- The blocks are NOT in DECLARATION-TEMPLATE.md, so a reader of the template alone does not
+  see the 01-02 Ollama/ComfyUI/Colibri items until a template-edit row lifts them.
