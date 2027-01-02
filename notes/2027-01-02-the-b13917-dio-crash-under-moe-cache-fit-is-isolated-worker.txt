@@ -2,11 +2,79 @@
 
 Task: the-b13917-dio-crash-under-moe-cache-fit-is-isolated
 Started: 2027-01-02 09:59
+Finished: 2027-01-02 10:25 local (UTC-8)
 
 ## What this turn changed
 
+- tools/gate-dio-crash-is-isolated.py: acceptance gate (fails at base; checks both
+  builds + commits, model/prompt hashes, runs with rc and output_buffer, >=3 identical
+  -lm dio -lv 4 runs per build, >=2 -lm mmap controls, the DEBUG pinned-failure
+  diagnostic, and the evidence tokens).
+- results/dio-crash/readbacks.json: 23 recorded runs (9 dio b13917, 8 dio b13876,
+  4 mmap controls, 2 GGML_CUDA_NO_PINNED=1), 3 -lv 5 diagnostics with the crashing
+  debug log's 9 ggml_cuda_host_malloc pinned-memory failures, source citations, verdict.
+- results/dio-crash/raw/: 896 KB - one 25 KB .err/.out/.cmd.txt per -lv 4 run, extracts
+  for the three -lv 5 runs, and the full crashing DEBUG log as .err.gz (249 KB).
+- docs/evidence/the-b13917-dio-crash-under-moe-cache-fit-is-isolated.md: builds, exact
+  command, run table, verbatim CUDA 804 error text, mechanism from llama.cpp source at
+  0ef1b2fa3, controls, timeline, verdict.
+- notes/2027-01-02-the-b13917-dio-crash-under-moe-cache-fit-is-isolated-worker.txt: this
+  note.
+
 ## What was measured
+
+- Command: llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+  -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt
+  -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio|mmap
+  (same fit line both builds: --moe-cache-mib 4352 --moe-cache-host-mib 0
+  --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048).
+- b13917 -lm dio: 8 crash (rc -1073740791, output buffer CPU, tg splits 42, no init_dev)
+  and 1 complete (dio-b13917-5, rc 0, output buffer CUDA_Host, init_dev 40+13, tg splits 2,
+  pp 2985.66 / tg 51.54 t/s).
+- b13876 -lm dio: 8/8 crash, identical error block, output buffer CPU. Earlier same day
+  b13876 completed the same command (results/b13915/raw/fit-30k-b13876-auto.err, rc 0,
+  CUDA_Host, pp 1319.80 / tg 49.00). Not b13917-specific.
+- -lm mmap controls: 4/4 complete (2 per build), output buffer CUDA_Host, tg splits 42
+  and no init_dev (same graph shape as a crashing dio run), pp 1602.69-1899.75 / tg
+  28.89-30.96 t/s.
+- GGML_CUDA_NO_PINNED=1 with -lm dio: 2/2 complete rc 0 with output buffer CPU and
+  tg splits 42 (pp 2152.45/2118.62, tg 29.96/29.75) -> CPU output buffer and splits 42
+  are not the cause of the crash.
+- Mechanism (source at 0ef1b2fa3): output_reserve (src/llama-context.cpp:3618-3633)
+  asks for ggml_backend_dev_host_buffer_type(CUDA0) = CUDA_Host;
+  ggml_backend_cuda_host_buffer_type_alloc_buffer (ggml/src/ggml-cuda/ggml-cuda.cu:1954-1966)
+  falls back to ggml_backend_cpu_buffer_type() when ggml_cuda_host_malloc (cudaMallocHost,
+  ggml-cuda.cu:171-187) returns null -> the printed "CPU output buffer". The crash log at
+  -lv 5 (debug-b13917-dio-3, log in raw/debug-b13917-dio-3.err.gz) shows the driver's
+  answer: "failed to allocate 4032.00 MiB of pinned memory: out of memory" then every
+  later cudaMallocHost fails "resource already mapped" (1728 MiB, 4x64 MiB, 0.95 MiB,
+  2.42 MiB, 128.99 MiB). Multi-buffer name from part 0 (ggml-backend.cpp:1147) hides
+  the CUDA_Host model-buffer parts that fell back; supports_in_graph
+  (src/llama-moe-cache.cpp:2337-2363) then returns false silently (no init_dev lines,
+  tg splits 42). common_fit_log_scope (common/fit.cpp:35-49) demotes fit-pass logs to
+  DEBUG unless -lv 5, which is why -lv 4 hides the fit-pass contexts and pinned failures.
+- State timeline: crashes 10:02-10:07, completions 10:08:19-10:10:03 (debug-1,
+  dio-b13917-5, debug-2), crash at 10:10:04 (debug-3), completions 10:11 (no-pinned),
+  crashes 10:12-10:14 (both builds). Free physical 33.51-33.63 GiB and commit free
+  16.51-33.85 GiB in both outcomes (e.g. dio-b13917-5 completed at 33.60/16.62;
+  debug-b13917-dio-3 crashed at 33.57/30.83), so neither separates the outcomes.
 
 ## Not done, and why
 
+- The exact Windows/driver condition that flips cudaMallocHost from succeeding to
+  "out of memory"/"resource already mapped" between processes was not identified; it is
+  not free physical or free commit as reported by GlobalMemoryStatusEx. Recorded as a
+  limitation; evidence points at the CUDA/Windows driver pinned-host path.
+- No b13876 completion was captured in this session's window (b13876 8/8 crashed); the
+  earlier same-morning b13876 completion from results/b13915 is cited instead.
+- Nothing changed outside this row's declared files (gate, evidence doc, results/).
+
 ## What is now fragile
+
+- Evidence on disk is 9.99 MB against the 10 MB budget (0.01 MB left): any further raw
+  log in results/ needs trimming or gzip first.
+- The dio crash is state-dependent: a future rerun of the same command may complete or
+  crash depending on the driver's pinned-allocation answer; -lm mmap is the stable
+  control (4/4).
+- The 3.5 MB DEBUG logs were dropped except the crashing one (kept gz, 249 KB); the
+  DEBUG extract files carry the key lines only.

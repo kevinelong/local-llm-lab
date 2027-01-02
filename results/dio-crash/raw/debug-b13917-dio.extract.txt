@@ -1,0 +1,184 @@
+# extract of debug-b13917-dio.err: lines matching output buffer size, init_dev:, sched_reserve: graph, ggml_cuda_host_malloc, model buffer size, loading model tensors, CUDA error, current device, cudaFuncSetAttribute, load-mode, same as:, prompt eval time, eval time =, common_fit_params, load_mode =, pinned (+/-1 line)
+...
+0.00.436.633 I print_info: max token length      = 256
+0.00.436.658 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.00.436.686 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.00.447.972 I load_tensors: offloaded 41/41 layers to GPU
+0.00.447.974 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.00.447.975 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.00.447.977 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.00.451.979 I llama_context: constructing llama_context
+...
+0.00.452.034 D set_abort_callback: call
+0.00.452.548 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.00.452.901 D llama_kv_cache: layer   0: filtered
+...
+0.00.471.997 I sched_reserve:  CUDA_Host compute buffer size =    28.60 MiB
+0.00.472.000 I sched_reserve: graph (pp bs=512, tg bs=1): nodes = 5420 / 5420, splits = 122 / 82, input objects = 6 / 6, input tensors = 18 / 18
+0.00.472.001 I sched_reserve: reserve took 18.63 ms, sched copies = 1
+...
+0.00.731.619 I print_info: max token length      = 256
+0.00.731.645 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.00.731.655 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.00.742.306 I load_tensors: offloaded 41/41 layers to GPU
+0.00.742.307 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.00.742.307 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.00.742.308 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.00.746.883 I llama_context: constructing llama_context
+...
+0.00.746.929 D set_abort_callback: call
+0.00.747.424 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.00.747.836 D llama_kv_cache: layer   0: filtered
+...
+0.00.767.675 I sched_reserve:  CUDA_Host compute buffer size =   450.53 MiB
+0.00.767.678 I sched_reserve: graph (pp bs=8192, tg bs=1): nodes = 5420 / 5420, splits = 122 / 82, input objects = 6 / 6, input tensors = 18 / 18
+0.00.767.679 I sched_reserve: reserve took 19.35 ms, sched copies = 1
+...
+0.01.044.114 I print_info: max token length      = 256
+0.01.044.140 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.01.044.150 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.01.054.778 I load_tensors: offloaded 41/41 layers to GPU
+0.01.054.779 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.01.054.779 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.01.054.780 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.01.059.359 I llama_context: constructing llama_context
+...
+0.01.059.408 D set_abort_callback: call
+0.01.059.892 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.01.060.309 D llama_kv_cache: layer   0: filtered
+...
+0.01.080.643 I sched_reserve:  CUDA_Host compute buffer size =   225.50 MiB
+0.01.080.646 I sched_reserve: graph (pp bs=4096, tg bs=1): nodes = 5420 / 5420, splits = 122 / 82, input objects = 6 / 6, input tensors = 18 / 18
+0.01.080.647 I sched_reserve: reserve took 19.88 ms, sched copies = 1
+...
+0.01.339.271 I print_info: max token length      = 256
+0.01.339.296 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.01.339.307 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.01.350.415 I load_tensors: offloaded 41/41 layers to GPU
+0.01.350.416 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.01.350.416 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.01.350.417 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.01.354.480 I llama_context: constructing llama_context
+...
+0.01.354.523 D set_abort_callback: call
+0.01.355.060 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.01.355.417 D llama_kv_cache: layer   0: filtered
+...
+0.01.375.037 I sched_reserve:  CUDA_Host compute buffer size =   112.99 MiB
+0.01.375.040 I sched_reserve: graph (pp bs=2048, tg bs=1): nodes = 5420 / 5420, splits = 122 / 82, input objects = 6 / 6, input tensors = 18 / 18
+0.01.375.041 I sched_reserve: reserve took 19.09 ms, sched copies = 1
+...
+0.01.638.608 I print_info: max token length      = 256
+0.01.638.633 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.01.638.643 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.01.649.771 I load_tensors: offloaded 41/41 layers to GPU
+0.01.649.772 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.01.649.772 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.01.649.773 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.01.653.730 I llama_context: constructing llama_context
+...
+0.01.653.770 D set_abort_callback: call
+0.01.654.242 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.01.654.667 D llama_kv_cache: layer   0: filtered
+...
+0.01.655.127 D llama_context: backend_ptrs.size() = 2
+0.01.655.306 I init_dev: 40 layers: ubatches of up to 8 tokens look up and fill the cache within the graph
+0.01.655.308 I impl:      CUDA0 MoE cache size =  4352.29 MiB for 17280.00 MiB of host experts, 0% of the misses on the CPU
+...
+0.01.679.633 I sched_reserve:  CUDA_Host compute buffer size =   112.99 MiB
+0.01.679.636 I sched_reserve: graph (pp bs=2048, tg bs=1): nodes = 5420 / 6020, splits = 122 / 2, input objects = 46 / 46, input tensors = 18 / 18
+0.01.679.637 I sched_reserve: reserve took 24.32 ms, sched copies = 1
+...
+0.01.933.261 I print_info: max token length      = 256
+0.01.933.287 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.01.933.297 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.01.944.702 I load_tensors: offloaded 41/41 layers to GPU
+0.01.944.703 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.01.944.703 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.01.944.704 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.01.948.685 I llama_context: constructing llama_context
+...
+0.01.948.725 D set_abort_callback: call
+0.01.949.251 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.01.949.607 D llama_kv_cache: layer   0: filtered
+...
+0.01.950.078 D llama_context: backend_ptrs.size() = 2
+0.01.950.246 I init_dev: 40 layers: ubatches of up to 8 tokens look up and fill the cache within the graph
+0.01.950.247 I impl:      CUDA0 MoE cache size =  4352.29 MiB for 17280.00 MiB of host experts, 0% of the misses on the CPU
+...
+0.01.975.605 I sched_reserve:  CUDA_Host compute buffer size =   112.99 MiB
+0.01.975.608 I sched_reserve: graph (pp bs=2048, tg bs=1): nodes = 5420 / 6020, splits = 122 / 2, input objects = 46 / 46, input tensors = 18 / 18
+0.01.975.609 I sched_reserve: reserve took 25.36 ms, sched copies = 1
+...
+0.02.026.854 I common_moe_cache_fit:   --ubatch-size          : 2048 (2142 MiB of compute buffers on the devices, the cache keeps 2100 MiB of experts in them during generation)
+0.02.026.855 I common_moe_cache_fit:   --load-mode            : dio, kept as given
+0.02.026.855 I common_moe_cache_fit:   --moe-cache-cpu-share  : 0.00 (not measured on this machine)
+...
+0.02.026.856 I common_moe_cache_fit:   --moe-cache-mib        : 4352 (11035 free - 2581 model - 863 context - 2142 compute - 1024 margin - 72, at most the 17795 MiB of host weights)
+0.02.026.856 I common_moe_cache_fit:   --moe-cache-host-mib   : 0 (the host experts are in pinned memory)
+0.02.026.865 I common_moe_cache_fit: same as: --moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048
+0.02.026.867 I common_moe_cache_fit: the cache holds 37% of the experts in the CPU: --moe-cache-cpu-share may be faster on this machine, scripts/moe-cache-tune.py measures it (see docs/moe-cache.md)
+...
+0.02.232.095 I print_info: max token length      = 256
+0.02.232.121 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.02.232.131 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.02.244.394 I load_tensors: offloaded 41/41 layers to GPU
+0.02.244.395 I load_tensors:        CUDA0 model buffer size =     0.00 MiB
+0.02.244.396 I load_tensors:    CUDA_Host model buffer size =     0.00 MiB
+0.02.244.396 I load_tensors:          CPU model buffer size =     0.00 MiB
+0.02.248.404 I llama_context: constructing llama_context
+...
+0.02.248.448 D set_abort_callback: call
+0.02.248.937 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.02.249.292 D llama_kv_cache: layer   0: filtered
+...
+0.02.249.776 D llama_context: backend_ptrs.size() = 2
+0.02.249.916 I init_dev: 40 layers: ubatches of up to 8 tokens look up and fill the cache within the graph
+0.02.249.917 I impl:      CUDA0 MoE cache size =  4352.29 MiB for 17280.00 MiB of host experts, 0% of the misses on the CPU
+...
+0.02.273.767 I sched_reserve:  CUDA_Host compute buffer size =   112.99 MiB
+0.02.273.770 I sched_reserve: graph (pp bs=2048, tg bs=1): nodes = 5420 / 6020, splits = 122 / 2, input objects = 46 / 46, input tensors = 18 / 18
+0.02.273.771 I sched_reserve: reserve took 23.85 ms, sched copies = 1
+...
+0.02.325.381 I common_params_fit_impl: will leave 1095 >= 1024 MiB of free device memory, no changes needed
+0.02.325.382 I common_fit_params: successfully fit params to free device memory
+0.02.325.388 I common_fit_params: fitting params to free memory took 0.30 seconds
+0.02.373.837 I init_direct_io: file 'D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf' opened with unbuffered I/O (alignment: 512 bytes)
+...
+0.02.551.285 I print_info: max token length      = 256
+0.02.551.310 I load_tensors: loading model tensors, this can take a while... (load_mode = dio)
+0.02.551.321 D load_tensors: layer   0 assigned to device CUDA0, is_swa = 0
+...
+0.05.152.924 I load_tensors: offloaded 41/41 layers to GPU
+0.05.152.929 I load_tensors:        CUDA0 model buffer size =  2581.46 MiB
+0.05.152.931 I load_tensors:    CUDA_Host model buffer size = 17795.31 MiB
+0.05.152.932 I load_tensors:   CPU_Mapped model buffer size = 10986.57 MiB
+0.05.215.531 D load_all_data: using async uploads for device CUDA0, buffer type CUDA0, backend CUDA0
+...
+0.12.274.496 D set_abort_callback: call
+0.12.275.020 I llama_context:  CUDA_Host  output buffer size =     0.95 MiB
+0.12.275.393 D llama_kv_cache: layer   0: filtered
+...
+0.12.405.305 D llama_context: backend_ptrs.size() = 2
+0.12.593.908 I init_dev: 40 layers: ubatches of up to 8 tokens look up and fill the cache within the graph
+0.12.593.917 I impl:      CUDA0 MoE cache size =  4352.29 MiB for 17280.00 MiB of host experts, 0% of the misses on the CPU
+...
+0.12.636.893 I borrow_create: CUDA0: moved 13 layers (q4_K) to the compute buffer, 1210 slots, for ubatches of up to 31 tokens
+0.12.641.985 I init_dev: 13 layers: ubatches of up to 8 tokens look up and fill the cache within the graph
+0.12.729.130 I warmup: group 1 CUDA0 skipped: borrowed, its banks exist only in small-ubatch graphs
+...
+0.12.734.280 I sched_reserve:  CUDA_Host compute buffer size =   128.99 MiB
+0.12.734.284 I sched_reserve: graph (pp bs=2048, tg bs=1): nodes = 5420 / 5981, splits = 122 / 2, input objects = 46 / 47, input tensors = 18 / 18
+0.12.734.285 I sched_reserve: reserve took 140.35 ms, sched copies = 1
+...
+0.35.170.801 I common_perf_print:        load time =   22209.10 ms
+0.35.170.804 I common_perf_print: prompt eval time =   22194.94 ms / 30000 tokens (    0.74 ms per token,  1351.66 tokens per second)
+0.35.170.806 I common_perf_print:        eval time =     189.30 ms /     7 runs   (   27.04 ms per token,    36.98 tokens per second)
+0.35.170.807 I common_perf_print:       total time =   22402.39 ms / 30007 tokens

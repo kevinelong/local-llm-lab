@@ -1,0 +1,2257 @@
+{
+ "task": "the-b13917-dio-crash-under-moe-cache-fit-is-isolated",
+ "date": "2027-01-02",
+ "host": "Windows 11 build 26300 x64, NVIDIA GeForce RTX 5070 12 GB (driver 617.24), CUDA 13.5 runtime from the staged zips; WSL Stopped; single inference process at a time",
+ "model": {
+  "file": "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "shards": 3,
+  "shard1_bytes": 10948032,
+  "shard1_sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c",
+  "name": "ggml-org/Qwen4-35B-A3B-GGUF Q4_K_M (qwen4exp 35B.A3B Q4_K - Medium)"
+ },
+ "prompt": {
+  "file": "results/b13915/raw/prompt30k.txt",
+  "bytes": 136304,
+  "sha256": "b3133558adcf777494ec5c1b91e13cee79fd3c88c6447ff4845124e47b460a19",
+  "tokens": 30000,
+  "note": "30,001 with BOS, llama-completion reports 30000 prompt tokens; same file as the-b13915-build-readbacks-are-measured"
+ },
+ "builds": {
+  "b13917": {
+   "tag": "b13917",
+   "commit": "0ef1b2fa3ecc28d46507f290e1ebeef3b2c6360a",
+   "version": "version: 1.3.0-dev (build 13917, commit 0ef1b2fa3)",
+   "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe",
+   "binary_sha256": "1cbcb787c33d8d3c79a7b248d5cc24e5fa6c98f86e101dbb6e81ca6200d8ce33",
+   "ggml_cuda_dll_sha256": "313496748ec6c36974a6e5519f650f5b09a8784306c218b7d8c3cf6d12d5b23d",
+   "staged": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917 (STAGE.json, 2027-01-02)"
+  },
+  "b13876": {
+   "tag": "b13876",
+   "commit": "6ea86e84164929ef675bc0dbbfaef131f9117427",
+   "version": "version: 1.3.0-dev (build 13876, commit 6ea86e841)",
+   "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe",
+   "binary_sha256": "15b00f2b0347f214e76a8c1a22473e17cd41fe3684eb023b794f765dac2cac95",
+   "ggml_cuda_dll_sha256": "353828fdfd31f1b1f433ee1cbb8a604d232fc98f17a4aebee88a5280560f1c93",
+   "staged": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876 (STAGE.json, 2026-12-31)"
+  }
+ },
+ "command_template": {
+  "exe": "llama-completion.exe",
+  "flags_common_lv4": [
+   "-m",
+   "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+   "-ngl",
+   "99",
+   "-cmoe",
+   "--moe-cache-fit",
+   "-c",
+   "32768",
+   "-fa",
+   "on",
+   "-f",
+   "results/b13915/raw/prompt30k.txt",
+   "-n",
+   "8",
+   "--temp",
+   "0",
+   "-no-cnv",
+   "-lv",
+   "4",
+   "--no-warmup",
+   "--simple-io",
+   "--no-display-prompt"
+  ],
+  "dio_extra": [
+   "-lm",
+   "dio"
+  ],
+  "mmap_extra": [
+   "-lm",
+   "mmap"
+  ],
+  "note": "the --moe-cache-fit line prints the same as: --moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048 (or -lm mmap); -lm dio/mmap passed explicitly so the load mode is fixed, not chosen"
+ },
+ "runs": [
+  {
+   "run": "dio-b13917-1",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.7,
+   "finished_local": "2027-01-02T10:04:00",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "0.13.604.378 E CUDA error: shared object initialization failed\n0.13.604.907 D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\nE   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.604.911 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.54,
+    "commit_free_gib": 16.51,
+    "gpu_used_mib": 1318
+   }
+  },
+  {
+   "run": "dio-b13917-2",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:04:29",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.457.348 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.457.358 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.457.359 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.63,
+    "commit_free_gib": 16.61,
+    "gpu_used_mib": 1318
+   }
+  },
+  {
+   "run": "dio-b13917-3",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:04:44",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.346.564 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.346.574 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.346.574 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.58,
+    "commit_free_gib": 33.76,
+    "gpu_used_mib": 1318
+   }
+  },
+  {
+   "run": "dio-b13917-4",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:04:58",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "0.13.282.941 E CUDA error: shared object initialization failed\nD:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.282.949 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.282.949 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.61,
+    "commit_free_gib": 33.85,
+    "gpu_used_mib": 1318
+   }
+  },
+  {
+   "run": "dio-b13876-1",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:05:12",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "E CUDA error: shared object initialization failed\n0.13.369.765 D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.369.785 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.369.786 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.6,
+    "commit_free_gib": 33.76,
+    "gpu_used_mib": 1318
+   }
+  },
+  {
+   "run": "dio-b13876-2",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:05:27",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.399.106 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.399.114 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.399.115 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.61,
+    "commit_free_gib": 33.03,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13876-3",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:05:41",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.238.131 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.238.138 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.238.139 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.59,
+    "commit_free_gib": 33.78,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13876-4",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:05:55",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.498.594 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.498.603 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.498.603 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.6,
+    "commit_free_gib": 33.83,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "mmap-b13917-1",
+   "kind": "mmap",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "mmap"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm mmap",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:06:23",
+   "output_buffer": "CUDA_Host",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "mmap",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm mmap -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CPU_Mapped",
+     "mib": 288.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 4896.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 3024.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 2160.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 864.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 576.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1152.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 515.31
+    },
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "prompt_eval_ms": 18718.51,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 1602.69,
+   "eval_ms": 242.26,
+   "eval_runs": 7,
+   "tg_tok_s": 28.89,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.59,
+    "commit_free_gib": 33.79,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "mmap-b13917-2",
+   "kind": "mmap",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "mmap"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm mmap",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:06:46",
+   "output_buffer": "CUDA_Host",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "mmap",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm mmap -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CPU_Mapped",
+     "mib": 288.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 4896.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 3024.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 2160.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 864.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 576.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1152.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 515.31
+    },
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "prompt_eval_ms": 15791.52,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 1899.75,
+   "eval_ms": 240.84,
+   "eval_runs": 7,
+   "tg_tok_s": 29.06,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.61,
+    "commit_free_gib": 18.03,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "mmap-b13876-1",
+   "kind": "mmap",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "mmap"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm mmap",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:07:10",
+   "output_buffer": "CUDA_Host",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "mmap",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm mmap -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CPU_Mapped",
+     "mib": 288.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 4896.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 3024.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 2160.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 864.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 576.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1152.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 515.31
+    },
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "prompt_eval_ms": 16617.82,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 1805.29,
+   "eval_ms": 235.48,
+   "eval_runs": 7,
+   "tg_tok_s": 29.73,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.61,
+    "commit_free_gib": 16.63,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "mmap-b13876-2",
+   "kind": "mmap",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "mmap"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm mmap",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": null,
+   "finished_local": "2027-01-02T10:07:33",
+   "output_buffer": "CUDA_Host",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "mmap",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm mmap -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CPU_Mapped",
+     "mib": 288.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 4896.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 3024.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 2160.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1728.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 864.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 576.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 1152.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 432.0
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 515.31
+    },
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "prompt_eval_ms": 16125.13,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 1860.45,
+   "eval_ms": 226.1,
+   "eval_runs": 7,
+   "tg_tok_s": 30.96,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.63,
+    "commit_free_gib": 16.62,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13917-5",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": 23.7,
+   "finished_local": "2027-01-02T10:09:40",
+   "output_buffer": "CUDA_Host",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [
+    40,
+    13
+   ],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5981,
+    "pp_splits": 122,
+    "tg_splits": 2,
+    "pp_input_objects": 46,
+    "tg_input_objects": 47
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.29,
+   "prompt_eval_ms": 10048.02,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 2985.66,
+   "eval_ms": 135.81,
+   "eval_runs": 7,
+   "tg_tok_s": 51.54,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.6,
+    "commit_free_gib": 16.62,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "nopin-b13917-1",
+   "kind": "nopin",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {
+    "GGML_CUDA_NO_PINNED": "1"
+   },
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": 30.0,
+   "finished_local": "2027-01-02T10:11:25",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CPU",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "prompt_eval_ms": 13937.61,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 2152.45,
+   "eval_ms": 233.61,
+   "eval_runs": 7,
+   "tg_tok_s": 29.96,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.56,
+    "commit_free_gib": 16.84,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "nopin-b13917-2",
+   "kind": "nopin",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {
+    "GGML_CUDA_NO_PINNED": "1"
+   },
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": 0,
+   "rc_unsigned": 0,
+   "wall_s": 30.2,
+   "finished_local": "2027-01-02T10:11:56",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CPU",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "prompt_eval_ms": 14160.13,
+   "prompt_tokens": 30000,
+   "pp_tok_s": 2118.62,
+   "eval_ms": 235.33,
+   "eval_runs": 7,
+   "tg_tok_s": 29.75,
+   "stdout_len": 34,
+   "stdout_sha256": "cff7c3ec0f5e75f5e6b655340d58decdce6699157b08b6174533ea6d7bea155a",
+   "mem_before": {
+    "phys_free_gib": 33.58,
+    "commit_free_gib": 30.87,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13876-5",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.4,
+   "finished_local": "2027-01-02T10:12:10",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "E CUDA error: shared object initialization failed\n0.13.507.883 D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.507.905 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.507.906 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.57,
+    "commit_free_gib": 16.52,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13917-6",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.1,
+   "finished_local": "2027-01-02T10:12:24",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.257.830 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.257.839 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.257.840 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.56,
+    "commit_free_gib": 33.8,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13876-6",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.2,
+   "finished_local": "2027-01-02T10:12:38",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.296.211 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.296.219 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.296.220 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.52,
+    "commit_free_gib": 33.76,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13917-7",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.3,
+   "finished_local": "2027-01-02T10:12:53",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.360.164 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.360.172 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.360.172 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.58,
+    "commit_free_gib": 33.77,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13876-7",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.4,
+   "finished_local": "2027-01-02T10:13:40",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.491.085 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.491.095 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.491.095 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.55,
+    "commit_free_gib": 16.51,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13917-8",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.4,
+   "finished_local": "2027-01-02T10:13:55",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.511.239 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.511.250 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.511.251 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.51,
+    "commit_free_gib": 33.76,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13876-8",
+   "kind": "dio",
+   "build": "b13876",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.2,
+   "finished_local": "2027-01-02T10:14:09",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "CUDA error: shared object initialization failed\n0.13.289.579 E D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.289.587 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1079\n0.13.289.588 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.52,
+    "commit_free_gib": 33.74,
+    "gpu_used_mib": 1323
+   }
+  },
+  {
+   "run": "dio-b13917-9",
+   "kind": "dio",
+   "build": "b13917",
+   "verbosity": 4,
+   "env_extra": {},
+   "argv": [
+    "-m",
+    "D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+    "-ngl",
+    "99",
+    "-cmoe",
+    "--moe-cache-fit",
+    "-c",
+    "32768",
+    "-fa",
+    "on",
+    "-f",
+    "results/b13915/raw/prompt30k.txt",
+    "-n",
+    "8",
+    "--temp",
+    "0",
+    "-no-cnv",
+    "-lv",
+    "4",
+    "--no-warmup",
+    "--simple-io",
+    "--no-display-prompt",
+    "-lm",
+    "dio"
+   ],
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13917/bin/llama-completion.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -cmoe --moe-cache-fit -c 32768 -fa on -f results/b13915/raw/prompt30k.txt -n 8 --temp 0 -no-cnv -lv 4 --no-warmup --simple-io --no-display-prompt -lm dio",
+   "rc": -1073740791,
+   "rc_unsigned": 3221226505,
+   "wall_s": 14.1,
+   "finished_local": "2027-01-02T10:14:23",
+   "output_buffer": "CPU",
+   "output_buffer_mib": 0.95,
+   "output_buffer_contexts_seen": 1,
+   "load_mode": "dio",
+   "fit_same_as": "--moe-cache-mib 4352 --moe-cache-host-mib 0 --moe-cache-cpu-share 0.00 -lm dio -t 24 -tb 24 -ub 2048",
+   "fit_ubatch": 2048,
+   "model_buffers": [
+    {
+     "type": "CUDA0",
+     "mib": 2581.46
+    },
+    {
+     "type": "CUDA_Host",
+     "mib": 17795.31
+    },
+    {
+     "type": "CPU_Mapped",
+     "mib": 10986.57
+    }
+   ],
+   "init_dev_layers": [],
+   "borrow_create": true,
+   "graph": {
+    "pp_bs": 2048,
+    "tg_bs": 1,
+    "pp_nodes": 5420,
+    "tg_nodes": 5621,
+    "pp_splits": 122,
+    "tg_splits": 42,
+    "pp_input_objects": 6,
+    "tg_input_objects": 7
+   },
+   "compute_buffer_mib": 2084.03,
+   "moe_cache_mib": 4352.06,
+   "error_text": "E CUDA error: shared object initialization failed\n0.13.237.208 D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.237.215 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.237.216 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+   "mem_before": {
+    "phys_free_gib": 33.53,
+    "commit_free_gib": 33.8,
+    "gpu_used_mib": 1323
+   }
+  }
+ ],
+ "diagnostics": {
+  "debug_crash_run": {
+   "run": "debug-b13917-dio-3",
+   "build": "b13917",
+   "verbosity": 5,
+   "rc": -1073740791,
+   "output_buffer": "CPU",
+   "output_buffer_contexts_seen": 8,
+   "output_buffer_contexts": [
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CUDA_Host",
+     "0.95"
+    ],
+    [
+     "CPU",
+     "0.95"
+    ]
+   ],
+   "pinned_failure_lines": [
+    "0.04.074.208 D ggml_cuda_host_malloc: failed to allocate 4032.00 MiB of pinned memory: out of memory",
+    "0.04.074.542 D ggml_cuda_host_malloc: failed to allocate 1728.00 MiB of pinned memory: resource already mapped",
+    "0.04.075.676 D ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+    "0.04.075.997 D ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+    "0.04.076.010 D ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+    "0.04.076.017 D ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+    "0.12.943.860 D ggml_cuda_host_malloc: failed to allocate 0.95 MiB of pinned memory: resource already mapped",
+    "0.13.198.253 D ggml_cuda_host_malloc: failed to allocate 2.42 MiB of pinned memory: resource already mapped",
+    "0.13.204.142 D ggml_cuda_host_malloc: failed to allocate 128.99 MiB of pinned memory: resource already mapped"
+   ],
+   "init_dev_layers": [
+    40,
+    40,
+    40
+   ],
+   "graph": "sched_reserve: graph (pp bs=2048, tg bs=1): nodes = 5420 / 5621, splits = 122 / 42, input objects = 6 / 7",
+   "full_log": "results/dio-crash/raw/debug-b13917-dio-3.err.gz",
+   "error_text": "0.13.446.788 E CUDA error: shared object initialization failed\nD:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n0.13.447.189 E   current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n0.13.447.192 E   cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)"
+  },
+  "debug_runs": [
+   {
+    "run": "debug-b13917-dio",
+    "build": "b13917",
+    "verbosity": 5,
+    "kind": "debug-dio",
+    "extract": "results/dio-crash/raw/debug-b13917-dio.extract.txt",
+    "rc": 0,
+    "output_buffer": "CUDA_Host",
+    "output_buffer_contexts_seen": 8,
+    "init_dev_lines": [
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 13 layers"
+    ],
+    "pinned_failure_lines": [],
+    "pp_tok_s": 1351.66,
+    "prompt_tokens": 30000,
+    "tg_tok_s": 36.98
+   },
+   {
+    "run": "debug-b13917-dio-2",
+    "build": "b13917",
+    "verbosity": 5,
+    "kind": "debug-dio",
+    "extract": "results/dio-crash/raw/debug-b13917-dio-2.extract.txt",
+    "rc": 0,
+    "output_buffer": "CUDA_Host",
+    "output_buffer_contexts_seen": 8,
+    "init_dev_lines": [
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 13 layers"
+    ],
+    "pinned_failure_lines": [],
+    "pp_tok_s": 3301.08,
+    "prompt_tokens": 30000,
+    "tg_tok_s": 52.09
+   },
+   {
+    "run": "debug-b13917-dio-3",
+    "build": "b13917",
+    "verbosity": 5,
+    "kind": "debug-dio",
+    "extract": "results/dio-crash/raw/debug-b13917-dio-3.extract.txt",
+    "rc": -1073740791,
+    "output_buffer": "CPU",
+    "output_buffer_contexts_seen": 8,
+    "init_dev_lines": [
+     "init_dev: 40 layers",
+     "init_dev: 40 layers",
+     "init_dev: 40 layers"
+    ],
+    "pinned_failure_lines": [
+     "ggml_cuda_host_malloc: failed to allocate 4032.00 MiB of pinned memory: out of memory",
+     "ggml_cuda_host_malloc: failed to allocate 1728.00 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 64.00 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 0.95 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 2.42 MiB of pinned memory: resource already mapped",
+     "ggml_cuda_host_malloc: failed to allocate 128.99 MiB of pinned memory: resource already mapped"
+    ]
+   }
+  ],
+  "nopin": "GGML_CUDA_NO_PINNED=1 forces ggml_cuda_host_malloc() to return null (ggml-cuda.cu:172-174), so every pinned allocation falls back to a CPU buffer deterministically: output buffer CPU, MoE cache in-graph lookup off, tg splits = 42 - and the run completes rc 0 (both runs).",
+  "source_at_b13917": {
+   "repo": "ggml-org/llama.cpp at 0ef1b2fa3ecc28d46507f290e1ebeef3b2c6360a (b13917); b13876 is 6ea86e84164929ef675bc0dbbfaef131f9117427",
+   "output_buffer_buft": "src/llama-context.cpp:3618-3633 - output_reserve picks ggml_backend_dev_host_buffer_type(model.dev_output()) (CUDA_Host for CUDA0, the offloaded output layer) and falls back to ggml_backend_cpu_buffer_type() when that is null; buf_output = ggml_backend_buft_alloc_buffer(buft, new_size)",
+   "pinned_alloc": "ggml/src/ggml-cuda/ggml-cuda.cu:171-187 - ggml_cuda_host_malloc() calls cudaMallocHost and on failure clears the error, logs GGML_LOG_DEBUG 'ggml_cuda_host_malloc: failed to allocate ... MiB of pinned memory: <cudaGetErrorString(err)>' and returns nullptr",
+   "host_buffer_fallback": "ggml/src/ggml-cuda/ggml-cuda.cu:1954-1966 - ggml_backend_cuda_host_buffer_type_alloc_buffer(): when ggml_cuda_host_malloc returns null it returns ggml_backend_buft_alloc_buffer(ggml_backend_cpu_buffer_type(), size), i.e. a pageable CPU buffer whose buft name prints as 'CPU'",
+   "multi_buffer_name": "ggml/src/ggml-backend.cpp:1147 - a multi-buffer takes buffers[0]->buft for its type/name, so the 17795.31 MiB CUDA_Host model buffer still prints 'CUDA_Host model buffer size' when later parts fell back to CPU",
+   "in_graph_off": "src/llama-moe-cache.cpp:2337-2363 supports_in_graph() requires every expert weight buffer type == ggml_backend_dev_host_buffer_type(dev) (or pins.has(w)); a part on a CPU buffer makes it return false without a log, so init_dev logs no 'init_dev: N layers' line and lookup_in_graph is off -> tg graph splits = 42 (src/llama-moe-cache.cpp:1851-1858, 2311)",
+   "fit_log_scope": "common/fit.cpp:35-49 - common_fit_log_scope demotes logs below min_level (GGML_LOG_LEVEL_ERROR at -lv 4) to DEBUG, which is why the fit-pass contexts' output-buffer lines and any pinned-allocation failures during the fit pass are invisible at -lv 4"
+  },
+  "mmap_controls_also_have_tg_splits_42": true
+ },
+ "error_text": "CUDA error: shared object initialization failed\nD:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\ggml-cuda.cu:115: CUDA error\n  current device: 0, in function launch_mul_mat_q_impl at D:\\a\\llama.cpp\\llama.cpp\\ggml\\src\\ggml-cuda\\template-instances\\../mmq.cuh:1026\n  cudaFuncSetAttribute((mul_mat_q<type, J, fallback, prec_src1, has_fusion>), cudaFuncAttributeMaxDynamicSharedMemorySize, nbytes_shared)",
+ "crash_exit_code": {
+  "signed": -1073740791,
+  "hex": "0xC0000409"
+ },
+ "pinned_allocation_error_strings": [
+  "out of memory (cudaMallocHost of 4032.00 MiB)",
+  "resource already mapped (every later cudaMallocHost: 1728.00 MiB, 4x 64.00 MiB, 0.95 MiB, 2.42 MiB, 128.99 MiB)"
+ ],
+ "verdict": "The CPU output buffer is the silent fallback of a failed cudaMallocHost (ggml_backend_cuda_host_buffer_type_alloc_buffer -> ggml_backend_cpu_buffer_type), not a build decision; the crash is a Windows CUDA driver/runtime pinned-host state, not b13917-specific: b13876 reproduces the same CPU output buffer and the same CUDA 804 in 8/8 -lm dio runs in the same session while b13917 completed once with CUDA_Host (pp 2985.66 / tg 51.54) and crashed 8/9, and the controls prove the CPU output buffer and tg splits=42 are not the cause (GGML_CUDA_NO_PINNED=1: CPU output buffer, rc 0; -lm mmap: tg splits=42 and no init_dev, rc 0, CUDA_Host output buffer). Use -lm mmap or a state where the 17.8 GiB of cudaMallocHost chunks succeed."
+}
