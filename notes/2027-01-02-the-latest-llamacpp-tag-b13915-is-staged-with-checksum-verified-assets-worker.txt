@@ -5,8 +5,33 @@ Started: 2027-01-02 07:59
 
 ## What this turn changed
 
+- Claim-time recheck of the llama.cpp releases API (2027-01-02T15:30Z) found newer full-asset tags than the
+  pooled b13915: b13916 (15:06:16Z) and b13917 (15:23:24Z, 35 assets). Rule says latest wins -> staged b13917.
+  Compare b13915...b13917: ahead 2 (a63d4d3e82 #34914 deepseek41 mask rebuild, 0ef1b2fa3e #36372 DFlash2
+  CPU candidate pick); carries #36394 and the rest of the b13915 set.
+- Staged C:/Users/kevin/ai_bench/staged-llamacpp-b13917/ (new dir): both Windows CUDA 13.5 x64 zips,
+  release-b13917.json, STAGE.json in the b13876 shape, version.txt, bin/ (56 files extracted flat).
+- Wrote docs/evidence/the-latest-llamacpp-tag-b13915-is-staged-with-checksum-verified-assets.md.
+- tools/gate-b13915-stage.py was already in the tree (queue commit 586930f) and needed no edit.
+
 ## What was measured
+
+- Release b13917: published 2027-01-02T15:23:24Z, target_commitish 0ef1b2fa3ecc28d46507f290e1ebeef3b2c6360a.
+- llama-b13917-bin-win-cuda-13.5-x64.zip 231,858,124 B, GitHub digest and local sha256 both
+  f4aeb55af4e3c9d22eab19b45cc3c03068a50e39a61e1a6d6c7ea8892c45f091 (match).
+- cudart-llama-bin-win-cuda-13.5-x64.zip 426,314,199 B, GitHub digest and local sha256 both
+  c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba (match).
+- bin/llama-cli.exe --version: "version: 1.3.0-dev (build 13917, commit 0ef1b2fa3)" / "built with Clang
+  22.1.8 for Windows x86_64" (stderr, exit 0).
+- Disk before download: C: 72.7 GiB free, D: 27.8 GiB free; downloads land on C:.
+- After last edit: python tools/gate-b13915-stage.py -> "gate: OK - staged-llamacpp-b13917 staged, commit
+  0ef1b2fa3e, build 13917", exit 0; python tools/check-docs.py --root . -> ok, exit 0.
 
 ## Not done, and why
 
+- No model loaded, no benchmark, no build: the row is staging only.
+
 ## What is now fragile
+
+- b13916/b13917 were published minutes before the claim; any newer tag before the next row makes this
+  b13917 stage one build behind (gate and row accept any N >= 13915).
