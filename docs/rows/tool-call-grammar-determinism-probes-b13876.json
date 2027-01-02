@@ -1,0 +1,17 @@
+{
+ "id": "tool-call-grammar-determinism-probes-b13876",
+ "title": "Tool-call, grammar and determinism probes on the staged b13876 build cover Ollama #21255/#21259, llama.cpp #36597/#36587 and the morning items",
+ "acceptance": "python tools/gate-tool-probes-13876.py must exit 0: results/tool-probes-b13876.json names build b13876 and the model, lists >= 7 probe items covering Ollama #21255 (<tool_call> split across a stream chunk emitted as text), #21259 (malformed tool calls retried more than twice), llama.cpp #36597 (empty content + finish_reason stop when EOG lands inside a thinking block), #36587 (Vulkan radix TOP_K nondeterminism; recorded not-applicable or read-only on this box) and at least three of the morning items #36476/#36481/#36442/#36447/#36503/#36555/#36556, each with an outcome; docs/evidence/tool-call-grammar-determinism-probes-b13876.md names the build and the verdict; python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 4 and the morning file's #36476/#36481/#36442/#36447/#36503/#36555/#36556. Runs on the already staged b13876 build (no download), minutes on a small model. Check >= 9 GiB free physical and >= 8 GiB commit headroom at claim time and only if no inference is resident; one inference workload at a time. Treat #36597 (empty content + finish_reason stop with EOG inside a thinking block) as a failure when observed. Record observed / not observed / not applicable per item with the exact probe and command.",
+ "files": [
+  "tools/gate-tool-probes-13876.py",
+  "docs/evidence/tool-call-grammar-determinism-probes-b13876.md",
+  "results/"
+ ],
+ "kind": "none",
+ "size": "medium",
+ "budget": 45,
+ "origin": "manager",
+ "status": "pending",
+ "position": 73
+}

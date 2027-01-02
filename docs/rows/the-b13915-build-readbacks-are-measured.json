@@ -1,0 +1,17 @@
+{
+ "id": "the-b13915-build-readbacks-are-measured",
+ "title": "The b13915 build is measured on the Qwen4 Q4_K_M pack: radix TOP_K pp512/tg128 pair and one --temp 0 repeat, --moe-cache-fit fit line vs explicit -ub, chat-template regression (#36520)",
+ "acceptance": "python tools/gate-b13915-results.py must exit 0: results/b13915/readbacks.json records build b13915 with a 40-hex commit and the model pack sha256, sections radix_topk (#36394: pp512/tg128 pair on the staged Qwen4 Q4_K_M pack and one --temp 0 repeat), moe_cache_fit (#36504/#36561 fit line vs an explicit -ub on a ~30K prompt), chat_template (#36520 generation_prompt_default regression), and caution (#36589/#36594 --act-type bf16 with -np > 1 --no-kv-unified); docs/evidence/the-b13915-build-readbacks-are-measured.md names the tag, the PR numbers and the verdict; python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 1 (latest-changed first). Pairs with the-latest-llamacpp-tag-b13915-is-staged-with-checksum-verified-assets; reads the staged b13915 build (or newer if staged at claim). Keep the one-inference-workload rule: check >= 9 GiB free physical and >= 8 GiB commit headroom before any load, no second model workload, no WSL when idle. Note from the source: keep --act-type bf16 out of any -np > 1 --no-kv-unified arm (#36589/#36594 abort). Record the numbers as measured, n >= 3 for the pair, one --temp 0 repeat for determinism.",
+ "files": [
+  "tools/gate-b13915-results.py",
+  "docs/evidence/the-b13915-build-readbacks-are-measured.md",
+  "results/"
+ ],
+ "kind": "none",
+ "size": "medium",
+ "budget": 60,
+ "origin": "manager",
+ "status": "pending",
+ "position": 70
+}

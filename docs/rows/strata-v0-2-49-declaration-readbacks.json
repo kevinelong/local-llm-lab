@@ -1,0 +1,17 @@
+{
+ "id": "strata-v0-2-49-declaration-readbacks",
+ "title": "The Strata declaration (section 1b) records v0.2.49 with its in-window readbacks: Qwen4 long-context peaks, WDDM repack, ncx page-file, hy4 temp-0 variance, #12357 as the bump block",
+ "acceptance": "python tools/gate-strata-0249.py must exit 0: DECLARATION-TEMPLATE.md section 1b and docs/evidence/strata-v0-2-49-declaration-readbacks.md record Strata v0.2.49 with the readbacks #13420 (Qwen4-35B-A3B long-context: 0.1.97/0.1.99 peak, 0.100 collapse, 0.101 ~14% below peak; 8 GB RTX 3070 mobile), #13397 (WDDM in-place tiled repack), #13406 (ncx page-file growth), #13410 (hy4 temp-0 varies), #13394/#13425/#13399/#13388, keep #12357 as the bump block (feed seq 175 unchanged, Windows Flash-Next CUDA still 0.1.97), and state the no-bump decision on this box; python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 5 and §3/§18 [GH] Strata. Edit only, no run, no bump on this box. Claim-time refresh: re-check the Strata feed/releases API before editing; if a newer v0.2.50 landed record that too and say so. Record the in-window issues as vendor/community reports, not our measurements.",
+ "files": [
+  "DECLARATION-TEMPLATE.md",
+  "tools/gate-strata-0249.py",
+  "docs/evidence/strata-v0-2-49-declaration-readbacks.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 20,
+ "origin": "manager",
+ "status": "pending",
+ "position": 74
+}

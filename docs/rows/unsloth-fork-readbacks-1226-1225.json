@@ -1,0 +1,17 @@
+{
+ "id": "unsloth-fork-readbacks-1226-1225",
+ "title": "unslothai/llama.cpp #1226 (Qwen4 gate F16) and #1225 (CPU-expert Q4_K kernels) readbacks are recorded in the declaration with the fork build gated on sanction",
+ "acceptance": "python tools/gate-unsloth-fork-1226-1225.py must exit 0: docs/evidence/unsloth-fork-readbacks-1226-1225.md and DECLARATION-TEMPLATE.md record unslothai/llama.cpp #1226 (Qwen4 gate F16, predicted KLD -3..-15% on quantised gates, GGML_CUDA_SRC1_F16=0 disables) and #1225 (AVX2/AVX-512 RAM-expert Q4_K kernels, up to 3x per-core prompt, LLAMA_MOE_CPU_MISS=1 case beside an NVIDIA card, bit-identical, GGML_CPU_DOT_ROWS=0 disables), state that no fork build was run in this row and name the fork build + two short runs as gated on sanction; python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 3 (unslothai/llama.cpp #1226, #1225). Readback/edit only: do not build the fork in this row. Record how our KLD harness and the -cpu-moe/-ncmoe arm would be the instrument; the fork build + two short runs (~20 min) need sanction, so record that as a gated follow-up row rather than running it. Claim-time refresh: re-read the two PRs on GitHub before writing.",
+ "files": [
+  "tools/gate-unsloth-fork-1226-1225.py",
+  "docs/evidence/unsloth-fork-readbacks-1226-1225.md",
+  "DECLARATION-TEMPLATE.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 15,
+ "origin": "manager",
+ "status": "pending",
+ "position": 72
+}

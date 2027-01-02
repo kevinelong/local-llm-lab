@@ -1,0 +1,16 @@
+{
+ "id": "the-latest-llamacpp-tag-b13915-is-staged-with-checksum-verified-assets",
+ "title": "The latest stageable llama.cpp tag (>= b13915, the first carrying #36394 fused radix TOP_K) is staged under ai_bench with checksum-verified Windows CUDA assets",
+ "acceptance": "python tools/gate-b13915-stage.py must exit 0: C:/Users/kevin/ai_bench/staged-llamacpp-b<N>/STAGE.json for some N >= 13915 names the tag and its 40-hex target_commitish, records llama-<tag>-bin-win-cuda-13.5-x64.zip and a cudart zip asset with the GitHub sha256 digest matching the local file, and bin/llama-cli.exe --version reports build N; python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 1 (latest-changed first). b13915 is the first tag carrying #36394 (fused radix TOP_K, b13908), #35454 (b13898), #35455 (b13909), #36538 (prism.hadamard for gemma4/inkling2_loop, b13914) and #36086 (b13915); b13895 and the staged b13876 carry none of them. Rule: test the latest build, not the backlog; re-check the releases API at claim time (latest wins: if a newer stageable tag exists, stage that one and say so). Record tag, target_commitish and GitHub asset digests; download the two Windows CUDA 13.5 x64 assets into C:/Users/kevin/ai_bench/staged-llamacpp-<tag>, write STAGE.json in the staged-llamacpp-b13876 shape; check disk free (D: 27.9 GiB at queue time), one download workload at a time; nothing is loaded in this row.",
+ "files": [
+  "tools/gate-b13915-stage.py",
+  "docs/evidence/the-latest-llamacpp-tag-b13915-is-staged-with-checksum-verified-assets.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 20,
+ "origin": "manager",
+ "status": "pending",
+ "position": 69
+}

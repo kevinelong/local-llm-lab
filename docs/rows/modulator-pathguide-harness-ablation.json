@@ -1,0 +1,17 @@
+{
+ "id": "modulator-pathguide-harness-ablation",
+ "title": "The Modulator/PathGuide harness layer is installed in one agent (Pi) and ablated on the frozen coding battery: same model, two harness configs, paired per task, tokens + wall per verified outcome",
+ "acceptance": "python tools/gate-modulator-ablation.py must exit 0: results/modulator-ablation.json records the model, at least two harness arms, paired per-task results (>= 10 tasks with tokens, wall_s and verified), and the two toggles (mutation_check, requirement_test_checklist); docs/evidence/modulator-pathguide-harness-ablation.md names Modulator/PathGuide (RepoChad X4Fzlstd3J4, Apache-2.0 add-on, Pi install), the video's claim (28 jobs x3, 1.5-3x calls for 12-21 points, 42-page paper) and the measured paired numbers and verdict; python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 2 and §18 [YT] RepoChad X4Fzlstd3J4 12:02:01Z (Modulator/PathGuide; 28 jobs x3: DeepSeek 77->~98%, Mistral5 Flash 80->94%, Qwen4 38->56%, HY4 Flash 37->55%, Opus 5.5 93% baseline, Qwen4 empty 16/84->0, review 8/20->19/20, 1.5-3x calls, 42-page paper, Postgres 26/28->28/28). Harness-only ablation: same model, two harness configs, paired per task, report tokens + wall per verified outcome; add the mutation check and the requirement->test checklist as separate toggles so the four mechanisms can be priced individually. Install the Apache-2.0 add-on in one agent (Pi is the documented path) - record the revision/hash. No model download if already staged; the run needs the inference slot (>= 9 GiB free physical, >= 8 GiB commit at claim time; one inference workload at a time). The claim is a vendor/video claim, not our result: report n per arm, the outcome vector and the spread.",
+ "files": [
+  "tools/gate-modulator-ablation.py",
+  "docs/evidence/modulator-pathguide-harness-ablation.md",
+  "results/"
+ ],
+ "kind": "none",
+ "size": "long",
+ "budget": 180,
+ "origin": "manager",
+ "status": "pending",
+ "position": 71
+}

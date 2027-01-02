@@ -1,0 +1,16 @@
+{
+ "id": "ollama-comfyui-colibri-declaration-edits-0102",
+ "title": "The Ollama, ComfyUI and Colibri blocks record the 01-02 items: Ollama tool-call chunk flush and retry policy, ComfyUI PyAV 19.2.0 exclude and FastTokenizer TypeError, Colibri #3727/#3726",
+ "acceptance": "python tools/gate-ollama-comfyui-colibri-0102.py must exit 0: docs/evidence/ollama-comfyui-colibri-declaration-edits-0102.md records the three blocks with sections '## block 1 - ollama' (v0.40.26 pin: #21255/#21256 LagunaParser <tool_call> chunk boundary, #21259 malformed tool-call retry cap 2, #21260 context overflow, #21261 images on summary resume, #21247/#21248, #21257 Modelfile quotes), '## block 2 - comfyui' (v0.50.0: #18817 exclude PyAV 19.2.0 breaks MP3 encoding, #18816 FastTokenizer truncation TypeError, #18819, #18815 VideoRebirth) and '## block 3 - colibri' (v2.5.0: #3727 refused POST keeps 403 with a body, #3726 UI markdown lists); python tools/check-docs.py --root . must exit 0",
+ "note": "Source: NEWS-2027-01-02b.md §15 shortlist item 6 and §4-§6/§18. Edit/readback only, no download, no run. Claim-time refresh: re-read the named issues on GitHub before writing; record corrections where the scan does not hold.",
+ "files": [
+  "tools/gate-ollama-comfyui-colibri-0102.py",
+  "docs/evidence/ollama-comfyui-colibri-declaration-edits-0102.md"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 15,
+ "origin": "manager",
+ "status": "pending",
+ "position": 75
+}
