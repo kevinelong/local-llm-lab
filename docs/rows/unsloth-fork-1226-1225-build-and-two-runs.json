@@ -1,0 +1,17 @@
+{
+ "id": "unsloth-fork-1226-1225-build-and-two-runs",
+ "title": "The unslothai/llama.cpp fork is built at the #1226 and #1225 commits on sanction and two short runs read back Qwen4 gate-F16 KLD and the CPU-expert Q4_K arm",
+ "acceptance": "python tools/check-docs.py --root . must exit 0: docs/evidence/unsloth-fork-1226-1225-build-and-two-runs.md records the fork build commits (eb281433431a for #1226, df6cf77a2d21 for #1225), the two short runs (~20 min) with their env controls (GGML_CUDA_SRC1_F16=0 GGML_CPU_SRC1_F16=0 for the KLD pair; GGML_CPU_DOT_ROWS=0 for the CPU-expert pp512/tg128 pair plus the LLAMA_MOE_CPU_MISS=1 case beside the RTX 5070), the staged Qwen4-35B-A3B Q4_K_M pack sha256, and the verdicts",
+ "note": "Follow-up recorded by unsloth-fork-readbacks-1226-1225 (docs/evidence/unsloth-fork-readbacks-1226-1225.md). Gated on Kevin's sanction: a fork build (AGPLv3, fork-only, two base branches pin-set10-x86rows and pin-set10-mmidbf16) plus two short runs (~20 min total). Re-read both PRs at claim time (both open 2027-01-02); follow the resource gates (>= 9 GiB free physical, >= 8 GiB commit headroom, one inference workload at a time, WSL stopped); record the fork commit and env values, and compare against the same binary with the switches off.",
+ "files": [
+  "docs/evidence/unsloth-fork-1226-1225-build-and-two-runs.md",
+  "DECLARATION-TEMPLATE.md",
+  "results/"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 20,
+ "origin": "worker",
+ "status": "pending",
+ "position": 76
+}
