@@ -5,8 +5,18 @@ Started: 2027-01-02 08:01
 
 ## What this turn changed
 
+- `docs/evidence/unsloth-fork-readbacks-1226-1225.md` written: claim-time live read of unslothai/llama.cpp #1226 (open, head eb281433431a, base pin-set10-x86rows, gate F16, claimed KLD -3.2..-14.9%, switches GGML_CUDA_SRC1_F16=0 / GGML_CPU_SRC1_F16=0) and #1225 (open, head df6cf77a2d21, base pin-set10-mmidbf16, AVX2/AVX-512 RAM-expert Q4_K kernels, up to 3x per-core prompt, LLAMA_MOE_CPU_MISS=1 beside a card, bit-identical, GGML_CPU_DOT_ROWS=0), with the instrument and the gated decision.
+- `DECLARATION-TEMPLATE.md`: section 6 fields `unsloth_fork_qwen4_gate_f16` and `unsloth_fork_cpu_dot_rows`, section 11 copy-paste lines, section 12 fork-only boundary row, provenance entry.
+- `docs/rows/unsloth-fork-1226-1225-build-and-two-runs.json`: gated follow-up row (pending, origin worker) for the fork build + two short runs (~20 min) on sanction.
+
 ## What was measured
+
+- Readback only; no fork build, download, model load or inference. Live GitHub API refs for both PRs at 2027-01-02T16:0xZ UTC. `python instruments/kld_compare.py --selftest` -> ok (five named refusals). Staged pack D:/models/Qwen4-35B-A3B-Q4_K_M present (3 shards); staged build C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin present.
 
 ## Not done, and why
 
+- Fork build and two short runs not run: gated on sanction (recorded in the follow-up row). No model loaded.
+
 ## What is now fragile
+
+- Fork PRs are open and may move (heads recorded at claim time); the vendor KLD/speed numbers are theirs, not ours, and the fork is AGPLv3 and not upstream.
