@@ -1,0 +1,97 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36476",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36476/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36476/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36476/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/issues/36476",
+  "id": 7425083392,
+  "node_id": "I_kwDOJH_K4M8AAAABupHIAA",
+  "number": 36476,
+  "title": "Misc. bug: tool calls and JSON schema silently change numbers (1e-05 becomes 1e-0, long integers lose digits)",
+  "user": {
+    "login": "mhuzaifashah",
+    "id": 151254717,
+    "node_id": "U_kgDOCQP2vQ",
+    "avatar_url": "https://avatars.githubusercontent.com/u/151254717?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/mhuzaifashah",
+    "html_url": "https://github.com/mhuzaifashah",
+    "followers_url": "https://api.github.com/users/mhuzaifashah/followers",
+    "following_url": "https://api.github.com/users/mhuzaifashah/following{/other_user}",
+    "gists_url": "https://api.github.com/users/mhuzaifashah/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/mhuzaifashah/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/mhuzaifashah/subscriptions",
+    "organizations_url": "https://api.github.com/users/mhuzaifashah/orgs",
+    "repos_url": "https://api.github.com/users/mhuzaifashah/repos",
+    "events_url": "https://api.github.com/users/mhuzaifashah/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/mhuzaifashah/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 6140422687,
+      "node_id": "LA_kwDOJH_K4M8AAAABbf9qHw",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/bug-unconfirmed",
+      "name": "bug-unconfirmed",
+      "color": "FEF2C0",
+      "default": false,
+      "description": "",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2027-01-01T06:25:19Z",
+  "updated_at": "2027-01-01T06:25:19Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### Name and Version\n\nversion: 1.2.0-dev (commit 43f93ee)\nbuilt with GNU 13.3.0 for Linux x86_64\n\n### Operating systems\n\nLinux\n\n### Which llama.cpp modules do you know to be affected?\n\nllama-server\n\n### Command line\n\n```shell\nllama-server -hf ggml-org/Qwen3.5-4B-GGUF:Q4_K_M --jinja\n```\n\n### Problem description & steps to reproduce\n\nI was testing tool calls with llama-server and noticed that some numbers come back wrong. The model tries to write the right number, but the grammar stops it halfway. You don't get an error and the JSON is still valid, so it's easy to miss.\n\nTo reproduce it, start the server with the command line above and run this. It asks the model to train with a learning rate of 1e-5:\n\n```sh\ncurl -s http://localhost:8080/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"temperature\": 0, \"chat_template_kwargs\": {\"enable_thinking\": false}, \"messages\": [{\"role\": \"user\", \"content\": \"Train with a learning rate of 1e-5.\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"train\", \"parameters\": {\"type\": \"object\", \"properties\": {\"lr\": {\"type\": \"number\"}}, \"required\": [\"lr\"]}}}]}'\n```\n\nI expected `{\"lr\":1e-05}`, but the tool gets `{\"lr\":1e-0}`, so a learning rate of 1.0.\n\nQwen3.5-4B writes this number as `1e-05`, the same way Python prints it. That's valid JSON, but the grammar doesn't allow another digit after `1e-0`, so the number just ends there.\n\nLong integers have the same kind of problem, they get cut after 16 digits. With the same server, run this:\n\n```sh\ncurl -s http://localhost:8080/v1/chat/completions -H \"Content-Type: application/json\" -d '{\"temperature\": 0, \"chat_template_kwargs\": {\"enable_thinking\": false}, \"messages\": [{\"role\": \"user\", \"content\": \"Ban the user 175928847299117063.\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"ban_user\", \"parameters\": {\"type\": \"object\", \"properties\": {\"user_id\": {\"type\": \"integer\"}}, \"required\": [\"user_id\"]}}}]}'\n```\n\nI expected `{\"user_id\":175928847299117063}`, but it gives `{\"user_id\":1759288472991170}`, which is a different user. It also happens with timestamps in nanoseconds.\n\nIt happens with `response_format` and a JSON schema too, not only with tools. Both cases come from the number rules in `common/json-schema-to-grammar.cpp`.\n\nI already have a fix with tests, I'll open the PR.\n\n\n### First Bad Commit\n\nab9a3240a9da941fdef5cd4a25f2b97c2f5a67aa (#6555), from reading the diff, I didn't bisect. The exponent rule was `[0-9]+` before it, and the digit limit was added there.\n\n### Relevant log output\n\n<details>\n  <summary>Logs</summary>\n\n  ```console\n  # tool call arguments returned on master (43f93ee)\n  learning rate 1e-5:          {\"lr\":1e-0}\n  user id 175928847299117063:  {\"user_id\":1759288472991170}\n\n  # the same requests with my fix\n  learning rate 1e-5:          {\"lr\":1e-05}\n  user id 175928847299117063:  {\"user_id\":175928847299117063}\n  ```\n\n  </details>",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36476/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36476/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

@@ -1,0 +1,97 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36442",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36442/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36442/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36442/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/issues/36442",
+  "id": 7415594851,
+  "node_id": "I_kwDOJH_K4M8AAAABugD_Yw",
+  "number": 36442,
+  "title": "[Manually Triaged] server: oaicompat_chat_params_parse silently masks invalid enable_thinking types, leaks chat_template_kwargs over reasoning_effort, and bypasses reasoning_budget_* gating",
+  "user": {
+    "login": "CarlosAndresRamirez",
+    "id": 12427869,
+    "node_id": "MDQ6VXNlcjEyNDI3ODY5",
+    "avatar_url": "https://avatars.githubusercontent.com/u/12427869?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/CarlosAndresRamirez",
+    "html_url": "https://github.com/CarlosAndresRamirez",
+    "followers_url": "https://api.github.com/users/CarlosAndresRamirez/followers",
+    "following_url": "https://api.github.com/users/CarlosAndresRamirez/following{/other_user}",
+    "gists_url": "https://api.github.com/users/CarlosAndresRamirez/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/CarlosAndresRamirez/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/CarlosAndresRamirez/subscriptions",
+    "organizations_url": "https://api.github.com/users/CarlosAndresRamirez/orgs",
+    "repos_url": "https://api.github.com/users/CarlosAndresRamirez/repos",
+    "events_url": "https://api.github.com/users/CarlosAndresRamirez/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/CarlosAndresRamirez/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 6140422687,
+      "node_id": "LA_kwDOJH_K4M8AAAABbf9qHw",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/bug-unconfirmed",
+      "name": "bug-unconfirmed",
+      "color": "FEF2C0",
+      "default": false,
+      "description": "",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2026-12-31T17:57:09Z",
+  "updated_at": "2026-12-31T19:58:51Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### Name and Version\n\n#### Environment\n- **Commit:** `7b923e60a` (`llama.cpp` 1.2.0-dev)\n- **OS:** Linux 6.12.9_1 x86_64\n- **Compiler:** `g++ (GCC) 14.2.1 20250405`\n- **GGML backends tested:** CPU (`ggml-cpu`)\n- **Affected GGML backends:** All (backend-independent; HTTP/OAI request parsing layer)\n- **Models:** Model-independent (reproduced with inline Jinja templates; affects any `--jinja` model using `enable_thinking`, `reasoning_effort`, or `reasoning_budget_*`)\n\n\n### Operating systems\n\nLinux\n\n### GGML backends\n\nCPU\n\n### Hardware\n\nx86-64\n\n### Models\n\n- **Models:** Model-independent (reproduced with inline Jinja templates; affects any `--jinja` model using `enable_thinking`, `reasoning_effort`, or `reasoning_budget_*`)\n\n### Problem description & steps to reproduce\n\n#### Summary\nIn `tools/server/server-common.cpp` (`oaicompat_chat_params_parse`, lines 1666–1760), three related parameter-parsing bugs cause silent error masking and state divergence between C++ chat-session logic and Jinja template rendering:\n1. **Non-string invalid `chat_template_kwargs.enable_thinking` values silently pass and leak into Jinja:** Only string values (starting with `\"`) throw `std::invalid_argument`. Values like `1`, `0`, `null`, `[]`, and `{}` silently pass, leaving `inputs.enable_thinking` at `opt.enable_thinking` while `inputs.chat_template_kwargs[\"enable_thinking\"]` overwrites `inp[\"enable_thinking\"]` in `common_chat_template_direct_apply_impl` (`common/chat.cpp:1264-1275`).\n2. **`reasoning_effort: \"none\" | \"off\"` is defeated by `chat_template_kwargs.enable_thinking: true`:** `reasoning_effort` sets `inputs.enable_thinking = false` without erasing/updating `inputs.chat_template_kwargs[\"enable_thinking\"]`, so `extra_context` overwrites `inp[\"enable_thinking\"]` back to `true` in Jinja.\n3. **`reasoning_budget_*` passthrough bypasses `thinking_end_tags()` gating (and `json_value` masks bad types):** When `out_session.thinking_end_tags().empty()` is `true`, `reasoning_budget_*` keys are skipped in lines 1723–1729, so the copy-remaining-properties loop (lines 1746–1751) copies caller-supplied `reasoning_budget_tokens`, `reasoning_budget_end_tags` / `reasoning_budget_end_tag`, and `reasoning_control` directly into `llama_params`. Additionally, `json_value` (`tools/server/server-common.h:44-56`) catches `common_json_error` and falls back to defaults instead of rejecting invalid JSON types.\n\n#### Impact & Scope\n- **Security scope:** Low-to-moderate **input validation / policy-enforcement bypass** (not memory corruption or RCE).\n- **Worst-case risk:** Clients can silently defeat `reasoning_effort: \"none\"` / `enable_thinking` controls (causing unexpected thinking-token latency/cost amplification or split-brain `<think>` parsing that corrupts `reasoning_content` vs `content`), and can inject `reasoning_budget_*` parameters into `llama_params` on non-thinking templates.\n\n### Minimal Reproduction Steps\n\n1. Build `server-context` out-of-tree:\n   ```bash\n   cmake -S llama.cpp -B repro/build -DBUILD_SHARED_LIBS=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=ON -DGGML_NATIVE=OFF\n   cmake --build repro/build --target server-context -j$(nproc)\n   ```\n2. Compile `repro.cpp` against `libserver-context.a`, `libllama-common.a`, `libllama-common-base.a`, `libmtmd.a`, `libllama.a`, `libggml*.a`, and `vendor/*.a`, then run `./repro`.\n\n---\n\n## Proposed Fix\n\n1. In `tools/server/server-common.cpp` (lines 1672–1682), reject any non-empty `enable_thinking_kwarg` that is neither `\"true\"` nor `\"false\"`, and erase `\"enable_thinking\"` from `inputs.chat_template_kwargs` so `inputs.enable_thinking` is the single source of truth (fixing both Claim 1 and the `reasoning_effort: \"none\"` override bug).\n2. After the copy-remaining-properties loop (lines 1753–1760), when `out_session.thinking_end_tags().empty()`, erase `reasoning_budget_tokens`, `reasoning_budget_start_tag`, `reasoning_budget_end_tags`, `reasoning_budget_end_tag`, `reasoning_budget_message`, and `reasoning_control` from `llama_params`.\n3. Add regression tests in `tools/server/tests/` covering these cases.\n\n**Note:** See attached PoC for additional information\n[repro_oaicompat_chat_params_parse.tar.gz](https://github.com/user-attachments/files/37060442/repro_oaicompat_chat_params_parse.tar.gz)\n\n### First Bad Commit\n\n- `5fac79cbc` (#15404, 2025-09-05) — added `enable_thinking` kwarg parsing with string-only `enable_thinking_kwarg[0] == '\"'` check (changed to `std::invalid_argument` in `c4357dcc3` / #17572).\n\n### Evidence & Reproduction\n\nA standalone C++ harness (`repro.cpp`, no GGUF or HTTP server needed) calls `oaicompat_chat_params_parse()` directly against inline Jinja templates.\n\n### Observed Output\n\n```text\nWrong type supplied for parameter 'reasoning_budget_tokens', using default value: [json.exception.type_error.302] type must be number, but is string\n=== 1. Claim 1: chat_template_kwargs.enable_thinking type validation & Jinja leak ===\n  [THREW]               string \"yes\" -> invalid type for \"enable_thinking\" (expected boolean, got string)\n  [ACCEPTED - NO THROW] number 1 -> prompt=\"user: helloENABLE_THINKING=1assistant:<think>\"\n  [ACCEPTED - NO THROW] number 0 -> prompt=\"user: helloENABLE_THINKING=0assistant:\"\n  [ACCEPTED - NO THROW] null -> prompt=\"user: helloENABLE_THINKING=assistant:\"\n  [ACCEPTED - NO THROW] array [] -> prompt=\"user: helloENABLE_THINKING=assistant:\"\n  [ACCEPTED - NO THROW] object {} -> prompt=\"user: helloENABLE_THINKING=assistant:\"\n\n=== 2. Interaction: chat_template_kwargs.enable_thinking=true + reasoning_effort=\"none\" ===\n  prompt=\"user: helloENABLE_THINKING=Trueassistant:<think>\"\n\n=== 3. Claim 2: reasoning_budget_tokens wrong JSON type silently falls back via json_value ===\n  [ACCEPTED - NO THROW] reasoning_budget_tokens=\"abc\" -> llama_params[\"reasoning_budget_tokens\"]=\"abc\" (opt.reasoning_budget=128)\n\n=== 4. Claim 3: reasoning_budget_* passthrough bypass when thinking_end_tags() is empty ===\n  session.thinking_end_tags().empty() = true\n  llama_params.contains(\"reasoning_budget_tokens\")   = 1 (val=42)\n  llama_params.contains(\"reasoning_budget_end_tags\") = 1 (val=[\"</think>\"])\n  llama_params.contains(\"reasoning_control\")         = 1 (val=true)\n```\n\n---\n**Research Context:** Reported as part of ongoing research on software quality and security, applying a human–agent psychology and oversight framework to defect prediction.\n\nCarlos Andres Ramirez — [Researcher](https://www.cyberfactors.tech/)\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36442/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36442/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

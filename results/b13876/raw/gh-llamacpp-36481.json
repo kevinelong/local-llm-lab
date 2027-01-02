@@ -1,0 +1,87 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36481",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36481/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36481/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36481/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/issues/36481",
+  "id": 7425689698,
+  "node_id": "I_kwDOJH_K4M8AAAABupsIYg",
+  "number": 36481,
+  "title": "LLGuidance matcher errors silently disable constrained decoding",
+  "user": {
+    "login": "A6y55",
+    "id": 89975432,
+    "node_id": "MDQ6VXNlcjg5OTc1NDMy",
+    "avatar_url": "https://avatars.githubusercontent.com/u/89975432?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/A6y55",
+    "html_url": "https://github.com/A6y55",
+    "followers_url": "https://api.github.com/users/A6y55/followers",
+    "following_url": "https://api.github.com/users/A6y55/following{/other_user}",
+    "gists_url": "https://api.github.com/users/A6y55/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/A6y55/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/A6y55/subscriptions",
+    "organizations_url": "https://api.github.com/users/A6y55/orgs",
+    "repos_url": "https://api.github.com/users/A6y55/repos",
+    "events_url": "https://api.github.com/users/A6y55/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/A6y55/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 2,
+  "created_at": "2027-01-01T07:17:05Z",
+  "updated_at": "2027-01-01T09:06:56Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "## Summary\nThe LLGuidance sampler can continue with unrestricted sampling after a matcher error, despite a caller having supplied a grammar or JSON schema.\n\n## Technical details\n\nIn `common/llguidance.cpp`, `llama_sampler_init_llg()` can return a non-null wrapper after matcher creation fails, so the initialization check in `common/sampling.cpp` misses the error. If mask computation fails later, `llama_sampler_llg_apply()` logs the error and releases the matcher without notifying the caller. Subsequent sampling runs without the mask. Return a failure when matcher initialization fails and propagate mask failures so generation stops with an explicit error. The default build with LLGuidance disabled does not exercise this path.\n\n## Environment/version\nllama.cpp commit `96333d3` built with `-DLLAMA_LLGUIDANCE=ON`. The packaged default build did not enable LLGuidance and rejected the LLGuidance request with HTTP 400.\n\n## Steps to reproduce\n1. Use a local build with LLGuidance enabled and a small test model.\n2. Check a valid constraint as a control. In sampler-level tests, exercise matcher initialization and token-mask failure paths.\n3. Compare the resulting token masks and completion responses for the valid and failing cases.\n\n## Expected behavior\nMatcher initialization failure rejects the request. A mask computation failure stops generation and is surfaced as an error, rather than allowing unconstrained tokens.\n\n## Actual behavior\nThe report observed missing token masks after matcher errors in the enabled build. Failing grammar and schema cases could return HTTP 200 with free-form output, while the valid control remained constrained.\n\n## User impact\nApplications can receive output that does not match the schema or grammar even though the server reports a successful completion.\n\n## Suggested fix\nMake `llama_sampler_init_llg()` report matcher construction failure and propagate errors from `llama_sampler_llg_apply()` to the sampling loop so it stops the request rather than dropping the constraint.\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36481/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36481/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

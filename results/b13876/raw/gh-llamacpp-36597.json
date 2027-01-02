@@ -1,0 +1,87 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36597",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36597/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36597/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36597/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/issues/36597",
+  "id": 7449874105,
+  "node_id": "I_kwDOJH_K4M8AAAABvAwOuQ",
+  "number": 36597,
+  "title": "Misc. bug: end-of-generation token sampled inside the thinking block returns empty content with finish_reason \"stop\" (Qwen3.8-27B)",
+  "user": {
+    "login": "FedeltaMedia",
+    "id": 2750761,
+    "node_id": "MDQ6VXNlcjI3NTA3NjE=",
+    "avatar_url": "https://avatars.githubusercontent.com/u/2750761?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/FedeltaMedia",
+    "html_url": "https://github.com/FedeltaMedia",
+    "followers_url": "https://api.github.com/users/FedeltaMedia/followers",
+    "following_url": "https://api.github.com/users/FedeltaMedia/following{/other_user}",
+    "gists_url": "https://api.github.com/users/FedeltaMedia/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/FedeltaMedia/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/FedeltaMedia/subscriptions",
+    "organizations_url": "https://api.github.com/users/FedeltaMedia/orgs",
+    "repos_url": "https://api.github.com/users/FedeltaMedia/repos",
+    "events_url": "https://api.github.com/users/FedeltaMedia/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/FedeltaMedia/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 1,
+  "created_at": "2027-01-02T14:07:53Z",
+  "updated_at": "2027-01-02T14:50:29Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### Name and Version\n\nb12981 (df636cd87), Linux, CUDA, RTX 3080 20 GiB + RTX 3090.\n\n### Operating systems\n\nLinux\n\n### Which llama.cpp modules do you know to be affected?\n\nllama-server\n\n### Command line\n\n```shell\nllama-server -m Qwen3.8-27B-UD-Q6_K_XL.gguf -ngl 99 -c 196608 --parallel 1 --jinja --reasoning-format deepseek --temp 1.0 --top-k 20 --top-p 0.95 --min-p 0.0 --spec-type draft-mtp --spec-draft-n-max 3\n```\n\n### Problem description & steps to reproduce\n\nWith long reasoning, Qwen3.8-27B sometimes samples `<|im_end|>` before `</think>`. The server then returns `finish_reason: \"stop\"`, reasoning text that ends mid-sentence, and empty `content`, so a client cannot tell it from a normal reply.\n\nOn three long coding tasks, 7 of 9 requests came back empty, after 16K to 33K generated tokens with no token limit reached. The model itself seems to be the cause: [QwenLM/Qwen3.8#216](https://github.com/QwenLM/Qwen3.8/issues/216), [QwenLM/Qwen4#26](https://github.com/QwenLM/Qwen4/issues/26) and [vllm-project/vllm#55420](https://github.com/vllm-project/vllm/issues/55420) report it on other engines, also with BF16 weights.\n\nThe reasoning budget sampler already tracks the thinking block, but passes the logits through while it counts:\n\nhttps://github.com/ggml-org/llama.cpp/blob/38004c66c115636ed1c281e4f0d941f1da4bd963/common/reasoning-budget.cpp#L171-L177\n\nWorkaround that I use now: block EOG tokens in the COUNTING state, at the top of `common_reasoning_budget_apply`, and start the server with `--reasoning-budget 131072` (the sampler is not always created when the budget is -1). The same three tasks then gave 0 of 9 empty replies. Would an opt-in option for this be acceptable?\n\n```cpp\nif (ctx->state == REASONING_BUDGET_COUNTING && ctx->vocab != nullptr) {\n    for (size_t i = 0; i < cur_p->size; i++) {\n        if (llama_vocab_is_eog(ctx->vocab, cur_p->data[i].id)) {\n            cur_p->data[i].logit = -INFINITY;\n        }\n    }\n    return;\n}\n```\n\nThe mask has to end at every end tag, not only `</think>`. Qwen can also leave the thinking block with `<tool_call>`, which the Qwen parser already lists as an end tag, and tool calls still worked in my test. A template whose only listed end tag is `</think>` could keep the mask active and never stop.\n\nI only tested Qwen3.8-27B (UD-Q6_K_XL). Other Qwen3.8 and Qwen4 models may be affected too, as the linked reports suggest for Qwen4-35B-A3B, but I did not test them.\n\n<details>\n<summary>Steps to reproduce and measurements</summary>\n\nThe real failure is random. This request forces the same path (248046 is `<|im_end|>`):\n\n    curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' -d '{\"max_tokens\":400,\"logit_bias\":[[248046,100]],\"messages\":[{\"role\":\"user\",\"content\":\"How much is 17+25?\"}]}'\n\nIt returns `finish_reason: \"stop\"`, 1 completion token and empty content. With the EOG mask the model thinks until `</think>`.\n\nI replayed the saved reasoning texts and read the stop probability at each position. It is negligible up to about 12.5K reasoning tokens. After that, values of 1 to 10% appear at scattered positions, with single peaks far higher.\n\nAt two failure points the stop probability was 13% and 6%. It stayed within about one percentage point with MTP on or off, KV q8_0 or f16, flash attention on or off, and build b9415.\n\n</details>\n\n_Written with Claude_\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36597/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36597/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

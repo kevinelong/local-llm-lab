@@ -1,0 +1,110 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36587",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36587/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36587/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36587/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/pull/36587",
+  "id": 7448017983,
+  "node_id": "PR_kwDOJH_K4M8AAAABcTWjsw",
+  "number": 36587,
+  "title": "vulkan : make radix TOP_K output order deterministic",
+  "user": {
+    "login": "donk777",
+    "id": 168168539,
+    "node_id": "U_kgDOCgYMWw",
+    "avatar_url": "https://avatars.githubusercontent.com/u/168168539?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/donk777",
+    "html_url": "https://github.com/donk777",
+    "followers_url": "https://api.github.com/users/donk777/followers",
+    "following_url": "https://api.github.com/users/donk777/following{/other_user}",
+    "gists_url": "https://api.github.com/users/donk777/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/donk777/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/donk777/subscriptions",
+    "organizations_url": "https://api.github.com/users/donk777/orgs",
+    "repos_url": "https://api.github.com/users/donk777/repos",
+    "events_url": "https://api.github.com/users/donk777/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/donk777/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+    {
+      "id": 5322060471,
+      "node_id": "LA_kwDOJH_K4M8AAAABPTgytw",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/testing",
+      "name": "testing",
+      "color": "ADC44A",
+      "default": false,
+      "description": "Everything test related",
+      "archived_at": null,
+      "archived_by": null
+    },
+    {
+      "id": 6515428243,
+      "node_id": "LA_kwDOJH_K4M8AAAABhFmLkw",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/Vulkan",
+      "name": "Vulkan",
+      "color": "32CAD3",
+      "default": false,
+      "description": "Issues specific to the Vulkan backend",
+      "archived_at": null,
+      "archived_by": null
+    },
+    {
+      "id": 6936698676,
+      "node_id": "LA_kwDOJH_K4M8AAAABnXWfNA",
+      "url": "https://api.github.com/repos/ggml-org/llama.cpp/labels/ggml",
+      "name": "ggml",
+      "color": "062CC3",
+      "default": false,
+      "description": "changes relating to the ggml tensor library for machine learning",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2027-01-02T11:52:16Z",
+  "updated_at": "2027-01-02T11:54:23Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "active_lock_reason": null,
+  "draft": false,
+  "pull_request": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/pulls/36587",
+    "html_url": "https://github.com/ggml-org/llama.cpp/pull/36587",
+    "diff_url": "https://github.com/ggml-org/llama.cpp/pull/36587.diff",
+    "patch_url": "https://github.com/ggml-org/llama.cpp/pull/36587.patch",
+    "merged_at": null
+  },
+  "body": "## Overview\n\nVulkan radix TOP_K now emits indices in a repeatable order for a given input and pipeline. Previously, a shared atomic counter let the order of writes change which token a fixed sampling draw selected.\n\nFixes ggml-org/ggml#1743. An exclusive scan assigns output ranges and preserves the existing choice of cutoff ties. The shader reuses the histogram to coalesce writes, which matters when the result is in host memory. Index order across backends remains unspecified.\n\n## Additional information\n\nWith the new tests alone, both cases failed on an RTX 3060 Laptop GPU and AMD Radeon integrated graphics. With the shader change, each passed all 559 supported TOP_K, TOPK_QSA and ARGMAX cases. The two non-contiguous ARGMAX cases were unsupported on both revisions.\n\nThere is a cost on short rows. At 2240 columns, one row and k=512 without ties, the RTX went from about 5.0 to 5.7 us per call. The 32768 x 16 case with k=2048 was slightly faster on both devices.\n\n<details>\n<summary>Reproduction and coverage</summary>\n\nWindows, LLVM-MinGW Clang 23.1.8, Release, Vulkan with Shaderc, base `38004c66c115636ed1c281e4f0d941f1da4bd963`. Apply just the test change to reproduce the failure. Run per device, changing Vulkan0 to Vulkan1 for the second GPU.\n\n```sh\ntest-backend-ops test -b Vulkan0 -o TOP_K -p 'ne=\\[2051,1,1,1\\],k=50'\ntest-backend-ops test -b Vulkan0 -o TOP_K,TOPK_QSA,ARGMAX\n```\n\nThe new tests use the existing repeated-graph check. They compare raw index bytes only between runs on the same Vulkan backend.\n\nA separate local ggml graph ran TOP_K, gather, softmax, cumulative sum and a fixed 0.373 draw 40 times on identical synthetic logits (2051 columns, k=50). For distinct scores, the selected set was constant on each GPU. The RTX produced 37 orders and 11 token IDs, and AMD produced 36 orders and 3 IDs. Each produced one order and one ID after the change.\n\nDirect dispatches also covered both shader variants, 256/512/1024 invocations, complete and partial cutoff buckets, long rows and the fused QSA input. With 1024 invocations and one histogram copy, the staging space adds 3 KiB of shared memory. The 16-copy case needs no extra space. No model weights, Android/Mali device or full project CI were used.\n\n</details>\n\n<details>\n<summary>Operator timings in us/run, two runs per build</summary>\n\nThe same filter ran on Vulkan0 (RTX) and Vulkan1 (AMD), reversing the build order on the second pass. The 4096 x 1 case with k=16 exercises the unchanged tournament path. The last four rows use the host-memory override on the RTX.\n\n```sh\ntest-backend-ops perf -b Vulkan0 -o TOP_K -p 'ne=\\[(2240,1|8960,512),1,1\\],k=512,|ne=\\[32768,16,1,1\\],k=2048,|ne=\\[4096,1,1,1\\],k=16,'\nGGML_VK_PREFER_HOST_MEMORY=1 test-backend-ops perf -b Vulkan0 -o TOP_K -p 'ne=\\[32768,16,1,1\\],k=2048,|ne=\\[2240,1,1,1\\],k=512,'\n```\n\n| GPU | Columns x rows | k | Ties | Base 1, 2 | Patch 1, 2 |\n| --- | --- | ---: | ---: | ---: | ---: |\n| RTX | 4096 x 1 | 16 | 0 | 7.05, 6.61 | 6.56, 7.03 |\n| RTX | 32768 x 16 | 2048 | 0 | 20.79, 21.02 | 20.07, 20.11 |\n| RTX | 32768 x 16 | 2048 | 1 | 21.38, 21.61 | 20.68, 20.65 |\n| RTX | 2240 x 1 | 512 | 0 | 4.99, 5.02 | 5.66, 5.70 |\n| RTX | 2240 x 1 | 512 | 1 | 7.85, 7.93 | 8.23, 8.23 |\n| RTX | 8960 x 512 | 512 | 0 | 140.85, 141.13 | 158.71, 157.92 |\n| RTX | 8960 x 512 | 512 | 1 | 222.49, 221.75 | 228.58, 227.52 |\n| AMD | 4096 x 1 | 16 | 0 | 6.07, 6.26 | 6.22, 5.95 |\n| AMD | 32768 x 16 | 2048 | 0 | 62.43, 61.89 | 58.62, 59.85 |\n| AMD | 32768 x 16 | 2048 | 1 | 61.45, 64.67 | 58.16, 59.56 |\n| AMD | 2240 x 1 | 512 | 0 | 4.85, 4.81 | 5.41, 5.34 |\n| AMD | 2240 x 1 | 512 | 1 | 7.48, 7.38 | 7.65, 7.73 |\n| AMD | 8960 x 512 | 512 | 0 | 438.72, 425.75 | 429.94, 439.45 |\n| AMD | 8960 x 512 | 512 | 1 | 673.97, 658.45 | 687.88, 709.51 |\n| RTX host | 32768 x 16 | 2048 | 0 | 112.25, 111.79 | 30.60, 30.92 |\n| RTX host | 32768 x 16 | 2048 | 1 | 115.13, 118.49 | 30.78, 31.00 |\n| RTX host | 2240 x 1 | 512 | 0 | 5.07, 5.41 | 5.60, 5.56 |\n| RTX host | 2240 x 1 | 512 | 1 | 7.84, 7.90 | 8.18, 8.08 |\n\nThe stock perf tool reshuffles its inputs. A separate direct QSA timing on AMD was sensitive to run order, so I could not establish a consistent QSA timing change.\n\n</details>\n\n## Requirements\n\n- I have read and agree with the [contributing guidelines](https://github.com/ggml-org/llama.cpp/blob/master/CONTRIBUTING.md)\n- AI usage disclosure: YES. OpenAI Codex assisted with the design, implementation, tests, local measurements and PR text.\n\n_Written with OpenAI Codex_\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36587/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36587/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null
+}

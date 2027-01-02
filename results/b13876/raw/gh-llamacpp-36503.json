@@ -1,0 +1,87 @@
+{
+  "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36503",
+  "repository_url": "https://api.github.com/repos/ggml-org/llama.cpp",
+  "labels_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36503/labels{/name}",
+  "comments_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36503/comments",
+  "events_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36503/events",
+  "html_url": "https://github.com/ggml-org/llama.cpp/issues/36503",
+  "id": 7431064439,
+  "node_id": "I_kwDOJH_K4M8AAAABuu0Ldw",
+  "number": 36503,
+  "title": "CUDA: CONV_2D_DW rejects BF16 kernels, so the direct PLE conv is disabled on qwen4exp GGUFs with BF16 ple_conv1d (ISTA-DASLab GSQ-RCO)",
+  "user": {
+    "login": "dex2code",
+    "id": 90690143,
+    "node_id": "MDQ6VXNlcjkwNjkwMTQz",
+    "avatar_url": "https://avatars.githubusercontent.com/u/90690143?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/dex2code",
+    "html_url": "https://github.com/dex2code",
+    "followers_url": "https://api.github.com/users/dex2code/followers",
+    "following_url": "https://api.github.com/users/dex2code/following{/other_user}",
+    "gists_url": "https://api.github.com/users/dex2code/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/dex2code/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/dex2code/subscriptions",
+    "organizations_url": "https://api.github.com/users/dex2code/orgs",
+    "repos_url": "https://api.github.com/users/dex2code/repos",
+    "events_url": "https://api.github.com/users/dex2code/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/dex2code/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 0,
+  "created_at": "2027-01-01T14:22:05Z",
+  "updated_at": "2027-01-02T11:26:17Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 4,
+    "name": "In progress",
+    "category": "started"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### Name and Version\n\nObserved on a recent CUDA build (Jan 2026) with a single-GPU machine; root cause verified against master `7f5d680` (2027-01-01) by source inspection and GGUF header dumps.\n\n### Operating system\n\nLinux (systemd service log).\n\n### GGML backends\n\nCUDA (single GPU) + CPU.\n\n### Problem\n\n`qwen4exp` GGUFs whose `blk.1.ple_conv1d.weight` is stored in **BF16** (e.g. ISTA-DASLab GSQ-RCO builds) cannot use the direct depthwise conv on CUDA: `supports_op` rejects the BF16 kernel, the scheduler places the op on the CPU, and `resolve_fused_ops` disables the fusion:\n\n```\nW resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)\nW resolve_fused_ops: direct depthwise conv not supported, set to disabled\n```\n\nThe model still runs correctly via the im2col + mul_mat fallback, but the direct conv (introduced for the PLE conv in #34164) is silently lost on every CUDA setup, and on setups where the op ends up resident on the CPU side the conv runs there every layer (see the related #34598, where the symptom is the same warning; its cause is the Meta backend under `-sm tensor`, this issue is plain single-GPU CUDA).\n\nSYCL already handles this exact case: #34391 added a BF16 kernel path for `GGML_OP_CONV_2D_DW` on SYCL (its description even notes ggml-org's Qwen4-35B-A3B GGUF has a BF16 `blk.1.ple_conv1d.weight`). CUDA is the remaining backend without it.\n\n### Evidence\n\nGGUF headers (parsed with `gguf-py`, same arch `qwen4exp`, both 911 tensors):\n\n| File | `blk.1.ple_conv1d.weight` |\n|---|---|\n| ISTA-DASLab Qwen4-35B-A3B-GSQ-RCO Q3_K | **BF16** (4, 8192) |\n| unsloth Qwen4-35B-A3B UD-Q4_K_M | F16 (4, 8192) |\n\nCUDA `supports_op` (ggml/src/ggml-cuda/ggml-cuda.cu, `GGML_OP_CONV_2D_DW`):\n\n```cpp\nreturn (op->src[0]->type == GGML_TYPE_F16 || op->src[0]->type == GGML_TYPE_F32) &&\n       op->src[1]->type == GGML_TYPE_F32 && op->type == GGML_TYPE_F32;\n```\n\nA BF16 `src[0]` (kernel) fails this check, while the CPU backend accepts it (the probe graph builds fine with the op on CPU). `ggml/src/ggml-cuda/conv2d-dw.cu` has no BF16 load path.\n\n### Reproduction\n\n1. `hf download ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF --include \"*Q3_K*.gguf\" \"ngram/*BF16*\"` (link the n-gram file as `*-00002-of-00002.gguf` per the model card)\n2. `llama-server -m Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf -ngl 99 --ple <ngram file>`\n3. Observe the two warnings above at startup.\n4. Repeat with unsloth UD-Q4_K_M (F16 kernel): no warnings, fusion enabled.\n\n### Suggested fix\n\nMirror #34391 for CUDA: add a BF16 kernel path to `ggml/src/ggml-cuda/conv2d-dw.cu` (templated loads with BF16→float conversion) and accept `GGML_TYPE_BF16` for `src[0]` in `supports_op`. Alternatively, if a BF16 CUDA path is not wanted, a cast of the kernel to F32 inside the graph builder for this op would keep the fused op available at a small one-time cost.\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36503/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/ggml-org/llama.cpp/issues/36503/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}
