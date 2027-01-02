@@ -1,0 +1,1622 @@
+{
+ "task": "modulator-pathguide-harness-ablation",
+ "date": "2027-01-02",
+ "model": "Qwen3-Coder-30B-A3B-Instruct.i1-IQ4_XS (local llama.cpp b13917)",
+ "model_file": "D:/models/qwen3-coder-30b/Qwen3-Coder-30B-A3B-Instruct.i1-IQ4_XS.gguf",
+ "model_bytes": 16368352288,
+ "engine": "llama.cpp b13917 (version 1.3.0-dev build 13917 commit 0ef1b2fa3), -ngl 99 -ncmoe 28 -c 16384 -fa on -t 16 --jinja --metrics",
+ "server": "http://127.0.0.1:8090",
+ "sampling": {
+  "temperature": 0,
+  "context_window": 16384,
+  "max_tokens": 8192
+ },
+ "pi_version": "1.12.0",
+ "modulator": {
+  "repo": "https://github.com/PathGuided/modulator",
+  "commit": "80b2b6f9fece6f405a2f0c5a069dfae5305831cb",
+  "commit_date": "2027-01-01 19:21:56 -0500",
+  "subject": "feat(pi): promote Study 38 post-panic operator sweep and Study 39 independent-observer review audit (#1028)",
+  "package": "@pathguided/modulator 0.1.0",
+  "license": "Apache-2.0",
+  "install": "pi install git:github.com/PathGuided/modulator",
+  "installed_path": "C:/Users/kevin/.pi/agent/git/github.com/PathGuided/modulator"
+ },
+ "video": {
+  "handle": "RepoChad",
+  "video_id": "X4Fzlstd3J4",
+  "published": "2027-01-02T12:02:01Z",
+  "title": "Qwen 4 35B Just Got 47% Better at Coding. Same Model!",
+  "claim": "42-page paper; 28 jobs x 3 tries; DeepSeek V4.1 Flash 77->~98%, Mistral 5 Flash 80->94%, Qwen4 38->56% (hard 7->16 of 48), HY4 Flash 37->55%, Opus 5.5 93% baseline; 1.5-3x calls; review 8/20->19/20; Postgres 26/28->28/28"
+ },
+ "battery": {
+  "name": "frozen coding battery (events, ledger, paths, ledger2, repo, longctx, repo2, perf; plus the older frozen graph and intervals fixtures)",
+  "source": "C:/Users/kevin/ai_bench/completion-20260923-v1/source + new-items-20261007",
+  "omitted": "longctx2 (wall budget; the 227 KB longctx task is the long-context arm)",
+  "fixture_sha256": {
+   "staged_tasks_20260922.py": "72140434cb5b2f5c511ae59883bd58db5700cf4fb1040d0bddc36f2a43e87ab7",
+   "night_tasks_20260916.py": "7c1ee369ddd962bd475020d7afee41cd473e280054a5cdb1596f8c64024e2a32",
+   "new_tasks_20261008.py": "83a7a3fdc93642d2bbc3c35fbda55a115608cd994d982a41a3387a6ab7f967d0",
+   "new_tasks_repo.py": "27a03390b029c2706346e5931e01b0be7748077a22eb617cae871c9f5bb94b61",
+   "new_tasks_repo2.py": "2e6d4a605a82d925f5e861a1cb2f7906455c2d33b644dcdbb10ac22ab59b400e",
+   "new_tasks_longctx.py": "980b4cd7ecb820f83fd0ce54e4217ea65929dd4a51f9c39bc83f58ac99e78af8",
+   "new_tasks_perf.py": "7fee554834cea00930861d779edccbf674305ba715ee30e69d97e1cf12192ebe"
+  }
+ },
+ "harness_arms": [
+  {
+   "name": "plain",
+   "config": "stock Pi 1.12.0 --no-extensions --no-skills --no-context-files, tools read/edit/write/bash/grep/find/ls, toggles off",
+   "toggles": {
+    "mutation_check": false,
+    "requirement_test_checklist": false
+   }
+  },
+  {
+   "name": "modulator",
+   "config": "Pi 1.12.0 + -e extensions/modulator.ts + pi-skills, --modulator-role build --modulator-spec spec.md, self-review and finish gates active, plus the two verifier toggles delivered as an appended system-prompt rule",
+   "toggles": {
+    "mutation_check": true,
+    "requirement_test_checklist": true
+   }
+  }
+ ],
+ "arms": [
+  "plain",
+  "modulator"
+ ],
+ "toggles": {
+  "mutation_check": {
+   "plain": false,
+   "modulator": true,
+   "description": "task verifier: restore the frozen starter into a scratch copy and run the candidate's added tests and the frozen public test; ok only when they pass on the candidate and fail on the starter (break the code, confirm the tests fail)"
+  },
+  "requirement_test_checklist": {
+   "plain": false,
+   "modulator": true,
+   "description": "task verifier: REQUIREMENTS.md in the workspace with at least three non-empty requirement->check lines naming a test/check; in the treatment arm it is required by an appended system-prompt rule"
+  }
+ },
+ "token_accounting": "llama-server Prometheus counters (prompt + cached prompt + predicted) delta per arm run, so every model call including Modulator reviews counts",
+ "timeouts_s": {
+  "default": 210,
+  "longctx": 300
+ },
+ "modulator_mechanisms": {
+  "source": "C:/Users/kevin/AppData/Local/modulator/records (unique records, treatment sessions only)",
+  "environment_facts": 10,
+  "edit_mismatch_opportunities": {
+   "selected": 9,
+   "suppressed": 5
+  },
+  "limit_command_time_changes": 70,
+  "limit_test_time_changes": 23,
+  "batch_calls_tells": {
+   "selected": 35,
+   "suppressed": 148
+  },
+  "fresh_self_review": {
+   "selected": 2,
+   "suppressed": 10,
+   "isolated_review_sessions": {
+    "graph": 1,
+    "perf": 1
+   }
+  },
+  "builds_stopped_at_output_limit": 8,
+  "note": "8 of 10 treatment builds ended with the last reply at the 8192-token output limit, so the fresh-session review ran on 2/10 (graph, perf); the two tasks that reached review are also the two independent tasks where Modulator reached 55/55 and 33/33"
+ },
+ "tasks": [
+  {
+   "task": "events",
+   "tokens": {
+    "plain": 118822,
+    "modulator": 226237
+   },
+   "wall_s": {
+    "plain": 107.09,
+    "modulator": 125.84
+   },
+   "verified": {
+    "plain": false,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     70,
+     76
+    ],
+    "modulator": [
+     75,
+     76
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "plain",
+     "assistant_turns": 21,
+     "cached_prompt_tokens": 109890,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 70,
+     "checks_total": 76,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": true,
+     "predicted_tokens": 5422,
+     "prompt_tokens": 3510,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "13e08d7fc7650bbaaa2afc9a435de610d379b15492ecbfaab29d23c206f1ff03",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "events",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:15:45",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 118822,
+     "tokens_main_cache_read": 109890,
+     "tokens_main_input": 3510,
+     "tokens_main_output": 5422,
+     "tool_calls": {
+      "bash": 10,
+      "edit": 3,
+      "ls": 1,
+      "read": 5,
+      "write": 1
+     },
+     "tools_total": 20,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 107.09
+    },
+    "modulator": {
+     "added_test_files": [
+      "test_retain_closed.py",
+      "tests_extra.py"
+     ],
+     "agent_test_mutation": {
+      "test_retain_closed.py": {
+       "candidate_rc": 1,
+       "starter_rc": 1
+      },
+      "tests_extra.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 26,
+     "cached_prompt_tokens": 211726,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 75,
+     "checks_total": 76,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 5777,
+     "prompt_tokens": 8734,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "a0ee857544abe5d9f26c62be0ae4caaa22d4ee3b7fe518a58b2fa378f8e1afdf",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "events",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:17:51",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 226237,
+     "tokens_main_cache_read": 211726,
+     "tokens_main_input": 8734,
+     "tokens_main_output": 5777,
+     "tool_calls": {
+      "bash": 7,
+      "edit": 2,
+      "ls": 1,
+      "read": 6,
+      "write": 7
+     },
+     "tools_total": 23,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 125.84
+    }
+   }
+  },
+  {
+   "task": "ledger",
+   "tokens": {
+    "plain": 57529,
+    "modulator": 248083
+   },
+   "wall_s": {
+    "plain": 167.47,
+    "modulator": 126.19
+   },
+   "verified": {
+    "plain": false,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     63,
+     70
+    ],
+    "modulator": [
+     66,
+     70
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [
+      "test_edge_cases.py"
+     ],
+     "agent_test_mutation": {
+      "test_edge_cases.py": {
+       "candidate_rc": 1,
+       "starter_rc": 1
+      }
+     },
+     "arm": "plain",
+     "assistant_turns": 13,
+     "cached_prompt_tokens": 44088,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 63,
+     "checks_total": 70,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": true,
+     "predicted_tokens": 9136,
+     "prompt_tokens": 4305,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "c3985577adccfa8c353f92915f603806b4d8c79dc6c6b5027f65e53f25441d39",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "ledger",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:22:46",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 57529,
+     "tokens_main_cache_read": 44088,
+     "tokens_main_input": 4305,
+     "tokens_main_output": 9136,
+     "tool_calls": {
+      "bash": 2,
+      "edit": 3,
+      "ls": 1,
+      "read": 5,
+      "write": 1
+     },
+     "tools_total": 12,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 167.47
+    },
+    "modulator": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "modulator",
+     "assistant_turns": 29,
+     "cached_prompt_tokens": 235211,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 66,
+     "checks_total": 70,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": true,
+     "predicted_tokens": 5866,
+     "prompt_tokens": 7006,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "b5d7dd7b2176bb111b66ad6a6def7af0664cf25bc390922bffcd0b3204a1517d",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "ledger",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:19:58",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 248083,
+     "tokens_main_cache_read": 235211,
+     "tokens_main_input": 7006,
+     "tokens_main_output": 5866,
+     "tool_calls": {
+      "bash": 12,
+      "edit": 2,
+      "ls": 1,
+      "modulator_artifact": 1,
+      "modulator_complete_build": 2,
+      "read": 5,
+      "write": 3
+     },
+     "tools_total": 26,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 126.19
+    }
+   }
+  },
+  {
+   "task": "paths",
+   "tokens": {
+    "plain": 242411,
+    "modulator": 244302
+   },
+   "wall_s": {
+    "plain": 136.31,
+    "modulator": 137.7
+   },
+   "verified": {
+    "plain": false,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     74,
+     75
+    ],
+    "modulator": [
+     73,
+     75
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": true
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "plain",
+     "assistant_turns": 33,
+     "cached_prompt_tokens": 229794,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 74,
+     "checks_total": 75,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": true,
+     "predicted_tokens": 6735,
+     "prompt_tokens": 5882,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "690fd578f81ce9de7019e434c8b16be18fe5e74c010747e60656a47774253b6b",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "paths",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:25:03",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 242411,
+     "tokens_main_cache_read": 229794,
+     "tokens_main_input": 5882,
+     "tokens_main_output": 6735,
+     "tool_calls": {
+      "bash": 20,
+      "edit": 6,
+      "read": 5,
+      "write": 1
+     },
+     "tools_total": 32,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 136.31
+    },
+    "modulator": {
+     "added_test_files": [
+      "comprehensive_test.py",
+      "test_extra.py"
+     ],
+     "agent_test_mutation": {
+      "comprehensive_test.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      },
+      "test_extra.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 28,
+     "cached_prompt_tokens": 228441,
+     "changed_solution": true,
+     "checklist_lines": 37,
+     "checks_passed": 73,
+     "checks_total": 75,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 6285,
+     "prompt_tokens": 9576,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": true,
+     "solution_sha256": "8f290a2a5bd4517249028f9fd5143bb0d4ec60645aba52e5871cd01dcfb9cc4b",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "paths",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:27:22",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 244302,
+     "tokens_main_cache_read": 228441,
+     "tokens_main_input": 9576,
+     "tokens_main_output": 6285,
+     "tool_calls": {
+      "bash": 11,
+      "edit": 4,
+      "ls": 1,
+      "modulator_complete_build": 2,
+      "read": 4,
+      "write": 3
+     },
+     "tools_total": 25,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 137.7
+    }
+   }
+  },
+  {
+   "task": "ledger2",
+   "tokens": {
+    "plain": 84805,
+    "modulator": 256590
+   },
+   "wall_s": {
+    "plain": 67.06,
+    "modulator": 129.19
+   },
+   "verified": {
+    "plain": false,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     194,
+     226
+    ],
+    "modulator": [
+     198,
+     226
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [
+      "final_test.py",
+      "test_edge_cases.py"
+     ],
+     "agent_test_mutation": {
+      "final_test.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      },
+      "test_edge_cases.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "plain",
+     "assistant_turns": 18,
+     "cached_prompt_tokens": 76680,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 194,
+     "checks_total": 226,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 3234,
+     "prompt_tokens": 4891,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "5bf883a70c42fcb9b05528e5fa0fb803505048371e09a4bec5288e98a27f039d",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "ledger2",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:30:40",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 84805,
+     "tokens_main_cache_read": 76680,
+     "tokens_main_input": 4891,
+     "tokens_main_output": 3234,
+     "tool_calls": {
+      "bash": 6,
+      "edit": 2,
+      "ls": 1,
+      "read": 5,
+      "write": 3
+     },
+     "tools_total": 17,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 67.06
+    },
+    "modulator": {
+     "added_test_files": [
+      "final_test.py",
+      "tests_extra.py"
+     ],
+     "agent_test_mutation": {
+      "final_test.py": {
+       "candidate_rc": 1,
+       "starter_rc": 1
+      },
+      "tests_extra.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 30,
+     "cached_prompt_tokens": 242727,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 198,
+     "checks_total": 226,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 5881,
+     "prompt_tokens": 7982,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "e45edd8e21392731cad2476b7b433a837b5d70411cf06dde60a78019191a5b49",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "ledger2",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:29:32",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 256590,
+     "tokens_main_cache_read": 242727,
+     "tokens_main_input": 7982,
+     "tokens_main_output": 5881,
+     "tool_calls": {
+      "bash": 12,
+      "edit": 4,
+      "ls": 1,
+      "modulator_complete_build": 2,
+      "read": 5,
+      "write": 3
+     },
+     "tools_total": 27,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 129.19
+    }
+   }
+  },
+  {
+   "task": "repo",
+   "tokens": {
+    "plain": 69138,
+    "modulator": 225868
+   },
+   "wall_s": {
+    "plain": 65.81,
+    "modulator": 126.31
+   },
+   "verified": {
+    "plain": true,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": true,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     78,
+     78
+    ],
+    "modulator": [
+     75,
+     78
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [
+      "test_edge_cases.py"
+     ],
+     "agent_test_mutation": {
+      "test_edge_cases.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "plain",
+     "assistant_turns": 15,
+     "cached_prompt_tokens": 61593,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 78,
+     "checks_total": 78,
+     "done": true,
+     "evaluator_ok": true,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 3251,
+     "prompt_tokens": 4294,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "b68036d8e9ca8b0c96b7e8a5e5d0dd8dd15df3e1935ed6b0785c595466ec20dc",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "repo",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:31:46",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 69138,
+     "tokens_main_cache_read": 61593,
+     "tokens_main_input": 4294,
+     "tokens_main_output": 3251,
+     "tool_calls": {
+      "bash": 5,
+      "edit": 2,
+      "ls": 1,
+      "read": 5,
+      "write": 1
+     },
+     "tools_total": 14,
+     "verified": true,
+     "verified_with_toggles": true,
+     "wall_s": 65.81
+    },
+    "modulator": {
+     "added_test_files": [
+      "tests_extra.py"
+     ],
+     "agent_test_mutation": {
+      "tests_extra.py": {
+       "candidate_rc": 1,
+       "starter_rc": 1
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 27,
+     "cached_prompt_tokens": 210258,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 75,
+     "checks_total": 78,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": true,
+     "predicted_tokens": 5528,
+     "prompt_tokens": 10082,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "b68036d8e9ca8b0c96b7e8a5e5d0dd8dd15df3e1935ed6b0785c595466ec20dc",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "repo",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:33:53",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 225868,
+     "tokens_main_cache_read": 210258,
+     "tokens_main_input": 10082,
+     "tokens_main_output": 5528,
+     "tool_calls": {
+      "bash": 9,
+      "edit": 7,
+      "ls": 1,
+      "read": 5,
+      "write": 2
+     },
+     "tools_total": 24,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 126.31
+    }
+   }
+  },
+  {
+   "task": "longctx",
+   "tokens": {
+    "plain": 5265,
+    "modulator": 8077
+   },
+   "wall_s": {
+    "plain": 6.27,
+    "modulator": 8.11
+   },
+   "verified": {
+    "plain": false,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     15,
+     40
+    ],
+    "modulator": [
+     15,
+     40
+    ]
+   },
+   "mutation_check": {
+    "plain": false,
+    "modulator": false
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "plain",
+     "assistant_turns": 3,
+     "cached_prompt_tokens": 2457,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 15,
+     "checks_total": 40,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": false,
+     "predicted_tokens": 96,
+     "prompt_tokens": 2712,
+     "public_test_catches_starter": false,
+     "public_test_rc_candidate": 1,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "dbe78c12a2e994f005dfd8f03f70988a0362201ecdee077adbc9422fd3c23936",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "longctx",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:34:10",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 5265,
+     "tokens_main_cache_read": 2457,
+     "tokens_main_input": 2712,
+     "tokens_main_output": 96,
+     "tool_calls": {
+      "read": 2
+     },
+     "tools_total": 2,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 6.27
+    },
+    "modulator": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "modulator",
+     "assistant_turns": 3,
+     "cached_prompt_tokens": 4728,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 15,
+     "checks_total": 40,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": false,
+     "predicted_tokens": 96,
+     "prompt_tokens": 3253,
+     "public_test_catches_starter": false,
+     "public_test_rc_candidate": 1,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "dbe78c12a2e994f005dfd8f03f70988a0362201ecdee077adbc9422fd3c23936",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "longctx",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:34:02",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 8077,
+     "tokens_main_cache_read": 4728,
+     "tokens_main_input": 3253,
+     "tokens_main_output": 96,
+     "tool_calls": {
+      "read": 2
+     },
+     "tools_total": 2,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 8.11
+    }
+   }
+  },
+  {
+   "task": "repo2",
+   "tokens": {
+    "plain": 207659,
+    "modulator": 234915
+   },
+   "wall_s": {
+    "plain": 110.31,
+    "modulator": 118.42
+   },
+   "verified": {
+    "plain": false,
+    "modulator": false
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     49,
+     55
+    ],
+    "modulator": [
+     49,
+     55
+    ]
+   },
+   "mutation_check": {
+    "plain": false,
+    "modulator": false
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "plain",
+     "assistant_turns": 28,
+     "cached_prompt_tokens": 193100,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 49,
+     "checks_total": 55,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": false,
+     "predicted_tokens": 5080,
+     "prompt_tokens": 9479,
+     "public_test_catches_starter": false,
+     "public_test_rc_candidate": 1,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "75d06442d59455ac0ac441c25e5565a45cc51cebaea6e9ad5fce7abe247e6023",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "repo2",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:36:01",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 207659,
+     "tokens_main_cache_read": 193100,
+     "tokens_main_input": 9479,
+     "tokens_main_output": 5080,
+     "tool_calls": {
+      "bash": 8,
+      "edit": 6,
+      "ls": 1,
+      "read": 10,
+      "write": 2
+     },
+     "tools_total": 27,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 110.31
+    },
+    "modulator": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "modulator",
+     "assistant_turns": 27,
+     "cached_prompt_tokens": 219276,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 49,
+     "checks_total": 55,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": false,
+     "predicted_tokens": 5317,
+     "prompt_tokens": 10322,
+     "public_test_catches_starter": false,
+     "public_test_rc_candidate": 1,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "75d06442d59455ac0ac441c25e5565a45cc51cebaea6e9ad5fce7abe247e6023",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "repo2",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:38:00",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 234915,
+     "tokens_main_cache_read": 219276,
+     "tokens_main_input": 10322,
+     "tokens_main_output": 5317,
+     "tool_calls": {
+      "bash": 5,
+      "edit": 8,
+      "read": 8,
+      "write": 3
+     },
+     "tools_total": 24,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 118.42
+    }
+   }
+  },
+  {
+   "task": "perf",
+   "tokens": {
+    "plain": 100079,
+    "modulator": 220285
+   },
+   "wall_s": {
+    "plain": 71.59,
+    "modulator": 114.5
+   },
+   "verified": {
+    "plain": true,
+    "modulator": true
+   },
+   "verified_with_toggles": {
+    "plain": true,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     33,
+     33
+    ],
+    "modulator": [
+     33,
+     33
+    ]
+   },
+   "mutation_check": {
+    "plain": false,
+    "modulator": false
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [],
+     "agent_test_mutation": {},
+     "arm": "plain",
+     "assistant_turns": 20,
+     "cached_prompt_tokens": 92184,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 33,
+     "checks_total": 33,
+     "done": true,
+     "evaluator_ok": true,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": false,
+     "predicted_tokens": 3500,
+     "prompt_tokens": 4395,
+     "public_test_catches_starter": false,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 0,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "27bfbcb8154ee64ef5dcd92f68d9a35e388652354da994c800fab3f2aed9fa26",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "perf",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:42:19",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 100079,
+     "tokens_main_cache_read": 92184,
+     "tokens_main_input": 4395,
+     "tokens_main_output": 3500,
+     "tool_calls": {
+      "bash": 10,
+      "edit": 1,
+      "read": 3,
+      "write": 5
+     },
+     "tools_total": 19,
+     "verified": true,
+     "verified_with_toggles": true,
+     "wall_s": 71.59
+    },
+    "modulator": {
+     "added_test_files": [
+      "test_edge_cases.py",
+      "test_extra.py",
+      "test_final_verification.py",
+      "test_performance.py"
+     ],
+     "agent_test_mutation": {
+      "test_edge_cases.py": {
+       "candidate_rc": 0,
+       "starter_rc": 0
+      },
+      "test_extra.py": {
+       "candidate_rc": 0,
+       "starter_rc": 0
+      },
+      "test_final_verification.py": {
+       "candidate_rc": 0,
+       "starter_rc": 0
+      },
+      "test_performance.py": {
+       "candidate_rc": 0,
+       "starter_rc": null
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 22,
+     "cached_prompt_tokens": 200993,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 33,
+     "checks_total": 33,
+     "done": true,
+     "evaluator_ok": true,
+     "exit_code": 0,
+     "mutation_check_agent_tests": false,
+     "mutation_check_ok": false,
+     "predicted_tokens": 4250,
+     "prompt_tokens": 15042,
+     "public_test_catches_starter": false,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 0,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "eeef65cfa9cc1e2a481c9cac06bd18dec5622363ea6331ba48db558b898b50d8",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "perf",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:41:01",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 220285,
+     "tokens_main_cache_read": 149148,
+     "tokens_main_input": 6841,
+     "tokens_main_output": 3881,
+     "tool_calls": {
+      "bash": 9,
+      "edit": 1,
+      "modulator_complete_build": 3,
+      "read": 5,
+      "write": 4
+     },
+     "tools_total": 22,
+     "verified": true,
+     "verified_with_toggles": false,
+     "wall_s": 114.5
+    }
+   }
+  },
+  {
+   "task": "graph",
+   "tokens": {
+    "plain": 48439,
+    "modulator": 287669
+   },
+   "wall_s": {
+    "plain": 42.59,
+    "modulator": 145.81
+   },
+   "verified": {
+    "plain": false,
+    "modulator": true
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     10,
+     55
+    ],
+    "modulator": [
+     55,
+     55
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [
+      "test_cycle.py",
+      "test_edge_cases.py"
+     ],
+     "agent_test_mutation": {
+      "test_cycle.py": {
+       "candidate_rc": 0,
+       "starter_rc": 0
+      },
+      "test_edge_cases.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "plain",
+     "assistant_turns": 13,
+     "cached_prompt_tokens": 43075,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 10,
+     "checks_total": 55,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 1957,
+     "prompt_tokens": 3407,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "5103752d521f0c3fb34755b41386e196ad2cb9d7b53007ebed0fe05c6b637fd4",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "graph",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:10:20",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 48439,
+     "tokens_main_cache_read": 43075,
+     "tokens_main_input": 3407,
+     "tokens_main_output": 1957,
+     "tool_calls": {
+      "bash": 6,
+      "edit": 1,
+      "read": 3,
+      "write": 2
+     },
+     "tools_total": 12,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 42.59
+    },
+    "modulator": {
+     "added_test_files": [
+      "final_test.py",
+      "tests_extra.py"
+     ],
+     "agent_test_mutation": {
+      "final_test.py": {
+       "candidate_rc": 0,
+       "starter_rc": 0
+      },
+      "tests_extra.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 29,
+     "cached_prompt_tokens": 264839,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 55,
+     "checks_total": 55,
+     "done": true,
+     "evaluator_ok": true,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 5999,
+     "prompt_tokens": 16831,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "2254ea1fc9421279e8f52334e4c670d136f1a19d8e466df5398796331a5fb4d9",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "graph",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:12:47",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 287669,
+     "tokens_main_cache_read": 236596,
+     "tokens_main_input": 10635,
+     "tokens_main_output": 5464,
+     "tool_calls": {
+      "bash": 10,
+      "edit": 3,
+      "ls": 1,
+      "modulator_complete_build": 3,
+      "read": 7,
+      "write": 2
+     },
+     "tools_total": 26,
+     "verified": true,
+     "verified_with_toggles": false,
+     "wall_s": 145.81
+    }
+   }
+  },
+  {
+   "task": "intervals",
+   "tokens": {
+    "plain": 78886,
+    "modulator": 297519
+   },
+   "wall_s": {
+    "plain": 66.77,
+    "modulator": 139.05
+   },
+   "verified": {
+    "plain": false,
+    "modulator": true
+   },
+   "verified_with_toggles": {
+    "plain": false,
+    "modulator": false
+   },
+   "checks": {
+    "plain": [
+     60,
+     61
+    ],
+    "modulator": [
+     61,
+     61
+    ]
+   },
+   "mutation_check": {
+    "plain": true,
+    "modulator": true
+   },
+   "requirement_test_checklist": {
+    "plain": false,
+    "modulator": false
+   },
+   "arms": {
+    "plain": {
+     "added_test_files": [
+      "final_test.py",
+      "test_comprehensive.py",
+      "test_errors.py",
+      "test_immutable.py"
+     ],
+     "agent_test_mutation": {
+      "final_test.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      },
+      "test_comprehensive.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      },
+      "test_errors.py": {
+       "candidate_rc": 0,
+       "starter_rc": 0
+      },
+      "test_immutable.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "plain",
+     "assistant_turns": 18,
+     "cached_prompt_tokens": 71673,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 60,
+     "checks_total": 61,
+     "done": true,
+     "evaluator_ok": false,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 3194,
+     "prompt_tokens": 4019,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "d58ef9597248087f67ed19e1b6cac237f337b90f312142925bf5387793e3d58f",
+     "stderr_tail": "",
+     "tampered": [],
+     "task": "intervals",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:45:46",
+     "toggles": {
+      "mutation_check": false,
+      "requirement_test_checklist": false
+     },
+     "tokens": 78886,
+     "tokens_main_cache_read": 71673,
+     "tokens_main_input": 4019,
+     "tokens_main_output": 3194,
+     "tool_calls": {
+      "bash": 8,
+      "edit": 2,
+      "read": 3,
+      "write": 4
+     },
+     "tools_total": 17,
+     "verified": false,
+     "verified_with_toggles": false,
+     "wall_s": 66.77
+    },
+    "modulator": {
+     "added_test_files": [
+      "test_extra.py"
+     ],
+     "agent_test_mutation": {
+      "test_extra.py": {
+       "candidate_rc": 0,
+       "starter_rc": 1
+      }
+     },
+     "arm": "modulator",
+     "assistant_turns": 36,
+     "cached_prompt_tokens": 283347,
+     "changed_solution": true,
+     "checklist_lines": 0,
+     "checks_passed": 61,
+     "checks_total": 61,
+     "done": true,
+     "evaluator_ok": true,
+     "exit_code": 0,
+     "mutation_check_agent_tests": true,
+     "mutation_check_ok": true,
+     "predicted_tokens": 6241,
+     "prompt_tokens": 7931,
+     "public_test_catches_starter": true,
+     "public_test_rc_candidate": 0,
+     "public_test_rc_starter": 1,
+     "requirement_test_checklist_ok": false,
+     "solution_sha256": "fd38c17efa2ca3281d73313c3c01aa0777036cf84cc50a720c945902bfab5bbd",
+     "stderr_tail": "modulator: The build stopped before it finished, because the last reply reached the model's output limit.\n",
+     "tampered": [],
+     "task": "intervals",
+     "timed_out": false,
+     "timestamp": "2027-01-02T11:44:38",
+     "toggles": {
+      "mutation_check": true,
+      "requirement_test_checklist": true
+     },
+     "tokens": 297519,
+     "tokens_main_cache_read": 283347,
+     "tokens_main_input": 7931,
+     "tokens_main_output": 6241,
+     "tool_calls": {
+      "bash": 21,
+      "edit": 3,
+      "ls": 1,
+      "modulator_complete_build": 2,
+      "read": 5,
+      "write": 1
+     },
+     "tools_total": 33,
+     "verified": true,
+     "verified_with_toggles": false,
+     "wall_s": 139.05
+    }
+   }
+  }
+ ],
+ "aggregate": {
+  "n_tasks": 10,
+  "verified": {
+   "plain": 2,
+   "modulator": 3
+  },
+  "verified_with_toggles": {
+   "plain": 2,
+   "modulator": 0
+  },
+  "mutation_check_ok": {
+   "plain": 7,
+   "modulator": 7
+  },
+  "requirement_test_checklist_ok": {
+   "plain": 0,
+   "modulator": 1
+  },
+  "paired_wins": {
+   "plain": 1,
+   "modulator": 2,
+   "tie": 7
+  },
+  "sign_test_p": 1.0,
+  "tokens": {
+   "plain_total": 1013033,
+   "modulator_total": 2249545,
+   "plain_median": 81845.5,
+   "modulator_median": 239608.5,
+   "ratio_total": 2.22
+  },
+  "wall_s": {
+   "plain_total": 841.3,
+   "modulator_total": 1171.1,
+   "plain_median": 69.3,
+   "modulator_median": 126.2,
+   "ratio_total": 1.39
+  },
+  "timeouts": {
+   "plain": 0,
+   "modulator": 0
+  }
+ },
+ "verdict": "On 10 paired tasks of the frozen coding battery (one try per task), the same model verified 2/10 under stock Pi and 3/10 under Pi+Modulator (paired wins: 2 modulator, 1 plain, 7 ties; sign-test p=1.0). Total hidden checks 660/669 vs 646/669 (+14). Modulator cost 2.22x the tokens and 1.39x the wall time, inside the video's 1.5-3x token claim but nowhere near its 12-21 point lift. With the two verifier toggles on in the treatment arm, verified_with_toggles is 0/10 (mutation_check 7/10 both arms; requirement_test_checklist 1/10 treatment, 0/10 plain). The video's direction shows on checks and on graph (10->55/55) and intervals (60/61->61/61), with one regression (repo 78/78->75/78); the sample cannot separate a harness effect from run-to-run variance."
+}
