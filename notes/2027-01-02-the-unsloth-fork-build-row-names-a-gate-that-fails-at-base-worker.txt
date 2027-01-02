@@ -1,0 +1,12 @@
+# The unsloth fork build row's acceptance names a gate that exists and fails at base, so preflight releases it instead of refusing it - the-unsloth-fork-build-row-names-a-gate-that-fails-at-base
+
+Task: the-unsloth-fork-build-row-names-a-gate-that-fails-at-base
+Started: 2027-01-02 09:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
