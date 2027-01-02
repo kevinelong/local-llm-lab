@@ -1,0 +1,16 @@
+{
+ "id": "the-unsloth-fork-build-row-names-a-gate-that-fails-at-base",
+ "title": "The unsloth fork build row's acceptance names a gate that exists and fails at base, so preflight releases it instead of refusing it",
+ "acceptance": "python tools/check-row-acceptance-gate.py --row unsloth-fork-1226-1225-build-and-two-runs must exit 0: docs/rows/unsloth-fork-1226-1225-build-and-two-runs.json's first acceptance command is python tools/gate-unsloth-fork-1226-1225-build.py, that gate exists and exits non-zero on the base tree (the evidence file is not written yet), and it is not one of the base-passing checkers; python tools/check-docs.py --root . must exit 0",
+ "note": "Manager cycle 2027-01-02 09:00: row unsloth-fork-1226-1225-build-and-two-runs (small, position 76) was the head claimable row of this queue and preflight refused it (2027-01-02 09:01): its acceptance named only 'python tools/check-docs.py --root .', which exits 0 at base 6f91f7c, so the loop bounced on it. Repair: write tools/gate-unsloth-fork-1226-1225-build.py (fails while docs/evidence/unsloth-fork-1226-1225-build-and-two-runs.md is missing or lacks the fork build commits eb281433431a/#1226 and df6cf77a2d21/#1225, the two short runs with env controls GGML_CUDA_SRC1_F16=0 GGML_CPU_SRC1_F16=0 GGML_CPU_DOT_ROWS=0 LLAMA_MOE_CPU_MISS=1, the staged Qwen4-35B-A3B Q4_K_M pack sha256, and the verdicts) and make that command the row's first acceptance clause; keep python tools/check-docs.py --root . as the second clause. Do not run a build and do not touch the evidence file. The row itself stays blocked in the plan-state store (and its note gates the fork build on Kevin's sanction); a later manager cycle reopens it once this gate is on main.",
+ "files": [
+  "docs/rows/unsloth-fork-1226-1225-build-and-two-runs.json",
+  "tools/gate-unsloth-fork-1226-1225-build.py"
+ ],
+ "kind": "none",
+ "size": "small",
+ "budget": 15,
+ "origin": "manager",
+ "status": "pending",
+ "position": 77
+}
