@@ -1,0 +1,12 @@
+# The b13915 build is measured on the Qwen4 Q4_K_M pack: radix TOP_K pp512/tg128 pair and one --temp 0 repeat, --moe-cache-fit fit line vs explicit -ub, chat-template regression (#36520) - the-b13915-build-readbacks-are-measured
+
+Task: the-b13915-build-readbacks-are-measured
+Started: 2027-01-02 09:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
