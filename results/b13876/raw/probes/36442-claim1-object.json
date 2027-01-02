@@ -1,0 +1,1 @@
+{"error":{"code":500,"message":"\n------------\nWhile executing FilterExpression at line 94, column 43 in source:\n...- set enable_thinking = enable_thinking | default(none) -%}↵{%- if enable_thinki...\n                                           ^\nError: Unknown (built-in) filter 'default' for type Object","type":"server_error"}}

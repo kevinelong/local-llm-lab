@@ -1,0 +1,6 @@
+== strings llama-common.dll (llguidance)
+%llguidance
+failed to parse grammar: llguidance is not enabled
+llguidance (cmake -DLLAMA_LLGUIDANCE=ON) is not enabled
+== grep server-common.cpp b13876 (no llguidance trigger in OAI parse)
+0

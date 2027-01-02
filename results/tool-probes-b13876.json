@@ -1,0 +1,141 @@
+{
+ "task": "tool-call-grammar-determinism-probes-b13876",
+ "date": "2027-01-02",
+ "build": "b13876",
+ "build_commit": "6ea86e84164929ef675bc0dbbfaef131f9117427",
+ "build_commit_short": "6ea86e841",
+ "build_version": "1.3.0-dev (build 13876, commit 6ea86e841)",
+ "build_asset": "llama-b13876-bin-win-cuda-13.5-x64.zip (sha256 83a8d1fc8f03d32928b0164de5635c90f0840c0a56d1191c085c7d4e78de1e63; STAGE.json digest match)",
+ "stage_dir": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876",
+ "binary": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-server.exe",
+ "model": "Qwen4-35B-A3B-Q4_K_M (ggml-org GGUF Q4_K_M, 3 shards, D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf; qwen4exp, 40 blocks, 256 experts top-8, 2048 embed)",
+ "environment": {
+  "os": "Windows 10.0.26300",
+  "gpu": "NVIDIA GeForce RTX 5070, 12227 MiB, driver 617.24; llama-server --list-devices: CUDA0 only; no ggml-vulkan.dll in the b13876 CUDA release",
+  "cpu": "Intel Core Ultra 9 285, -t 12",
+  "gates": "phys free 33.15/63.46 GiB, commit used 3.95 GiB of 8.5 GiB pagefile + 63.46 GiB RAM, GPU 1332 MiB at start/end, Ollama idle (ollama ps empty), WSL stopped",
+  "one_inference_workload": "one llama-server at a time; servers stopped between shapes (ncmoe 40, --cpu-moe -np 2 -n 8, -ngl 0 -np 2); no download; ai_bench untouched"
+ },
+ "verdict": "All four named items and all seven morning items are recorded. Observed on b13876 with Qwen4-35B-A3B-Q4_K_M: llama.cpp #36476 (number truncation), #36597 (EOG inside thinking -> empty content + finish_reason stop), #36442, #36447, #36503 (BF16 ple_conv1d warning on our own pack), #36555/#36556 (cross-slot logprob dependency). Not applicable to this build: #36587 (CUDA build, no Vulkan backend), #36481 (LLAMA_LLGUIDANCE=OFF build rejects the request with HTTP 400), #21255 and #21259 (Ollama LagunaParser / Ollama agent retry loop, not llama.cpp; equivalent streaming tool-call probe on b13876 clean).",
+ "items": [
+  {
+   "id": "ollama-21255",
+   "issue": "#21255 (Ollama) - LagunaParser flushes <tool_call> as plain text when a non-final stream chunk ends with '<'",
+   "engine": "Ollama Go parser (model/parsers/laguna.go); not present in llama.cpp b13876",
+   "outcome": "not applicable on b13876 (Ollama LagunaParser code path does not exist in llama.cpp; installed Ollama is 0.40.22 and no Laguna-architecture model is staged). Equivalent streaming tool-call split probe on the b13876 llama-server: not observed - 23 SSE chunks, 8 tool_call argument delta fragments, markup_in_content=[], assembled arguments {\"enabled\":true,\"expr\":\"hello world\"}, finish_reason tool_calls."
+   ,
+   "probe": "stream=true /v1/chat/completions with tools=[set_guard] and forced tool_choice; collect all SSE deltas and check content deltas for <tool_call>/</tool_call>/<function=/<parameter=/</parameter> and reassemble tool_call argument fragments",
+   "command": "llama-server.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 12 -c 8192 --port 8382 --jinja  # then POST stream=true (results/b13876/probe_main.py)",
+   "evidence": ["results/b13876/raw/probes/21255-stream-tool-call.sse.txt", "results/b13876/raw/probes/main-summary.json", "results/b13876/raw/probes/ollama-runtime.txt", "results/b13876/raw/gh-ollama-21255.json", "results/b13876/raw/gh-ollama-21256.json"]
+  },
+  {
+   "id": "ollama-21259",
+   "issue": "#21259 (Ollama) - agent: stop retrying malformed tool calls after two corrections",
+   "engine": "Ollama agent runtime (Go, `ollama run -x`); PR open against ollama main, not in a release; llama-server has no agent retry loop",
+   "outcome": "not applicable (Ollama-only agent retry policy; b13876 llama-server has no agent correction loop and returns parse errors directly; installed Ollama is 0.40.22 while the scan records v0.40.26 unchanged, 0 commits and #21259 open/unmerged)",
+   "probe": "read-only: installed Ollama version and /api/version; fetched #21259 body to confirm scope (agent parse-error transient-retry path, regression test in package agent)",
+   "command": "ollama --version; curl -s http://127.0.0.1:11434/api/version; ollama ps",
+   "evidence": ["results/b13876/raw/probes/ollama-runtime.txt", "results/b13876/raw/gh-ollama-21259.json"]
+  },
+  {
+   "id": "llamacpp-36597",
+   "issue": "#36597 (llama.cpp) - end-of-generation token sampled inside the thinking block returns empty content with finish_reason \"stop\" (Qwen3.8-27B)",
+   "engine": "llama-server b13876, /v1/chat/completions, chat_template_kwargs.enable_thinking=true",
+   "outcome": "observed (failure shape reproduced deterministically): logit_bias {248046: 100} forces <|im_end|> as the first sampled token while the rendered prompt ends inside the open thinking block (`<|im_start|>assistant\\n<think>`); HTTP 200, finish_reason=\"stop\", content=\"\", no reasoning_content key, completion_tokens=1. Control without bias: reasoning_content and content both non-empty, completion_tokens=38. Same empty+stop with reasoning_budget_tokens=131072 (reasoning-budget sampler active).",
+   "probe": "POST /v1/chat/completions verbose=true, enable_thinking=true, max_tokens=48; control (no logit_bias) and EOG-forced (logit_bias {eos_id 248046: 100}); EOS id from POST /tokenize {\"content\":\"<|im_end|>\"} -> [248046]; prompt tail from __verbose.prompt",
+   "command": "llama-server.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 12 -c 8192 --port 8382 --jinja  # then results/b13876/probe_main.py",
+   "evidence": ["results/b13876/raw/probes/36597-thinking-control.json", "results/b13876/raw/probes/36597-eog-in-thinking.json", "results/b13876/raw/probes/36597-eog-in-thinking-budget.json", "results/b13876/raw/probes/main-summary.json"],
+   "observed": {
+    "model_tested": "Qwen4-35B-A3B-Q4_K_M (issue reported on Qwen3.8-27B; engine-level behaviour probed on the staged pack)",
+    "eos_token": "<|im_end|>",
+    "eos_token_id": 248046,
+    "control": {"finish_reason": "stop", "content": "2 + 2 = **4**.", "reasoning_content_nonempty": true, "completion_tokens": 38},
+    "eog_forced": {"finish_reason": "stop", "content": "", "reasoning_content": null, "completion_tokens": 1, "empty_content_and_stop": true},
+    "eog_forced_with_budget_sampler": {"finish_reason": "stop", "content": "", "completion_tokens": 1, "empty_content_and_stop": true}
+   }
+  },
+  {
+   "id": "llamacpp-36587",
+   "issue": "#36587 (llama.cpp) - vulkan: make radix TOP_K output order deterministic (PR open)",
+   "engine": "Vulkan backend only; this build is win-cuda-13.5-x64",
+   "outcome": "not applicable on this box/build: llama-server --list-devices lists CUDA0 (RTX 5070) only; bin has ggml-cuda.dll and ggml-cpu-*.dll, no ggml-vulkan.dll; #36587 is a Vulkan radix TOP_K shader PR and cannot execute here. No Vulkan sampling arm exists to test.",
+   "probe": "read-only: llama-server --list-devices, --version, bin listing for vulkan DLLs, nvidia-smi",
+   "command": "C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-server.exe --list-devices; ls bin | grep -i vulkan",
+   "evidence": ["results/b13876/raw/probes/36587-devices-and-build.txt", "results/b13876/raw/probes/gpu.txt"]
+  },
+  {
+   "id": "llamacpp-36476",
+   "issue": "#36476 (llama.cpp) - tool calls and JSON schema silently change numbers (1e-05 becomes 1e-0, long integers lose digits)",
+   "engine": "llama-server b13876, /v1/chat/completions tools + tool_choice function",
+   "outcome": "observed: lr number 1e-5 -> tool arguments {\"lr\":1e-0}; 18-digit integer user_id 175928847299117063 -> {\"user_id\":1759288472991170} (truncated at 16 digits); both HTTP 200, valid JSON, finish_reason tool_calls.",
+   "probe": "two forced-tool requests at temperature 0 with enable_thinking=false: train(lr:number) prompted 'Train with a learning rate of 1e-5.'; ban_user(user_id:integer) prompted 'Ban the user 175928847299117063.'",
+   "command": "llama-server.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 12 -c 8192 --port 8382 --jinja  # then POST bodies in raw json",
+   "evidence": ["results/b13876/raw/probes/36476-lr.json", "results/b13876/raw/probes/36476-ban.json", "results/b13876/raw/gh-llamacpp-36476.json"],
+   "observed": {"lr_arguments": "{\"lr\":1e-0}", "user_id_arguments": "{\"user_id\":1759288472991170}"}
+  },
+  {
+   "id": "llamacpp-36481",
+   "issue": "#36481 (llama.cpp) - LLGuidance matcher errors silently disable constrained decoding (LLAMA_LLGUIDANCE=ON builds only)",
+   "engine": "llama-server b13876 packaged release (LLAMA_LLGUIDANCE=OFF)",
+   "outcome": "not applicable to this build: llama-common.dll contains 'llguidance (cmake -DLLAMA_LLGUIDANCE=ON) is not enabled'; a request with grammar '%llguidance start: \"hi\"' returns HTTP 400 {\"error\":{\"code\":400,\"message\":\"Failed to initialize samplers: failed to parse grammar: llguidance is not enabled\"}}. The silent-disable path requires a LLAMA_LLGUIDANCE=ON build, which this release is not; nothing is silently unconstrained here.",
+   "probe": "strings llama-common.dll | grep -i llguidance; POST /v1/chat/completions with grammar '%llguidance start: \"hi\"'",
+   "command": "strings C:/Users/kevin/ai_bench/staged-llamacpp-b13876/bin/llama-common.dll | grep -i llguidance; observed via results/b13876/probe_main.py",
+   "evidence": ["results/b13876/raw/probes/36481-llguidance.json", "results/b13876/raw/probes/36481-build-llguidance.txt", "results/b13876/raw/sampling-b13876.cpp"]
+  },
+  {
+   "id": "llamacpp-36442",
+   "issue": "#36442 (llama.cpp) - oaicompat_chat_params_parse silently masks invalid enable_thinking types, leaks chat_template_kwargs over reasoning_effort, and bypasses reasoning_budget_* gating",
+   "engine": "llama-server b13876 /v1/chat/completions with --jinja (Qwen4 template)",
+   "outcome": "observed (claims 1 and 2): chat_template_kwargs.enable_thinking=null is accepted HTTP 200 and Jinja renders thinking enabled (prompt tail ends open `<think>`, reasoning_content present), while string \"yes\" is rejected HTTP 400; number 1/0, [] and {} are not rejected by the server either - they reach the Jinja template and fail there with HTTP 500 ('Unexpected enable_thinking 1. Expected true, false or none.' / 'Unknown (built-in) filter default for type Object'). Claim 2: reasoning_effort=\"none\" alone renders 'Reasoning effort is set to off.' with closed `<think></think>` and no reasoning_content, but reasoning_effort=\"none\" + chat_template_kwargs {\"enable_thinking\": true} renders 'Reasoning effort is set to high.' with open `<think>` and reasoning_content present.",
+   "probe": "eight enable_thinking values (true/false controls, string \"yes\", number 1, number 0, null, [], {}) with verbose=true; then reasoning_effort none alone vs plus chat_template_kwargs enable_thinking true vs kwarg false control, all verbose=true",
+   "command": "llama-server.exe -m D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 -fa on -t 12 -c 8192 --port 8382 --jinja  # then results/b13876/probe_main.py",
+   "evidence": ["results/b13876/raw/probes/36442-claim1-null.json", "results/b13876/raw/probes/36442-claim1-number_1.json", "results/b13876/raw/probes/36442-claim1-array.json", "results/b13876/raw/probes/36442-claim1-object.json", "results/b13876/raw/probes/36442-claim1-string_yes.json", "results/b13876/raw/probes/36442-claim2-effort_none_only.json", "results/b13876/raw/probes/36442-claim2-effort_none_plus_kwarg_true.json", "results/b13876/raw/probes/main-summary.json", "results/b13876/raw/server-common-b13876.cpp"]
+  },
+  {
+   "id": "llamacpp-36447",
+   "issue": "#36447 (llama.cpp) - Unfiltered Client JSON Passthrough in oaicompat_chat_params_parse Allows Operator-Default Overrides",
+   "engine": "llama-server b13876 OAI endpoints; server defaults verbosity 0 and operator -n 8 in the ceiling arm",
+   "outcome": "observed: client verbose=true overrides operator verbosity 0 and returns __verbose with rendered prompt, generation_settings and token counters; max_tokens=4 + n_predict=24 returns completion_tokens 24 (n_predict overwrote max_tokens); operator -n 8 ceiling ignored: with the server started -n 8, max_tokens=24 alone -> 24 tokens, max_tokens=4 + n_predict=24 -> 24 tokens, no limit field -> 8 tokens (operator default applied); id_slot=0 and unknown_key accepted silently.",
+   "probe": "POST /v1/chat/completions with verbose/n_predict/id_slot/cache_prompt/unknown_key on the default server, then three ceiling requests on the -n 8 server (results/b13876/probe_main.py, results/b13876/probe_crossslot.py)",
+   "command": "llama-server.exe -m Qwen4... --port 8382 --jinja  # ceiling arm adds: --cpu-moe -np 2 -n 8 -c 4096",
+   "evidence": ["results/b13876/raw/probes/36447-passthrough.json", "results/b13876/raw/probes/36447-ceiling-max_tokens_24_only.json", "results/b13876/raw/probes/36447-ceiling-max_tokens_4_plus_n_predict_24.json", "results/b13876/raw/probes/36447-ceiling-no_limit_param.json", "results/b13876/raw/probes/crossslot-summary.json", "results/b13876/raw/gh-llamacpp-36447.json"]
+  },
+  {
+   "id": "llamacpp-36503",
+   "issue": "#36503 (llama.cpp) - CUDA: CONV_2D_DW rejects BF16 kernels, so the direct PLE conv is disabled on qwen4exp GGUFs with BF16 ple_conv1d",
+   "engine": "llama-server b13876 CUDA build + gguf header read of the staged Qwen4-35B-A3B-Q4_K_M pack",
+   "outcome": "observed on our own staged ggml-org pack: blk.1.ple_conv1d.weight (shard 3) is 4x8192 BF16, and b13876 CUDA load logs both warnings: 'W resolve_fused_ops: layer 1 is assigned to device CUDA0 but direct depthwise conv is assigned to device CPU (usually due to missing support)' and 'W resolve_fused_ops: direct depthwise conv not supported, set to disabled'. This is not limited to ISTA-DASLab GSQ-RCO: the ggml-org Qwen4 Q4_K_M pack has BF16 ple_conv1d as well.",
+   "probe": "python gguf_tensors.py shard3 ple_conv1d (header-only); grep the b13876 server logs for resolve_fused_ops",
+   "command": "python gguf_tensors.py D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf ple_conv1d; llama-server.exe -m .../Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -ngl 99 -ncmoe 40 ...",
+   "evidence": ["results/b13876/raw/probes/36503-ple_conv1d.txt", "results/b13876/raw/probes/server-qwen4.log", "results/b13876/raw/probes/server-qwen4-cpumoe.log", "results/b13876/raw/gh-llamacpp-36503.json"],
+   "observed": {"ple_conv1d_dtype": "BF16", "shape": "4x8192", "warning_logged": true}
+  },
+  {
+   "id": "llamacpp-36555",
+   "issue": "#36555 (llama.cpp) - llama-server: logprobs of one slot depend on the prompt in another slot (MoE, CPU)",
+   "engine": "llama-server b13876, --cpu-moe -np 2 -n 8 -c 4096 on Qwen4-35B-A3B-Q4_K_M (256 experts top-8, Q4_K experts); repeated CPU-only (-ngl 0 -np 2)",
+   "outcome": "observed: slot 0's first-token logprob changed in 8/8 paired trials on --cpu-moe (4 prompt sizes 96/128/160/192 target tokens x [slot1=different prompt | slot1=same prompt]) versus the identical solo run; solo repeated runs were bit-identical. Examples: L160 solo -0.8462017774581909 -> paired -0.9177554845809937; L192 solo -0.5133163928985596 -> paired -0.5289846062660217; same prompt L192 solo -0.5133163928985596 -> paired -0.39517709612846375. Server log shows the paired slots launched together (tasks 128/129, prompt eval finishing at 1.51.862 / 1.51.863 s). Reproduced on -ngl 0 CPU-only as well (5/5 cases), including 1-token prompts where no expert can reach the 8-row tiled threshold (tiny pair 'Hello'/'world' solo -1.256331205368042 vs paired -1.201412320137024; solo repeat identical), so on b13876 the cross-slot logprob dependency is broader than the 8-row tiled-MoE threshold described in #36555; PR #36556's average-rows check alone is not shown to fix the 1-token case.",
+   "probe": "/completion n_predict=1 temperature=0 logprobs=1 cache_prompt=false with id_slot 0/1; solo A then concurrent A on slot 0 + B on slot 1 (threading.Barrier); compare completion_probabilities[0].logprob and token id; repeat solo A twice",
+   "command": "llama-server.exe -m Qwen4... --cpu-moe -np 2 -n 8 -c 4096 -fa on -t 12 --port 8382 --jinja; python results/b13876/probe_crossslot.py; then -ngl 0 -np 2 -n 8 -c 4096 (raw results/b13876/raw/probes/crossslot-short-control.json, crossslot-tiny-control.json, crossslot-cpuonly.json)",
+   "evidence": ["results/b13876/raw/probes/crossslot-summary.json", "results/b13876/raw/probes/crossslot-L96-ab.json", "results/b13876/raw/probes/crossslot-L128-ab.json", "results/b13876/raw/probes/crossslot-L160-ab.json", "results/b13876/raw/probes/crossslot-L192-ab.json", "results/b13876/raw/probes/crossslot-cpuonly.json", "results/b13876/raw/probes/crossslot-tiny-control.json", "results/b13876/raw/probes/server-qwen4-cpumoe.log"],
+   "observed": {"pairs_tested": 8, "pairs_a_changed": 8, "solo_repeat_identical": true, "cpu_only_cases_changed": 5, "tiny_1token_changed": true}
+  },
+  {
+   "id": "llamacpp-36556",
+   "issue": "#36556 (llama.cpp PR) - ggml-cpu: use average rows per expert for tiled MUL_MAT_ID (proposed fix for #36555)",
+   "engine": "PR open; b13876 carries the unpatched tiled.cpp check ggml_tiled_min_batch(cne1) (rows >= 8)",
+   "outcome": "not applicable as a patch result (PR #36556 is open against main; b13876 has the unpatched per-expert cne1 >= 8 check in ggml/src/ggml-cpu/tiled/tiled.cpp:1245). The unpatched build's cross-slot dependency is recorded under #36555, with the caveat that it also appears at 1 token/slot below the 8-row threshold.",
+   "probe": "source read of b13876 tiled.cpp ggml_compute_forward_mul_mat_id_tiled / ggml_tiled_min_batch; compare with PR #36556 patch (average rows per expert)",
+   "command": "curl raw b13876 ggml/src/ggml-cpu/tiled/tiled.cpp + PR 36556 files diff",
+   "evidence": ["results/b13876/raw/tiled-b13876.cpp", "results/b13876/raw/pr36556-files.json", "results/b13876/raw/gh-llamacpp-36556.json"]
+  }
+ ],
+ "server_runs": [
+  {"name": "ncmoe40", "args": "-ngl 99 -ncmoe 40 -fa on -t 12 -c 8192 --port 8382 --jinja", "log": "results/b13876/raw/probes/server-qwen4.log", "note": "4 slots (n_slots=4, n_ctx_slot 8192, kv_unified true); load 7.9 s; ple_conv1d warnings at 4.37 s"},
+  {"name": "cpumoe-np2-n8", "args": "--cpu-moe -fa on -t 12 -c 4096 -np 2 -n 8 --port 8382 --jinja", "log": "results/b13876/raw/probes/server-qwen4-cpumoe.log", "note": "2 slots, n_ctx_slot 2048, kv_unified false, prompt sharing disabled"},
+  {"name": "cpuonly-np2", "args": "-ngl 0 -t 12 -c 4096 -np 2 -n 8 --port 8382 --jinja", "log": "results/b13876/raw/probes/server-qwen4-cpuonly.log", "note": "CPU-only isolation arm for #36555"}
+ ],
+ "raw_dir": "results/b13876/raw/probes/",
+ "scripts": ["results/b13876/probe_main.py", "results/b13876/probe_crossslot.py"],
+ "gate": "python tools/gate-tool-probes-13876.py (exit 0); python tools/check-docs.py --root . (exit 0)"
+}

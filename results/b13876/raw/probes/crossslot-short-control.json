@@ -1,0 +1,36 @@
+{
+ "a_tokens": 5,
+ "b_tokens": 5,
+ "a_solo_run1": {
+  "id": 11751,
+  "token": " Paris",
+  "logprob": -1.33738374710083,
+  "prompt_tokens": 5
+ },
+ "a_solo_run2": {
+  "id": 11751,
+  "token": " Paris",
+  "logprob": -1.33738374710083,
+  "prompt_tokens": 5
+ },
+ "a_paired": {
+  "id": 11751,
+  "token": " Paris",
+  "logprob": -1.2089403867721558,
+  "prompt_tokens": 5
+ },
+ "b_solo": {
+  "id": 1259,
+  "token": " __",
+  "logprob": -1.7987697124481201,
+  "prompt_tokens": 5
+ },
+ "b_paired": {
+  "id": 1259,
+  "token": " __",
+  "logprob": -1.7795382738113403,
+  "prompt_tokens": 5
+ },
+ "a_changed_lp": true,
+ "b_changed_lp": true
+}

@@ -1,0 +1,13 @@
+Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf: GGUF v3, 764 tensors, 3 metadata keys
+  split.no                   
+  split.count                
+
+tensor types overall:
+  F32      320
+  Q8_0     301
+  BF16     132
+  Q4_K     11
+
+tensors of interest:
+  ple_conv1d         1 tensors  {'BF16': 1}
+      blk.1.ple_conv1d.weight                    4x8192 BF16
