@@ -1,0 +1,38 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b13917-0ef1b2fa3
+model      : D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> In one short paragraph, explain why the sky is blue.
+
+[Start thinking]
+
+The user wants a short paragraph explaining why the sky is blue. Straightforward science explanation. Keep it concise, one paragraph, accurate.
+
+Key points: sunlight is essentially white (mixture of all visible wavelengths). As it passes through the atmosphere, it collides with gas molecules (nitrogen, oxygen) much smaller
+
+[ Prompt: 18.9 t/s | Generation: 29.3 t/s ]
+
+
+Exiting...

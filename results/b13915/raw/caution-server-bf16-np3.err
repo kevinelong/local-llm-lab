@@ -1,0 +1,16 @@
+0.00.133.829 I srv  llama_server: initializing ...
+0.00.133.847 I cmn  common_param: common_params_print_info: build 13917 (0ef1b2fa3) with Clang 22.1.8 for Windows x86_64
+0.00.133.848 I cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+0.00.133.848 I cmn  common_param: device_info:
+0.00.223.531 I cmn  common_param:   - CUDA0   : NVIDIA GeForce RTX 5070 (12199 MiB, 11035 MiB free)
+0.00.223.547 I cmn  common_param:   - CPU     : Intel(R) Core(TM) Ultra 9 285 (64978 MiB, 34018 MiB free)
+0.00.223.647 I cmn  common_param: system_info: n_threads = 24 (n_threads_batch = 24) / 24 | CUDA : ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | BLACKWELL_NATIVE_FP4 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.00.277.578 I srv  init_listene: running without SSL
+0.00.277.992 I srv          init: using 23 threads for HTTP server
+0.00.278.086 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.296.888 I srv    load_model: loading model 'D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf'
+0.00.296.891 I srv    load_model: local path 'D:/models/Qwen4-35B-A3B-Q4_K_M/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf'
+0.00.296.951 I cmn  common_fit_a: fitting params to device memory ...
+0.00.296.953 I cmn  common_fit_a: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.296.996 I common_params_fit_impl: getting device memory data for initial parameters:
+D:/a/llama.cpp/llama.cpp/src/models/qwen4exp.cpp:1344: GGML_ASSERT(sel->ne[0] == k->ne[2] && sel->ne[1] % n_stream == 0) failed

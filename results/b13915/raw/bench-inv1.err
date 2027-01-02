@@ -1,0 +1,6 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 12199 MiB):
+ggml_cuda_init: driver 13.4, runtime 13.4
+  Device 0: NVIDIA GeForce RTX 5070, compute capability 12.0, VMM: yes, VRAM: 12199 MiB
+load_backend: loaded CUDA backend from C:\Users\kevin\ai_bench\staged-llamacpp-b13917\bin\ggml-cuda.dll
+load_backend: loaded RPC backend from C:\Users\kevin\ai_bench\staged-llamacpp-b13917\bin\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\kevin\ai_bench\staged-llamacpp-b13917\bin\ggml-cpu-alderlake.dll

@@ -2,11 +2,56 @@
 
 Task: the-b13915-build-readbacks-are-measured
 Started: 2027-01-02 09:29
+Finished: 2027-01-02 09:50 local (UTC-8)
 
 ## What this turn changed
 
+- results/b13915/readbacks.json: structured readback (build b13917, commit
+  0ef1b2fa3ecc28d46507f290e1ebeef3b2c6360a, model pack sha256, sections radix_topk,
+  moe_cache_fit, chat_template, caution; gates; PR ancestry).
+- results/b13915/raw/: raw logs (llama-bench JSON x4, temp0 pair, fit arms, chat-template
+  extracts, caution server abort, prompt30k.txt, template). 490 KB.
+- docs/evidence/the-b13915-build-readbacks-are-measured.md: evidence with tag, PR numbers,
+  tables and verdict.
+- docs/rows/the-b13917-dio-crash-under-moe-cache-fit-is-isolated.json: discovered follow-up
+  row (pending, origin worker) for the intermittent dio CUDA 804 under --moe-cache-fit.
+
 ## What was measured
+
+- Claim-time re-target: pooled b13915 was measured as b13917 (b13915 + 2 commits; compare
+  ahead 2 behind 0), staged earlier today; gate accepts build >= 13915.
+- #36394 radix TOP_K: llama-bench pp512 448.37 +/- 4.18 t/s, tg128 46.55 +/- 0.08 t/s
+  (3 invocations x -r 3, same flags as b13876 row: -ngl 99 -ncmoe 40 -fa on -t 16 -b 2048
+  -ub 512); --temp 0 two runs byte-identical 343 B generation (sha256 bb16c551...).
+- #36504/#36561: fit line picks -ub 2048, --moe-cache-mib 4352, -lm dio, t 24; explicit
+  -ub 512/1024/2048/4096 kept, cache 5974/5455/4352/2337 MiB. 7/9 -lm dio runs crashed
+  (CUDA_ERROR_SHARED_OBJECT_INIT_FAILED at cudaFuncSetAttribute in launch_mul_mat_q_impl,
+  output buffer on CPU), 2 completed (output buffer CUDA_Host); both -lm mmap arms
+  completed the 30K prompt (fit auto 1492.87/25.25, ub512 765.44/31.23). #36561 not in
+  b13917 (open PR).
+- #36520 generation_prompt_default: custom undefined-default template gives parser
+  generation prompt '<|assistant|>' on b13917 (4/4) vs empty on b13876 (4/4; 19 commits
+  before merge af9545a508).
+- #36589/#36594 caution: --act-type bf16 -np 3 --no-kv-unified -c 3072 aborts in 1 s
+  (GGML_ASSERT qwen4exp.cpp:1344); -np 2 started (512 % 2 == 0).
 
 ## Not done, and why
 
+- #36561 PR itself not tested (open, not in b13917).
+- Root cause of the dio 804 crash not established (b13876 control completed once; the
+  error class is known intermittent Windows CUDA); filed as a pending row.
+- No model download, no build from source, no Strata/Ollama/comfy work.
+
 ## What is now fragile
+
+- Under --moe-cache-fit on this box the fit chooses -lm dio; repeated dio runs can hit the
+  CUDA 804 at first launch. Pass -lm mmap explicitly when a repeatable 30K prefill is
+  wanted, and read the output-buffer device line to see which shape a run took.
+- --act-type bf16 with -np > 1 --no-kv-unified aborts when 512 is not divisible by -np;
+  keep it out of those arms.
+
+## Checks run after the last edit
+
+- python tools/gate-b13915-results.py -> "gate: OK - b13915 readbacks recorded", exit 0
+- python tools/check-docs.py --root . -> "check-docs: ok", exit 0
+- powershell scripts/plan-status.ps1 -Set ... -Note '<one line>' (no -Status)
