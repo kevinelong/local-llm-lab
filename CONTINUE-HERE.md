@@ -33,6 +33,22 @@
   our pinned Qwen4 host-cache recipe and lower vendor quality. Result
   `results/muse-glimmer-1.5-30b-true8gb-laptop-2027-01-01.json`; raw
   `C:/Users/kevin/tools/llama-b13810/hostcache-logs/muse-glimmer-raw.json`.
+- **Quantization improvement plan + task for Claude (2027-01-01):**
+  `docs/MUSE-GLIMMER-QUANT-IMPROVEMENT-PLAN-2027-01-01.md` (row
+  `docs/rows/muse-glimmer-true8gb-quantization-improvement.json`, pending, gate
+  `tools/gate-muse-glimmer-quant-improvement.py`, budget 240). The current file is 27.855B params
+  at 2.308 bpw (IQ2_XXS 22.86B/5.489 GiB; Q3_K token_embd+output 2.69B/1.076 GiB; Q4_K
+  103/1.026B/0.537 GiB; IQ2_XS 22/1.234B/0.332 GiB; Q8_0 26/0.044 GiB; F32 313/0.001 GiB) and
+  vendor-built with TPU full-Hessian block-256 GPTQ. The task: evaluate the baseline first
+  (both vendor protocols disagree: 1.345x WikiText-2 vs 1.033x 65k holdout; 30/30 battery not
+  yet run on this file), then build from official BF16 on the desktop/cloud (laptop cannot hold
+  BF16 30B; do **not** requantize the GPTQ GGUF), using b13810 `llama-imatrix --dkl-probe` +
+  `llama-quantize --target-size 8048719488 --target-scoring measured` with per-tensor overrides
+  and new types (Q1_0/IQ1_S/IQ1_M/TQ1_0/TQ2_0/Q2_0/IQ2_M...), testing 1-bit funding of IQ2_XS/
+  IQ2_S/IQ3_XXS upgrades, embedding/output and Q4_K protection. Acceptance in the gate: <=
+  8,048,719,488 B, new sha256, no requantize from existing, quality no regression + strict
+  improvement on both eval sets, battery >= baseline (possible 30), 32K q8_0 fit <= 8,000 MiB
+  used and >= 100 MiB free, speed >= 95% baseline; or blocked with reason/tried + baseline.
 
 ## 2026-12-29 laptop: RAM headroom and the b13810 host MoE cache (measured)
 
