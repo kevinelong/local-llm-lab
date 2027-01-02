@@ -1,12 +1,86 @@
-# Muse Glimmer 1.5 30B True-8GB quantization is improved at the same <= 8,048,719,488 B budget from a high-precision source and accepted by KLD/PPL, 30/30 battery and 32K q8_0 fit on the 8 GB laptop - muse-glimmer-true8gb-quantization-improvement
+# Muse Glimmer 1.5 30B True-8GB quantization improvement - worker note
 
 Task: muse-glimmer-true8gb-quantization-improvement
-Started: 2027-01-02 00:44
+Started: 2027-01-02 00:44 (desktop, RTX 5070 12 GB / 63.46 GiB RAM, Windows)
+Branch: plan/muse-glimmer-true8gb-quantization-improvement (worktree)
 
 ## What this turn changed
 
+- Rewrote results/muse-glimmer-true8gb-quantization-improvement-2027-01-01.json with the
+  desktop b13876 baseline (WikiText-2 20x512 and holdout 108x512 KLD/PPL/top-1 vs Q8_0 gold
+  logits, 32K q8_0 fit, speed, 30-task battery 29/30), six desktop experiments (A/C/D/E/F/G),
+  a blocked_reason, an 18-item tried list, laptop_2027_01_01_reference and artifacts.
+- Rewrote docs/evidence/muse-glimmer-true8gb-quantization-improvement.md for the 2027-01-02
+  desktop attempt (outcome blocked; one inference rule; baseline; candidates table; findings;
+  laptop reference; not done; what is fragile).
+- Added a 2027-01-02 section to CONTINUE-HERE.md.
+- Row docs/rows/muse-glimmer-true8gb-quantization-improvement.json unchanged (already status
+  blocked); gate still exits 0.
+
 ## What was measured
+
+Desktop host: RTX 5070 12 GB (12,227 MiB), Core Ultra 9 285, 63.46 GiB RAM, llama.cpp b13876
+(commit 6ea86e841). Baseline True-8GB GPTQ: 8,048,719,488 B sha256 99db6615...e70f.
+High-precision source: Unsloth Muse-Glimmer-1.5-30B-Q8_0.gguf 29,612,982,336 B sha256
+3ecb6a11...e77f (rev 3fd47b689ebdc2e160b537717cae869a85e1811a).
+Corpora: wiki-test.raw (sha256 a6f23df4...c9a); holdout-multidomain-20270102.txt (212,202 B,
+sha256 2aba2836...45e, 108x512 = 55,296 tokens); calib-mixed-20270102.txt (sha256 a33a6113...);
+calib-diverse2-20270102.txt (sha256 40dbac14...). Gold logits: gold-wiki-20x512.logits
+(2,060,971,380 B, gold PPL 7.4042), gold-holdout-20270102.logits (11,129,245,364 B, gold PPL
+3.0808).
+
+Baseline desktop (b13876):
+- WikiText-2 20x512: PPL 9.893650 +/- 0.377228, mean KLD 0.382276 +/- 0.010960, median KLD
+  0.144715, same top-p 76.863 +/- 0.591 % (gold PPL(base) 7.384340, ratio 1.339815; vendor
+  reference 9.7481 / 0.3851 / 0.1451 / 76.61 %).
+- Holdout 108x512: PPL 4.187123 +/- 0.058176, mean KLD 0.344879 +/- 0.003736, median KLD
+  0.095971, same top-p 80.850 +/- 0.237 % (PPL(base) 3.079624, ratio 1.359622).
+- 32K q8_0 fit (vendor flags): 9,307 used / 2,637 free MiB at load; 9,317 / 2,627 after
+  28,701-token request.
+- Speed: llama-bench pp512 1,665.22 +/- 5.15, tg128 60.67 +/- 0.11; 28,701-token prompt
+  long_pp 1,484.19 tok/s (19,338 ms), long_tg 46.21 tok/s (64 tokens, 1,363 ms).
+- 30-task battery (temperature 0.0, seed 0, runs 3, max_tokens 640, vendor flags +
+  --reasoning-effort low): 29/30 desktop (no_invention run 1 failed), laptop 2027-01-01 30/30.
+
+Importance matrices on Q8_0: mixed 160 chunks (81,920 tokens) sha256 20e91428...; diverse
+200 chunks (102,400 tokens) sha256 0d9acb8f....
+
+Candidates (all from Q8_0, none from GPTQ; --allow-requantize only for the Q8_0 source):
+- A estimated, sub-2-bit allowed, mixed imatrix: 8,048,670,784 B sha256 d4f5ecc4...; IQ1_S 81
+  (all attn_gate + 29 ffn_gate), Q2_K 2 (emb); wiki 10.5007/0.4392/0.2095/74.45 % - rejected.
+- B vendor mix v1: 8,184,409,920 B (pattern 'output.weight' matched attn_output.weight) -
+  discarded.
+- C vendor exact mix (418 anchored overrides), mixed imatrix: 8,048,734,016 B sha256
+  2d42d265...; wiki 10.4752/0.4589/0.2194/73.53 %; holdout 4.0748/0.3226/0.1068/81.39 % -
+  rejected.
+- D vendor mix + diverse imatrix: 8,048,734,016 B sha256 4e5f51fe...; wiki
+  10.5077/0.4713/0.2323/73.28 % - rejected.
+- E estimated, --target-exclude IQ1_S,IQ1_M,Q1_0,TQ1_0,TQ2_0,PTQ1_0,Q2_0,Q2_K, mixed imatrix:
+  8,048,687,424 B sha256 03be7bc1...; IQ2_XXS 215, IQ3_XXS 103, IQ2_XS 52, IQ2_S 47, Q3_K 1
+  (token_embd), output IQ2_XXS; wiki 10.2030/0.4027/0.1956/75.16 %; holdout
+  3.7872/0.2380/0.0651/83.87 % - best candidate, rejected (WikiText-2 regression on all 4).
+- F E mix + output Q4_K + ffn_down all IQ2_XXS: 8,047,259,712 B sha256 5846cf84...; wiki
+  10.3378/0.4410/0.2019/74.24 %; holdout 3.9366/0.2878/0.0919/82.28 % - rejected.
+- G E mix + SWA K/V Q4_K + global K/V Q8_0 + 8 ffn_down IQ2_XXS: 8,045,865,280 B sha256
+  cfd31696...; wiki 10.2375/0.4036/0.1893/75.55 %; holdout 3.7812/0.2341/0.0627/84.06 % -
+  rejected (best holdout; all 4 WikiText-2 metrics worse than baseline).
 
 ## Not done, and why
 
+- llama-imatrix --dkl-probe / --target-scoring measured: probe skips any tensor whose file
+  type is not F32/F16/BF16 (nothing probed on Q8_0) and forces load_mode=none full residency
+  for BF16/F16 (51.9 GiB vs ~15 GiB free commit and 63.46 GiB RAM; 418 probes x 2 x 512
+  tokens would take hours). Needs a 96+ GB RAM host, or a GPTQ/Hessian quantizer.
+- Battery and 32K fit for a candidate: not run because no candidate passed quality.
+- No BF16 download (55.7 GB) for the same reason.
+
 ## What is now fragile
+
+- Scratch at C:/Users/kevin/ai_bench/muse-glimmer-quant-20270102/ (gold logits 13.2 GB,
+  imatrix files 26.9 MB each, corpora, logs, override files, battery-base-desktop.json).
+- Q8_0 source at C:/Users/kevin/models/muse-glimmer-1.5-30b-q8/ (27.6 GiB); candidate E kept at
+  D:/models/muse-glimmer-1.5-30b-improved/candE.gguf (8.0 GB; D: 28 GB free, C: 72 GB free).
+  A/C/D/F/G deleted after recording; B never evaluated.
+- Method fault: with D: at 100 %, llama-quantize exited 0, printed the correct quant size and
+  left a truncated 5.7 GB file with a zeroed header; always check file size and header parse
+  after quantization when space is tight.
