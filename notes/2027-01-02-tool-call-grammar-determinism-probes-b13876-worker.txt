@@ -1,0 +1,12 @@
+# Tool-call, grammar and determinism probes on the staged b13876 build cover Ollama #21255/#21259, llama.cpp #36597/#36587 and the morning items - tool-call-grammar-determinism-probes-b13876
+
+Task: tool-call-grammar-determinism-probes-b13876
+Started: 2027-01-02 10:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
