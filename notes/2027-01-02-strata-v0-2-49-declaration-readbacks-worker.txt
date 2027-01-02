@@ -5,8 +5,25 @@ Started: 2027-01-02 08:29
 
 ## What this turn changed
 
+- DECLARATION-TEMPLATE.md section 1b: added the 2027-01-02 Strata v0.2.49 entry (app 0.2.49, Control 0.1.101; glimmer/inkling2/nemochonk/q4_lite 0.1.101, hy4 0.1.100, dsv41/ling32 0.1.99; Windows main strata-engine CUDA still 0.1.97 build 233fe3b3d560; 75 assets / 22,399,234,240 B; feed seq 175 generated 2027-01-01T17:49:49Z; created 18:36:59Z, published 19:27:33Z; 0 commits; no bump) with the in-window readbacks #13420, #13397, #13406, #13410, #13394, #13425, #13399, #13388/#13389 and #12357 as the bump block.
+- DECLARATION-TEMPLATE.md section 9c (six v0.2.49 void/readback rules), section 11 copy-paste lines (strata_release 0.2.49, strata_app_version), section 12c boundary table, provenance paragraph.
+- docs/evidence/strata-v0-2-49-declaration-readbacks.md written with change, claim-time refresh, components, readbacks, no-bump decision and verification.
+- tools/gate-strata-0249.py was already committed and needed no change.
+
 ## What was measured
+
+- Claim time 2027-01-02T16:31Z UTC, live releases API: v0.2.49 is newest (created 2027-01-01T18:36:59Z, published 19:27:33Z, 75 assets, 22,399,234,240 B, prerelease false); no v0.2.50. Feed asset 985477994 (85,144 B): sequence 175, generated_at 2027-01-01T17:49:49Z, app 0.2.49, control 0.1.101 (windows zip 64,590,380 B); Windows main CUDA13 0.1.97 build 233fe3b3d560+cuda13.0 680,746,609 B; Windows HIP main 0.1.98 d339af10f773 859,396,568 B; shape engines 0.1.101 glimmer/inkling2/nemochonk/q4_lite, hy4 0.1.100, dsv41/ling32 0.1.99.
+- Live issue states all open: #12357 (c=10, updated 2027-01-01T01:36:25Z), #13420, #13397, #13406, #13410, #13394, #13425, #13399, #13389.
+- Number correction found at claim time: the scan's #13388 for the response_format+max_tokens HTTP 502 item is live #13389; #13388 is a Windows code-page-1251 test-fix PR. Both numbers recorded with the correction.
+- Gates after last edit: python tools/gate-strata-0249.py -> gate: OK - Strata v0.2.49 readbacks recorded (exit 0); python tools/check-docs.py --root . -> ok (exit 0).
 
 ## Not done, and why
 
+- No download, engine start, install, inference or benchmark: row kind none, edit only.
+- No bump: Windows main strata-engine 0.1.97 unchanged since v0.2.45 and #12357 open; bump stays gated on Kevin.
+
 ## What is now fragile
+
+- The v0.2.49 feed/page split (feed seq 175 generated 17:49:49Z, page 19:27:33Z) and the per-version engine split must be re-read from the feed whenever a v0.2.50 appears.
+- #13420's numbers are a community report on one 8 GB RTX 3070 mobile; not our measurement.
+- The 2027-01-02 scan's #13388 is a misnumber for #13389 (live); future references should cite #13389.
